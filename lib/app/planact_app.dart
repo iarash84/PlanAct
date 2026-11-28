@@ -1,3 +1,6 @@
+import 'package:planact/features/reconciliation/application/financial_relationship_reader.dart';
+import 'package:planact/features/reconciliation/data/drift_financial_relationship_reader.dart';
+import 'package:planact/features/reconciliation/presentation/related_financial_relationships.dart';
 import 'package:planact/features/commitments/presentation/commitment_cycles_section.dart';
 import 'package:planact/features/commitments/application/commitment_cycles.dart';
 import 'package:planact/features/commitments/domain/commitment_cycle.dart';
@@ -975,6 +978,9 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                 builder: (_) => TransactionRelationshipPage(
                   transactionId: id,
                   reviewRemaining: remaining,
+                  relationshipReader: _financialRelationships,
+                  onOpenCommitment: _openCommitmentDetails,
+                  onOpenTransaction: _openRelatedTransaction,
                   flow: ContextualReconciliation(
                     finance: _financeRepository,
                     commitments: _repository,
@@ -1006,11 +1012,30 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     await _financePageKey.currentState?.refreshData();
   }
 
+  FinancialRelationshipReader? get _financialRelationships =>
+      _repository is DriftCommitmentRepository
+      ? DriftFinancialRelationshipReader(_repository.database)
+      : null;
+
+  Future<void> _openRelatedTransaction(RelatedFinancialTransaction row) async {
+    if (row.account == null) {
+      await _openRelationship(row.transaction.id);
+      return;
+    }
+    await _openSearchFinancial(
+      TransactionSearchTarget(row.transaction, row.account!),
+    );
+  }
+
   Future<void> _openRelationship(StableId transactionId) async {
+    final reader = _financialRelationships;
     final saved = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => TransactionRelationshipPage(
           transactionId: transactionId,
+          relationshipReader: reader,
+          onOpenCommitment: _openCommitmentDetails,
+          onOpenTransaction: _openRelatedTransaction,
           onOpenQueue: _openRelationshipQueue,
           flow: ContextualReconciliation(
             finance: _financeRepository,
@@ -1718,6 +1743,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         occurrenceExecutor: _occurrenceExecutor(),
         onSaved: _tagsChanged,
         checklistRepository: _checklists,
+        relationshipReader: _financialRelationships,
+        onOpenTransaction: _openRelatedTransaction,
       );
 
   Future<void> _showTodayOccurrenceAction(TodayActionItem item) async {
@@ -2369,7 +2396,11 @@ class CommitmentDetailsPage extends StatefulWidget {
     required this.onSaved,
     this.tagRepository,
     this.checklistRepository,
+    this.relationshipReader,
+    this.onOpenTransaction,
   });
+  final FinancialRelationshipReader? relationshipReader;
+  final Future<void> Function(RelatedFinancialTransaction)? onOpenTransaction;
   final ChecklistRepository? checklistRepository;
   final TagRepository? tagRepository;
   final Commitment commitment;
@@ -2561,6 +2592,16 @@ class _CommitmentDetailsPageState extends State<CommitmentDetailsPage> {
           child: ListView(
             padding: const EdgeInsets.all(PlanActSpacing.page),
             children: [
+              if (widget.relationshipReader case final reader?) ...[
+                RelatedFinancialRelationships(
+                  reader: reader,
+                  commitmentId: widget.commitment.id,
+                  revision: _progressRevision,
+                  onOpenTransaction: widget.onOpenTransaction,
+                  onReturned: _refreshDetails,
+                ),
+                const SizedBox(height: PlanActSpacing.lg),
+              ],
               if (widget.planRepository
                   case final CommitmentCyclesRepository cycles)
                 CommitmentCyclesSection(

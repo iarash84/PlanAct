@@ -1340,6 +1340,9 @@ class FinancePageState extends State<FinancePage> {
     enabled:
         !_pendingEntries.contains(entry.id) &&
         (widget.tagRepository != null ||
+            (widget.onDetermineRelationship != null &&
+                (entry.type == AccountEntryType.income ||
+                    entry.type == AccountEntryType.expense)) ||
             (!_isReversed(entry) && entry.type != AccountEntryType.reversal)),
     tooltip: PersianCopy.financePageEntryOperationsTooltip,
     onSelected: (value) {
@@ -1357,12 +1360,15 @@ class FinancePageState extends State<FinancePage> {
     },
     itemBuilder: (context) => [
       if (widget.onDetermineRelationship != null &&
-          !_isReversed(entry) &&
           (entry.type == AccountEntryType.income ||
               entry.type == AccountEntryType.expense))
-        const PopupMenuItem(
+        PopupMenuItem(
           value: 'relationship',
-          child: Text(PersianCopy.financePageEntryOperationsItemBuilder),
+          child: Text(
+            _isReversed(entry)
+                ? planActL10n(context).relatedFinanceTitle
+                : PersianCopy.financePageEntryOperationsItemBuilder,
+          ),
         ),
       if (widget.tagRepository != null)
         const PopupMenuItem(

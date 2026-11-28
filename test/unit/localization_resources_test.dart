@@ -271,6 +271,7 @@ void main() {
                     'actual-text-evidence-job06',
                     'occurrence-allocation-2026-11-28',
                     'relationship-targets-2026-11-28',
+                    'financial-relationships-2026-11-28',
                   }.contains(
                     (catalog['@${entry.key}']
                         as Map<String, dynamic>)['x-planact-introduced'],

@@ -1,3 +1,5 @@
+import 'package:planact/features/reconciliation/application/financial_relationship_reader.dart';
+import 'package:planact/features/reconciliation/presentation/related_financial_relationships.dart';
 import 'package:planact/core/presentation/planact_form_sheet.dart';
 import 'package:planact/features/reconciliation/application/atomic_occurrence_allocation_repository.dart';
 import 'package:planact/features/finance/domain/financial_expectation.dart';
@@ -28,7 +30,13 @@ class TransactionRelationshipPage extends StatefulWidget {
     required this.flow,
     this.onOpenQueue,
     this.reviewRemaining,
+    this.relationshipReader,
+    this.onOpenCommitment,
+    this.onOpenTransaction,
   });
+  final FinancialRelationshipReader? relationshipReader;
+  final Future<void> Function(Commitment)? onOpenCommitment;
+  final Future<void> Function(RelatedFinancialTransaction)? onOpenTransaction;
   final int? reviewRemaining;
   final StableId transactionId;
   final ContextualReconciliation flow;
@@ -89,6 +97,7 @@ class _TransactionRelationshipPageState
   bool _totalConfirmed = false;
   int _loadRequest = 0;
   bool _loading = true;
+  bool _readOnly = false;
   bool _saving = false;
   bool _dirty = false;
   bool _leaving = false;
@@ -118,6 +127,19 @@ class _TransactionRelationshipPageState
       _error = null;
     });
     try {
+      final related = await widget.relationshipReader?.byTransaction(
+        widget.transactionId,
+      );
+      if (!mounted || request != _loadRequest) return;
+      if (related?.isReversed == true) {
+        setState(() {
+          _context = null;
+          _readOnly = true;
+          _loading = false;
+        });
+        return;
+      }
+      _readOnly = false;
       final result = await widget.flow.loadForPage(widget.transactionId);
       if (mounted && request == _loadRequest) {
         setState(() {
@@ -535,6 +557,7 @@ class _TransactionRelationshipPageState
         _associationDraft = head.commitmentId;
         _saving = false;
         _dirty = true;
+        _loadRequest++;
       });
       showRecordedActionFeedback(context, l10n.commitmentAssociationSaved);
     } catch (_) {
@@ -957,13 +980,24 @@ class _TransactionRelationshipPageState
                   spacing: PlanActSpacing.md,
                   children: [
                     if (_loading) const LinearProgressIndicator(),
+                    if (widget.relationshipReader case final reader?)
+                      RelatedFinancialRelationships(
+                        reader: reader,
+                        transactionId: widget.transactionId,
+                        revision: _loadRequest,
+                        onOpenCommitment: widget.onOpenCommitment,
+                        onOpenTransaction: widget.onOpenTransaction,
+                        onReturned: _load,
+                      ),
                     if (widget.reviewRemaining != null)
                       Text(
                         planActL10n(context).sequentialReviewRemaining(
                           PersianNumbers.format(widget.reviewRemaining!),
                         ),
                       ),
-                    if (widget.onOpenQueue != null)
+                    if (_readOnly)
+                      Text(planActL10n(context).relatedFinanceReadOnly),
+                    if (widget.onOpenQueue != null && !_readOnly)
                       OutlinedButton.icon(
                         onPressed: _saving
                             ? null

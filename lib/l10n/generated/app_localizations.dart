@@ -10249,6 +10249,114 @@ abstract class AppLocalizations {
   /// In fa, this message translates to:
   /// **'ذخیره نشد. پیش‌نویس حفظ شد؛ بازخوانی کنید و دوباره تأیید کنید.'**
   String get occurrenceAllocationErrorStorage;
+
+  /// Heading for existing financial relationships.
+  ///
+  /// In fa, this message translates to:
+  /// **'ارتباط‌های مالی موجود'**
+  String get relatedFinanceTitle;
+
+  /// Relationship read or navigation failure with retry guidance.
+  ///
+  /// In fa, this message translates to:
+  /// **'ارتباط‌های مالی خوانده نشد؛ دوباره تلاش کنید.'**
+  String get relatedFinanceLoadError;
+
+  /// Empty relationship projection; does not imply settlement.
+  ///
+  /// In fa, this message translates to:
+  /// **'هنوز ارتباط مالی ثبت نشده است.'**
+  String get relatedFinanceEmpty;
+
+  /// Total transaction amount, separate from each allocated share.
+  ///
+  /// In fa, this message translates to:
+  /// **'مبلغ کل تراکنش: {value}'**
+  String relatedFinanceTotal(String value);
+
+  /// Explicit incoming transaction direction.
+  ///
+  /// In fa, this message translates to:
+  /// **'جهت تراکنش: درآمد'**
+  String get relatedFinanceIncome;
+
+  /// Explicit outgoing transaction direction.
+  ///
+  /// In fa, this message translates to:
+  /// **'جهت تراکنش: هزینه'**
+  String get relatedFinanceExpense;
+
+  /// Missing historical account label.
+  ///
+  /// In fa, this message translates to:
+  /// **'حساب این سابقه مشخص نیست'**
+  String get relatedFinanceUnknownAccount;
+
+  /// Reversed transaction and inactive financial relationship disclosure.
+  ///
+  /// In fa, this message translates to:
+  /// **'تراکنش برگشت خورده؛ این ارتباط تسویهٔ فعال نیست'**
+  String get relatedFinanceReversed;
+
+  /// Archived relationship destination title.
+  ///
+  /// In fa, this message translates to:
+  /// **'{value} (تعهد بایگانی‌شده)'**
+  String relatedFinanceArchived(String value);
+
+  /// Descriptive association explicitly distinguished from settlement.
+  ///
+  /// In fa, this message translates to:
+  /// **'ارتباط توصیفی، بدون سهم تسویه: {value}'**
+  String relatedFinanceDescriptive(String value);
+
+  /// Unresolved legacy allocation destination; no owner is inferred.
+  ///
+  /// In fa, this message translates to:
+  /// **'مقصد این سابقه مشخص نیست'**
+  String get relatedFinanceUnknownDestination;
+
+  /// Individual allocation share, never the full transaction total.
+  ///
+  /// In fa, this message translates to:
+  /// **'سهم تخصیص این رخداد: {value}'**
+  String relatedFinanceShare(String value);
+
+  /// Retained occurrence identifier of a financial allocation.
+  ///
+  /// In fa, this message translates to:
+  /// **'شناسهٔ رخداد: {value}'**
+  String relatedFinanceOccurrence(String value);
+
+  /// Active allocation status, not occurrence completion.
+  ///
+  /// In fa, this message translates to:
+  /// **'تخصیص فعال'**
+  String get relatedFinanceActive;
+
+  /// Retained corrected allocation, not active settlement.
+  ///
+  /// In fa, this message translates to:
+  /// **'سابقهٔ تخصیص اصلاح‌شده'**
+  String get relatedFinanceCorrected;
+
+  /// Retained reversed allocation, not active settlement.
+  ///
+  /// In fa, this message translates to:
+  /// **'سابقهٔ تخصیص لغوشده'**
+  String get relatedFinanceCancelled;
+
+  /// Open existing focused finance route, not a new editor.
+  ///
+  /// In fa, this message translates to:
+  /// **'بازکردن جزئیات تراکنش'**
+  String get relatedFinanceOpenTransaction;
+
+  /// Read-only reversed transaction relationship page disclosure.
+  ///
+  /// In fa, this message translates to:
+  /// **'ارتباط‌های این تراکنش برگشت‌خورده فقط خواندنی هستند.'**
+  String get relatedFinanceReadOnly;
 }
 
 class _AppLocalizationsDelegate

@@ -9563,5 +9563,125 @@
   "@occurrenceAllocationErrorStorage": {
     "description": "Atomic storage failure; retain draft without automatic retry.",
     "x-planact-introduced": "occurrence-allocation-2026-11-28"
+  },
+  "relatedFinanceTitle": "ارتباط‌های مالی موجود",
+  "@relatedFinanceTitle": {
+    "description": "Heading for existing financial relationships.",
+    "x-planact-introduced": "financial-relationships-2026-11-28"
+  },
+  "relatedFinanceLoadError": "ارتباط‌های مالی خوانده نشد؛ دوباره تلاش کنید.",
+  "@relatedFinanceLoadError": {
+    "description": "Relationship read or navigation failure with retry guidance.",
+    "x-planact-introduced": "financial-relationships-2026-11-28"
+  },
+  "relatedFinanceEmpty": "هنوز ارتباط مالی ثبت نشده است.",
+  "@relatedFinanceEmpty": {
+    "description": "Empty relationship projection; does not imply settlement.",
+    "x-planact-introduced": "financial-relationships-2026-11-28"
+  },
+  "relatedFinanceTotal": "مبلغ کل تراکنش: {value}",
+  "@relatedFinanceTotal": {
+    "description": "Total transaction amount, separate from each allocated share.",
+    "x-planact-introduced": "financial-relationships-2026-11-28",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "description": "Formatted display value or retained record identifier."
+      }
+    }
+  },
+  "relatedFinanceIncome": "جهت تراکنش: درآمد",
+  "@relatedFinanceIncome": {
+    "description": "Explicit incoming transaction direction.",
+    "x-planact-introduced": "financial-relationships-2026-11-28"
+  },
+  "relatedFinanceExpense": "جهت تراکنش: هزینه",
+  "@relatedFinanceExpense": {
+    "description": "Explicit outgoing transaction direction.",
+    "x-planact-introduced": "financial-relationships-2026-11-28"
+  },
+  "relatedFinanceUnknownAccount": "حساب این سابقه مشخص نیست",
+  "@relatedFinanceUnknownAccount": {
+    "description": "Missing historical account label.",
+    "x-planact-introduced": "financial-relationships-2026-11-28"
+  },
+  "relatedFinanceReversed": "تراکنش برگشت خورده؛ این ارتباط تسویهٔ فعال نیست",
+  "@relatedFinanceReversed": {
+    "description": "Reversed transaction and inactive financial relationship disclosure.",
+    "x-planact-introduced": "financial-relationships-2026-11-28"
+  },
+  "relatedFinanceArchived": "{value} (تعهد بایگانی‌شده)",
+  "@relatedFinanceArchived": {
+    "description": "Archived relationship destination title.",
+    "x-planact-introduced": "financial-relationships-2026-11-28",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "description": "Formatted display value or retained record identifier."
+      }
+    }
+  },
+  "relatedFinanceDescriptive": "ارتباط توصیفی، بدون سهم تسویه: {value}",
+  "@relatedFinanceDescriptive": {
+    "description": "Descriptive association explicitly distinguished from settlement.",
+    "x-planact-introduced": "financial-relationships-2026-11-28",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "description": "Formatted display value or retained record identifier."
+      }
+    }
+  },
+  "relatedFinanceUnknownDestination": "مقصد این سابقه مشخص نیست",
+  "@relatedFinanceUnknownDestination": {
+    "description": "Unresolved legacy allocation destination; no owner is inferred.",
+    "x-planact-introduced": "financial-relationships-2026-11-28"
+  },
+  "relatedFinanceShare": "سهم تخصیص این رخداد: {value}",
+  "@relatedFinanceShare": {
+    "description": "Individual allocation share, never the full transaction total.",
+    "x-planact-introduced": "financial-relationships-2026-11-28",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "description": "Formatted display value or retained record identifier."
+      }
+    }
+  },
+  "relatedFinanceOccurrence": "شناسهٔ رخداد: {value}",
+  "@relatedFinanceOccurrence": {
+    "description": "Retained occurrence identifier of a financial allocation.",
+    "x-planact-introduced": "financial-relationships-2026-11-28",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "description": "Formatted display value or retained record identifier."
+      }
+    }
+  },
+  "relatedFinanceActive": "تخصیص فعال",
+  "@relatedFinanceActive": {
+    "description": "Active allocation status, not occurrence completion.",
+    "x-planact-introduced": "financial-relationships-2026-11-28"
+  },
+  "relatedFinanceCorrected": "سابقهٔ تخصیص اصلاح‌شده",
+  "@relatedFinanceCorrected": {
+    "description": "Retained corrected allocation, not active settlement.",
+    "x-planact-introduced": "financial-relationships-2026-11-28"
+  },
+  "relatedFinanceCancelled": "سابقهٔ تخصیص لغوشده",
+  "@relatedFinanceCancelled": {
+    "description": "Retained reversed allocation, not active settlement.",
+    "x-planact-introduced": "financial-relationships-2026-11-28"
+  },
+  "relatedFinanceOpenTransaction": "بازکردن جزئیات تراکنش",
+  "@relatedFinanceOpenTransaction": {
+    "description": "Open existing focused finance route, not a new editor.",
+    "x-planact-introduced": "financial-relationships-2026-11-28"
+  },
+  "relatedFinanceReadOnly": "ارتباط‌های این تراکنش برگشت‌خورده فقط خواندنی هستند.",
+  "@relatedFinanceReadOnly": {
+    "description": "Read-only reversed transaction relationship page disclosure.",
+    "x-planact-introduced": "financial-relationships-2026-11-28"
   }
 }

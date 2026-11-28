@@ -6107,4 +6107,71 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get occurrenceAllocationErrorStorage =>
       'ذخیره نشد. پیش‌نویس حفظ شد؛ بازخوانی کنید و دوباره تأیید کنید.';
+
+  @override
+  String get relatedFinanceTitle => 'ارتباط‌های مالی موجود';
+
+  @override
+  String get relatedFinanceLoadError =>
+      'ارتباط‌های مالی خوانده نشد؛ دوباره تلاش کنید.';
+
+  @override
+  String get relatedFinanceEmpty => 'هنوز ارتباط مالی ثبت نشده است.';
+
+  @override
+  String relatedFinanceTotal(String value) {
+    return 'مبلغ کل تراکنش: $value';
+  }
+
+  @override
+  String get relatedFinanceIncome => 'جهت تراکنش: درآمد';
+
+  @override
+  String get relatedFinanceExpense => 'جهت تراکنش: هزینه';
+
+  @override
+  String get relatedFinanceUnknownAccount => 'حساب این سابقه مشخص نیست';
+
+  @override
+  String get relatedFinanceReversed =>
+      'تراکنش برگشت خورده؛ این ارتباط تسویهٔ فعال نیست';
+
+  @override
+  String relatedFinanceArchived(String value) {
+    return '$value (تعهد بایگانی‌شده)';
+  }
+
+  @override
+  String relatedFinanceDescriptive(String value) {
+    return 'ارتباط توصیفی، بدون سهم تسویه: $value';
+  }
+
+  @override
+  String get relatedFinanceUnknownDestination => 'مقصد این سابقه مشخص نیست';
+
+  @override
+  String relatedFinanceShare(String value) {
+    return 'سهم تخصیص این رخداد: $value';
+  }
+
+  @override
+  String relatedFinanceOccurrence(String value) {
+    return 'شناسهٔ رخداد: $value';
+  }
+
+  @override
+  String get relatedFinanceActive => 'تخصیص فعال';
+
+  @override
+  String get relatedFinanceCorrected => 'سابقهٔ تخصیص اصلاح‌شده';
+
+  @override
+  String get relatedFinanceCancelled => 'سابقهٔ تخصیص لغوشده';
+
+  @override
+  String get relatedFinanceOpenTransaction => 'بازکردن جزئیات تراکنش';
+
+  @override
+  String get relatedFinanceReadOnly =>
+      'ارتباط‌های این تراکنش برگشت‌خورده فقط خواندنی هستند.';
 }
