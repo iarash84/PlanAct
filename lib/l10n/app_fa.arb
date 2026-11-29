@@ -1,4 +1,9 @@
 {
+  "relatedFinanceHistoricalContext": "زمینهٔ تاریخی · فقط‌خواندنی",
+  "@relatedFinanceHistoricalContext": {
+    "description": "Secondary read-only disclosure for retired descriptive association evidence.",
+    "x-planact-introduced": "financial-relationships-2026-11-28"
+  },
   "relatedTransactionsTitle": "تراکنش‌های مرتبط",
   "@relatedTransactionsTitle": {"description": "Read-only related transactions menu action and page title for a commitment."},
   "relatedCommitmentsTitle": "تعهدهای مرتبط",

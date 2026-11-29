@@ -163,44 +163,57 @@ class _RelatedFinancialRelationshipsState
                     if (row.transaction.note?.isNotEmpty == true)
                       Text(row.transaction.note!),
                     if (row.isReversed) Text(l10n.relatedFinanceReversed),
-                    if (owner == null ||
-                        row.isDescriptivelyAssociatedWith(owner))
-                      if (row.association.commitmentId != null)
-                        _destination(
-                          key: ValueKey(
-                            'related-association-${row.transaction.id}',
-                          ),
-                          label: l10n.relatedFinanceDescriptive(
-                            row.associatedCommitment == null
-                                ? l10n.relatedFinanceUnknownDestination
-                                : ownerName(row.associatedCommitment!),
-                          ),
-                          onTap:
-                              row.associatedCommitment == null ||
-                                  widget.onOpenCommitment == null
-                              ? null
-                              : () => _open(
-                                  () => widget.onOpenCommitment!(
-                                    row.associatedCommitment!,
-                                  ),
+                    if ((owner == null ||
+                                row.isDescriptivelyAssociatedWith(owner)) &&
+                            row.association.commitmentId != null ||
+                        row.historicalAssociatedCommitments.any(
+                          (c) => owner == null || c.id == owner,
+                        ))
+                      ExpansionTile(
+                        title: Text(l10n.relatedFinanceHistoricalContext),
+                        children: [
+                          if (owner == null ||
+                              row.isDescriptivelyAssociatedWith(owner))
+                            if (row.association.commitmentId != null)
+                              _destination(
+                                key: ValueKey(
+                                  'related-association-${row.transaction.id}',
                                 ),
-                        ),
-                    for (final previousOwner
-                        in row.historicalAssociatedCommitments)
-                      if (owner == null || previousOwner.id == owner)
-                        _destination(
-                          key: ValueKey(
-                            'related-historical-association-${row.transaction.id}-${previousOwner.id}',
-                          ),
-                          label: l10n.relatedFinanceHistoricalAssociation(
-                            ownerName(previousOwner),
-                          ),
-                          onTap: widget.onOpenCommitment == null
-                              ? null
-                              : () => _open(
-                                  () => widget.onOpenCommitment!(previousOwner),
+                                label: l10n.relatedFinanceHistoricalAssociation(
+                                  row.associatedCommitment == null
+                                      ? l10n.relatedFinanceUnknownDestination
+                                      : ownerName(row.associatedCommitment!),
                                 ),
-                        ),
+                                onTap:
+                                    row.associatedCommitment == null ||
+                                        widget.onOpenCommitment == null
+                                    ? null
+                                    : () => _open(
+                                        () => widget.onOpenCommitment!(
+                                          row.associatedCommitment!,
+                                        ),
+                                      ),
+                              ),
+                          for (final previousOwner
+                              in row.historicalAssociatedCommitments)
+                            if (owner == null || previousOwner.id == owner)
+                              _destination(
+                                key: ValueKey(
+                                  'related-historical-association-${row.transaction.id}-${previousOwner.id}',
+                                ),
+                                label: l10n.relatedFinanceHistoricalAssociation(
+                                  ownerName(previousOwner),
+                                ),
+                                onTap: widget.onOpenCommitment == null
+                                    ? null
+                                    : () => _open(
+                                        () => widget.onOpenCommitment!(
+                                          previousOwner,
+                                        ),
+                                      ),
+                              ),
+                        ],
+                      ),
                     for (final allocation
                         in owner == null
                             ? row.allocations

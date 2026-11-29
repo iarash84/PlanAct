@@ -22,9 +22,9 @@ void main() {
       tester,
     ) async {
       final labels = <FinancialRelationshipKind, String>{
-        FinancialRelationshipKind.descriptive: 'تعهد مرتبط',
+        FinancialRelationshipKind.descriptive: 'سابقهٔ ارتباط',
         FinancialRelationshipKind.allocation: 'تخصیص به نوبت',
-        FinancialRelationshipKind.both: 'ارتباط‌ها',
+        FinancialRelationshipKind.both: 'تخصیص به نوبت',
         FinancialRelationshipKind.history: 'سابقهٔ ارتباط',
       };
       for (final entry in labels.entries) {
@@ -117,7 +117,7 @@ void main() {
       ),
       findsNothing,
     );
-    await tester.tap(find.text('ارتباط‌ها'));
+    await tester.tap(find.text('تخصیص به نوبت'));
     expect(taps, 1);
   });
 }

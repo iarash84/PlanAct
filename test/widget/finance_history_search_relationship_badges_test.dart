@@ -167,7 +167,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text(l10n.relatedFinanceLoadError), findsNothing);
-      expect(find.text(l10n.relationshipBadgeDescriptive), findsOneWidget);
+      expect(find.text(l10n.relationshipBadgeHistory), findsOneWidget);
       expect(await repository.listEntries(), hasLength(1));
     },
   );

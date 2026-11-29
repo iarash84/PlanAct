@@ -10,6 +10,9 @@ class AppLocalizationsFa extends AppLocalizations {
   AppLocalizationsFa([String locale = 'fa']) : super(locale);
 
   @override
+  String get relatedFinanceHistoricalContext => 'زمینهٔ تاریخی · فقط‌خواندنی';
+
+  @override
   String get relatedTransactionsTitle => 'تراکنش‌های مرتبط';
 
   @override

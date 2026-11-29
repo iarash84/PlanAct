@@ -149,7 +149,6 @@ FinancialRelationshipSummaries projectFinancialRelationshipSummaries({
       }
     }
     final associatedOwner = fact.association.commitmentId;
-    final descriptive = !fact.isReversed && associatedOwner != null;
     // Identical activity rule to RelatedFinancialAllocation.isActive.
     final allocated =
         !fact.isReversed &&
@@ -161,11 +160,7 @@ FinancialRelationshipSummaries projectFinancialRelationshipSummaries({
     if (transactions.containsKey(fact.transactionId)) {
       transactions[fact.transactionId] =
           TransactionFinancialRelationshipSummary(
-            descriptive && allocated
-                ? FinancialRelationshipKind.both
-                : descriptive
-                ? FinancialRelationshipKind.descriptive
-                : allocated
+            allocated
                 ? FinancialRelationshipKind.allocation
                 : retained
                 ? FinancialRelationshipKind.history
@@ -182,15 +177,14 @@ FinancialRelationshipSummaries projectFinancialRelationshipSummaries({
       if (!active.containsKey(owner)) continue;
       final ownerActive =
           !fact.isReversed &&
-          (associatedOwner == owner ||
-              fact.allocations.any(
-                (a) =>
-                    a.commitmentId == owner && a.status == MatchStatus.active,
-              ));
+          (fact.allocations.any(
+            (a) => a.commitmentId == owner && a.status == MatchStatus.active,
+          ));
       if (ownerActive) {
         active[owner]!.add(fact.transactionId);
       }
-      if (fact.isReversed ||
+      if (associatedOwner == owner ||
+          fact.isReversed ||
           fact.historicalAssociationOwners.contains(owner) ||
           fact.allocations.any(
             (a) => a.commitmentId == owner && a.status != MatchStatus.active,

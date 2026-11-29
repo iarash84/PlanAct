@@ -38,11 +38,10 @@ class FinancialRelationshipBadge extends StatelessWidget {
           : null;
     } else {
       label = switch (transaction?.kind) {
-        FinancialRelationshipKind.descriptive =>
-          l10n.relationshipBadgeDescriptive,
+        FinancialRelationshipKind.descriptive => l10n.relationshipBadgeHistory,
         FinancialRelationshipKind.allocation =>
           l10n.relationshipBadgeAllocation,
-        FinancialRelationshipKind.both => l10n.relationshipBadgeBoth,
+        FinancialRelationshipKind.both => l10n.relationshipBadgeAllocation,
         FinancialRelationshipKind.history => l10n.relationshipBadgeHistory,
         FinancialRelationshipKind.none || null => null,
       };

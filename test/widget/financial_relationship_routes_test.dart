@@ -133,6 +133,7 @@ void main() {
       await tap(tester, find.text('تعهدهای مرتبط'));
       expect(find.byType(RelatedFinancialRelationshipsPage), findsOneWidget);
       expect(find.byType(TransactionRelationshipPage), findsNothing);
+      await tap(tester, find.text('زمینهٔ تاریخی · فقط‌خواندنی').first);
       await tap(
         tester,
         find.byKey(ValueKey('related-association-${transaction.id}')),
@@ -154,38 +155,15 @@ void main() {
         find.byKey(ValueKey('entry-menu:${transaction.id.value}')),
       );
       await tap(tester, find.text('تعیین ارتباط'));
-      await tester.ensureVisible(
-        find.byKey(const ValueKey('association-unlink')),
-      );
-      await tester.tap(find.byKey(const ValueKey('association-unlink')));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-      await tester.tap(
-        find.descendant(
-          of: find.byType(AlertDialog),
-          matching: find.byType(FilledButton),
-        ),
-      );
-      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('association-unlink')), findsNothing);
       final afterCommand = await changes();
-      expect(afterCommand, greaterThan(before));
+      expect(afterCommand, before);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.byType(RelatedFinancialRelationshipsPage), findsOneWidget);
-      expect(
-        find.byKey(ValueKey('related-association-${transaction.id}')),
-        findsNothing,
-      );
-      expect(
-        find.byKey(
-          ValueKey(
-            'related-historical-association-${transaction.id}-${first.commitment.id}',
-          ),
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('زمینهٔ تاریخی · فقط‌خواندنی'), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(homeContext.mounted, isTrue);
@@ -232,6 +210,8 @@ void main() {
         find.byKey(const ValueKey('commitment-related-transactions')),
       );
       expect(find.byType(RelatedFinancialRelationshipsPage), findsOneWidget);
+      expect(find.text('زمینهٔ تاریخی · فقط‌خواندنی'), findsOneWidget);
+      await tap(tester, find.text('زمینهٔ تاریخی · فقط‌خواندنی'));
       expect(
         find.byKey(
           ValueKey(
@@ -279,7 +259,7 @@ void main() {
   );
 
   testWidgets(
-    'root routes both directions retain origin, deduplicate and refresh after unlink',
+    'root routes retain origin and allocations while descriptive context stays read only',
     (tester) async {
       await start(tester);
       final before = await changes();
@@ -288,6 +268,7 @@ void main() {
         find.byKey(ValueKey('related-allocation-$allocationId')),
         findsOneWidget,
       );
+      await tap(tester, find.text('زمینهٔ تاریخی · فقط‌خواندنی').first);
       await tap(
         tester,
         find.byKey(ValueKey('related-association-${transaction.id}')),
@@ -328,25 +309,14 @@ void main() {
         find.byKey(ValueKey('entry-menu:${transaction.id.value}')),
       );
       await tap(tester, find.text('تعیین ارتباط'));
-      await tester.ensureVisible(
-        find.byKey(const ValueKey('association-unlink')),
-      );
-      await tester.tap(find.byKey(const ValueKey('association-unlink')));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-      await tester.tap(
-        find.descendant(
-          of: find.byType(AlertDialog),
-          matching: find.byType(FilledButton),
-        ),
-      );
-      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('association-unlink')), findsNothing);
       expect(
         (await DriftReconciliationRepository(database)
                 .loadAssociation(transaction.id))
             .commitmentId,
-        isNull,
+        first.commitment.id,
       );
+      expect(await changes(), before);
       expect(find.byType(TransactionRelationshipPage), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
@@ -364,10 +334,7 @@ void main() {
       );
       detailsScroll.position.jumpTo(0);
       await tester.pumpAndSettle();
-      expect(
-        find.byKey(ValueKey('related-association-${transaction.id}')),
-        findsNothing,
-      );
+      expect(find.text('زمینهٔ تاریخی · فقط‌خواندنی'), findsOneWidget);
       expect(
         find.byKey(ValueKey('related-allocation-$allocationId')),
         findsOneWidget,
@@ -375,10 +342,7 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.byType(TransactionRelationshipPage), findsOneWidget);
-      expect(
-        find.byKey(ValueKey('related-association-${transaction.id}')),
-        findsNothing,
-      );
+      expect(find.text('زمینهٔ تاریخی · فقط‌خواندنی'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

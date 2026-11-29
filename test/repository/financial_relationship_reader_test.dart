@@ -164,8 +164,8 @@ void main() {
     );
     expect(result.transactions.length, ids.length);
     for (final (id, kind) in [
-      (both.id, FinancialRelationshipKind.both),
-      (descriptive.id, FinancialRelationshipKind.descriptive),
+      (both.id, FinancialRelationshipKind.allocation),
+      (descriptive.id, FinancialRelationshipKind.history),
       (allocated.id, FinancialRelationshipKind.allocation),
       (unlinked.id, FinancialRelationshipKind.history),
       (reversed.id, FinancialRelationshipKind.history),
@@ -176,7 +176,7 @@ void main() {
     ]) {
       expect(result.transactions[id]!.kind, kind);
     }
-    expect(result.commitments[first.commitment.id]!.activeTransactionCount, 3);
+    expect(result.commitments[first.commitment.id]!.activeTransactionCount, 2);
     expect(result.commitments[second.commitment.id]!.activeTransactionCount, 2);
     expect(result.commitments[unknown]!.isHistoryOnly, false);
     final ownerOnly = await reader.readSummaries(
@@ -185,7 +185,7 @@ void main() {
     expect(ownerOnly.transactions, isEmpty);
     expect(
       ownerOnly.commitments[first.commitment.id]!.activeTransactionCount,
-      3,
+      2,
     );
     final txOnly = await reader.readSummaries(transactionIds: ids);
     expect(txOnly.commitments, isEmpty);
@@ -193,7 +193,10 @@ void main() {
       txOnly.transactions[unlinked.id]!.kind,
       FinancialRelationshipKind.history,
     );
-    expect(txOnly.transactions[both.id]!.kind, FinancialRelationshipKind.both);
+    expect(
+      txOnly.transactions[both.id]!.kind,
+      FinancialRelationshipKind.allocation,
+    );
     expect((await reader.readSummaries()).transactions, isEmpty);
     expect(await changes(), before);
   });
@@ -209,19 +212,13 @@ void main() {
       transactionIds: [tx.id, ...missing],
     );
     expect(result.commitments[first.commitment.id]!.isHistoryOnly, true);
-    expect(result.commitments[second.commitment.id]!.activeTransactionCount, 1);
-    expect(
-      result.transactions[tx.id]!.kind,
-      FinancialRelationshipKind.descriptive,
-    );
+    expect(result.commitments[second.commitment.id]!.activeTransactionCount, 0);
+    expect(result.transactions[tx.id]!.kind, FinancialRelationshipKind.history);
     final txOnly = await reader.readSummaries(
       transactionIds: [tx.id, ...missing],
     );
     expect(txOnly.transactions.length, 451);
-    expect(
-      txOnly.transactions[tx.id]!.kind,
-      FinancialRelationshipKind.descriptive,
-    );
+    expect(txOnly.transactions[tx.id]!.kind, FinancialRelationshipKind.history);
     final gate = CommandGate();
     CommandGate.bind(database, gate);
     await gate.retire();

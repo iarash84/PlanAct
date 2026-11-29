@@ -35,19 +35,19 @@ void main() {
     () {
       final cases = <(FinancialRelationshipFact, FinancialRelationshipKind)>[
         (fact(), FinancialRelationshipKind.none),
-        (fact(association: owner), FinancialRelationshipKind.descriptive),
+        (fact(association: owner), FinancialRelationshipKind.history),
         (
           fact(statuses: [MatchStatus.active]),
           FinancialRelationshipKind.allocation,
         ),
         (
           fact(association: owner, statuses: [MatchStatus.active]),
-          FinancialRelationshipKind.both,
+          FinancialRelationshipKind.allocation,
         ),
         (fact(history: [owner]), FinancialRelationshipKind.history),
         (
           fact(association: other, history: [owner]),
-          FinancialRelationshipKind.descriptive,
+          FinancialRelationshipKind.history,
         ),
         (
           fact(association: owner, reversed: true),
@@ -98,14 +98,14 @@ void main() {
         ],
         commitmentIds: [owner, other, owner],
       );
-      expect(result.commitments[owner]!.activeTransactionCount, 2);
+      expect(result.commitments[owner]!.activeTransactionCount, 1);
       expect(result.commitments[owner]!.isHistoryOnly, false);
       expect(result.commitments[other]!.activeTransactionCount, 0);
       expect(result.commitments[other]!.isHistoryOnly, false);
     },
   );
 
-  test('original owner retains history; current owner remains active', () {
+  test('original owner retains history; current owner is also historical', () {
     final result = projectFinancialRelationshipSummaries(
       facts: [
         fact(association: other, history: [owner]),
@@ -113,7 +113,7 @@ void main() {
       commitmentIds: [owner, other],
     );
     expect(result.commitments[owner]!.isHistoryOnly, true);
-    expect(result.commitments[other]!.activeTransactionCount, 1);
+    expect(result.commitments[other]!.activeTransactionCount, 0);
   });
 
   test(

@@ -90,7 +90,7 @@ void main() {
           expect(badge, findsOneWidget);
           expect(find.byIcon(Icons.link), findsOneWidget);
           final label = find.text(
-            kind == 'transaction' ? 'تعهد مرتبط' : '۱۲ تراکنش مرتبط',
+            kind == 'transaction' ? 'سابقهٔ ارتباط' : '۱۲ تراکنش مرتبط',
           );
           final title = find.text(
             kind == 'transaction' ? 'عنوان تراکنش' : owner.title,

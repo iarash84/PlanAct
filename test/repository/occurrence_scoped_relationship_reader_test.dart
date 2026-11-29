@@ -188,13 +188,13 @@ void main() {
     expect(occurrenceResult.occurrences[unknown]!.hasRelationships, false);
     expect(
       occurrenceResult.commitments[first.commitment.id]!.activeTransactionCount,
-      3,
+      2,
     );
     expect(await changes(), before);
     expect(result.transactions.length, ids.length);
     for (final (id, kind) in [
-      (both.id, FinancialRelationshipKind.both),
-      (descriptive.id, FinancialRelationshipKind.descriptive),
+      (both.id, FinancialRelationshipKind.allocation),
+      (descriptive.id, FinancialRelationshipKind.history),
       (allocated.id, FinancialRelationshipKind.allocation),
       (unlinked.id, FinancialRelationshipKind.history),
       (reversed.id, FinancialRelationshipKind.history),
@@ -205,7 +205,7 @@ void main() {
     ]) {
       expect(result.transactions[id]!.kind, kind);
     }
-    expect(result.commitments[first.commitment.id]!.activeTransactionCount, 3);
+    expect(result.commitments[first.commitment.id]!.activeTransactionCount, 2);
     expect(result.commitments[second.commitment.id]!.activeTransactionCount, 2);
     expect(result.commitments[unknown]!.isHistoryOnly, false);
     final ownerOnly = await reader.readSummaries(
@@ -214,7 +214,7 @@ void main() {
     expect(ownerOnly.transactions, isEmpty);
     expect(
       ownerOnly.commitments[first.commitment.id]!.activeTransactionCount,
-      3,
+      2,
     );
     final txOnly = await reader.readSummaries(transactionIds: ids);
     expect(txOnly.commitments, isEmpty);
@@ -222,7 +222,10 @@ void main() {
       txOnly.transactions[unlinked.id]!.kind,
       FinancialRelationshipKind.history,
     );
-    expect(txOnly.transactions[both.id]!.kind, FinancialRelationshipKind.both);
+    expect(
+      txOnly.transactions[both.id]!.kind,
+      FinancialRelationshipKind.allocation,
+    );
     expect((await reader.readSummaries()).transactions, isEmpty);
     expect(await changes(), before);
   });

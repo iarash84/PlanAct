@@ -49,7 +49,7 @@ void main() {
           ),
         ],
       );
-      expect(result.commitments[owner]!.activeTransactionCount, 2);
+      expect(result.commitments[owner]!.activeTransactionCount, 1);
       expect(result.occurrences[first]!.activeTransactionCount, 1);
       expect(
         result.occurrences[first]!.badgeSummary.kind,

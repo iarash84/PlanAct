@@ -94,6 +94,12 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('fa')];
 
+  /// Secondary read-only disclosure for retired descriptive association evidence.
+  ///
+  /// In fa, this message translates to:
+  /// **'زمینهٔ تاریخی · فقط‌خواندنی'**
+  String get relatedFinanceHistoricalContext;
+
   /// Read-only related transactions menu action and page title for a commitment.
   ///
   /// In fa, this message translates to:
