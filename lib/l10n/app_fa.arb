@@ -9727,5 +9727,19 @@
     }
   },
   "bankBalanceHistory": "تاریخچهٔ گزارش‌های موجودی",
-  "@bankBalanceHistory": {"description": "Read-only bank-reported balance history action and page title; not an approval queue."}
+  "@bankBalanceHistory": {"description": "Read-only bank-reported balance history action and page title; not an approval queue."},
+  "calendarCycleProgressTitle": "پیشرفت فعلی دوره",
+  "@calendarCycleProgressTitle": {
+    "description": "Heading for current cycle outcome progress in expanded calendar cards; not progress as of the selected day."
+  },
+  "calendarCycleProgressStart": "دوره با شروع {date}",
+  "@calendarCycleProgressStart": {
+    "description": "Identifies a calendar progress cycle by its Jalali start date.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "description": "Localized Jalali cycle start date."
+      }
+    }
+  }
 }

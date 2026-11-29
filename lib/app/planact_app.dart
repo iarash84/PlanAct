@@ -2076,6 +2076,9 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         },
       ),
       CalendarPage(
+        progressReader: _planRepository is DriftCommitmentPlanRepository
+            ? _planRepository
+            : null,
         summaryReader: _relationshipSummaries,
         visibility: _calendarVisibility.value,
         visibilityReady: _calendarVisibility.ready,

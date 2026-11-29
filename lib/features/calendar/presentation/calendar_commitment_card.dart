@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:planact/features/commitments/application/cycle_outcome_progress_reader.dart';
+import 'package:planact/features/commitments/presentation/commitment_progress_section.dart';
+import 'package:planact/core/localization/persian_date_formatter.dart';
+import 'package:planact/core/time/jalali_date.dart';
 import 'package:planact/core/ids/stable_id.dart';
 import 'package:planact/features/reconciliation/application/financial_relationship_summary.dart';
 import 'package:planact/features/reconciliation/presentation/financial_relationship_badge.dart';
@@ -34,6 +38,11 @@ class CalendarCommitmentCard extends StatefulWidget {
     this.onOccurrenceTap,
     this.onOpenOccurrenceRelationships,
     this.previews = const [],
+    this.cycleProgress = const {},
+    this.progressError = false,
+    this.onRetryProgress,
+    this.detailsExpanded,
+    this.onDetailsExpandedChanged,
   });
 
   final CommitmentFinancialRelationshipSummary? summary;
@@ -48,6 +57,11 @@ class CalendarCommitmentCard extends StatefulWidget {
   final ValueChanged<Occurrence>? onOccurrenceTap;
   final Future<void> Function(StableId)? onOpenOccurrenceRelationships;
   final List<PlannedOccurrenceSlot> previews;
+  final Map<StableId, CycleOutcomeProgress> cycleProgress;
+  final bool progressError;
+  final VoidCallback? onRetryProgress;
+  final bool? detailsExpanded;
+  final ValueChanged<bool>? onDetailsExpandedChanged;
 
   @override
   State<CalendarCommitmentCard> createState() => _CalendarCommitmentCardState();
@@ -59,7 +73,14 @@ class _CalendarCommitmentCardState extends State<CalendarCommitmentCard> {
   @override
   Widget build(BuildContext context) {
     final commitment = widget.commitment;
+    final detailsExpanded = widget.detailsExpanded ?? _detailsExpanded;
     final description = commitment.description?.trim();
+    final cycleIds = {
+      for (final occurrence in widget.occurrences) occurrence.cycleId,
+      for (final preview in widget.previews) preview.cycleId,
+    };
+    final progress = [for (final id in cycleIds) ?widget.cycleProgress[id]]
+      ..sort((a, b) => a.startDate.compareTo(b.startDate));
     return CommitmentCardLayout(
       key: ValueKey('calendar-commitment-${commitment.id.value}'),
       leading: CommitmentIdentityMarker(
@@ -162,16 +183,20 @@ class _CalendarCommitmentCardState extends State<CalendarCommitmentCard> {
           ),
         TextButton.icon(
           key: ValueKey('calendar-details-toggle-${commitment.id.value}'),
-          onPressed: () => setState(() => _detailsExpanded = !_detailsExpanded),
-          icon: Icon(_detailsExpanded ? Icons.expand_less : Icons.expand_more),
+          onPressed: () {
+            final expanded = !detailsExpanded;
+            setState(() => _detailsExpanded = expanded);
+            widget.onDetailsExpandedChanged?.call(expanded);
+          },
+          icon: Icon(detailsExpanded ? Icons.expand_less : Icons.expand_more),
           label: Text(
-            _detailsExpanded
+            detailsExpanded
                 ? planActL10n(context).detailsHide
                 : planActL10n(context).detailsShow,
           ),
         ),
       ],
-      expanded: _detailsExpanded,
+      expanded: detailsExpanded,
       preview: widget.checklistRepository == null
           ? null
           : CommitmentChecklistDisclosure(
@@ -179,12 +204,47 @@ class _CalendarCommitmentCardState extends State<CalendarCommitmentCard> {
               commitmentId: commitment.id,
               onChanged: widget.onChecklistUpdated,
             ),
-      details: description == null || description.isEmpty
-          ? null
-          : Padding(
+      details: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (description != null && description.isNotEmpty)
+            Padding(
               padding: const EdgeInsets.only(bottom: PlanActSpacing.md),
               child: Text(description),
             ),
+          if (widget.progressError && cycleIds.isNotEmpty) ...[
+            Text(planActL10n(context).progressReadError),
+            TextButton(
+              onPressed: widget.onRetryProgress,
+              child: Text(planActL10n(context).commonRetry),
+            ),
+          ],
+          if (progress.isNotEmpty)
+            Text(
+              planActL10n(context).calendarCycleProgressTitle,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          for (final item in progress)
+            Padding(
+              padding: const EdgeInsets.only(top: PlanActSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    planActL10n(context).calendarCycleProgressStart(
+                      PersianDateFormatter.date(
+                        JalaliDate.fromDateTime(
+                          item.startDate.toUtcDateForCalculation(),
+                        ),
+                      ),
+                    ),
+                  ),
+                  CommitmentOutcomeProgress(progress: item.progress),
+                ],
+              ),
+            ),
+        ],
+      ),
     );
   }
 

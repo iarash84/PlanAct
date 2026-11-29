@@ -6208,4 +6208,12 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get bankBalanceHistory => 'تاریخچهٔ گزارش‌های موجودی';
+
+  @override
+  String get calendarCycleProgressTitle => 'پیشرفت فعلی دوره';
+
+  @override
+  String calendarCycleProgressStart(String date) {
+    return 'دوره با شروع $date';
+  }
 }

@@ -10417,6 +10417,18 @@ abstract class AppLocalizations {
   /// In fa, this message translates to:
   /// **'تاریخچهٔ گزارش‌های موجودی'**
   String get bankBalanceHistory;
+
+  /// Heading for current cycle outcome progress in expanded calendar cards; not progress as of the selected day.
+  ///
+  /// In fa, this message translates to:
+  /// **'پیشرفت فعلی دوره'**
+  String get calendarCycleProgressTitle;
+
+  /// Identifies a calendar progress cycle by its Jalali start date.
+  ///
+  /// In fa, this message translates to:
+  /// **'دوره با شروع {date}'**
+  String calendarCycleProgressStart(String date);
 }
 
 class _AppLocalizationsDelegate
