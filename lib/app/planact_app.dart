@@ -1,4 +1,5 @@
 import 'package:planact/features/reconciliation/application/financial_relationship_reader.dart';
+import 'package:planact/features/reconciliation/application/financial_relationship_summary.dart';
 import 'package:planact/features/reconciliation/data/drift_financial_relationship_reader.dart';
 import 'package:planact/features/reconciliation/presentation/related_financial_relationships.dart';
 import 'package:planact/features/commitments/presentation/commitment_cycles_section.dart';
@@ -1012,6 +1013,11 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     await _financePageKey.currentState?.refreshData();
   }
 
+  late final FinancialRelationshipSummaryReader? _relationshipSummaries =
+      _repository is DriftCommitmentRepository
+      ? DriftFinancialRelationshipReader(_repository.database)
+      : null;
+
   FinancialRelationshipReader? get _financialRelationships =>
       _repository is DriftCommitmentRepository
       ? DriftFinancialRelationshipReader(_repository.database)
@@ -1053,8 +1059,11 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         ),
       ),
     );
+    // Nested commands can commit even when the outer route returns via Back.
+    // Refresh retained lists without replacing routes or their form drafts.
+    await _refresh();
+    await _financePageKey.currentState?.refreshData();
     if (saved == true) {
-      await _refresh();
       _showMessage(PersianCopy.planactAppOpenRelationshipMessage);
     }
   }
@@ -1593,6 +1602,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       builder: (context) => ValueListenableBuilder<int>(
         valueListenable: _commitmentViewsRevision,
         builder: (context, revision, _) => CommitmentBrowseSheet(
+          summaryReader: _relationshipSummaries,
           title: includeHistory
               ? planActL10n(context).commitmentHistoryTitle
               : planActL10n(context).planactAppShowTimelineTitle,
@@ -1765,6 +1775,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
         builder: (_) => SearchPage(
+          summaryReader: _relationshipSummaries,
           reader: _repository is DriftCommitmentRepository
               ? DriftSearchReader(_repository.database)
               : RepositorySearchReader(
@@ -1796,6 +1807,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       Navigator.of(context).push<void>(
         MaterialPageRoute(
           builder: (_) => FinancePage(
+            summaryReader: _relationshipSummaries,
             repository: _financeRepository,
             expectationRepository: _expectationRepository,
             tagRepository: _tagRepository,
@@ -1876,6 +1888,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
         builder: (_) => FinancePage(
+          summaryReader: _relationshipSummaries,
           repository: _financeRepository,
           expectationRepository: _expectationRepository,
           tagRepository: _tagRepository,
@@ -1955,6 +1968,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final pages = <Widget>[
       TodayPage(
+        summaryReader: _relationshipSummaries,
         bottomContentPadding: _quickAddScrollClearance,
         onOpenRelationshipQueue:
             _reconciliation.repository is RelationshipReviewRepository
@@ -1997,6 +2011,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         },
       ),
       CalendarPage(
+        summaryReader: _relationshipSummaries,
         visibility: _calendarVisibility.value,
         visibilityReady: _calendarVisibility.ready,
         visibilityLoadFailed: _calendarVisibility.loadFailed,
@@ -2010,6 +2025,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
           await Navigator.of(context).push<void>(
             MaterialPageRoute(
               builder: (_) => FinancePage(
+                summaryReader: _relationshipSummaries,
                 repository: _financeRepository,
                 expectationRepository: _expectationRepository,
                 tagRepository: _tagRepository,
@@ -2054,6 +2070,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         onAdd: _showCapture,
       ),
       FinancePage(
+        summaryReader: _relationshipSummaries,
         key: _financePageKey,
         bottomContentPadding: _quickAddScrollClearance,
         embedded: true,

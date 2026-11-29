@@ -1,4 +1,6 @@
 import 'package:planact/core/localization/planact_localizations.dart';
+import 'package:planact/features/reconciliation/application/financial_relationship_summary.dart';
+import 'package:planact/features/reconciliation/presentation/financial_relationship_badge.dart';
 import 'package:planact/features/calendar/domain/calendar_transaction.dart';
 import 'package:planact/features/calendar/presentation/calendar_transaction_tile.dart';
 import 'package:planact/features/notes/domain/calendar_note.dart';
@@ -65,11 +67,13 @@ class WeekTimelineView extends StatefulWidget {
     this.onAdd,
     this.noteLoader,
     this.transactionLoader,
+    this.summaryReader,
     this.onTransactionTap,
     this.notesRevision = 0,
     this.onNoteTap,
     this.bottomContentPadding = 0,
   });
+  final FinancialRelationshipSummaryReader? summaryReader;
   final JalaliDate date;
   final double bottomContentPadding;
   final List<Commitment> commitments;
@@ -101,11 +105,17 @@ class _WeekTimelineViewState extends State<WeekTimelineView> {
   final _bodyScroll = ScrollController();
   bool _syncing = false;
   Future<
-    (PlannedOccurrenceRange, List<CalendarNote>, List<CalendarTransaction>)
+    (
+      PlannedOccurrenceRange,
+      List<CalendarNote>,
+      List<CalendarTransaction>,
+      FinancialRelationshipSummaries?,
+    )
   >?
   _future;
   List<CalendarNote> _notes = [];
   List<CalendarTransaction> _transactions = [];
+  FinancialRelationshipSummaries? _summaries;
   void _sync(ScrollController source, ScrollController target) {
     if (_syncing || !source.hasClients || !target.hasClients) return;
     _syncing = true;
@@ -133,14 +143,19 @@ class _WeekTimelineViewState extends State<WeekTimelineView> {
     final planned = widget.plannedLoader;
     final loader = widget.loader;
     final noteLoader = widget.noteLoader;
+    _summaries = null;
     _notes = [];
     _transactions = [];
     final transactionLoader = widget.transactionLoader;
+    final summaryReader = widget.summaryReader;
+    final commitments = widget.commitments;
+    final occurrences = widget.occurrences;
     _future =
         planned == null &&
             loader == null &&
             noteLoader == null &&
-            transactionLoader == null
+            transactionLoader == null &&
+            summaryReader == null
         ? null
         : Future.sync(() async {
             final notes =
@@ -150,14 +165,24 @@ class _WeekTimelineViewState extends State<WeekTimelineView> {
                 ? await planned(start, start.addDays(7))
                 : PlannedOccurrenceRange(
                     recorded: loader == null
-                        ? widget.occurrences
+                        ? occurrences
                         : await loader(start),
                     preview: const {},
                   );
             final transactions =
                 await transactionLoader?.call(start, start.addDays(7)) ??
                 <CalendarTransaction>[];
-            return (range, notes, transactions);
+            final summaries = await summaryReader?.readSummaries(
+              commitmentIds: {
+                for (final commitment in commitments)
+                  if ((range.recorded[commitment.id.value]?.isNotEmpty ??
+                          false) ||
+                      (range.preview[commitment.id.value]?.isNotEmpty ?? false))
+                    commitment.id,
+              },
+              transactionIds: {for (final item in transactions) item.entry.id},
+            );
+            return (range, notes, transactions, summaries);
           });
   }
 
@@ -171,7 +196,8 @@ class _WeekTimelineViewState extends State<WeekTimelineView> {
         oldWidget.plannedLoader != widget.plannedLoader ||
         oldWidget.noteLoader != widget.noteLoader ||
         oldWidget.transactionLoader != widget.transactionLoader ||
-        oldWidget.notesRevision != widget.notesRevision) {
+        oldWidget.notesRevision != widget.notesRevision ||
+        oldWidget.summaryReader != widget.summaryReader) {
       _load();
       if (oldWidget.date != widget.date) {
         _resetScroll = true;
@@ -193,7 +219,12 @@ class _WeekTimelineViewState extends State<WeekTimelineView> {
   Widget build(BuildContext context) {
     if (_future == null) return _content(widget.occurrences);
     return FutureBuilder<
-      (PlannedOccurrenceRange, List<CalendarNote>, List<CalendarTransaction>)
+      (
+        PlannedOccurrenceRange,
+        List<CalendarNote>,
+        List<CalendarTransaction>,
+        FinancialRelationshipSummaries?,
+      )
     >(
       future: _future,
       builder: (context, snapshot) {
@@ -221,6 +252,7 @@ class _WeekTimelineViewState extends State<WeekTimelineView> {
         }
         _notes = snapshot.data?.$2 ?? [];
         _transactions = snapshot.data?.$3 ?? [];
+        _summaries = snapshot.data?.$4;
         return _content(
           snapshot.data?.$1.recorded ?? const {},
           snapshot.data?.$1.preview ?? const {},
@@ -289,29 +321,39 @@ class _WeekTimelineViewState extends State<WeekTimelineView> {
     final laneWidth =
         WeekTimelineGeometry.minimumLaneWidth * math.max(1, scaler.scale(1));
     // A visual footprint, never an inferred scheduled duration.
-    final cardHeight = math.max(
-      96.0,
-      measured(
-            PersianCopy.planactAppBuildLabelText,
-            theme.textTheme.titleMedium,
-            laneWidth - 16,
-          ) +
+    final relationshipHeight =
+        _summaries?.commitments.values.any(
+              (summary) =>
+                  summary.activeTransactionCount > 0 || summary.hasHistory,
+            ) ==
+            true
+        ? 64.0 * math.max(1.0, scaler.scale(1))
+        : 0.0;
+    final cardHeight =
+        relationshipHeight +
+        math.max(
+          96.0,
           measured(
-            PersianCopy.weekTimelineViewCardHeightMessage,
-            theme.textTheme.bodySmall,
-            laneWidth - 16,
-          ) +
-          OccurrenceStatus.values
-              .map(
-                (s) => measured(
-                  calendarStatusLabel(s),
-                  theme.textTheme.bodySmall,
-                  laneWidth - 38,
-                ),
-              )
-              .reduce(math.max) +
-          20,
-    );
+                PersianCopy.planactAppBuildLabelText,
+                theme.textTheme.titleMedium,
+                laneWidth - 16,
+              ) +
+              measured(
+                PersianCopy.weekTimelineViewCardHeightMessage,
+                theme.textTheme.bodySmall,
+                laneWidth - 16,
+              ) +
+              OccurrenceStatus.values
+                  .map(
+                    (s) => measured(
+                      calendarStatusLabel(s),
+                      theme.textTheme.bodySmall,
+                      laneWidth - 38,
+                    ),
+                  )
+                  .reduce(math.max) +
+              20,
+        );
     final segments = [
       for (final entry in entries.entries)
         if (entry.value.$2.currentScheduledAt is DateTime)
@@ -775,6 +817,7 @@ class _WeekTimelineViewState extends State<WeekTimelineView> {
 
   Widget _transactionTile(CalendarTransaction item) => CalendarTransactionTile(
     item: item,
+    summary: _summaries?.transactions[item.entry.id],
     onTap: widget.onTransactionTap == null
         ? null
         : () => widget.onTransactionTap!(item),
@@ -790,6 +833,7 @@ class _WeekTimelineViewState extends State<WeekTimelineView> {
       return PlannedSlotTile(
         slot: occurrence.preview!,
         commitment: commitment,
+        summary: _summaries?.commitments[commitment.id],
         onTap: widget.onOccurrenceTap != null && occurrence.recorded != null
             ? () => widget.onOccurrenceTap!(occurrence.recorded!)
             : widget.onTap == null
@@ -830,6 +874,9 @@ class _WeekTimelineViewState extends State<WeekTimelineView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      FinancialRelationshipBadge.commitment(
+                        summary: _summaries?.commitments[commitment.id],
+                      ),
                       Text(time, style: theme.textTheme.labelLarge),
                       Text(
                         commitment.title,
@@ -864,6 +911,7 @@ class _WeekTimelineViewState extends State<WeekTimelineView> {
       return PlannedSlotTile(
         slot: occurrence.preview!,
         commitment: commitment,
+        summary: _summaries?.commitments[commitment.id],
         onTap: widget.onOccurrenceTap != null && occurrence.recorded != null
             ? () => widget.onOccurrenceTap!(occurrence.recorded!)
             : widget.onTap == null
@@ -907,7 +955,7 @@ class _WeekTimelineViewState extends State<WeekTimelineView> {
               (minute == null ? '' : PersianCopy.weekTimelineViewCardLabel)
                   .toString(),
             ),
-            child: ExcludeSemantics(
+            child: MergeSemantics(
               child: Padding(
                 padding: const EdgeInsets.all(PlanActSpacing.xs),
                 child: ConstrainedBox(
@@ -916,6 +964,9 @@ class _WeekTimelineViewState extends State<WeekTimelineView> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      FinancialRelationshipBadge.commitment(
+                        summary: _summaries?.commitments[commitment.id],
+                      ),
                       Tooltip(
                         message: commitment.title,
                         child: Text(

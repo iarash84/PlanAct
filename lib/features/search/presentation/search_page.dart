@@ -1,5 +1,9 @@
 import 'dart:async';
 
+import 'package:planact/core/ids/stable_id.dart';
+import 'package:planact/features/reconciliation/application/financial_relationship_summary.dart';
+import 'package:planact/features/reconciliation/presentation/financial_relationship_badge.dart';
+
 import 'package:flutter/material.dart';
 import 'package:planact/app/money_unit_scope.dart';
 import 'package:planact/app/theme/planact_spacing.dart';
@@ -27,8 +31,10 @@ class SearchPage extends StatefulWidget {
     required this.onOpenNote,
     this.onOpenFinancial,
     this.refreshListenable,
+    this.summaryReader,
   });
   final SearchReader reader;
+  final FinancialRelationshipSummaryReader? summaryReader;
   final Future<void> Function(Commitment) onOpenCommitment;
   final Future<void> Function(CalendarNote) onOpenNote;
   final Future<void> Function(SearchTarget target)? onOpenFinancial;
@@ -53,6 +59,8 @@ class _SearchPageState extends State<SearchPage> {
   bool _openFailed = false;
   bool _opening = false;
   int _readRevision = 0;
+  FinancialRelationshipSummaries? _summaries;
+  bool _summaryFailed = false;
 
   @override
   void initState() {
@@ -64,6 +72,10 @@ class _SearchPageState extends State<SearchPage> {
   @override
   void didUpdateWidget(SearchPage oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.reader != widget.reader ||
+        oldWidget.summaryReader != widget.summaryReader) {
+      unawaited(_load());
+    }
     if (oldWidget.refreshListenable != widget.refreshListenable) {
       oldWidget.refreshListenable?.removeListener(_refreshIfIdle);
       widget.refreshListenable?.addListener(_refreshIfIdle);
@@ -89,6 +101,8 @@ class _SearchPageState extends State<SearchPage> {
     final revision = ++_readRevision;
     setState(() {
       _loading = true;
+      _summaries = null;
+      _summaryFailed = false;
       _failed = false;
       _openFailed = false;
     });
@@ -100,6 +114,37 @@ class _SearchPageState extends State<SearchPage> {
         _results = searchDocuments(documents, _query.text, kind: _kind);
         _loading = false;
       });
+      final reader = widget.summaryReader;
+      if (reader != null) {
+        final commitmentIds = <StableId>{};
+        final transactionIds = <StableId>{};
+        for (final document in documents) {
+          switch (document.target) {
+            case CommitmentSearchTarget(:final value):
+              commitmentIds.add(value.id);
+            case TransactionSearchTarget(:final value):
+              transactionIds.add(value.id);
+            case NoteSearchTarget() || AccountSearchTarget():
+              break;
+          }
+        }
+        if (commitmentIds.isNotEmpty || transactionIds.isNotEmpty) {
+          try {
+            final summaries = await reader.readSummaries(
+              commitmentIds: commitmentIds,
+              transactionIds: transactionIds,
+            );
+            if (!mounted || revision != _readRevision) return;
+            setState(() => _summaries = summaries);
+          } catch (_) {
+            if (!mounted || revision != _readRevision) return;
+            setState(() {
+              _summaries = null;
+              _summaryFailed = true;
+            });
+          }
+        }
+      }
     } catch (_) {
       if (!mounted || revision != _readRevision) return;
       setState(() {
@@ -255,6 +300,15 @@ class _SearchPageState extends State<SearchPage> {
                                     child: Text(l10n.commonRetry),
                                   ),
                                 ),
+                              if (_summaryFailed)
+                                PlanActStateMessage(
+                                  message: l10n.relatedFinanceLoadError,
+                                  isError: true,
+                                  action: TextButton(
+                                    onPressed: _load,
+                                    child: Text(l10n.commonRetry),
+                                  ),
+                                ),
                               if (_openFailed)
                                 PlanActStateMessage(
                                   message: l10n.searchOpenError,
@@ -321,15 +375,33 @@ class _SearchPageState extends State<SearchPage> {
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                               ),
-                              subtitle: Text(
-                                [
-                                  searchKindLabel(context, doc.target.kind),
-                                  searchTargetSummary(context, doc.target),
-                                  if (doc.description.isNotEmpty)
-                                    doc.description,
-                                ].join('\n'),
-                                maxLines: 6,
-                                overflow: TextOverflow.ellipsis,
+                              subtitle: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    [
+                                      searchKindLabel(context, doc.target.kind),
+                                      searchTargetSummary(context, doc.target),
+                                      if (doc.description.isNotEmpty)
+                                        doc.description,
+                                    ].join('\n'),
+                                    maxLines: 6,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  switch (doc.target) {
+                                    CommitmentSearchTarget(:final value) =>
+                                      FinancialRelationshipBadge.commitment(
+                                        summary:
+                                            _summaries?.commitments[value.id],
+                                      ),
+                                    TransactionSearchTarget(:final value) =>
+                                      FinancialRelationshipBadge.transaction(
+                                        summary:
+                                            _summaries?.transactions[value.id],
+                                      ),
+                                    _ => const SizedBox.shrink(),
+                                  },
+                                ],
                               ),
                               onTap: () => _open(doc),
                             );

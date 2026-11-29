@@ -1,4 +1,6 @@
 import 'package:planact/core/ids/stable_id.dart';
+import 'package:planact/features/reconciliation/application/financial_relationship_summary.dart';
+import 'package:planact/features/reconciliation/presentation/financial_relationship_badge.dart';
 import 'package:planact/features/commitments/application/commitment_cycles.dart';
 import 'package:planact/core/localization/planact_localizations.dart';
 import 'package:planact/core/localization/persian_copy.g.dart';
@@ -36,7 +38,9 @@ class PlannedSlotTile extends StatelessWidget {
     this.onTap,
     this.onPrepare,
     this.busy = false,
+    this.summary,
   });
+  final CommitmentFinancialRelationshipSummary? summary;
   final PlannedOccurrenceSlot slot;
   final Commitment? commitment;
   final VoidCallback? onTap;
@@ -75,7 +79,14 @@ class PlannedSlotTile extends StatelessWidget {
           ? const Icon(Icons.event_note_outlined)
           : CommitmentIdentityMarker(commitment: commitment!),
       title: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis),
-      subtitle: Text(subtitle, maxLines: 3, overflow: TextOverflow.ellipsis),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(subtitle, maxLines: 3, overflow: TextOverflow.ellipsis),
+          FinancialRelationshipBadge.commitment(summary: summary),
+        ],
+      ),
       trailing: onPrepare == null
           ? null
           : IconButton(

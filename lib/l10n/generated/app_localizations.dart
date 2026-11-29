@@ -10357,6 +10357,42 @@ abstract class AppLocalizations {
   /// In fa, this message translates to:
   /// **'ارتباط‌های این تراکنش برگشت‌خورده فقط خواندنی هستند.'**
   String get relatedFinanceReadOnly;
+
+  /// Neutral transaction badge for a descriptive commitment association, never payment.
+  ///
+  /// In fa, this message translates to:
+  /// **'تعهد مرتبط'**
+  String get relationshipBadgeDescriptive;
+
+  /// Neutral transaction badge for active occurrence allocation, not proof of full payment.
+  ///
+  /// In fa, this message translates to:
+  /// **'تخصیص به نوبت'**
+  String get relationshipBadgeAllocation;
+
+  /// Neutral transaction badge when descriptive association and active allocation coexist.
+  ///
+  /// In fa, this message translates to:
+  /// **'ارتباط‌ها'**
+  String get relationshipBadgeBoth;
+
+  /// Neutral badge for retained relationships with no active relationship.
+  ///
+  /// In fa, this message translates to:
+  /// **'سابقهٔ ارتباط'**
+  String get relationshipBadgeHistory;
+
+  /// Commitment badge for one unique active related transaction.
+  ///
+  /// In fa, this message translates to:
+  /// **'تراکنش مرتبط'**
+  String get relationshipBadgeTransaction;
+
+  /// Commitment badge counting unique active related transactions, not allocation rows.
+  ///
+  /// In fa, this message translates to:
+  /// **'{count} تراکنش مرتبط'**
+  String relationshipBadgeTransactionCount(String count);
 }
 
 class _AppLocalizationsDelegate

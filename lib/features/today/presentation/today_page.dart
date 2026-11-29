@@ -1,3 +1,5 @@
+import 'package:planact/features/reconciliation/application/financial_relationship_summary.dart';
+import 'package:planact/features/reconciliation/presentation/financial_relationship_badge.dart';
 import 'package:planact/features/commitments/presentation/commitment_card_layout.dart';
 import 'package:planact/features/commitments/presentation/commitment_checklist_disclosure.dart';
 import 'package:planact/core/localization/planact_localizations.dart';
@@ -20,11 +22,12 @@ import 'package:planact/features/today/application/attention_engine.dart';
 import 'package:planact/features/today/presentation/today_transaction_preview.dart';
 import 'package:planact/core/localization/persian_numbers.dart';
 
-class TodayPage extends StatelessWidget {
+class TodayPage extends StatefulWidget {
   const TodayPage({
     super.key,
     required this.commitments,
     required this.scheduledDates,
+    this.summaryReader,
     this.dashboard,
     this.actionCenter,
     this.error,
@@ -46,6 +49,7 @@ class TodayPage extends StatelessWidget {
     this.bottomContentPadding = 0,
   });
 
+  final FinancialRelationshipSummaryReader? summaryReader;
   final List<Commitment> commitments;
   final Map<String, List<DateTime>> scheduledDates;
   final TodayDashboard? dashboard;
@@ -74,7 +78,87 @@ class TodayPage extends StatelessWidget {
   final double bottomContentPadding;
 
   @override
+  State<TodayPage> createState() => _TodayPageState();
+}
+
+class _TodayPageState extends State<TodayPage> {
+  FinancialRelationshipSummaries? _summaries;
+  int _revision = 0;
+  bool _summaryError = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSummaries();
+  }
+
+  @override
+  void didUpdateWidget(covariant TodayPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.actionCenter != widget.actionCenter ||
+        oldWidget.summaryReader != widget.summaryReader) {
+      _loadSummaries();
+    }
+  }
+
+  Future<void> _loadSummaries() async {
+    final revision = ++_revision;
+    _summaries = null;
+    _summaryError = false;
+    final reader = widget.summaryReader;
+    final center = widget.actionCenter;
+    if (reader == null || center == null) return;
+    final items = [...center.attention, ...center.today, ...center.upcoming];
+    try {
+      final summaries = await reader.readSummaries(
+        commitmentIds: {
+          for (final item in items)
+            if (item.commitment != null) item.commitment!.id,
+        },
+        transactionIds: {
+          for (final item in items)
+            if (item.attentionAction == AttentionAction.classifyTransaction &&
+                item.sourceReference != null)
+              StableId.parse(item.sourceReference!),
+        },
+      );
+      if (!mounted || revision != _revision) return;
+      setState(() => _summaries = summaries);
+    } catch (_) {
+      if (!mounted || revision != _revision) return;
+      setState(() => _summaryError = true);
+    }
+  }
+
+  Future<void> _refresh() async {
+    final revision = ++_revision;
+    setState(() {
+      _summaries = null;
+      _summaryError = false;
+    });
+    await widget.onRefresh?.call();
+    if (mounted && revision == _revision) await _loadSummaries();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final actionCenter = widget.actionCenter;
+    final error = widget.error;
+    final smsSyncError = widget.smsSyncError;
+    final onRetry = widget.onRetry;
+    final onRefresh = widget.onRefresh == null ? null : _refresh;
+    final onAdd = widget.onAdd;
+    final onCommitmentTap = widget.onCommitmentTap;
+    final onReview = widget.onReview;
+    final onOccurrenceTap = widget.onOccurrenceTap;
+    final checklists = widget.checklists;
+    final checklistRepository = widget.checklistRepository;
+    final onChecklistChanged = widget.onChecklistChanged;
+    final onChecklistUpdated = widget.onChecklistUpdated;
+    final onEditCommitment = widget.onEditCommitment;
+    final onOpenRelationshipQueue = widget.onOpenRelationshipQueue;
+    final onOpenInbox = widget.onOpenInbox;
+    final bottomContentPadding = widget.bottomContentPadding;
     final today = JalaliDate.now();
     final center = actionCenter;
     final content = ListView(
@@ -98,9 +182,21 @@ class TodayPage extends StatelessWidget {
               ?.copyWith(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: PlanActSpacing.lg),
+        if (_summaryError)
+          PlanActStateMessage(
+            message: planActL10n(context).relatedFinanceLoadError,
+            isError: true,
+            action: TextButton(
+              onPressed: () {
+                _loadSummaries();
+                setState(() {});
+              },
+              child: Text(planActL10n(context).commonRetry),
+            ),
+          ),
         if (smsSyncError != null) ...[
           PlanActStateMessage(
-            message: smsSyncError!,
+            message: smsSyncError,
             isError: true,
             action: TextButton(
               onPressed: onRefresh,
@@ -119,7 +215,7 @@ class TodayPage extends StatelessWidget {
         ],
         if (error != null)
           PlanActStateMessage(
-            message: error!,
+            message: error,
             isError: true,
             action: TextButton(
               onPressed: onRetry,
@@ -136,6 +232,7 @@ class TodayPage extends StatelessWidget {
             const SizedBox(height: PlanActSpacing.sm),
             _AttentionGroups(
               items: center.attention,
+              summaries: _summaries,
               onOpen: onCommitmentTap,
               onOccurrenceTap: onOccurrenceTap,
               onReview: onReview,
@@ -160,10 +257,11 @@ class TodayPage extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: PlanActSpacing.md),
                 child: _ActionItemCard(
                   item: item,
+                  summaries: _summaries,
                   onOpen: onCommitmentTap,
                   onOccurrenceTap: onOccurrenceTap == null
                       ? null
-                      : () => onOccurrenceTap!(item),
+                      : () => onOccurrenceTap(item),
                   onReview: () => onReview(item),
                   checklist: item.commitment == null
                       ? null
@@ -188,10 +286,11 @@ class TodayPage extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: PlanActSpacing.md),
                 child: _ActionItemCard(
                   item: item,
+                  summaries: _summaries,
                   onOpen: onCommitmentTap,
                   onOccurrenceTap: onOccurrenceTap == null
                       ? null
-                      : () => onOccurrenceTap!(item),
+                      : () => onOccurrenceTap(item),
                   onReview: () => onReview(item),
                   checklist: item.commitment == null
                       ? null
@@ -209,7 +308,7 @@ class TodayPage extends StatelessWidget {
     );
     return onRefresh == null
         ? content
-        : RefreshIndicator(onRefresh: onRefresh!, child: content);
+        : RefreshIndicator(onRefresh: onRefresh, child: content);
   }
 }
 
@@ -271,6 +370,7 @@ bool _boundedPreview(TodayActionItem item) =>
 class _AttentionGroups extends StatelessWidget {
   const _AttentionGroups({
     required this.items,
+    this.summaries,
     this.onOpenInbox,
     this.onOpenRelationshipQueue,
     required this.onOpen,
@@ -283,6 +383,7 @@ class _AttentionGroups extends StatelessWidget {
     this.onEditCommitment,
   });
 
+  final FinancialRelationshipSummaries? summaries;
   final List<TodayActionItem> items;
   final ValueChanged<Commitment> onOpen;
   final VoidCallback? onOpenInbox;
@@ -329,6 +430,7 @@ class _AttentionGroups extends StatelessWidget {
                     ),
                     child: _ActionItemCard(
                       item: item,
+                      summaries: summaries,
                       grouped: !_boundedPreview(item),
                       onOpen: onOpen,
                       onOccurrenceTap: onOccurrenceTap == null
@@ -395,6 +497,7 @@ class _AttentionGroupSurface extends StatelessWidget {
 class _ActionItemCard extends StatefulWidget {
   const _ActionItemCard({
     required this.item,
+    this.summaries,
     required this.onOpen,
     this.onOccurrenceTap,
     required this.onReview,
@@ -406,6 +509,7 @@ class _ActionItemCard extends StatefulWidget {
     this.onChecklistUpdated,
   });
 
+  final FinancialRelationshipSummaries? summaries;
   final TodayActionItem item;
   final ValueChanged<Commitment> onOpen;
   final VoidCallback? onOccurrenceTap;
@@ -428,7 +532,17 @@ class _ActionItemCardState extends State<_ActionItemCard> {
   Widget build(BuildContext context) {
     final item = widget.item;
     if (_boundedPreview(item)) {
-      return TodayTransactionPreview(item: item, onReview: widget.onReview);
+      return TodayTransactionPreview(
+        item: item,
+        onReview: widget.onReview,
+        summary:
+            item.attentionAction != AttentionAction.classifyTransaction ||
+                item.sourceReference == null
+            ? null
+            : widget.summaries?.transactions[StableId.parse(
+                item.sourceReference!,
+              )],
+      );
     }
     final details = item.attentionItem;
     final financial = details == null
@@ -483,6 +597,9 @@ class _ActionItemCardState extends State<_ActionItemCard> {
       metadata: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          FinancialRelationshipBadge.commitment(
+            summary: widget.summaries?.commitments[commitment?.id],
+          ),
           Text(
             [
               item.subtitle,

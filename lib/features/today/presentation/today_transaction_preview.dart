@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:planact/features/reconciliation/application/financial_relationship_summary.dart';
+import 'package:planact/features/reconciliation/presentation/financial_relationship_badge.dart';
 import 'package:planact/app/money_unit_scope.dart';
 import 'package:planact/app/theme/planact_spacing.dart';
 import 'package:planact/core/localization/persian_date_formatter.dart';
@@ -17,8 +19,10 @@ class TodayTransactionPreview extends StatelessWidget {
     super.key,
     required this.item,
     required this.onReview,
+    this.summary,
   });
 
+  final TransactionFinancialRelationshipSummary? summary;
   final TodayActionItem item;
   final VoidCallback onReview;
 
@@ -152,6 +156,9 @@ class TodayTransactionPreview extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodyMedium,
               ),
+            FinancialRelationshipBadge.transaction(
+              summary: inbox ? null : summary,
+            ),
             Wrap(
               alignment: WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,

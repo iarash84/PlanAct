@@ -6174,4 +6174,24 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get relatedFinanceReadOnly =>
       'ارتباط‌های این تراکنش برگشت‌خورده فقط خواندنی هستند.';
+
+  @override
+  String get relationshipBadgeDescriptive => 'تعهد مرتبط';
+
+  @override
+  String get relationshipBadgeAllocation => 'تخصیص به نوبت';
+
+  @override
+  String get relationshipBadgeBoth => 'ارتباط‌ها';
+
+  @override
+  String get relationshipBadgeHistory => 'سابقهٔ ارتباط';
+
+  @override
+  String get relationshipBadgeTransaction => 'تراکنش مرتبط';
+
+  @override
+  String relationshipBadgeTransactionCount(String count) {
+    return '$count تراکنش مرتبط';
+  }
 }

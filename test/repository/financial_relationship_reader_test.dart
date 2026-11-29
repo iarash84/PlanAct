@@ -10,6 +10,7 @@ import 'package:planact/features/commitments/data/drift_commitment_plan_reposito
 import 'package:planact/features/commitments/data/drift_commitment_repository.dart';
 import 'package:planact/features/finance/data/drift_finance_repository.dart';
 import 'package:planact/features/finance/domain/finance.dart';
+import 'package:planact/features/reconciliation/application/financial_relationship_summary.dart';
 import 'package:planact/features/reconciliation/data/drift_financial_relationship_reader.dart';
 import 'package:planact/features/reconciliation/data/drift_reconciliation_repository.dart';
 import 'package:planact/features/reconciliation/domain/reconciliation.dart';
@@ -106,6 +107,133 @@ void main() {
   Future<int> changes() async =>
       (await database.customSelect('SELECT total_changes() AS n').getSingle())
           .read<int>('n');
+
+  test('batch summaries retain unique active IDs and association history after cold reopen without writes', () async {
+    final both = await entry();
+    await associate(both, first.commitment.id);
+    await match(both, MatchStatus.active);
+    await match(both, MatchStatus.active);
+    final descriptive = await entry();
+    await associate(descriptive, first.commitment.id);
+    final allocated = await entry();
+    await match(allocated, MatchStatus.active);
+    final unlinked = await entry();
+    await associate(unlinked, first.commitment.id);
+    await associate(unlinked, second.commitment.id);
+    await associate(unlinked, null);
+    final reversed = await entry();
+    await associate(reversed, second.commitment.id);
+    await match(reversed, MatchStatus.active);
+    final reversal = await entry(
+      type: AccountEntryType.reversal,
+      referenceId: reversed.id.value,
+    );
+    final inactive = await entry();
+    for (final status in MatchStatus.values.where(
+      (s) => s != MatchStatus.active,
+    )) {
+      await match(inactive, status);
+    }
+    final none = await entry(
+      type: AccountEntryType.income,
+      referenceId: both.id.value,
+    );
+    final unknown = StableId.generate();
+    await database.customStatement(
+      'UPDATE commitments SET status = 2 WHERE id = ?',
+      [first.commitment.id.value],
+    );
+    await database.close();
+    database = AppDatabase.forTesting(NativeDatabase(file));
+    final reader = DriftFinancialRelationshipReader(database);
+    final before = await changes();
+    final ids = [
+      both.id,
+      descriptive.id,
+      allocated.id,
+      unlinked.id,
+      reversed.id,
+      inactive.id,
+      none.id,
+      reversal.id,
+      unknown,
+    ];
+    final result = await reader.readSummaries(
+      commitmentIds: [first.commitment.id, second.commitment.id, unknown],
+      transactionIds: ids,
+    );
+    expect(result.transactions.length, ids.length);
+    for (final (id, kind) in [
+      (both.id, FinancialRelationshipKind.both),
+      (descriptive.id, FinancialRelationshipKind.descriptive),
+      (allocated.id, FinancialRelationshipKind.allocation),
+      (unlinked.id, FinancialRelationshipKind.history),
+      (reversed.id, FinancialRelationshipKind.history),
+      (inactive.id, FinancialRelationshipKind.history),
+      (none.id, FinancialRelationshipKind.none),
+      (reversal.id, FinancialRelationshipKind.none),
+      (unknown, FinancialRelationshipKind.none),
+    ]) {
+      expect(result.transactions[id]!.kind, kind);
+    }
+    expect(result.commitments[first.commitment.id]!.activeTransactionCount, 3);
+    expect(result.commitments[second.commitment.id]!.activeTransactionCount, 2);
+    expect(result.commitments[unknown]!.isHistoryOnly, false);
+    final ownerOnly = await reader.readSummaries(
+      commitmentIds: [first.commitment.id, second.commitment.id],
+    );
+    expect(ownerOnly.transactions, isEmpty);
+    expect(
+      ownerOnly.commitments[first.commitment.id]!.activeTransactionCount,
+      3,
+    );
+    final txOnly = await reader.readSummaries(transactionIds: ids);
+    expect(txOnly.commitments, isEmpty);
+    expect(
+      txOnly.transactions[unlinked.id]!.kind,
+      FinancialRelationshipKind.history,
+    );
+    expect(txOnly.transactions[both.id]!.kind, FinancialRelationshipKind.both);
+    expect((await reader.readSummaries()).transactions, isEmpty);
+    expect(await changes(), before);
+  });
+
+  test('changed association leaves original owner history-only and batches over SQLite limits', () async {
+    final tx = await entry();
+    await associate(tx, first.commitment.id);
+    await associate(tx, second.commitment.id);
+    final reader = DriftFinancialRelationshipReader(database);
+    final missing = List.generate(450, (_) => StableId.generate());
+    final result = await reader.readSummaries(
+      commitmentIds: [first.commitment.id, second.commitment.id, ...missing],
+      transactionIds: [tx.id, ...missing],
+    );
+    expect(result.commitments[first.commitment.id]!.isHistoryOnly, true);
+    expect(result.commitments[second.commitment.id]!.activeTransactionCount, 1);
+    expect(
+      result.transactions[tx.id]!.kind,
+      FinancialRelationshipKind.descriptive,
+    );
+    final txOnly = await reader.readSummaries(
+      transactionIds: [tx.id, ...missing],
+    );
+    expect(txOnly.transactions.length, 451);
+    expect(
+      txOnly.transactions[tx.id]!.kind,
+      FinancialRelationshipKind.descriptive,
+    );
+    final gate = CommandGate();
+    CommandGate.bind(database, gate);
+    await gate.retire();
+    await expectLater(
+      reader.readSummaries(transactionIds: [tx.id]),
+      throwsA(isA<StaleApplicationCommand>()),
+    );
+    await expectLater(
+      reader.readSummaries(),
+      throwsA(isA<StaleApplicationCommand>()),
+    );
+  });
 
   test('deduplicates association plus settlement, preserves exact shares and both destinations after cold reopen without writes', () async {
     final tx = await entry(type: AccountEntryType.income);

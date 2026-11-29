@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:planact/features/reconciliation/application/financial_relationship_summary.dart';
+import 'package:planact/features/reconciliation/presentation/financial_relationship_badge.dart';
 import 'package:planact/app/theme/planact_radius.dart';
 import 'package:planact/app/theme/planact_spacing.dart';
 import 'package:planact/core/localization/planact_localizations.dart';
@@ -21,6 +23,7 @@ class CalendarCommitmentCard extends StatefulWidget {
   const CalendarCommitmentCard({
     super.key,
     required this.commitment,
+    this.summary,
     required this.occurrences,
     required this.reminderRules,
     this.checklistRepository,
@@ -30,6 +33,7 @@ class CalendarCommitmentCard extends StatefulWidget {
     this.previews = const [],
   });
 
+  final CommitmentFinancialRelationshipSummary? summary;
   final Commitment commitment;
   final List<Occurrence> occurrences;
   final List<ReminderRule> reminderRules;
@@ -64,6 +68,7 @@ class _CalendarCommitmentCardState extends State<CalendarCommitmentCard> {
       metadata: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          FinancialRelationshipBadge.commitment(summary: widget.summary),
           for (final slot in widget.previews)
             PlannedSlotTile(
               slot: slot,

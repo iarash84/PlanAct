@@ -6,18 +6,42 @@ import 'package:planact/features/finance/data/drift_finance_repository.dart';
 import 'package:planact/features/finance/domain/finance.dart';
 import 'package:planact/features/reconciliation/application/contextual_reconciliation.dart';
 import 'package:planact/features/reconciliation/application/financial_relationship_reader.dart';
+import 'package:planact/features/reconciliation/application/financial_relationship_summary.dart';
+import 'package:planact/features/reconciliation/data/drift_financial_relationship_summary.dart';
 import 'package:planact/features/reconciliation/data/drift_commitment_association_repository.dart';
 import 'package:planact/features/reconciliation/data/drift_relationship_target_reader.dart';
 import 'package:planact/features/reconciliation/data/drift_transaction_match_reader.dart';
 import 'package:planact/features/reconciliation/domain/commitment_association.dart';
 
 final class DriftFinancialRelationshipReader
-    implements FinancialRelationshipReader, CommandGateProvider {
+    implements
+        FinancialRelationshipReader,
+        FinancialRelationshipSummaryReader,
+        CommandGateProvider {
   const DriftFinancialRelationshipReader(this.database);
   final AppDatabase database;
 
   @override
   CommandGate? get commandGate => CommandGate.forOwner(database);
+
+  @override
+  Future<FinancialRelationshipSummaries> readSummaries({
+    Iterable<StableId> commitmentIds = const [],
+    Iterable<StableId> transactionIds = const [],
+  }) {
+    final owners = commitmentIds.toSet();
+    final transactions = transactionIds.toSet();
+    return CommandGate.runFor(
+      this,
+      () => database.transaction(
+        () => readFinancialRelationshipSummaries(
+          database,
+          commitmentIds: owners,
+          transactionIds: transactions,
+        ),
+      ),
+    );
+  }
 
   @override
   Future<List<RelatedFinancialTransaction>> byCommitment(

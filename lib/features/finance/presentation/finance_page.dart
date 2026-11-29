@@ -1,3 +1,5 @@
+import 'package:planact/core/presentation/planact_state_message.dart';
+import 'package:planact/features/reconciliation/application/financial_relationship_summary.dart';
 import 'package:planact/features/finance/domain/transaction_history.dart';
 import 'package:planact/core/localization/planact_localizations.dart';
 import 'package:planact/features/finance/presentation/accounts_management_view.dart';
@@ -79,6 +81,7 @@ class FinancePage extends StatefulWidget {
     super.key,
     required this.repository,
     this.expectationRepository,
+    this.summaryReader,
     this.tagRepository,
     this.onTagsChanged,
     this.onDataChanged,
@@ -109,6 +112,7 @@ class FinancePage extends StatefulWidget {
   final String? focusedRecordId;
   final FinanceRecordKind focusedKind;
   final FinancialExpectationRepository? expectationRepository;
+  final FinancialRelationshipSummaryReader? summaryReader;
 
   @override
   State<FinancePage> createState() => FinancePageState();
@@ -127,6 +131,11 @@ class FinancePageState extends State<FinancePage> {
   late final FinanceUseCases _finance = FinanceUseCases(widget.repository);
   List<FinancialAccount> _accounts = const [];
   List<AccountEntry> _entries = const [];
+  Map<StableId, TransactionFinancialRelationshipSummary>
+  _relationshipSummaries = {};
+  int _readRevision = 0;
+  int _summaryRevision = 0;
+  bool _summaryFailed = false;
   Map<String, BankBalanceSnapshot> _bankBalances = {};
   static const _entriesPerPage = 20;
   int _entryPage = 0;
@@ -157,10 +166,25 @@ class FinancePageState extends State<FinancePage> {
         widget.showTransactionCorrectionHistory) {
       _entryPage = 0;
     }
+    if (oldWidget.summaryReader != widget.summaryReader) {
+      _refresh();
+    } else if (oldWidget.showTransactionCorrectionHistory !=
+            widget.showTransactionCorrectionHistory ||
+        oldWidget.focusedRecordId != widget.focusedRecordId ||
+        oldWidget.focusedKind != widget.focusedKind ||
+        oldWidget.manageAccounts != widget.manageAccounts) {
+      _refreshRelationshipSummaries();
+    }
   }
 
   Future<void> _refresh() async {
-    if (mounted && !_hasLoaded) setState(() => _loading = true);
+    final revision = ++_readRevision;
+    ++_summaryRevision;
+    setState(() {
+      _relationshipSummaries = {};
+      _summaryFailed = false;
+      if (!_hasLoaded) _loading = true;
+    });
     try {
       final accounts = await widget.repository.listAccounts();
       final entries = await widget.repository.listEntries();
@@ -198,39 +222,63 @@ class FinancePageState extends State<FinancePage> {
               selected,
               TaggableType.accountEntry,
             );
-      if (mounted) {
-        setState(() {
-          _tags = tags;
-          _entryTags = memberships;
-          _tagFilter = selected;
-          _tagMatches = matches;
-          _accounts = accounts;
-          if (!accounts.any((account) => account.id == _accountFilter)) {
-            _accountFilter = null;
-          }
-          _bankBalances = bankBalances;
-          _entries = entries;
-          final count = _filteredEntries.length;
-          _entryPage = _entryPage.clamp(
-            0,
-            count == 0 ? 0 : (count - 1) ~/ _entriesPerPage,
-          );
-          _hasLoaded = true;
-          _loadError = null;
-          _loading = false;
-        });
-      }
+      if (!mounted || revision != _readRevision) return;
+      setState(() {
+        _tags = tags;
+        _entryTags = memberships;
+        _tagFilter = selected;
+        _tagMatches = matches;
+        _accounts = accounts;
+        if (!accounts.any((account) => account.id == _accountFilter)) {
+          _accountFilter = null;
+        }
+        _bankBalances = bankBalances;
+        _entries = entries;
+        final count = _filteredEntries.length;
+        _entryPage = _entryPage.clamp(
+          0,
+          count == 0 ? 0 : (count - 1) ~/ _entriesPerPage,
+        );
+        _hasLoaded = true;
+        _loadError = null;
+        _loading = false;
+      });
+      await _refreshRelationshipSummaries();
     } catch (error) {
       _logger.error(
         'Finance refresh failed',
         fields: {'errorType': error.runtimeType.toString()},
       );
-      if (mounted) {
+      if (mounted && revision == _readRevision) {
         setState(() {
+          _relationshipSummaries = {};
           _loading = false;
           _loadError = PersianCopy.financePageRefreshMessage;
         });
       }
+    }
+  }
+
+  Future<void> _refreshRelationshipSummaries() async {
+    final revision = ++_summaryRevision;
+    setState(() {
+      _relationshipSummaries = {};
+      _summaryFailed = false;
+    });
+    final reader = widget.summaryReader;
+    if (reader == null || widget.manageAccounts || !_hasLoaded) return;
+    final ids = _visibleEntries.map((entry) => entry.id).toSet();
+    if (ids.isEmpty) return;
+    try {
+      final summaries = await reader.readSummaries(transactionIds: ids);
+      if (!mounted || revision != _summaryRevision) return;
+      setState(() => _relationshipSummaries = summaries.transactions);
+    } catch (_) {
+      if (!mounted || revision != _summaryRevision) return;
+      setState(() {
+        _relationshipSummaries = {};
+        _summaryFailed = true;
+      });
     }
   }
 
@@ -250,6 +298,7 @@ class FinancePageState extends State<FinancePage> {
           _tagMatches = matches;
           _entryPage = 0;
         });
+        _refreshRelationshipSummaries();
       }
     } catch (_) {
       if (mounted) _showMessage(PersianCopy.financePageFilterTagMessage);
@@ -294,6 +343,7 @@ class FinancePageState extends State<FinancePage> {
         builder: (_) => FinancePage(
           repository: widget.repository,
           expectationRepository: widget.expectationRepository,
+          summaryReader: widget.summaryReader,
           tagRepository: widget.tagRepository,
           onTagsChanged: widget.onTagsChanged,
           onDataChanged: widget.onDataChanged,
@@ -358,10 +408,13 @@ class FinancePageState extends State<FinancePage> {
             ),
           ),
       ],
-      onChanged: (id) => setState(() {
-        _accountFilter = id;
-        _entryPage = 0;
-      }),
+      onChanged: (id) {
+        setState(() {
+          _accountFilter = id;
+          _entryPage = 0;
+        });
+        _refreshRelationshipSummaries();
+      },
     );
   }
 
@@ -822,8 +875,25 @@ class FinancePageState extends State<FinancePage> {
     return entries;
   }
 
+  Iterable<AccountEntry> get _visibleEntries {
+    final filteredEntries = _filteredEntries;
+    if (widget.focusedRecordId != null) {
+      return filteredEntries.where(
+        (entry) =>
+            widget.focusedKind == FinanceRecordKind.entry &&
+            entry.id.value == widget.focusedRecordId,
+      );
+    }
+    final lastPage = filteredEntries.isEmpty
+        ? 0
+        : (filteredEntries.length - 1) ~/ _entriesPerPage;
+    final page = _entryPage.clamp(0, lastPage);
+    return filteredEntries.skip(page * _entriesPerPage).take(_entriesPerPage);
+  }
+
   void _changeEntryPage(int page) {
     setState(() => _entryPage = page);
+    _refreshRelationshipSummaries();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final target = _transactionsKey.currentContext;
       if (mounted && target != null) {
@@ -959,10 +1029,13 @@ class FinancePageState extends State<FinancePage> {
               child: Text(PersianCopy.financePageBuildFiltersItems3),
             ),
           ],
-          onChanged: (value) => setState(() {
-            _typeFilter = value;
-            _entryPage = 0;
-          }),
+          onChanged: (value) {
+            setState(() {
+              _typeFilter = value;
+              _entryPage = 0;
+            });
+            _refreshRelationshipSummaries();
+          },
         ),
       ],
     );
@@ -975,13 +1048,7 @@ class FinancePageState extends State<FinancePage> {
         ? 0
         : (filteredEntries.length - 1) ~/ _entriesPerPage;
     final page = _entryPage.clamp(0, lastPage);
-    final visibleEntries = widget.focusedRecordId == null
-        ? filteredEntries.skip(page * _entriesPerPage).take(_entriesPerPage)
-        : filteredEntries.where(
-            (entry) =>
-                widget.focusedKind == FinanceRecordKind.entry &&
-                entry.id.value == widget.focusedRecordId,
-          );
+    final visibleEntries = _visibleEntries;
     return PopScope(
       canPop:
           widget.focusedRecordId == null ||
@@ -1120,6 +1187,20 @@ class FinancePageState extends State<FinancePage> {
                             key: _transactionsKey,
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
+                              if (_summaryFailed) ...[
+                                PlanActStateMessage(
+                                  message: planActL10n(context)
+                                      .relatedFinanceLoadError,
+                                  isError: true,
+                                  action: TextButton(
+                                    onPressed: _refreshRelationshipSummaries,
+                                    child: Text(
+                                      planActL10n(context).commonRetry,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: PlanActSpacing.lg),
+                              ],
                               if (widget.focusedRecordId == null)
                                 Text(
                                   planActL10n(context)
@@ -1162,6 +1243,8 @@ class FinancePageState extends State<FinancePage> {
                                       'finance-transaction:${entry.id.value}',
                                     ),
                                     entry: entry,
+                                    relationshipSummary:
+                                        _relationshipSummaries[entry.id],
                                     label: transactionLabel(entry),
                                     amount: _money(entry.amount),
                                     operations: _entryOperations(entry),
@@ -1345,7 +1428,7 @@ class FinancePageState extends State<FinancePage> {
                     entry.type == AccountEntryType.expense)) ||
             (!_isReversed(entry) && entry.type != AccountEntryType.reversal)),
     tooltip: PersianCopy.financePageEntryOperationsTooltip,
-    onSelected: (value) {
+    onSelected: (value) async {
       if (value == 'void') _voidEntry(entry);
       if (value == 'correct') {
         _recordTransaction(
@@ -1355,7 +1438,8 @@ class FinancePageState extends State<FinancePage> {
       }
       if (value == 'tags') _editEntryTags(entry);
       if (value == 'relationship') {
-        widget.onDetermineRelationship?.call(entry.id);
+        await widget.onDetermineRelationship?.call(entry.id);
+        if (mounted) await _refresh();
       }
     },
     itemBuilder: (context) => [

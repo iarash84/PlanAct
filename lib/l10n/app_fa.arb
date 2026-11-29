@@ -9683,5 +9683,41 @@
   "@relatedFinanceReadOnly": {
     "description": "Read-only reversed transaction relationship page disclosure.",
     "x-planact-introduced": "financial-relationships-2026-11-28"
+  },
+  "relationshipBadgeDescriptive": "تعهد مرتبط",
+  "@relationshipBadgeDescriptive": {
+    "x-planact-introduced": "financial-relationships-2026-11-28",
+    "description": "Neutral transaction badge for a descriptive commitment association, never payment."
+  },
+  "relationshipBadgeAllocation": "تخصیص به نوبت",
+  "@relationshipBadgeAllocation": {
+    "x-planact-introduced": "financial-relationships-2026-11-28",
+    "description": "Neutral transaction badge for active occurrence allocation, not proof of full payment."
+  },
+  "relationshipBadgeBoth": "ارتباط‌ها",
+  "@relationshipBadgeBoth": {
+    "x-planact-introduced": "financial-relationships-2026-11-28",
+    "description": "Neutral transaction badge when descriptive association and active allocation coexist."
+  },
+  "relationshipBadgeHistory": "سابقهٔ ارتباط",
+  "@relationshipBadgeHistory": {
+    "x-planact-introduced": "financial-relationships-2026-11-28",
+    "description": "Neutral badge for retained relationships with no active relationship."
+  },
+  "relationshipBadgeTransaction": "تراکنش مرتبط",
+  "@relationshipBadgeTransaction": {
+    "x-planact-introduced": "financial-relationships-2026-11-28",
+    "description": "Commitment badge for one unique active related transaction."
+  },
+  "relationshipBadgeTransactionCount": "{count} تراکنش مرتبط",
+  "@relationshipBadgeTransactionCount": {
+    "x-planact-introduced": "financial-relationships-2026-11-28",
+    "description": "Commitment badge counting unique active related transactions, not allocation rows.",
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "description": "Unique transaction count formatted with Persian digits."
+      }
+    }
   }
 }

@@ -1,4 +1,9 @@
+import 'dart:async';
 import 'dart:math' as math;
+
+import 'package:planact/core/ids/stable_id.dart';
+import 'package:planact/features/reconciliation/application/financial_relationship_summary.dart';
+import 'package:planact/features/reconciliation/presentation/financial_relationship_badge.dart';
 
 import 'package:flutter/material.dart';
 import 'package:planact/app/theme/planact_spacing.dart';
@@ -17,6 +22,7 @@ class CommitmentBrowseSheet extends StatefulWidget {
     required this.onOpen,
     required this.onRetry,
     this.error,
+    this.summaryReader,
   });
 
   final String title;
@@ -25,6 +31,7 @@ class CommitmentBrowseSheet extends StatefulWidget {
   final Future<void> Function(Commitment) onOpen;
   final VoidCallback onRetry;
   final String? error;
+  final FinancialRelationshipSummaryReader? summaryReader;
 
   @override
   State<CommitmentBrowseSheet> createState() => _CommitmentBrowseSheetState();
@@ -35,11 +42,41 @@ class _CommitmentBrowseSheetState extends State<CommitmentBrowseSheet> {
   bool _expanded = false;
   bool _opening = false;
   bool _openFailed = false;
+  int _readRevision = 0;
+  Map<StableId, CommitmentFinancialRelationshipSummary> _summaries = {};
+
+  @override
+  void didUpdateWidget(covariant CommitmentBrowseSheet oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.items != widget.items ||
+        oldWidget.error != widget.error ||
+        oldWidget.summaryReader != widget.summaryReader) {
+      unawaited(_loadSummaries());
+    }
+  }
+
+  Future<void> _loadSummaries() async {
+    final revision = ++_readRevision;
+    setState(() => _summaries = {});
+    final reader = widget.summaryReader;
+    if (reader == null || widget.error != null || widget.items.isEmpty) return;
+    try {
+      final summaries = await reader.readSummaries(
+        commitmentIds: widget.items.map((item) => item.id).toSet(),
+      );
+      if (!mounted || revision != _readRevision) return;
+      setState(() => _summaries = summaries.commitments);
+    } catch (_) {
+      if (!mounted || revision != _readRevision) return;
+      setState(() => _summaries = {});
+    }
+  }
 
   @override
   void initState() {
     super.initState();
     _extent.addListener(_sizeChanged);
+    unawaited(_loadSummaries());
   }
 
   void _sizeChanged() {
@@ -224,7 +261,15 @@ class _CommitmentBrowseSheetState extends State<CommitmentBrowseSheet> {
                             key: ValueKey('commitment-browse-${item.id.value}'),
                             leading: CommitmentIdentityMarker(commitment: item),
                             title: Text(item.title),
-                            subtitle: Text(widget.subtitle(item)),
+                            subtitle: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(widget.subtitle(item)),
+                                FinancialRelationshipBadge.commitment(
+                                  summary: _summaries[item.id],
+                                ),
+                              ],
+                            ),
                             enabled: !_opening,
                             onTap: () async {
                               setState(() {
@@ -233,6 +278,7 @@ class _CommitmentBrowseSheetState extends State<CommitmentBrowseSheet> {
                               });
                               try {
                                 await widget.onOpen(item);
+                                if (mounted) await _loadSummaries();
                               } catch (_) {
                                 if (mounted) {
                                   setState(() => _openFailed = true);
