@@ -10,6 +10,52 @@ abstract interface class FinancialRelationshipSummaryReader {
   });
 }
 
+/// Optional occurrence-only batch contract; owner-only adapters remain valid.
+abstract interface class OccurrenceFinancialRelationshipSummaryReader {
+  Future<FinancialRelationshipSummaries> readOccurrenceSummaries({
+    required Iterable<StableId> occurrenceIds,
+    Iterable<StableId> commitmentIds = const [],
+    Iterable<StableId> transactionIds = const [],
+  });
+}
+
+extension OccurrenceRelationshipSummaryRead
+    on FinancialRelationshipSummaryReader {
+  Future<FinancialRelationshipSummaries> readScopedSummaries({
+    Iterable<StableId> occurrenceIds = const [],
+    Iterable<StableId> commitmentIds = const [],
+    Iterable<StableId> transactionIds = const [],
+  }) => this is OccurrenceFinancialRelationshipSummaryReader
+      ? (this as OccurrenceFinancialRelationshipSummaryReader)
+            .readOccurrenceSummaries(
+              occurrenceIds: occurrenceIds,
+              commitmentIds: commitmentIds,
+              transactionIds: transactionIds,
+            )
+      : readSummaries(
+          commitmentIds: commitmentIds,
+          transactionIds: transactionIds,
+        );
+}
+
+class OccurrenceFinancialRelationshipSummary {
+  const OccurrenceFinancialRelationshipSummary({
+    required this.activeTransactionCount,
+    required this.hasHistory,
+  });
+  final int activeTransactionCount;
+  final bool hasHistory;
+  bool get hasRelationships => activeTransactionCount > 0 || hasHistory;
+  TransactionFinancialRelationshipSummary get badgeSummary =>
+      TransactionFinancialRelationshipSummary(
+        activeTransactionCount > 0
+            ? FinancialRelationshipKind.allocation
+            : hasHistory
+            ? FinancialRelationshipKind.history
+            : FinancialRelationshipKind.none,
+      );
+}
+
 enum FinancialRelationshipKind { none, descriptive, allocation, both, history }
 
 class TransactionFinancialRelationshipSummary {
@@ -32,8 +78,13 @@ class FinancialRelationshipSummaries {
     required Map<StableId, TransactionFinancialRelationshipSummary>
     transactions,
     required Map<StableId, CommitmentFinancialRelationshipSummary> commitments,
+    Map<StableId, OccurrenceFinancialRelationshipSummary> occurrences =
+        const {},
   }) : transactions = Map.unmodifiable(transactions),
-       commitments = Map.unmodifiable(commitments);
+       commitments = Map.unmodifiable(commitments),
+       occurrences = Map.unmodifiable(occurrences);
+
+  final Map<StableId, OccurrenceFinancialRelationshipSummary> occurrences;
 
   /// Contains every requested ID, including IDs with no retained relationship.
   final Map<StableId, TransactionFinancialRelationshipSummary> transactions;
@@ -45,7 +96,9 @@ class FinancialRelationshipAllocationFact {
   const FinancialRelationshipAllocationFact({
     required this.commitmentId,
     required this.status,
+    this.occurrenceId,
   });
+  final StableId? occurrenceId;
   final StableId? commitmentId;
   final MatchStatus status;
 }
@@ -73,6 +126,7 @@ FinancialRelationshipSummaries projectFinancialRelationshipSummaries({
   required Iterable<FinancialRelationshipFact> facts,
   Iterable<StableId> commitmentIds = const [],
   Iterable<StableId> transactionIds = const [],
+  Iterable<StableId> occurrenceIds = const [],
 }) {
   final transactions = {
     for (final id in transactionIds)
@@ -82,7 +136,18 @@ FinancialRelationshipSummaries projectFinancialRelationshipSummaries({
   };
   final active = {for (final id in commitmentIds) id: <StableId>{}};
   final history = <StableId>{};
+  final occurrenceActive = {for (final id in occurrenceIds) id: <StableId>{}};
+  final occurrenceHistory = <StableId>{};
   for (final fact in facts) {
+    for (final allocation in fact.allocations) {
+      final id = allocation.occurrenceId;
+      if (id == null || !occurrenceActive.containsKey(id)) continue;
+      if (!fact.isReversed && allocation.status == MatchStatus.active) {
+        occurrenceActive[id]!.add(fact.transactionId);
+      } else {
+        occurrenceHistory.add(id);
+      }
+    }
     final associatedOwner = fact.association.commitmentId;
     final descriptive = !fact.isReversed && associatedOwner != null;
     // Identical activity rule to RelatedFinancialAllocation.isActive.
@@ -136,6 +201,13 @@ FinancialRelationshipSummaries projectFinancialRelationshipSummaries({
   }
   return FinancialRelationshipSummaries(
     transactions: transactions,
+    occurrences: {
+      for (final entry in occurrenceActive.entries)
+        entry.key: OccurrenceFinancialRelationshipSummary(
+          activeTransactionCount: entry.value.length,
+          hasHistory: occurrenceHistory.contains(entry.key),
+        ),
+    },
     commitments: {
       for (final entry in active.entries)
         entry.key: CommitmentFinancialRelationshipSummary(

@@ -1,3 +1,4 @@
+import 'package:planact/core/ids/stable_id.dart';
 import 'package:planact/features/reconciliation/application/financial_relationship_summary.dart';
 import 'package:planact/features/calendar/domain/calendar_visibility.dart';
 import 'package:planact/features/calendar/domain/calendar_transaction.dart';
@@ -54,6 +55,7 @@ class CalendarPage extends StatefulWidget {
     this.onRetryVisibility,
     this.transactionLoader,
     this.summaryReader,
+    this.onOpenOccurrenceRelationships,
     this.onTransactionTap,
     this.notesRevision = 0,
     this.onNoteTap,
@@ -64,6 +66,7 @@ class CalendarPage extends StatefulWidget {
   });
 
   final FinancialRelationshipSummaryReader? summaryReader;
+  final Future<void> Function(StableId)? onOpenOccurrenceRelationships;
   final CalendarVisibility visibility;
   final bool visibilityReady;
   final bool visibilityLoadFailed;
@@ -208,7 +211,11 @@ class _CalendarPageState extends State<CalendarPage> {
               ? widget.occurrences
               : await loader(start, end.addDays(1)));
       if (!mounted || revision != _monthRevision) return;
-      final summaries = await widget.summaryReader?.readSummaries(
+      final summaries = await widget.summaryReader?.readScopedSummaries(
+        occurrenceIds: {
+          for (final list in result.values)
+            for (final occurrence in list) occurrence.id,
+        },
         commitmentIds: {
           for (final commitment in widget.commitments)
             if (widget.visibility.commitments &&
@@ -400,6 +407,8 @@ class _CalendarPageState extends State<CalendarPage> {
         Expanded(
           child: _week
               ? WeekTimelineView(
+                  onOpenOccurrenceRelationships:
+                      widget.onOpenOccurrenceRelationships,
                   summaryReader: widget.summaryReader,
                   key: ValueKey(_weekPositionRevision),
                   bottomContentPadding: widget.bottomContentPadding,
@@ -703,6 +712,17 @@ class _CalendarPageState extends State<CalendarPage> {
                           ),
                           child: CalendarCommitmentCard(
                             summary: _monthSummaries?.commitments[item.id],
+                            occurrenceSummaries:
+                                _monthSummaries?.occurrences ?? const {},
+                            onOpenOccurrenceRelationships:
+                                widget.onOpenOccurrenceRelationships == null
+                                ? null
+                                : (id) async {
+                                    await widget.onOpenOccurrenceRelationships!(
+                                      id,
+                                    );
+                                    if (mounted) await _loadMonth();
+                                  },
                             commitment: item,
                             occurrences: _occurrencesFor(item),
                             previews:

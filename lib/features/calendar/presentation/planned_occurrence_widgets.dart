@@ -1,6 +1,5 @@
 import 'package:planact/core/ids/stable_id.dart';
 import 'package:planact/features/reconciliation/application/financial_relationship_summary.dart';
-import 'package:planact/features/reconciliation/presentation/financial_relationship_badge.dart';
 import 'package:planact/features/commitments/application/commitment_cycles.dart';
 import 'package:planact/core/localization/planact_localizations.dart';
 import 'package:planact/core/localization/persian_copy.g.dart';
@@ -81,10 +80,7 @@ class PlannedSlotTile extends StatelessWidget {
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
-        children: [
-          FinancialRelationshipBadge.commitment(summary: summary),
-          Text(title, maxLines: 2, overflow: TextOverflow.ellipsis),
-        ],
+        children: [Text(title, maxLines: 2, overflow: TextOverflow.ellipsis)],
       ),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

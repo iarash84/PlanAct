@@ -39,6 +39,7 @@ class TodayPage extends StatefulWidget {
     required this.onCommitmentArchive,
     required this.onReview,
     this.onOccurrenceTap,
+    this.onOpenOccurrenceRelationships,
     this.checklists = const {},
     this.checklistRepository,
     this.onChecklistChanged,
@@ -62,6 +63,7 @@ class TodayPage extends StatefulWidget {
   final ValueChanged<Commitment> onCommitmentTap;
   final ValueChanged<Commitment> onCommitmentArchive;
   final ValueChanged<TodayActionItem> onReview;
+  final Future<void> Function(StableId)? onOpenOccurrenceRelationships;
   final ValueChanged<TodayActionItem>? onOccurrenceTap;
   final Map<StableId, CommitmentChecklist> checklists;
   final ChecklistRepository? checklistRepository;
@@ -110,10 +112,18 @@ class _TodayPageState extends State<TodayPage> {
     if (reader == null || center == null) return;
     final items = [...center.attention, ...center.today, ...center.upcoming];
     try {
-      final summaries = await reader.readSummaries(
+      final summaries = await reader.readScopedSummaries(
+        occurrenceIds: {
+          for (final item in items)
+            if (item.type == TodayActionItemType.occurrence &&
+                item.sourceReference != null)
+              StableId.parse(item.sourceReference!),
+        },
         commitmentIds: {
           for (final item in items)
-            if (item.commitment != null) item.commitment!.id,
+            if (item.type != TodayActionItemType.occurrence &&
+                item.commitment != null)
+              item.commitment!.id,
         },
         transactionIds: {
           for (final item in items)
@@ -234,6 +244,13 @@ class _TodayPageState extends State<TodayPage> {
               items: center.attention,
               summaries: _summaries,
               onOpen: onCommitmentTap,
+              onOpenOccurrenceRelationships:
+                  widget.onOpenOccurrenceRelationships == null
+                  ? null
+                  : (id) async {
+                      await widget.onOpenOccurrenceRelationships!(id);
+                      if (mounted) await _loadSummaries();
+                    },
               onOccurrenceTap: onOccurrenceTap,
               onReview: onReview,
               onOpenInbox: onOpenInbox,
@@ -259,6 +276,13 @@ class _TodayPageState extends State<TodayPage> {
                   item: item,
                   summaries: _summaries,
                   onOpen: onCommitmentTap,
+                  onOpenOccurrenceRelationships:
+                      widget.onOpenOccurrenceRelationships == null
+                      ? null
+                      : (id) async {
+                          await widget.onOpenOccurrenceRelationships!(id);
+                          if (mounted) await _loadSummaries();
+                        },
                   onOccurrenceTap: onOccurrenceTap == null
                       ? null
                       : () => onOccurrenceTap(item),
@@ -288,6 +312,13 @@ class _TodayPageState extends State<TodayPage> {
                   item: item,
                   summaries: _summaries,
                   onOpen: onCommitmentTap,
+                  onOpenOccurrenceRelationships:
+                      widget.onOpenOccurrenceRelationships == null
+                      ? null
+                      : (id) async {
+                          await widget.onOpenOccurrenceRelationships!(id);
+                          if (mounted) await _loadSummaries();
+                        },
                   onOccurrenceTap: onOccurrenceTap == null
                       ? null
                       : () => onOccurrenceTap(item),
@@ -375,6 +406,7 @@ class _AttentionGroups extends StatelessWidget {
     this.onOpenRelationshipQueue,
     required this.onOpen,
     this.onOccurrenceTap,
+    this.onOpenOccurrenceRelationships,
     required this.onReview,
     required this.checklists,
     this.checklistRepository,
@@ -388,6 +420,7 @@ class _AttentionGroups extends StatelessWidget {
   final ValueChanged<Commitment> onOpen;
   final VoidCallback? onOpenInbox;
   final VoidCallback? onOpenRelationshipQueue;
+  final Future<void> Function(StableId)? onOpenOccurrenceRelationships;
   final ValueChanged<TodayActionItem>? onOccurrenceTap;
   final ValueChanged<TodayActionItem> onReview;
   final Map<StableId, CommitmentChecklist> checklists;
@@ -433,6 +466,8 @@ class _AttentionGroups extends StatelessWidget {
                       summaries: summaries,
                       grouped: !_boundedPreview(item),
                       onOpen: onOpen,
+                      onOpenOccurrenceRelationships:
+                          onOpenOccurrenceRelationships,
                       onOccurrenceTap: onOccurrenceTap == null
                           ? null
                           : () => onOccurrenceTap!(item),
@@ -500,6 +535,7 @@ class _ActionItemCard extends StatefulWidget {
     this.summaries,
     required this.onOpen,
     this.onOccurrenceTap,
+    this.onOpenOccurrenceRelationships,
     required this.onReview,
     this.grouped = false,
     this.checklist,
@@ -512,6 +548,7 @@ class _ActionItemCard extends StatefulWidget {
   final FinancialRelationshipSummaries? summaries;
   final TodayActionItem item;
   final ValueChanged<Commitment> onOpen;
+  final Future<void> Function(StableId)? onOpenOccurrenceRelationships;
   final VoidCallback? onOccurrenceTap;
   final VoidCallback onReview;
   final bool grouped;
@@ -594,9 +631,18 @@ class _ActionItemCardState extends State<_ActionItemCard> {
           : commitment == null || commitment.tags.isEmpty
           ? null
           : TagLabels(labels: commitment.tags),
-      relationshipBadge: FinancialRelationshipBadge.commitment(
-        summary: widget.summaries?.commitments[commitment?.id],
-      ),
+      relationshipBadge: item.type == TodayActionItemType.occurrence
+          ? FinancialRelationshipBadge.transaction(
+              summary: widget
+                  .summaries
+                  ?.occurrences[item.sourceReference == null
+                      ? null
+                      : StableId.parse(item.sourceReference!)]
+                  ?.badgeSummary,
+            )
+          : FinancialRelationshipBadge.commitment(
+              summary: widget.summaries?.commitments[commitment?.id],
+            ),
       metadata: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -609,6 +655,21 @@ class _ActionItemCardState extends State<_ActionItemCard> {
         ],
       ),
       actions: [
+        if (item.type == TodayActionItemType.occurrence &&
+            item.sourceReference != null &&
+            widget.onOpenOccurrenceRelationships != null &&
+            (widget
+                    .summaries
+                    ?.occurrences[StableId.parse(item.sourceReference!)]
+                    ?.hasRelationships ??
+                false))
+          TextButton.icon(
+            onPressed: () => widget.onOpenOccurrenceRelationships!(
+              StableId.parse(item.sourceReference!),
+            ),
+            icon: const Icon(Icons.link),
+            label: Text(planActL10n(context).relatedTransactionsTitle),
+          ),
         if (commitment != null)
           IconButton(
             key: ValueKey('today-edit-${commitment.id.value}'),

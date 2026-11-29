@@ -1,3 +1,4 @@
+import 'package:planact/core/ids/stable_id.dart';
 import 'package:planact/core/localization/planact_localizations.dart';
 import 'package:planact/features/reconciliation/application/financial_relationship_summary.dart';
 import 'package:planact/features/reconciliation/presentation/financial_relationship_badge.dart';
@@ -68,12 +69,14 @@ class WeekTimelineView extends StatefulWidget {
     this.noteLoader,
     this.transactionLoader,
     this.summaryReader,
+    this.onOpenOccurrenceRelationships,
     this.onTransactionTap,
     this.notesRevision = 0,
     this.onNoteTap,
     this.bottomContentPadding = 0,
   });
   final FinancialRelationshipSummaryReader? summaryReader;
+  final Future<void> Function(StableId)? onOpenOccurrenceRelationships;
   final JalaliDate date;
   final double bottomContentPadding;
   final List<Commitment> commitments;
@@ -148,7 +151,6 @@ class _WeekTimelineViewState extends State<WeekTimelineView> {
     _transactions = [];
     final transactionLoader = widget.transactionLoader;
     final summaryReader = widget.summaryReader;
-    final commitments = widget.commitments;
     final occurrences = widget.occurrences;
     _future =
         planned == null &&
@@ -172,13 +174,10 @@ class _WeekTimelineViewState extends State<WeekTimelineView> {
             final transactions =
                 await transactionLoader?.call(start, start.addDays(7)) ??
                 <CalendarTransaction>[];
-            final summaries = await summaryReader?.readSummaries(
-              commitmentIds: {
-                for (final commitment in commitments)
-                  if ((range.recorded[commitment.id.value]?.isNotEmpty ??
-                          false) ||
-                      (range.preview[commitment.id.value]?.isNotEmpty ?? false))
-                    commitment.id,
+            final summaries = await summaryReader?.readScopedSummaries(
+              occurrenceIds: {
+                for (final list in range.recorded.values)
+                  for (final occurrence in list) occurrence.id,
               },
               transactionIds: {for (final item in transactions) item.entry.id},
             );
@@ -322,12 +321,13 @@ class _WeekTimelineViewState extends State<WeekTimelineView> {
         WeekTimelineGeometry.minimumLaneWidth * math.max(1, scaler.scale(1));
     // A visual footprint, never an inferred scheduled duration.
     final relationshipHeight =
-        _summaries?.commitments.values.any(
+        _summaries?.occurrences.values.any(
               (summary) =>
                   summary.activeTransactionCount > 0 || summary.hasHistory,
             ) ==
             true
-        ? 64.0 * math.max(1.0, scaler.scale(1))
+        ? (widget.onOpenOccurrenceRelationships == null ? 64.0 : 112.0) *
+              math.max(1.0, scaler.scale(1))
         : 0.0;
     final cardHeight =
         relationshipHeight +
@@ -833,7 +833,6 @@ class _WeekTimelineViewState extends State<WeekTimelineView> {
       return PlannedSlotTile(
         slot: occurrence.preview!,
         commitment: commitment,
-        summary: _summaries?.commitments[commitment.id],
         onTap: widget.onOccurrenceTap != null && occurrence.recorded != null
             ? () => widget.onOccurrenceTap!(occurrence.recorded!)
             : widget.onTap == null
@@ -874,9 +873,28 @@ class _WeekTimelineViewState extends State<WeekTimelineView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      FinancialRelationshipBadge.commitment(
-                        summary: _summaries?.commitments[commitment.id],
+                      FinancialRelationshipBadge.transaction(
+                        summary: _summaries
+                            ?.occurrences[occurrence.recorded?.id]
+                            ?.badgeSummary,
                       ),
+                      if (widget.onOpenOccurrenceRelationships != null &&
+                          (_summaries
+                                  ?.occurrences[occurrence.recorded?.id]
+                                  ?.hasRelationships ??
+                              false))
+                        TextButton.icon(
+                          onPressed: () async {
+                            await widget.onOpenOccurrenceRelationships!(
+                              occurrence.recorded!.id,
+                            );
+                            if (mounted) setState(_load);
+                          },
+                          icon: const Icon(Icons.link),
+                          label: Text(
+                            planActL10n(context).relatedTransactionsTitle,
+                          ),
+                        ),
                       Text(time, style: theme.textTheme.labelLarge),
                       Text(
                         commitment.title,
@@ -911,7 +929,6 @@ class _WeekTimelineViewState extends State<WeekTimelineView> {
       return PlannedSlotTile(
         slot: occurrence.preview!,
         commitment: commitment,
-        summary: _summaries?.commitments[commitment.id],
         onTap: widget.onOccurrenceTap != null && occurrence.recorded != null
             ? () => widget.onOccurrenceTap!(occurrence.recorded!)
             : widget.onTap == null
@@ -964,9 +981,28 @@ class _WeekTimelineViewState extends State<WeekTimelineView> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      FinancialRelationshipBadge.commitment(
-                        summary: _summaries?.commitments[commitment.id],
+                      FinancialRelationshipBadge.transaction(
+                        summary: _summaries
+                            ?.occurrences[occurrence.recorded?.id]
+                            ?.badgeSummary,
                       ),
+                      if (widget.onOpenOccurrenceRelationships != null &&
+                          (_summaries
+                                  ?.occurrences[occurrence.recorded?.id]
+                                  ?.hasRelationships ??
+                              false))
+                        TextButton.icon(
+                          onPressed: () async {
+                            await widget.onOpenOccurrenceRelationships!(
+                              occurrence.recorded!.id,
+                            );
+                            if (mounted) setState(_load);
+                          },
+                          icon: const Icon(Icons.link),
+                          label: Text(
+                            planActL10n(context).relatedTransactionsTitle,
+                          ),
+                        ),
                       Tooltip(
                         message: commitment.title,
                         child: Text(

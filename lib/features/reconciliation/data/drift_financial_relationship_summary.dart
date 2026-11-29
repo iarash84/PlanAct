@@ -14,8 +14,11 @@ Future<FinancialRelationshipSummaries> readFinancialRelationshipSummaries(
   db.AppDatabase database, {
   required Set<StableId> commitmentIds,
   required Set<StableId> transactionIds,
+  Set<StableId> occurrenceIds = const {},
 }) async {
-  if (commitmentIds.isEmpty && transactionIds.isEmpty) {
+  if (commitmentIds.isEmpty &&
+      transactionIds.isEmpty &&
+      occurrenceIds.isEmpty) {
     return projectFinancialRelationshipSummaries(facts: const []);
   }
   final owners = commitmentIds.map((id) => id.value).toSet();
@@ -121,18 +124,22 @@ Future<FinancialRelationshipSummaries> readFinancialRelationshipSummaries(
   final allocations = <String, List<FinancialRelationshipAllocationFact>>{};
   // Two bounded sets, one deduplicated SQL projection. Left joins preserve an
   // unresolved legacy destination for transaction badges without inventing owner.
-  for (final kind in [false, true]) {
-    for (final batch in _batches(kind ? owners : requested)) {
+  for (final (column, ids) in [
+    ('m.transaction_id', requested),
+    ('c.commitment_id', owners),
+    ('a.occurrence_id', occurrenceIds.map((id) => id.value).toSet()),
+  ]) {
+    for (final batch in _batches(ids)) {
       final placeholders = List.filled(batch.length, '?').join(',');
       final rows = await database
           .customSelect(
             '''
-        SELECT DISTINCT a.id, m.transaction_id, m.status, c.commitment_id
+        SELECT DISTINCT a.id, a.occurrence_id, m.transaction_id, m.status, c.commitment_id
         FROM match_allocations a
         JOIN transaction_matches m ON m.id = a.match_id
         LEFT JOIN occurrences o ON o.id = a.occurrence_id
         LEFT JOIN commitment_cycles c ON c.id = o.cycle_id
-        WHERE ${kind ? 'c.commitment_id' : 'm.transaction_id'} IN ($placeholders)
+        WHERE $column IN ($placeholders)
       ''',
             variables: [for (final id in batch) Variable<String>(id)],
           )
@@ -144,6 +151,7 @@ Future<FinancialRelationshipSummaries> readFinancialRelationshipSummaries(
         (allocations[tx] ??= []).add(
           FinancialRelationshipAllocationFact(
             commitmentId: owner == null ? null : StableId.parse(owner),
+            occurrenceId: StableId.parse(row.read<String>('occurrence_id')),
             status: MatchStatus.values[row.read<int>('status')],
           ),
         );
@@ -192,6 +200,7 @@ Future<FinancialRelationshipSummaries> readFinancialRelationshipSummaries(
     facts: facts,
     commitmentIds: commitmentIds,
     transactionIds: transactionIds,
+    occurrenceIds: occurrenceIds,
   );
 }
 

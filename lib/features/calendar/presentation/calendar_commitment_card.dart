@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:planact/core/ids/stable_id.dart';
 import 'package:planact/features/reconciliation/application/financial_relationship_summary.dart';
 import 'package:planact/features/reconciliation/presentation/financial_relationship_badge.dart';
 import 'package:planact/app/theme/planact_radius.dart';
@@ -24,16 +25,20 @@ class CalendarCommitmentCard extends StatefulWidget {
     super.key,
     required this.commitment,
     this.summary,
+    this.occurrenceSummaries = const {},
     required this.occurrences,
     required this.reminderRules,
     this.checklistRepository,
     this.onChecklistUpdated,
     this.onTap,
     this.onOccurrenceTap,
+    this.onOpenOccurrenceRelationships,
     this.previews = const [],
   });
 
   final CommitmentFinancialRelationshipSummary? summary;
+  final Map<StableId, OccurrenceFinancialRelationshipSummary>
+  occurrenceSummaries;
   final Commitment commitment;
   final List<Occurrence> occurrences;
   final List<ReminderRule> reminderRules;
@@ -41,6 +46,7 @@ class CalendarCommitmentCard extends StatefulWidget {
   final Future<void> Function()? onChecklistUpdated;
   final VoidCallback? onTap;
   final ValueChanged<Occurrence>? onOccurrenceTap;
+  final Future<void> Function(StableId)? onOpenOccurrenceRelationships;
   final List<PlannedOccurrenceSlot> previews;
 
   @override
@@ -117,6 +123,25 @@ class _CalendarCommitmentCardState extends State<CalendarCommitmentCard> {
                         ),
                       ],
                     ),
+                    FinancialRelationshipBadge.transaction(
+                      summary: widget
+                          .occurrenceSummaries[occurrence.id]
+                          ?.badgeSummary,
+                    ),
+                    if (widget.onOpenOccurrenceRelationships != null &&
+                        (widget
+                                .occurrenceSummaries[occurrence.id]
+                                ?.hasRelationships ??
+                            false))
+                      TextButton.icon(
+                        onPressed: () => widget.onOpenOccurrenceRelationships!(
+                          occurrence.id,
+                        ),
+                        icon: const Icon(Icons.link),
+                        label: Text(
+                          planActL10n(context).relatedTransactionsTitle,
+                        ),
+                      ),
                     const SizedBox(height: PlanActSpacing.sm),
                     _Metadata(
                       icon: Icons.notifications_none_outlined,

@@ -19,6 +19,7 @@ final class DriftFinancialRelationshipReader
     implements
         FinancialRelationshipReader,
         FinancialRelationshipSummaryReader,
+        OccurrenceFinancialRelationshipSummaryReader,
         CommandGateProvider {
   const DriftFinancialRelationshipReader(this.database);
   final AppDatabase database;
@@ -40,6 +41,28 @@ final class DriftFinancialRelationshipReader
           database,
           commitmentIds: owners,
           transactionIds: transactions,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Future<FinancialRelationshipSummaries> readOccurrenceSummaries({
+    required Iterable<StableId> occurrenceIds,
+    Iterable<StableId> commitmentIds = const [],
+    Iterable<StableId> transactionIds = const [],
+  }) {
+    final ids = occurrenceIds.toSet();
+    final owners = commitmentIds.toSet();
+    final transactions = transactionIds.toSet();
+    return CommandGate.runFor(
+      this,
+      () => database.transaction(
+        () => readFinancialRelationshipSummaries(
+          database,
+          commitmentIds: owners,
+          transactionIds: transactions,
+          occurrenceIds: ids,
         ),
       ),
     );
