@@ -13,8 +13,10 @@ import 'package:planact/features/finance/presentation/finance_page.dart';
 import 'package:planact/features/reconciliation/application/financial_relationship_reader.dart';
 import 'package:planact/features/reconciliation/data/drift_reconciliation_repository.dart';
 import 'package:planact/features/reconciliation/presentation/related_financial_relationships.dart';
+import 'package:planact/features/reconciliation/presentation/related_financial_relationships_page.dart';
 import 'package:planact/features/reconciliation/presentation/transaction_relationship_page.dart';
 import 'package:planact/l10n/generated/app_localizations.dart';
+import 'package:planact/features/today/presentation/today_page.dart';
 
 import '../fixtures/counted_commitment.dart';
 
@@ -99,6 +101,182 @@ void main() {
         .onDetermineRelationship!(transaction.id);
     await tester.pumpAndSettle();
   }
+
+  testWidgets(
+    'root card menus browse related lists and focused records without writes',
+    (tester) async {
+      await tester.pumpWidget(
+        PlanActApp(
+          repository: DriftCommitmentRepository(database),
+          planRepository: DriftCommitmentPlanRepository(database),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final before = await changes();
+      final homeContext = tester.element(find.byType(NavigationBar));
+      await tap(tester, find.widgetWithText(NavigationDestination, 'مالی'));
+      await tester.scrollUntilVisible(
+        find.byKey(ValueKey('entry-menu:${transaction.id.value}')),
+        300,
+        scrollable: find
+            .descendant(
+              of: find.byType(FinancePage).last,
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tap(
+        tester,
+        find.byKey(ValueKey('entry-menu:${transaction.id.value}')),
+      );
+      expect(find.text('تعیین ارتباط'), findsOneWidget);
+      await tap(tester, find.text('تعهدهای مرتبط'));
+      expect(find.byType(RelatedFinancialRelationshipsPage), findsOneWidget);
+      expect(find.byType(TransactionRelationshipPage), findsNothing);
+      await tap(
+        tester,
+        find.byKey(ValueKey('related-association-${transaction.id}')),
+      );
+      expect(find.byType(CommitmentDetailsPage), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tap(
+        tester,
+        find.byKey(ValueKey('related-transaction-${transaction.id}')),
+      );
+      expect(
+        tester.widget<FinancePage>(find.byType(FinancePage)).focusedRecordId,
+        transaction.id.value,
+      );
+      expect(await changes(), before);
+      await tap(
+        tester,
+        find.byKey(ValueKey('entry-menu:${transaction.id.value}')),
+      );
+      await tap(tester, find.text('تعیین ارتباط'));
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('association-unlink')),
+      );
+      await tester.tap(find.byKey(const ValueKey('association-unlink')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byType(FilledButton),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final afterCommand = await changes();
+      expect(afterCommand, greaterThan(before));
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(RelatedFinancialRelationshipsPage), findsOneWidget);
+      expect(
+        find.byKey(ValueKey('related-association-${transaction.id}')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(
+          ValueKey(
+            'related-historical-association-${transaction.id}-${first.commitment.id}',
+          ),
+        ),
+        findsOneWidget,
+      );
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(homeContext.mounted, isTrue);
+      expect(await changes(), afterCommand);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'commitment menu retains history-only destinations and omits unrelated owners',
+    (tester) async {
+      final historical = countedPlan();
+      final unrelated = countedPlan();
+      for (final plan in [historical, unrelated]) {
+        await DriftCommitmentRepository(database).save(plan.commitment);
+        await DriftCommitmentPlanRepository(database).save(plan);
+      }
+      final reconciliation = DriftReconciliationRepository(database);
+      await reconciliation.associateCommitment(
+        expected: await reconciliation.loadAssociation(transaction.id),
+        transactionId: transaction.id,
+        commitmentId: historical.commitment.id,
+      );
+      await reconciliation.associateCommitment(
+        expected: await reconciliation.loadAssociation(transaction.id),
+        transactionId: transaction.id,
+        commitmentId: null,
+      );
+      await tester.pumpWidget(
+        PlanActApp(
+          repository: DriftCommitmentRepository(database),
+          planRepository: DriftCommitmentPlanRepository(database),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final before = await changes();
+      // Exercise the root card callback, then use the actual rendered menu.
+      tester
+          .widget<TodayPage>(find.byType(TodayPage))
+          .onCommitmentTap(historical.commitment);
+      await tester.pumpAndSettle();
+      await tap(
+        tester,
+        find.byKey(const ValueKey('commitment-related-transactions')),
+      );
+      expect(find.byType(RelatedFinancialRelationshipsPage), findsOneWidget);
+      expect(
+        find.byKey(
+          ValueKey(
+            'related-historical-association-${transaction.id}-${historical.commitment.id}',
+          ),
+        ),
+        findsOneWidget,
+      );
+      await tap(
+        tester,
+        find.byKey(ValueKey('related-transaction-${transaction.id}')),
+      );
+      expect(
+        tester.widget<FinancePage>(find.byType(FinancePage)).focusedRecordId,
+        transaction.id.value,
+      );
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(RelatedFinancialRelationshipsPage), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      tester
+          .widget<TodayPage>(find.byType(TodayPage))
+          .onCommitmentTap(unrelated.commitment);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('commitment-related-transactions')),
+        findsNothing,
+      );
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      tester
+          .widget<TodayPage>(find.byType(TodayPage))
+          .onCommitmentTap(first.commitment);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('commitment-related-transactions')),
+        findsOneWidget,
+      );
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(await changes(), before);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets(
     'root routes both directions retain origin, deduplicate and refresh after unlink',
@@ -270,11 +448,9 @@ void main() {
         locale: const Locale('fa'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: RelatedFinancialRelationships(
-            reader: reader,
-            commitmentId: first.commitment.id,
-          ),
+        home: RelatedFinancialRelationshipsPage(
+          reader: reader,
+          commitmentId: first.commitment.id,
         ),
       ),
     );

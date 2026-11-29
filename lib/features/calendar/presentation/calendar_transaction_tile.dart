@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:planact/features/reconciliation/application/financial_relationship_summary.dart';
-import 'package:planact/features/reconciliation/presentation/financial_relationship_badge.dart';
 import 'package:planact/app/money_unit_scope.dart';
 import 'package:planact/app/theme/planact_spacing.dart';
 import 'package:planact/core/localization/persian_numbers.dart';
@@ -53,8 +52,8 @@ class CalendarTransactionTile extends StatelessWidget {
           unit: MoneyUnitScope.of(context),
         ),
         onTap: onTap,
+        relationshipSummary: summary,
         children: [
-          FinancialRelationshipBadge.transaction(summary: summary),
           Text(
             PersianNumbers.format(
               '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}',

@@ -133,6 +133,7 @@ class _RelatedFinancialRelationshipsState
                 rows.every(
                   (r) =>
                       r.association.commitmentId == null &&
+                      r.historicalAssociatedCommitments.isEmpty &&
                       r.allocations.isEmpty,
                 )))
           Text(l10n.relatedFinanceEmpty)
@@ -182,6 +183,22 @@ class _RelatedFinancialRelationshipsState
                                   () => widget.onOpenCommitment!(
                                     row.associatedCommitment!,
                                   ),
+                                ),
+                        ),
+                    for (final previousOwner
+                        in row.historicalAssociatedCommitments)
+                      if (owner == null || previousOwner.id == owner)
+                        _destination(
+                          key: ValueKey(
+                            'related-historical-association-${row.transaction.id}-${previousOwner.id}',
+                          ),
+                          label: l10n.relatedFinanceHistoricalAssociation(
+                            ownerName(previousOwner),
+                          ),
+                          onTap: widget.onOpenCommitment == null
+                              ? null
+                              : () => _open(
+                                  () => widget.onOpenCommitment!(previousOwner),
                                 ),
                         ),
                     for (final allocation

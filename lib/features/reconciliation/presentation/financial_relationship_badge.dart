@@ -49,25 +49,28 @@ class FinancialRelationshipBadge extends StatelessWidget {
     }
     if (label == null) return const SizedBox.shrink();
     final theme = Theme.of(context);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(
-          Icons.link,
-          size: PlanActSpacing.lg,
-          color: theme.colorScheme.onSurfaceVariant,
-        ),
-        const SizedBox(width: PlanActSpacing.xs),
-        Flexible(
-          child: Text(
-            label,
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+    return Align(
+      alignment: AlignmentDirectional.topEnd,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            Icons.link,
+            size: PlanActSpacing.lg,
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+          const SizedBox(width: PlanActSpacing.xs),
+          Flexible(
+            child: Text(
+              label,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

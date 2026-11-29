@@ -78,13 +78,19 @@ class PlannedSlotTile extends StatelessWidget {
       leading: commitment == null
           ? const Icon(Icons.event_note_outlined)
           : CommitmentIdentityMarker(commitment: commitment!),
-      title: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis),
+      title: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FinancialRelationshipBadge.commitment(summary: summary),
+          Text(title, maxLines: 2, overflow: TextOverflow.ellipsis),
+        ],
+      ),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(subtitle, maxLines: 3, overflow: TextOverflow.ellipsis),
-          FinancialRelationshipBadge.commitment(summary: summary),
         ],
       ),
       trailing: onPrepare == null

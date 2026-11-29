@@ -86,6 +86,7 @@ class FinancePage extends StatefulWidget {
     this.onTagsChanged,
     this.onDataChanged,
     this.onDetermineRelationship,
+    this.onOpenRelatedCommitments,
     this.embedded = false,
     this.bottomContentPadding = 0,
     this.showArchivedAccounts = false,
@@ -97,6 +98,7 @@ class FinancePage extends StatefulWidget {
   });
 
   final Future<void> Function(StableId transactionId)? onDetermineRelationship;
+  final Future<void> Function(StableId transactionId)? onOpenRelatedCommitments;
   final TagRepository? tagRepository;
   final Future<void> Function()? onTagsChanged;
   final Future<void> Function()? onDataChanged;
@@ -348,6 +350,7 @@ class FinancePageState extends State<FinancePage> {
           onTagsChanged: widget.onTagsChanged,
           onDataChanged: widget.onDataChanged,
           onDetermineRelationship: widget.onDetermineRelationship,
+          onOpenRelatedCommitments: widget.onOpenRelatedCommitments,
           showArchivedAccounts: widget.showArchivedAccounts,
           manageAccounts: manageAccounts,
           focusedRecordId: transactions ? null : account?.id.value,
@@ -1423,6 +1426,7 @@ class FinancePageState extends State<FinancePage> {
     enabled:
         !_pendingEntries.contains(entry.id) &&
         (widget.tagRepository != null ||
+            _hasRelatedCommitments(entry) ||
             (widget.onDetermineRelationship != null &&
                 (entry.type == AccountEntryType.income ||
                     entry.type == AccountEntryType.expense)) ||
@@ -1437,12 +1441,21 @@ class FinancePageState extends State<FinancePage> {
         );
       }
       if (value == 'tags') _editEntryTags(entry);
+      if (value == 'related-commitments') {
+        await widget.onOpenRelatedCommitments?.call(entry.id);
+        if (mounted) await _refresh();
+      }
       if (value == 'relationship') {
         await widget.onDetermineRelationship?.call(entry.id);
         if (mounted) await _refresh();
       }
     },
     itemBuilder: (context) => [
+      if (_hasRelatedCommitments(entry))
+        PopupMenuItem(
+          value: 'related-commitments',
+          child: Text(planActL10n(context).relatedCommitmentsTitle),
+        ),
       if (widget.onDetermineRelationship != null &&
           (entry.type == AccountEntryType.income ||
               entry.type == AccountEntryType.expense))
@@ -1477,6 +1490,11 @@ class FinancePageState extends State<FinancePage> {
         ),
     ],
   );
+
+  bool _hasRelatedCommitments(AccountEntry entry) =>
+      widget.onOpenRelatedCommitments != null &&
+      _relationshipSummaries[entry.id] != null &&
+      _relationshipSummaries[entry.id]!.kind != FinancialRelationshipKind.none;
 
   bool _isReversed(AccountEntry entry) => _entries.any(
     (e) =>

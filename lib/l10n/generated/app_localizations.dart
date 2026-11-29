@@ -94,6 +94,24 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('fa')];
 
+  /// Read-only related transactions menu action and page title for a commitment.
+  ///
+  /// In fa, this message translates to:
+  /// **'تراکنش‌های مرتبط'**
+  String get relatedTransactionsTitle;
+
+  /// Read-only linked commitments menu action and page title, separate from relationship editing.
+  ///
+  /// In fa, this message translates to:
+  /// **'تعهدهای مرتبط'**
+  String get relatedCommitmentsTitle;
+
+  /// Retained former descriptive destination, not an active association or payment.
+  ///
+  /// In fa, this message translates to:
+  /// **'سابقهٔ ارتباط توصیفی: {title}'**
+  String relatedFinanceHistoricalAssociation(String title);
+
   /// Visible editable suggestion from fresh durable transaction remainder, not a persisted default.
   ///
   /// In fa, this message translates to:

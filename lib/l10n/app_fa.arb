@@ -1,4 +1,10 @@
 {
+  "relatedTransactionsTitle": "تراکنش‌های مرتبط",
+  "@relatedTransactionsTitle": {"description": "Read-only related transactions menu action and page title for a commitment."},
+  "relatedCommitmentsTitle": "تعهدهای مرتبط",
+  "@relatedCommitmentsTitle": {"description": "Read-only linked commitments menu action and page title, separate from relationship editing."},
+  "relatedFinanceHistoricalAssociation": "سابقهٔ ارتباط توصیفی: {title}",
+  "@relatedFinanceHistoricalAssociation": {"description": "Retained former descriptive destination, not an active association or payment.", "placeholders": {"title": {"type": "String", "description": "Former commitment title, including archived context when applicable."}}},
   "occurrenceAllocationSuggestion": "پیشنهاد قابل ویرایش: ماندهٔ قابل تخصیص این تراکنش؛ با ذخیره تأیید می‌شود.",
   "@occurrenceAllocationSuggestion": {"x-planact-introduced": "occurrence-allocation-2026-11-28", "description": "Visible editable suggestion from fresh durable transaction remainder, not a persisted default."},
   "occurrenceAllocationOriginalShortcut": "مبلغ کل این نوبت برابر مبلغ این تراکنش است",

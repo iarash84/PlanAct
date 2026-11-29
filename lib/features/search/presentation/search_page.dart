@@ -370,10 +370,28 @@ class _SearchPageState extends State<SearchPage> {
                                   Icons.account_balance_wallet_outlined,
                                 ),
                               },
-                              title: Text(
-                                doc.title,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
+                              title: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  switch (doc.target) {
+                                    CommitmentSearchTarget(:final value) =>
+                                      FinancialRelationshipBadge.commitment(
+                                        summary:
+                                            _summaries?.commitments[value.id],
+                                      ),
+                                    TransactionSearchTarget(:final value) =>
+                                      FinancialRelationshipBadge.transaction(
+                                        summary:
+                                            _summaries?.transactions[value.id],
+                                      ),
+                                    _ => const SizedBox.shrink(),
+                                  },
+                                  Text(
+                                    doc.title,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
                               ),
                               subtitle: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -388,19 +406,6 @@ class _SearchPageState extends State<SearchPage> {
                                     maxLines: 6,
                                     overflow: TextOverflow.ellipsis,
                                   ),
-                                  switch (doc.target) {
-                                    CommitmentSearchTarget(:final value) =>
-                                      FinancialRelationshipBadge.commitment(
-                                        summary:
-                                            _summaries?.commitments[value.id],
-                                      ),
-                                    TransactionSearchTarget(:final value) =>
-                                      FinancialRelationshipBadge.transaction(
-                                        summary:
-                                            _summaries?.transactions[value.id],
-                                      ),
-                                    _ => const SizedBox.shrink(),
-                                  },
                                 ],
                               ),
                               onTap: () => _open(doc),

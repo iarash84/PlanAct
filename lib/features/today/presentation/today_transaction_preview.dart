@@ -128,6 +128,9 @@ class TodayTransactionPreview extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: PlanActSpacing.xs,
           children: [
+            FinancialRelationshipBadge.transaction(
+              summary: inbox ? null : summary,
+            ),
             _PreviewHeader(
               title: title,
               amount: amount,
@@ -156,9 +159,6 @@ class TodayTransactionPreview extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodyMedium,
               ),
-            FinancialRelationshipBadge.transaction(
-              summary: inbox ? null : summary,
-            ),
             Wrap(
               alignment: WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,

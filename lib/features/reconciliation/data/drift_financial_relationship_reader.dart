@@ -1,3 +1,5 @@
+import 'package:drift/drift.dart';
+
 import 'package:planact/core/application/command_gate.dart';
 import 'package:planact/core/database/app_database.dart' show AppDatabase;
 import 'package:planact/core/ids/stable_id.dart';
@@ -8,7 +10,7 @@ import 'package:planact/features/reconciliation/application/contextual_reconcili
 import 'package:planact/features/reconciliation/application/financial_relationship_reader.dart';
 import 'package:planact/features/reconciliation/application/financial_relationship_summary.dart';
 import 'package:planact/features/reconciliation/data/drift_financial_relationship_summary.dart';
-import 'package:planact/features/reconciliation/data/drift_commitment_association_repository.dart';
+import 'package:planact/features/reconciliation/data/commitment_association_metadata.dart';
 import 'package:planact/features/reconciliation/data/drift_relationship_target_reader.dart';
 import 'package:planact/features/reconciliation/data/drift_transaction_match_reader.dart';
 import 'package:planact/features/reconciliation/domain/commitment_association.dart';
@@ -63,16 +65,39 @@ final class DriftFinancialRelationshipReader
       final entries = await finance.listEntries();
       final accounts = {for (final a in await finance.listAccounts()) a.id: a};
       final matches = await readTransactionMatches(database);
-      final associations = {
-        for (final a in await DriftCommitmentAssociationRepository(
-          database,
-        ).listAssociations())
-          a.transactionId: a,
-      };
       final owners = {
         for (final c in await DriftCommitmentRepository(database).list())
           c.id: c,
       };
+      final metadata =
+          await (database.select(database.schemaMetadata)..where(
+                (t) =>
+                    t.key.like('${CommitmentAssociationMetadata.headPrefix}%') |
+                    t.key.like(
+                      '${CommitmentAssociationMetadata.historyPrefix}%',
+                    ),
+              ))
+              .get();
+      final events = CommitmentAssociationMetadata.validate(
+        metadata: {for (final row in metadata) row.key: row.value},
+        eligibleTransactionIds: {
+          for (final entry in entries)
+            if (entry.type == AccountEntryType.income ||
+                entry.type == AccountEntryType.expense)
+              entry.id.value,
+        },
+        commitmentIds: owners.keys.map((id) => id.value).toSet(),
+      );
+      final associations = <StableId, CommitmentAssociation>{};
+      final historicalOwners = <StableId, Set<StableId>>{};
+      for (final event in events) {
+        associations[event.after.transactionId] = event.after;
+        for (final state in [event.before, event.after]) {
+          if (state.commitmentId case final id?) {
+            (historicalOwners[state.transactionId] ??= {}).add(id);
+          }
+        }
+      }
       final entryIds = {for (final entry in entries) entry.id.value: entry.id};
       final reversals = <StableId, List<AccountEntry>>{};
       for (final entry in entries) {
@@ -118,6 +143,7 @@ final class DriftFinancialRelationshipReader
         ];
         if (commitmentId != null &&
             association.commitmentId != commitmentId &&
+            !(historicalOwners[entry.id]?.contains(commitmentId) ?? false) &&
             !allocations.any((a) => a.target?.commitment.id == commitmentId)) {
           continue;
         }
@@ -137,6 +163,11 @@ final class DriftFinancialRelationshipReader
             account: accounts[entry.accountId],
             association: association,
             associatedCommitment: owners[association.commitmentId],
+            historicalAssociatedCommitments: [
+              for (final id in historicalOwners[entry.id] ?? <StableId>{})
+                if (id != association.commitmentId && owners[id] != null)
+                  owners[id]!,
+            ],
             reversals: retainedReversals,
             allocations: allocations,
           ),

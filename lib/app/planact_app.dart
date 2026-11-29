@@ -119,6 +119,7 @@ import 'package:planact/features/reconciliation/domain/relationship_review.dart'
 import 'package:planact/features/reconciliation/application/reconciliation_use_cases.dart';
 import 'package:planact/features/reconciliation/data/drift_reconciliation_repository.dart';
 import 'package:planact/features/reconciliation/presentation/transaction_relationship_page.dart';
+import 'package:planact/features/reconciliation/presentation/related_financial_relationships_page.dart';
 import 'package:planact/features/reconciliation/presentation/relationship_queue_page.dart';
 import 'package:planact/features/reconciliation/application/bulk_relationship_review.dart';
 
@@ -1033,6 +1034,31 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     );
   }
 
+  Future<void> _openRelatedRelationships({
+    StableId? commitmentId,
+    StableId? transactionId,
+  }) async {
+    final reader = _financialRelationships;
+    if (reader == null) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => RelatedFinancialRelationshipsPage(
+          reader: reader,
+          commitmentId: commitmentId,
+          transactionId: transactionId,
+          onOpenCommitment: _openCommitmentDetails,
+          onOpenTransaction: _openRelatedTransaction,
+          onReturned: _refresh,
+        ),
+      ),
+    );
+    await _refresh();
+    await _financePageKey.currentState?.refreshData();
+  }
+
+  Future<void> _openRelatedCommitments(StableId transactionId) =>
+      _openRelatedRelationships(transactionId: transactionId);
+
   Future<void> _openRelationship(StableId transactionId) async {
     final reader = _financialRelationships;
     final saved = await Navigator.of(context).push<bool>(
@@ -1294,6 +1320,16 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
           )
         : null;
     if (!mounted) return;
+    CommitmentFinancialRelationshipSummary? relationshipSummary;
+    bool relationshipSummaryFailed = false;
+    try {
+      relationshipSummary = (await _relationshipSummaries?.readSummaries(
+        commitmentIds: [commitment.id],
+      ))?.commitments[commitment.id];
+    } catch (_) {
+      relationshipSummaryFailed = true;
+    }
+    if (!mounted) return;
     final action = await showModalBottomSheet<Future<void> Function()>(
       context: context,
       showDragHandle: true,
@@ -1311,6 +1347,33 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                   title: Text(commitment.title),
                   subtitle: Text(_statusLabel(commitment.status)),
                 ),
+                if (relationshipSummaryFailed)
+                  ListTile(
+                    leading: const Icon(Icons.refresh),
+                    title: Text(
+                      planActL10n(sheetContext).relatedFinanceLoadError,
+                    ),
+                    subtitle: Text(planActL10n(sheetContext).commonRetry),
+                    onTap: () => Navigator.pop(
+                      sheetContext,
+                      () => _showCommitmentActions(commitment),
+                    ),
+                  ),
+                if ((relationshipSummary?.activeTransactionCount ?? 0) > 0 ||
+                    relationshipSummary?.hasHistory == true)
+                  ListTile(
+                    key: const ValueKey('commitment-related-transactions'),
+                    leading: const Icon(Icons.link),
+                    title: Text(
+                      planActL10n(sheetContext).relatedTransactionsTitle,
+                    ),
+                    onTap: () => Navigator.pop(
+                      sheetContext,
+                      () => _openRelatedRelationships(
+                        commitmentId: commitment.id,
+                      ),
+                    ),
+                  ),
                 if (commitment.status == CommitmentStatus.active)
                   ListTile(
                     leading: const Icon(Icons.check_circle_outline),
@@ -1814,6 +1877,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             onTagsChanged: _tagsChanged,
             onDataChanged: _refresh,
             onDetermineRelationship: _openRelationship,
+            onOpenRelatedCommitments: _openRelatedCommitments,
             focusedRecordId: target.id,
             focusedKind: target is AccountSearchTarget
                 ? FinanceRecordKind.account
@@ -1895,6 +1959,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
           onTagsChanged: _tagsChanged,
           onDataChanged: _refresh,
           onDetermineRelationship: _openRelationship,
+          onOpenRelatedCommitments: _openRelatedCommitments,
           showTransactionCorrectionHistory:
               widget.showTransactionCorrectionHistory,
           showArchivedAccounts: widget.showArchivedAccounts,
@@ -2032,6 +2097,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                 onTagsChanged: _tagsChanged,
                 onDataChanged: _refresh,
                 onDetermineRelationship: _openRelationship,
+                onOpenRelatedCommitments: _openRelatedCommitments,
                 focusedRecordId: item.entry.id.value,
                 focusedKind: FinanceRecordKind.entry,
               ),
@@ -2079,6 +2145,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             widget.showTransactionCorrectionHistory,
         showArchivedAccounts: widget.showArchivedAccounts,
         onDetermineRelationship: _openRelationship,
+        onOpenRelatedCommitments: _openRelatedCommitments,
         tagRepository: _tagRepository,
         onTagsChanged: _tagsChanged,
         onDataChanged: _refresh,

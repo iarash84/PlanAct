@@ -43,6 +43,9 @@ class TransactionCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: PlanActSpacing.xs,
             children: [
+              FinancialRelationshipBadge.transaction(
+                summary: relationshipSummary,
+              ),
               LayoutBuilder(
                 builder: (context, constraints) {
                   final direction = Directionality.of(context);
@@ -122,9 +125,6 @@ class TransactionCard extends StatelessWidget {
                     children: [header, if (!grouped) value],
                   );
                 },
-              ),
-              FinancialRelationshipBadge.transaction(
-                summary: relationshipSummary,
               ),
               if (entry.history case final history?)
                 if (history.chain.isNotEmpty ||

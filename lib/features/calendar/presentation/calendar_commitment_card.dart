@@ -65,10 +65,12 @@ class _CalendarCommitmentCardState extends State<CalendarCommitmentCard> {
           ? () => widget.onOccurrenceTap!(widget.occurrences.first)
           : widget.onTap,
       tags: commitment.tags.isEmpty ? null : TagLabels(labels: commitment.tags),
+      relationshipBadge: FinancialRelationshipBadge.commitment(
+        summary: widget.summary,
+      ),
       metadata: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          FinancialRelationshipBadge.commitment(summary: widget.summary),
           for (final slot in widget.previews)
             PlannedSlotTile(
               slot: slot,

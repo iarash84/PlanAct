@@ -10,6 +10,17 @@ class AppLocalizationsFa extends AppLocalizations {
   AppLocalizationsFa([String locale = 'fa']) : super(locale);
 
   @override
+  String get relatedTransactionsTitle => 'تراکنش‌های مرتبط';
+
+  @override
+  String get relatedCommitmentsTitle => 'تعهدهای مرتبط';
+
+  @override
+  String relatedFinanceHistoricalAssociation(String title) {
+    return 'سابقهٔ ارتباط توصیفی: $title';
+  }
+
+  @override
   String get occurrenceAllocationSuggestion =>
       'پیشنهاد قابل ویرایش: ماندهٔ قابل تخصیص این تراکنش؛ با ذخیره تأیید می‌شود.';
 

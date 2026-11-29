@@ -21,13 +21,18 @@ class RelatedFinancialTransaction {
     required this.associatedCommitment,
     required Iterable<AccountEntry> reversals,
     required Iterable<RelatedFinancialAllocation> allocations,
+    Iterable<Commitment> historicalAssociatedCommitments = const [],
   }) : reversals = List.unmodifiable(reversals),
-       allocations = List.unmodifiable(allocations);
+       allocations = List.unmodifiable(allocations),
+       historicalAssociatedCommitments = List.unmodifiable(
+         historicalAssociatedCommitments,
+       );
 
   final AccountEntry transaction;
   final FinancialAccount? account;
   final CommitmentAssociation association;
   final Commitment? associatedCommitment;
+  final List<Commitment> historicalAssociatedCommitments;
   final List<AccountEntry> reversals;
 
   /// Includes every owner and every retained match status, even after reversal.

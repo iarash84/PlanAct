@@ -332,21 +332,35 @@ void main() {
     expect(await changes(), before);
   });
 
-  test('changed and unlinked association heads never leak old descriptive destinations', () async {
+  test('changed and unlinked destinations remain history, not active associations, after cold reopen', () async {
     final tx = await entry();
     await associate(tx, first.commitment.id);
     await associate(tx, second.commitment.id);
     final reader = DriftFinancialRelationshipReader(database);
-    expect(await reader.byCommitment(first.commitment.id), isEmpty);
+    final former = (await reader.byCommitment(first.commitment.id)).single;
+    expect(former.association.commitmentId, second.commitment.id);
+    expect(former.historicalAssociatedCommitments.map((c) => c.id), [
+      first.commitment.id,
+    ]);
     expect(
       (await reader.byCommitment(second.commitment.id)).single.allocations,
       isEmpty,
     );
     await associate(tx, null);
-    expect(await reader.byCommitment(second.commitment.id), isEmpty);
-    expect((await reader.byTransaction(tx.id))!.association.revision, 3);
-    expect(await reader.byTransaction(StableId.generate()), isNull);
-    expect(await reader.byCommitment(StableId.generate()), isEmpty);
+    await database.close();
+    database = AppDatabase.forTesting(NativeDatabase(file));
+    final reopened = DriftFinancialRelationshipReader(database);
+    final before = await changes();
+    final retained = (await reopened.byCommitment(second.commitment.id)).single;
+    expect(retained.association.commitmentId, isNull);
+    expect(retained.historicalAssociatedCommitments.map((c) => c.id).toSet(), {
+      first.commitment.id,
+      second.commitment.id,
+    });
+    expect((await reopened.byTransaction(tx.id))!.association.revision, 3);
+    expect(await changes(), before);
+    expect(await reopened.byTransaction(StableId.generate()), isNull);
+    expect(await reopened.byCommitment(StableId.generate()), isEmpty);
   });
 
   test(

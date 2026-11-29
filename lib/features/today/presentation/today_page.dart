@@ -594,12 +594,12 @@ class _ActionItemCardState extends State<_ActionItemCard> {
           : commitment == null || commitment.tags.isEmpty
           ? null
           : TagLabels(labels: commitment.tags),
+      relationshipBadge: FinancialRelationshipBadge.commitment(
+        summary: widget.summaries?.commitments[commitment?.id],
+      ),
       metadata: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          FinancialRelationshipBadge.commitment(
-            summary: widget.summaries?.commitments[commitment?.id],
-          ),
           Text(
             [
               item.subtitle,

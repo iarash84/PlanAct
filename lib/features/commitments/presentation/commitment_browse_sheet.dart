@@ -260,15 +260,18 @@ class _CommitmentBrowseSheetState extends State<CommitmentBrowseSheet> {
                           return ListTile(
                             key: ValueKey('commitment-browse-${item.id.value}'),
                             leading: CommitmentIdentityMarker(commitment: item),
-                            title: Text(item.title),
-                            subtitle: Column(
+                            title: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(widget.subtitle(item)),
                                 FinancialRelationshipBadge.commitment(
                                   summary: _summaries[item.id],
                                 ),
+                                Text(item.title),
                               ],
+                            ),
+                            subtitle: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [Text(widget.subtitle(item))],
                             ),
                             enabled: !_opening,
                             onTap: () async {
