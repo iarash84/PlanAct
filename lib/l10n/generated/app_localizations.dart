@@ -379,7 +379,7 @@ abstract class AppLocalizations {
   /// Warning that unknown or equal source transaction times prevent safely identifying the latest reported balance; receipt time must not substitute.
   ///
   /// In fa, this message translates to:
-  /// **'زمان نامعلوم یا برابر است؛ تعیین آخرین مانده و تطبیق امن ممکن نیست.'**
+  /// **'گزارش ناقص یا مانده‌های هم‌زمان ناسازگارند؛ تطبیق امن ممکن نیست.'**
   String get bankBalanceAmbiguous;
 
   /// Action opening a read-only account reconciliation preview; opening it does not write a financial entry.
@@ -10411,6 +10411,12 @@ abstract class AppLocalizations {
   /// In fa, this message translates to:
   /// **'{count} تراکنش مرتبط'**
   String relationshipBadgeTransactionCount(String count);
+
+  /// Read-only bank-reported balance history action and page title; not an approval queue.
+  ///
+  /// In fa, this message translates to:
+  /// **'تاریخچهٔ گزارش‌های موجودی'**
+  String get bankBalanceHistory;
 }
 
 class _AppLocalizationsDelegate

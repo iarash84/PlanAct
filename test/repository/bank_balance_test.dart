@@ -152,6 +152,43 @@ void main() {
     expect(fee.amount.minorUnits, 119359900 - 12345678);
   });
 
+  test(
+    'equal canonical balances agree without approval or ledger writes',
+    () async {
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      addTearDown(db.close);
+      final repo = DriftFinanceRepository(db);
+      final account = FinancialAccount(
+        id: StableId.generate(),
+        name: 'بانک',
+        currency: 'IRR',
+        type: FinancialAccountType.bank,
+      );
+      await repo.saveAccount(account);
+      final store = BankBalanceStore(db);
+      for (final unit in ['rial', 'toman']) {
+        await store.observe(
+          BankBalanceObservation(
+            id: unit,
+            entryId: unit,
+            accountId: account.id.value,
+            irr: 1000,
+            sourceAmount: unit == 'rial' ? 1000 : 100,
+            sourceUnit: unit,
+            transactionTime: DateTime.utc(2026, 1, 1),
+          ),
+        );
+      }
+      final snapshot = await repo.bankBalance(account.id.value);
+      expect(snapshot.latest!.irr, 1000);
+      expect(snapshot.ambiguous, isFalse);
+      expect(snapshot.observations, hasLength(2));
+      expect(snapshot.canReconcile, isTrue);
+      expect(await repo.listEntries(), isEmpty);
+      expect((await repo.bankBalance(account.id.value)).token, snapshot.token);
+    },
+  );
+
   test('equal and unknown transaction times block reconciliation without receipt ordering', () async {
     final db = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(db.close);

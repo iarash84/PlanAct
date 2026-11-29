@@ -81,6 +81,96 @@ class _BankBalancePanelState extends State<BankBalancePanel> {
     }
   }
 
+  Future<void> _history() async {
+    final l10n = planActL10n(context);
+    setState(() => _busy = true);
+    try {
+      var snapshot = await widget.repository.bankBalance(
+        widget.snapshot.accountId,
+      );
+      if (!mounted) return;
+      setState(() => _busy = false);
+      var refreshing = false;
+      await showDialog<void>(
+        context: context,
+        builder: (historyContext) => StatefulBuilder(
+          builder: (context, update) => Dialog.fullscreen(
+            child: Scaffold(
+              appBar: AppBar(
+                title: Text(l10n.bankBalanceHistory),
+                leading: CloseButton(
+                  onPressed: refreshing ? null : () => Navigator.pop(context),
+                ),
+              ),
+              body: ListView.builder(
+                itemCount: snapshot.observations.length,
+                itemBuilder: (context, index) {
+                  final evidence = snapshot.observations[index];
+                  return ListTile(
+                    title: Text(
+                      evidence.active
+                          ? evidence.complete
+                                ? _money(evidence.irr!)
+                                : l10n.bankEvidenceIncomplete
+                          : l10n.bankEvidenceInactive,
+                    ),
+                    subtitle: Text(
+                      evidence.transactionTime == null
+                          ? l10n.bankEvidenceIncomplete
+                          : _time(evidence.transactionTime!),
+                    ),
+                    trailing: IconButton(
+                      tooltip: l10n.bankEvidenceReview,
+                      icon: const Icon(Icons.edit_outlined),
+                      onPressed:
+                          refreshing ||
+                              !widget.enabled ||
+                              widget.repository
+                                  is! BankObservationReviewRepository
+                          ? null
+                          : () async {
+                              update(() => refreshing = true);
+                              try {
+                                await _evidence(evidence);
+                                final fresh = await widget.repository
+                                    .bankBalance(widget.snapshot.accountId);
+                                if (historyContext.mounted) {
+                                  update(() => snapshot = fresh);
+                                }
+                              } catch (_) {
+                                if (mounted) {
+                                  ScaffoldMessenger.of(
+                                    this.context,
+                                  ).showSnackBar(
+                                    SnackBar(
+                                      content: Text(l10n.bankBalanceFailure),
+                                    ),
+                                  );
+                                }
+                              } finally {
+                                if (historyContext.mounted) {
+                                  update(() => refreshing = false);
+                                }
+                              }
+                            },
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l10n.bankBalanceFailure)));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _recover() async {
     final repository = widget.repository;
     if (repository is! BankRecoveryRepository) return;
@@ -238,27 +328,17 @@ class _BankBalancePanelState extends State<BankBalancePanel> {
         ],
         if (snapshot.observations.isEmpty && snapshot.latest == null)
           Text(l10n.bankEvidenceMissing),
-        if (snapshot.ambiguous) Text(l10n.bankBalanceAmbiguous),
-        for (final evidence in snapshot.observations)
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(
-              evidence.active
-                  ? l10n.bankEvidenceReview
-                  : l10n.bankEvidenceInactive,
-            ),
-            subtitle: Text(
-              !evidence.complete
-                  ? l10n.bankEvidenceIncomplete
-                  : '${_money(evidence.irr!)} · ${_time(evidence.transactionTime!)}',
-            ),
-            trailing: const Icon(Icons.edit_outlined),
-            onTap:
-                _busy ||
-                    !widget.enabled ||
-                    widget.repository is! BankObservationReviewRepository
-                ? null
-                : () => _evidence(evidence),
+        if (snapshot.ambiguous)
+          Text(
+            snapshot.observations.any((o) => o.active && !o.complete)
+                ? l10n.bankEvidenceIncomplete
+                : l10n.bankBalanceAmbiguous,
+          ),
+        if (snapshot.observations.isNotEmpty)
+          TextButton.icon(
+            onPressed: _busy ? null : _history,
+            icon: const Icon(Icons.history_outlined),
+            label: Text(l10n.bankBalanceHistory),
           ),
         Text(l10n.bankBalanceComparisonHelp),
         if (snapshot.latest != null && !snapshot.ambiguous) ...[

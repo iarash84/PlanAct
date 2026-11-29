@@ -181,7 +181,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get bankBalanceAmbiguous =>
-      'زمان نامعلوم یا برابر است؛ تعیین آخرین مانده و تطبیق امن ممکن نیست.';
+      'گزارش ناقص یا مانده‌های هم‌زمان ناسازگارند؛ تطبیق امن ممکن نیست.';
 
   @override
   String get bankBalanceReconcile => 'مقایسه با موجودی بانک';
@@ -6205,4 +6205,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String relationshipBadgeTransactionCount(String count) {
     return '$count تراکنش مرتبط';
   }
+
+  @override
+  String get bankBalanceHistory => 'تاریخچهٔ گزارش‌های موجودی';
 }

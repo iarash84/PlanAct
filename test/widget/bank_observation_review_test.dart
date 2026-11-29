@@ -250,7 +250,9 @@ void main() {
           ),
         );
         expect(find.textContaining('گزارش موجودی ناقص است'), findsOneWidget);
-        await tester.tap(find.text('بررسی گزارش موجودی'));
+        await tester.tap(find.text('تاریخچهٔ گزارش‌های موجودی'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('بررسی گزارش موجودی').first);
         await tester.pumpAndSettle();
         expect(find.byType(BankObservationReview), findsOneWidget);
         await tester.enterText(find.byType(TextField), '250');
@@ -263,7 +265,7 @@ void main() {
               .revision,
           0,
         );
-        await tester.tap(find.text('بررسی گزارش موجودی'));
+        await tester.tap(find.byTooltip('بررسی گزارش موجودی').first);
         await tester.pumpAndSettle();
         await tester.enterText(find.byType(TextField), '250');
         await tester.tap(
@@ -277,7 +279,7 @@ void main() {
         expect(snapshot.observations.single.sourceAmount, 250);
         expect(snapshot.observations.single.revision, 1);
         expect(await repo.listEntries(), isEmpty);
-        await tester.tap(find.text('بررسی گزارش موجودی'));
+        await tester.tap(find.byTooltip('بررسی گزارش موجودی').first);
         await tester.pumpAndSettle();
         // Another admitted writer advances the revision while the form is open.
         await repo.reviewBankObservation(

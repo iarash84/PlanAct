@@ -151,17 +151,23 @@ BankBalanceSnapshot projectBankBalance({
       .where((o) => o.accountId == accountId && o.active)
       .toList();
   final reliable = own.where((o) => o.complete).toList()
-    ..sort((a, b) => b.transactionTime!.compareTo(a.transactionTime!));
-  final latest = reliable.firstOrNull;
-  // Equal timestamps cannot establish a last post-transaction balance, even if
-  // their values agree. Unknown timestamps may be newer: disclose and block.
-  final ambiguous =
-      own.any((o) => !o.complete) ||
-      (latest != null &&
-          reliable
-                  .where((o) => o.transactionTime == latest.transactionTime)
-                  .length >
-              1);
+    ..sort((a, b) {
+      final time = b.transactionTime!.compareTo(a.transactionTime!);
+      return time != 0 ? time : a.id.compareTo(b.id);
+    });
+  final candidate = reliable.firstOrNull;
+  // Equal source instants and equal canonical amounts agree. Stable identity is
+  // only a representative, never evidence that one tied report happened later.
+  final conflicting =
+      candidate != null &&
+      reliable.any(
+        (o) =>
+            o.transactionTime!.isAtSameMomentAs(candidate.transactionTime!) &&
+            o.irr != candidate.irr,
+      );
+  final latest = conflicting ? null : candidate;
+  // Incomplete active evidence may be newer; never infer its time or unit.
+  final ambiguous = own.any((o) => !o.complete) || conflicting;
   // Reconciliation compares corrected history, not historical cash reporting.
   // A later reversal therefore cancels its original effect at the boundary.
   final originals = {for (final entry in entries) entry.id.value: entry};

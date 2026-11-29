@@ -200,7 +200,7 @@
     "x-planact-introduced": "bank-balance-2026-11-11",
     "description": "Label for the latest historical bank balance reported in SMS, independent of the ledger and not a live bank balance."
   },
-  "bankBalanceAmbiguous": "زمان نامعلوم یا برابر است؛ تعیین آخرین مانده و تطبیق امن ممکن نیست.",
+  "bankBalanceAmbiguous": "گزارش ناقص یا مانده‌های هم‌زمان ناسازگارند؛ تطبیق امن ممکن نیست.",
   "@bankBalanceAmbiguous": {
     "x-planact-introduced": "bank-balance-2026-11-11",
     "description": "Warning that unknown or equal source transaction times prevent safely identifying the latest reported balance; receipt time must not substitute."
@@ -9725,5 +9725,7 @@
         "description": "Unique transaction count formatted with Persian digits."
       }
     }
-  }
+  },
+  "bankBalanceHistory": "تاریخچهٔ گزارش‌های موجودی",
+  "@bankBalanceHistory": {"description": "Read-only bank-reported balance history action and page title; not an approval queue."}
 }
