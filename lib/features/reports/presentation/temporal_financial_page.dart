@@ -205,7 +205,8 @@ class _TemporalFinancialPageState extends State<TemporalFinancialPage> {
     return ExpansionTile(
       key: const PageStorageKey('temporal-filters'),
       title: Text(l.reportsPageFiltersTitle),
-      childrenPadding: const EdgeInsets.symmetric(vertical: PlanActSpacing.lg),
+      leading: const Icon(Icons.tune),
+      childrenPadding: const EdgeInsets.all(PlanActSpacing.lg),
       children: [
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -481,6 +482,10 @@ class _TemporalFinancialPageState extends State<TemporalFinancialPage> {
               }, _number(rows.where((m) => m.entry.source == source).length)),
             ReportBarChart(
               title: l.temporalChart,
+              vertical:
+                  _dimension == TemporalDimension.weekday ||
+                  _dimension == TemporalDimension.weekOfMonth ||
+                  _dimension == TemporalDimension.season,
               data: [
                 for (final b in buckets)
                   ReportBarDatum(
@@ -607,7 +612,9 @@ class _TemporalFinancialPageState extends State<TemporalFinancialPage> {
                     ),
                   ],
                 ),
+                const SizedBox(height: PlanActSpacing.lg),
                 if (_snapshot != null) _filters(_snapshot!),
+                const SizedBox(height: PlanActSpacing.lg),
                 if (_loading) const LinearProgressIndicator(),
                 if (_error != null)
                   PlanActStateMessage(

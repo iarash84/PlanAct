@@ -11,6 +11,7 @@ import 'package:planact/core/money/money.dart';
 import 'package:planact/features/classification/application/tag_repository.dart';
 import 'package:planact/features/classification/domain/tag.dart';
 import 'package:planact/features/reports/presentation/report_movement_list.dart';
+import 'package:planact/features/reports/presentation/report_activity_heatmap.dart';
 import 'package:planact/features/finance/presentation/transaction_direction.dart';
 import 'package:planact/features/classification/data/drift_tag_repository.dart';
 import 'package:planact/features/commitments/data/drift_commitment_repository.dart';
@@ -21,7 +22,6 @@ import 'package:planact/features/finance/domain/finance.dart';
 import 'package:planact/features/reports/application/reports_reader.dart';
 import 'package:planact/features/reports/domain/personal_reports.dart';
 import 'package:planact/features/reports/presentation/reports_page.dart';
-import 'package:planact/features/reports/presentation/report_bar_chart.dart';
 import 'package:planact/features/reports/presentation/financial_report_chart.dart';
 import 'package:planact/features/reports/data/drift_reports_reader.dart';
 import 'package:planact/features/commitments/domain/commitment.dart';
@@ -81,6 +81,64 @@ Future<void> chooseReport(WidgetTester tester, PersonalReportKind kind) async {
 }
 
 void main() {
+  testWidgets(
+    'overview prioritizes monthly columns and read-only financial heatmap',
+    (tester) async {
+      final account = FinancialAccount(
+        id: StableId.generate(),
+        name: 'نقد',
+        currency: 'IRR',
+        type: FinancialAccountType.cash,
+      );
+      final reader = _Reader()
+        ..fail = false
+        ..snapshot = ReportSnapshot(
+          accounts: [account],
+          entries: [
+            AccountEntry(
+              id: StableId.generate(),
+              accountId: account.id,
+              type: AccountEntryType.expense,
+              amount: const Money(minorUnits: 100, currency: 'IRR'),
+              occurredAt: DateTime(2026, 10, 13),
+            ),
+          ],
+        );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ReportsPage(reader: reader, now: DateTime(2026, 10, 13)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final scroll = find
+          .descendant(
+            of: find.byType(ReportsPage),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      await tester.scrollUntilVisible(
+        find.text('درآمد و هزینهٔ ماهانه — IRR'),
+        180,
+        scrollable: scroll,
+      );
+      final chart = tester
+          .widgetList<FinancialReportChart>(find.byType(FinancialReportChart))
+          .first;
+      expect(chart.style, FinancialChartStyle.grouped);
+      expect(chart.series[1].values.reduce((a, b) => a + b), 100);
+      await tester.scrollUntilVisible(
+        find.byType(ReportActivityHeatmap),
+        180,
+        scrollable: scroll,
+      );
+      final heatmap = tester.widget<ReportActivityHeatmap>(
+        find.byType(ReportActivityHeatmap),
+      );
+      expect(heatmap.counts, {DateTime(2026, 10, 13): 1});
+      expect(reader.reads, 1);
+      expect(tester.takeException(), isNull);
+    },
+  );
   for (final dark in [false, true]) {
     testWidgets(
       'report cards show direct tags, ledger direction and section gaps ($dark)',
@@ -524,11 +582,28 @@ void main() {
       reader.fail = false;
       await tester.tap(find.text('تلاش دوباره'));
       await tester.pumpAndSettle();
+      await chooseReport(tester, PersonalReportKind.performance);
+      final scroll = find
+          .descendant(
+            of: find.byType(ReportsPage),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      await tester.scrollUntilVisible(
+        find.text('نوبت ثبت‌شده‌ای با این فیلترها وجود ندارد.'),
+        180,
+        scrollable: scroll,
+      );
       expect(
         find.text('نوبت ثبت‌شده‌ای با این فیلترها وجود ندارد.'),
         findsOneWidget,
       );
       final reads = reader.reads;
+      await tester.scrollUntilVisible(
+        find.byType(OutlinedButton).first,
+        -180,
+        scrollable: scroll,
+      );
       await tester.tap(find.byType(OutlinedButton).first);
       await tester.pumpAndSettle();
       await tester.tap(find.text('انصراف'));
@@ -600,10 +675,6 @@ void main() {
           scrollable: scroll,
         );
         expect(find.text('خروجی: ۱,۰۰۰ ریال'), findsOneWidget);
-        ReportBarChart cashChart() => tester
-            .widgetList<ReportBarChart>(find.byType(ReportBarChart))
-            .firstWhere((chart) => chart.title == 'مقایسهٔ دخل‌وخرج');
-        expect(cashChart().data.map((d) => d.value), [0, 1000, -1000]);
         FinancialReportChart sharesChart() => tester
             .widgetList<FinancialReportChart>(find.byType(FinancialReportChart))
             .firstWhere((chart) => chart.style == FinancialChartStyle.donut);
@@ -614,12 +685,28 @@ void main() {
             scrollable: scroll,
           );
           expect(sharesChart().series.single.values, [amount]);
+          await tester.scrollUntilVisible(
+            find.text('درآمد و هزینهٔ ماهانه — IRR'),
+            -180,
+            scrollable: scroll,
+          );
+          final monthly = tester
+              .widgetList<FinancialReportChart>(
+                find.byType(FinancialReportChart),
+              )
+              .firstWhere(
+                (chart) => chart.style == FinancialChartStyle.grouped,
+              );
+          expect(
+            monthly.series[1].values.fold<int>(0, (a, b) => a + b),
+            amount,
+          );
         }
 
         await expectShares(1000);
         await tester.scrollUntilVisible(
           find.text('مقایسهٔ دوره‌ها — IRR'),
-          -180,
+          180,
           scrollable: scroll,
         );
         final periods = tester
@@ -631,6 +718,11 @@ void main() {
           -180,
           scrollable: scroll,
         );
+        await Scrollable.ensureVisible(
+          tester.element(find.text('فیلترهای گزارش')),
+          alignment: 0.5,
+        );
+        await tester.pumpAndSettle();
         await tester.tap(find.text('فیلترهای گزارش'));
         await tester.pumpAndSettle();
         final open = find.descendant(
@@ -651,7 +743,6 @@ void main() {
           scrollable: scroll,
         );
         expect(find.text('خروجی: ۱۰۰ ریال'), findsOneWidget);
-        expect(cashChart().data.map((d) => d.value), [0, 100, -100]);
         expect(find.text('هزینهٔ دیگر'), findsNothing);
         expect(find.text('هزینهٔ ورزش'), findsWidgets);
         expect(
@@ -676,7 +767,6 @@ void main() {
           scrollable: scroll,
         );
         expect(find.text('خروجی: ۱۵۰ ریال'), findsOneWidget);
-        expect(cashChart().data.map((d) => d.value), [0, 150, -150]);
         await expectShares(150);
         await chooseReport(tester, PersonalReportKind.accounts);
         await tester.scrollUntilVisible(
@@ -753,6 +843,16 @@ void main() {
       for (final kind in PersonalReportKind.values) {
         await chooseReport(tester, kind);
         final header = find.text('فیلترهای گزارش');
+        await tester.scrollUntilVisible(
+          header,
+          180,
+          scrollable: find
+              .descendant(
+                of: find.byType(ReportsPage),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
         await tester.ensureVisible(header);
         await tester.pumpAndSettle();
         final tile = tester.widget<ExpansionTile>(

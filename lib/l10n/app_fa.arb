@@ -10084,4 +10084,52 @@
       }
     }
   }
+,
+
+  "reportsActivityTitle": "تعداد رکوردهای مالی بر اساس تاریخ تراکنش",
+  "@reportsActivityTitle": {
+    "description": "Title of transaction-date record count heatmap, not app usage."
+  },
+  "reportsActivityBasis": "درآمد، هزینه و برگشت هرکدام یک رکورد؛ انتقال‌ها شمرده نمی‌شوند. تاریخ تراکنش، زمان استفاده از برنامه نیست. صفر فقط یعنی در دادهٔ فیلترشده رکوردی نیست؛ کامل‌بودن منبع معلوم نیست.",
+  "@reportsActivityBasis": {
+    "description": "Explains record counting, exclusions and unknown source completeness."
+  },
+  "reportsActivityEmpty": "بدون رکورد در دادهٔ فیلترشده",
+  "@reportsActivityEmpty": {
+    "description": "No matching records, without claiming source completeness."
+  },
+  "reportsActivityFuture": "روز آینده",
+  "@reportsActivityFuture": {
+    "description": "Future civil date label, including future records."
+  },
+  "reportsActivityOutside": "بیرون بازهٔ گزارش؛ داده بررسی نشده",
+  "@reportsActivityOutside": {
+    "description": "Unavailable date outside selected report range."
+  },
+  "reportsActivityCount": "{count} رکورد مالی",
+  "@reportsActivityCount": {
+    "description": "Count of filtered financial records on a transaction date.",
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "description": "Localized exact record count"
+      }
+    }
+  },
+  "reportsActivitySelect": "برای جزئیات، روز را انتخاب کنید.",
+  "@reportsActivitySelect": {
+    "description": "Read-only heatmap day selection hint."
+  },
+  "reportsActivityPrevious": "ماه پیشین",
+  "@reportsActivityPrevious": {
+    "description": "Previous heatmap month navigation tooltip."
+  },
+  "reportsActivityNext": "ماه بعدی",
+  "@reportsActivityNext": {
+    "description": "Next heatmap month navigation tooltip."
+  },
+  "reportsOutcomeBasis": "سهم وضعیت‌ها از نوبت‌های ثبت‌شدهٔ همین گزارش؛ نه پیشرفت کل دوره یا اعتبار جلسات. درصدها به پایین گرد شده‌اند.",
+  "@reportsOutcomeBasis": {
+    "description": "Explains denominator and integer percentage rounding for filtered occurrence statuses."
+  }
 }

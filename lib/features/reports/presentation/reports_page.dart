@@ -5,6 +5,9 @@ import 'package:planact/features/classification/presentation/tag_controls.dart';
 import 'package:planact/features/finance/presentation/transaction_direction.dart';
 import 'package:planact/features/finance/presentation/transaction_card.dart';
 import 'package:planact/features/reports/presentation/report_movement_list.dart';
+import 'package:planact/features/reports/domain/report_activity.dart';
+import 'package:planact/features/reports/presentation/report_activity_heatmap.dart';
+import 'package:planact/features/reports/presentation/report_outcome_chart.dart';
 import 'package:planact/core/localization/persian_copy.g.dart';
 import 'package:planact/core/money/money_input_formatter.dart';
 import 'package:flutter/material.dart';
@@ -311,6 +314,7 @@ class _ReportsPageState extends State<ReportsPage> {
 
   Widget _filters(ReportSnapshot data) => ExpansionTile(
     key: const PageStorageKey('report-filters'),
+    leading: const Icon(Icons.tune),
     title: const Text(PersianCopy.reportsPageFiltersTitle),
     subtitle: Text(
       PersianCopy.reportsPageFiltersSubtitle2(
@@ -536,92 +540,122 @@ class _ReportsPageState extends State<ReportsPage> {
               key: const PageStorageKey('reports-list'),
               padding: const EdgeInsets.all(PlanActSpacing.page),
               children: [
-                if (widget.reader is TemporalReportsReader)
-                  OutlinedButton.icon(
-                    key: const ValueKey('open-temporal-report'),
-                    icon: const Icon(Icons.calendar_view_week),
-                    label: Text(planActL10n(context).temporalTitle),
-                    onPressed: () => Navigator.of(context).push<void>(
-                      MaterialPageRoute(
-                        builder: (_) => TemporalFinancialPage(
-                          reader: widget.reader as TemporalReportsReader,
-                          now: widget.now,
+                if (widget.reader is TemporalReportsReader) ...[
+                  Card.filled(
+                    margin: EdgeInsets.zero,
+                    child: ListTile(
+                      key: const ValueKey('open-temporal-report'),
+                      contentPadding: const EdgeInsets.all(PlanActSpacing.lg),
+                      leading: Icon(
+                        Icons.insights_outlined,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                      title: Text(planActL10n(context).temporalTitle),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.of(context).push<void>(
+                        MaterialPageRoute(
+                          builder: (_) => TemporalFinancialPage(
+                            reader: widget.reader as TemporalReportsReader,
+                            now: widget.now,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                DropdownButtonFormField<PersonalReportKind>(
-                  initialValue: _kind,
-                  isExpanded: true,
-                  itemHeight: null,
-                  decoration: InputDecoration(
-                    labelText: planActL10n(context).reportsPageBuildLabelText,
-                  ),
-                  items: [
-                    for (final k in PersonalReportKind.values)
-                      DropdownMenuItem(
-                        value: k,
-                        child: Text(personalReportLabel(k)),
-                      ),
-                  ],
-                  onChanged: _loading
-                      ? null
-                      : (v) {
-                          setState(() {
-                            _kind = v ?? _kind;
-                            _clearDimensions();
-                          });
-                          _load();
-                        },
-                ),
-                const SizedBox(height: PlanActSpacing.md),
-                Wrap(
-                  spacing: PlanActSpacing.sm,
-                  runSpacing: PlanActSpacing.xs,
-                  children: [
-                    for (final p in [
-                      planActL10n(context).commonToday,
-                      planActL10n(context).reportsPagePresetMessage,
-                      planActL10n(context).reportsPageBuildChildren,
-                      planActL10n(context).reportsPagePresetMessage2,
-                      planActL10n(context).reportsPagePresetMessage3,
-                    ])
-                      ActionChip(
-                        label: Text(p),
-                        onPressed: _loading ? null : () => _preset(p),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: PlanActSpacing.sm),
-                Wrap(
-                  spacing: PlanActSpacing.sm,
-                  runSpacing: PlanActSpacing.sm,
-                  children: [
-                    OutlinedButton(
-                      onPressed: _loading ? null : () => _pickDate(true),
-                      child: Text(
-                        planActL10n(
-                          context,
-                        ).reportsPageBuildChildren2((_date(_from)).toString()),
-                      ),
+                  const SizedBox(height: PlanActSpacing.xl),
+                ],
+                Card(
+                  margin: EdgeInsets.zero,
+                  child: Padding(
+                    padding: const EdgeInsets.all(PlanActSpacing.lg),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        DropdownButtonFormField<PersonalReportKind>(
+                          initialValue: _kind,
+                          isExpanded: true,
+                          itemHeight: null,
+                          decoration: InputDecoration(
+                            labelText: planActL10n(context)
+                                .reportsPageBuildLabelText,
+                          ),
+                          items: [
+                            for (final k in PersonalReportKind.values)
+                              DropdownMenuItem(
+                                value: k,
+                                child: Text(personalReportLabel(k)),
+                              ),
+                          ],
+                          onChanged: _loading
+                              ? null
+                              : (v) {
+                                  setState(() {
+                                    _kind = v ?? _kind;
+                                    _clearDimensions();
+                                  });
+                                  _load();
+                                },
+                        ),
+                        const SizedBox(height: PlanActSpacing.lg),
+                        Wrap(
+                          spacing: PlanActSpacing.sm,
+                          runSpacing: PlanActSpacing.xs,
+                          children: [
+                            for (final p in [
+                              planActL10n(context).commonToday,
+                              planActL10n(context).reportsPagePresetMessage,
+                              planActL10n(context).reportsPageBuildChildren,
+                              planActL10n(context).reportsPagePresetMessage2,
+                              planActL10n(context).reportsPagePresetMessage3,
+                            ])
+                              ActionChip(
+                                label: Text(p),
+                                onPressed: _loading ? null : () => _preset(p),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: PlanActSpacing.sm),
+                        Wrap(
+                          spacing: PlanActSpacing.sm,
+                          runSpacing: PlanActSpacing.sm,
+                          children: [
+                            OutlinedButton(
+                              onPressed: _loading
+                                  ? null
+                                  : () => _pickDate(true),
+                              child: Text(
+                                planActL10n(context).reportsPageBuildChildren2(
+                                  (_date(_from)).toString(),
+                                ),
+                              ),
+                            ),
+                            OutlinedButton(
+                              onPressed: _loading
+                                  ? null
+                                  : () => _pickDate(false),
+                              child: Text(
+                                planActL10n(context).reportsPageBuildChildren3(
+                                  (_date(_to)).toString(),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: PlanActSpacing.sm),
+                        Text(
+                          planActL10n(context).reportsPageBuildChildren4,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
+                              ),
+                        ),
+                      ],
                     ),
-                    OutlinedButton(
-                      onPressed: _loading ? null : () => _pickDate(false),
-                      child: Text(
-                        planActL10n(context)
-                            .reportsPageBuildChildren3((_date(_to)).toString()),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: PlanActSpacing.sm),
-                Text(
-                  planActL10n(context).reportsPageBuildChildren4,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
-                const SizedBox(height: PlanActSpacing.md),
+                const SizedBox(height: PlanActSpacing.lg),
                 SizedBox(
                   height: PlanActSpacing.xs,
                   child: _loading ? const LinearProgressIndicator() : null,
@@ -672,6 +706,17 @@ class _ReportsPageState extends State<ReportsPage> {
 
   List<Widget> _content(PersonalReport report, ReportSnapshot data) {
     final widgets = <Widget>[];
+    if (_kind == PersonalReportKind.overview ||
+        _kind == PersonalReportKind.cashFlow) {
+      widgets.addAll(_cashCharts(report, data));
+      widgets.add(
+        ReportActivityHeatmap(
+          counts: financialRecordCounts(report.movements, _filter),
+          filter: _filter,
+          now: _now,
+        ),
+      );
+    }
     if (_combined ||
         [
           PersonalReportKind.performance,
@@ -680,26 +725,7 @@ class _ReportsPageState extends State<ReportsPage> {
         ].contains(_kind)) {
       widgets.add(const Text(PersianCopy.reportsPageContentMessage));
       final resolved = report.occurrences.where((r) => r.resolved).length;
-      widgets.add(
-        ReportBarChart(
-          title: PersianCopy.reportsPageContentTitle,
-          data: [
-            for (final status in OccurrenceStatus.values)
-              if (report.occurrences.any((r) => r.occurrence.status == status))
-                ReportBarDatum(
-                  occurrenceStatusLabel(status),
-                  report.occurrences
-                      .where((r) => r.occurrence.status == status)
-                      .length,
-                  PersianNumbers.format(
-                    report.occurrences
-                        .where((r) => r.occurrence.status == status)
-                        .length,
-                  ),
-                ),
-          ],
-        ),
-      );
+      widgets.add(ReportOutcomeChart(rows: report.occurrences));
       widgets.add(
         Text(
           PersianCopy.reportsPageContentMessage2(
@@ -726,9 +752,6 @@ class _ReportsPageState extends State<ReportsPage> {
       }
     }
     if (_combined || _kind == PersonalReportKind.cashFlow) {
-      if (_kind == PersonalReportKind.cashFlow) {
-        widgets.addAll(_cashCharts(report, data));
-      }
       widgets.add(const Text(PersianCopy.reportsPageContentMessage4));
       if (_tagSource == ReportTagSource.relatedAllocation ||
           _commitment != null ||
@@ -751,11 +774,6 @@ class _ReportsPageState extends State<ReportsPage> {
           _section(
             PersianCopy.reportsPageContentMessage6((total.key).toString()),
             [
-              _moneyChart(PersianCopy.reportsPageContentMessage7, total.key, {
-                PersianCopy.financePageBuildFiltersItems2: total.value.incoming,
-                PersianCopy.financePageBuildFiltersItems3: total.value.outgoing,
-                PersianCopy.reportsPageContentMessage8: total.value.net,
-              }),
               Text(
                 PersianCopy.financePageBuildSummaryChildren2(
                   (_money(total.value.incoming, total.key)).toString(),
@@ -1258,45 +1276,11 @@ class _ReportsPageState extends State<ReportsPage> {
       kind: PersonalReportKind.cashFlow,
       now: _now,
     );
-    final result = <Widget>[
-      Text(
-        PersianCopy.reportsPageResultMessage(
-          (_date(previousFilter.from)).toString(),
-          (_date(previousFilter.to)).toString(),
-        ),
-      ),
-    ];
+    final result = <Widget>[];
     for (final currency in {
       ...report.cashTotals.keys,
       ...previous.cashTotals.keys,
     }) {
-      final current = report.cashTotals[currency] ?? ReportCashTotal();
-      final old = previous.cashTotals[currency] ?? ReportCashTotal();
-      result.add(
-        FinancialReportChart(
-          title: PersianCopy.reportsPageCashChartsTitle((currency).toString()),
-          style: FinancialChartStyle.grouped,
-          labels: const [
-            PersianCopy.reportsPageCashChartsLabels,
-            PersianCopy.reportsPageCashChartsLabels2,
-          ],
-          series: [
-            FinancialChartSeries(PersianCopy.financePageBuildFiltersItems2, [
-              old.incoming,
-              current.incoming,
-            ]),
-            FinancialChartSeries(PersianCopy.financePageBuildFiltersItems3, [
-              old.outgoing,
-              current.outgoing,
-            ]),
-            FinancialChartSeries(PersianCopy.reportsPageContentMessage8, [
-              old.net,
-              current.net,
-            ]),
-          ],
-          format: (v) => _money(v, currency),
-        ),
-      );
       final months = monthlyCashTotals(report.movements, currency, _filter);
       final keys = months.keys.toList()..sort();
       result.add(
@@ -1340,6 +1324,47 @@ class _ReportsPageState extends State<ReportsPage> {
           ),
         );
       }
+    }
+    final comparisonHeader = <Widget>[
+      Text(
+        PersianCopy.reportsPageResultMessage(
+          (_date(previousFilter.from)).toString(),
+          (_date(previousFilter.to)).toString(),
+        ),
+      ),
+    ];
+    result.addAll(comparisonHeader);
+    for (final currency in {
+      ...report.cashTotals.keys,
+      ...previous.cashTotals.keys,
+    }) {
+      final current = report.cashTotals[currency] ?? ReportCashTotal();
+      final old = previous.cashTotals[currency] ?? ReportCashTotal();
+      result.add(
+        FinancialReportChart(
+          title: PersianCopy.reportsPageCashChartsTitle((currency).toString()),
+          style: FinancialChartStyle.grouped,
+          labels: const [
+            PersianCopy.reportsPageCashChartsLabels,
+            PersianCopy.reportsPageCashChartsLabels2,
+          ],
+          series: [
+            FinancialChartSeries(PersianCopy.financePageBuildFiltersItems2, [
+              old.incoming,
+              current.incoming,
+            ]),
+            FinancialChartSeries(PersianCopy.financePageBuildFiltersItems3, [
+              old.outgoing,
+              current.outgoing,
+            ]),
+            FinancialChartSeries(PersianCopy.reportsPageContentMessage8, [
+              old.net,
+              current.net,
+            ]),
+          ],
+          format: (v) => _money(v, currency),
+        ),
+      );
     }
     return result;
   }

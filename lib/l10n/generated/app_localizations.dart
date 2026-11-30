@@ -10765,6 +10765,66 @@ abstract class AppLocalizations {
   /// In fa, this message translates to:
   /// **'{label} {number}'**
   String temporalNumbered(String label, String number);
+
+  /// Title of transaction-date record count heatmap, not app usage.
+  ///
+  /// In fa, this message translates to:
+  /// **'تعداد رکوردهای مالی بر اساس تاریخ تراکنش'**
+  String get reportsActivityTitle;
+
+  /// Explains record counting, exclusions and unknown source completeness.
+  ///
+  /// In fa, this message translates to:
+  /// **'درآمد، هزینه و برگشت هرکدام یک رکورد؛ انتقال‌ها شمرده نمی‌شوند. تاریخ تراکنش، زمان استفاده از برنامه نیست. صفر فقط یعنی در دادهٔ فیلترشده رکوردی نیست؛ کامل‌بودن منبع معلوم نیست.'**
+  String get reportsActivityBasis;
+
+  /// No matching records, without claiming source completeness.
+  ///
+  /// In fa, this message translates to:
+  /// **'بدون رکورد در دادهٔ فیلترشده'**
+  String get reportsActivityEmpty;
+
+  /// Future civil date label, including future records.
+  ///
+  /// In fa, this message translates to:
+  /// **'روز آینده'**
+  String get reportsActivityFuture;
+
+  /// Unavailable date outside selected report range.
+  ///
+  /// In fa, this message translates to:
+  /// **'بیرون بازهٔ گزارش؛ داده بررسی نشده'**
+  String get reportsActivityOutside;
+
+  /// Count of filtered financial records on a transaction date.
+  ///
+  /// In fa, this message translates to:
+  /// **'{count} رکورد مالی'**
+  String reportsActivityCount(String count);
+
+  /// Read-only heatmap day selection hint.
+  ///
+  /// In fa, this message translates to:
+  /// **'برای جزئیات، روز را انتخاب کنید.'**
+  String get reportsActivitySelect;
+
+  /// Previous heatmap month navigation tooltip.
+  ///
+  /// In fa, this message translates to:
+  /// **'ماه پیشین'**
+  String get reportsActivityPrevious;
+
+  /// Next heatmap month navigation tooltip.
+  ///
+  /// In fa, this message translates to:
+  /// **'ماه بعدی'**
+  String get reportsActivityNext;
+
+  /// Explains denominator and integer percentage rounding for filtered occurrence statuses.
+  ///
+  /// In fa, this message translates to:
+  /// **'سهم وضعیت‌ها از نوبت‌های ثبت‌شدهٔ همین گزارش؛ نه پیشرفت کل دوره یا اعتبار جلسات. درصدها به پایین گرد شده‌اند.'**
+  String get reportsOutcomeBasis;
 }
 
 class _AppLocalizationsDelegate

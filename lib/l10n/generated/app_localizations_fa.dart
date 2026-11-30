@@ -6399,4 +6399,38 @@ class AppLocalizationsFa extends AppLocalizations {
   String temporalNumbered(String label, String number) {
     return '$label $number';
   }
+
+  @override
+  String get reportsActivityTitle => 'تعداد رکوردهای مالی بر اساس تاریخ تراکنش';
+
+  @override
+  String get reportsActivityBasis =>
+      'درآمد، هزینه و برگشت هرکدام یک رکورد؛ انتقال‌ها شمرده نمی‌شوند. تاریخ تراکنش، زمان استفاده از برنامه نیست. صفر فقط یعنی در دادهٔ فیلترشده رکوردی نیست؛ کامل‌بودن منبع معلوم نیست.';
+
+  @override
+  String get reportsActivityEmpty => 'بدون رکورد در دادهٔ فیلترشده';
+
+  @override
+  String get reportsActivityFuture => 'روز آینده';
+
+  @override
+  String get reportsActivityOutside => 'بیرون بازهٔ گزارش؛ داده بررسی نشده';
+
+  @override
+  String reportsActivityCount(String count) {
+    return '$count رکورد مالی';
+  }
+
+  @override
+  String get reportsActivitySelect => 'برای جزئیات، روز را انتخاب کنید.';
+
+  @override
+  String get reportsActivityPrevious => 'ماه پیشین';
+
+  @override
+  String get reportsActivityNext => 'ماه بعدی';
+
+  @override
+  String get reportsOutcomeBasis =>
+      'سهم وضعیت‌ها از نوبت‌های ثبت‌شدهٔ همین گزارش؛ نه پیشرفت کل دوره یا اعتبار جلسات. درصدها به پایین گرد شده‌اند.';
 }

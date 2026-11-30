@@ -3,6 +3,8 @@ import 'package:planact/core/localization/planact_localizations.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:planact/app/theme/planact_chart_palette.dart';
+import 'package:planact/app/theme/planact_radius.dart';
 import 'package:planact/app/theme/planact_spacing.dart';
 import 'package:planact/core/localization/persian_numbers.dart';
 
@@ -40,12 +42,7 @@ class FinancialReportChart extends StatelessWidget {
     assert(series.every((s) => s.values.length == labels.length));
     assert(positions == null || positions!.length == labels.length);
     final scheme = Theme.of(context).colorScheme;
-    final colors = [
-      scheme.primary,
-      scheme.secondary,
-      scheme.tertiary,
-      scheme.onSurfaceVariant,
-    ];
+    final colors = PlanActChartPalette.of(context);
     final values = series.expand((s) => s.values);
     final positive = values.where((v) => v > 0).fold<int>(0, (a, b) => a + b);
     return Padding(
@@ -54,6 +51,7 @@ class FinancialReportChart extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(title, style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: PlanActSpacing.md),
           if (style != FinancialChartStyle.donut)
             Text('${labels.first} ← ${labels.last}'),
           if (style != FinancialChartStyle.donut)
@@ -72,7 +70,7 @@ class FinancialReportChart extends StatelessWidget {
             ),
           if (style == FinancialChartStyle.line)
             Text(planActL10n(context).financialReportChartBuildChildren3),
-          if (style == FinancialChartStyle.donut && values.any((v) => v < 0))
+          if (style == FinancialChartStyle.donut && values.any((v) => v <= 0))
             Text(planActL10n(context).financialReportChartBuildChildren4),
           if (style == FinancialChartStyle.donut && positive == 0)
             Text(planActL10n(context).financialReportChartBuildChildren5),
@@ -80,15 +78,20 @@ class FinancialReportChart extends StatelessWidget {
             Text(planActL10n(context).financialReportChartBuildChildren6)
           else
             ExcludeSemantics(
-              child: SizedBox(
-                height: 180,
+              child: Container(
+                margin: const EdgeInsets.symmetric(vertical: PlanActSpacing.md),
+                decoration: BoxDecoration(
+                  color: scheme.surfaceContainerLow,
+                  borderRadius: PlanActRadius.card,
+                ),
+                height: 220,
                 child: CustomPaint(
                   painter: _FinancialPainter(
                     labels,
                     series,
                     style,
                     colors,
-                    scheme.outline,
+                    scheme.outlineVariant,
                     Directionality.of(context),
                     positions,
                   ),
@@ -110,13 +113,13 @@ class FinancialReportChart extends StatelessWidget {
                   (labels[i]).toString(),
                   (format(series.first.values[i])).toString(),
                   (positive > 0 && series.first.values[i] > 0
-                          ? planActL10n(context)
-                                .financialReportChartBuildChildren7(
-                                  (PersianNumbers.format(
-                                    (series.first.values[i] * 100 / positive)
-                                        .toStringAsFixed(1),
-                                  )).toString(),
-                                )
+                          ? planActL10n(
+                              context,
+                            ).financialReportChartBuildChildren7(
+                              (PersianNumbers.format(
+                                _percentage(series.first.values[i], positive),
+                              )).toString(),
+                            )
                           : '')
                       .toString(),
                 ),
@@ -145,8 +148,10 @@ class FinancialReportChart extends StatelessWidget {
                                             context,
                                           ).financialReportChartBuildChildren7(
                                             (PersianNumbers.format(
-                                              (s.values[i] * 100 / positive)
-                                                  .toStringAsFixed(1),
+                                              _percentage(
+                                                s.values[i],
+                                                positive,
+                                              ),
                                             )).toString(),
                                           )
                                         : '')
@@ -174,13 +179,25 @@ class FinancialReportChart extends StatelessWidget {
           child: SizedBox(
             width: PlanActSpacing.md,
             height: PlanActSpacing.md,
-            child: ColoredBox(color: color),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: PlanActRadius.chip,
+              ),
+            ),
           ),
         ),
         Expanded(child: Text(text)),
       ],
     ),
   );
+}
+
+String _percentage(int value, int total) {
+  final tenths =
+      (BigInt.from(value) * BigInt.from(1000) + BigInt.from(total ~/ 2)) ~/
+      BigInt.from(total);
+  return '${tenths ~/ BigInt.from(10)}.${tenths % BigInt.from(10)}';
 }
 
 class _FinancialPainter extends CustomPainter {
@@ -224,8 +241,8 @@ class _FinancialPainter extends CustomPainter {
         final sweep = values[i] / total * math.pi * 2;
         canvas.drawArc(
           circle,
-          angle,
-          sweep,
+          direction == TextDirection.rtl ? math.pi - angle : angle,
+          direction == TextDirection.rtl ? -sweep : sweep,
           false,
           Paint()
             ..color = colors[i % colors.length]
@@ -258,6 +275,14 @@ class _FinancialPainter extends CustomPainter {
     double x(double fraction) => direction == TextDirection.rtl
         ? rect.right - fraction * rect.width
         : rect.left + fraction * rect.width;
+    for (var step = 1; step < 4; step++) {
+      final gridY = rect.top + rect.height * step / 4;
+      canvas.drawLine(
+        Offset(rect.left, gridY),
+        Offset(rect.right, gridY),
+        Paint()..color = axisColor.withValues(alpha: .45),
+      );
+    }
     canvas.drawLine(
       Offset(rect.left, y(0)),
       Offset(rect.right, y(0)),
@@ -302,7 +327,9 @@ class _FinancialPainter extends CustomPainter {
           path,
           paint
             ..style = PaintingStyle.stroke
-            ..strokeWidth = 2,
+            ..strokeWidth = 3
+            ..strokeCap = StrokeCap.round
+            ..strokeJoin = StrokeJoin.round,
         );
       } else {
         for (var i = 0; i < labels.length; i++) {
@@ -326,15 +353,21 @@ class _FinancialPainter extends CustomPainter {
               : center -
                     slot * .35 +
                     (style == FinancialChartStyle.grouped ? s * width : 0);
-          canvas.drawRect(
-            Rect.fromLTRB(
-              left,
-              math.min(y(base), y(base + value)),
-              left + width,
-              math.max(y(base), y(base + value)),
-            ),
-            paint,
+          final bar = Rect.fromLTRB(
+            left + math.min(2, width / 8),
+            math.min(y(base), y(base + value)),
+            left + width - math.min(2, width / 8),
+            math.max(y(base), y(base + value)),
           );
+          // Keep stacked joins exact; grouped bars may have softly rounded ends.
+          if (style == FinancialChartStyle.grouped) {
+            canvas.drawRRect(
+              RRect.fromRectAndRadius(bar, const Radius.circular(4)),
+              paint,
+            );
+          } else {
+            canvas.drawRect(bar, paint);
+          }
         }
       }
     }

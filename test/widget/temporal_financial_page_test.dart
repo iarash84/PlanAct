@@ -71,6 +71,44 @@ Widget _app(Widget page, {bool dark = false, double scale = 1}) => MaterialApp(
 );
 
 void main() {
+  for (final dark in [false, true]) {
+    testWidgets(
+      'temporal entry and report selector have separate groups $dark',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        await tester.pumpWidget(
+          _app(
+            ReportsPage(reader: _Reader(), now: _now),
+            dark: dark,
+            scale: 2,
+          ),
+        );
+        await tester.pumpAndSettle();
+        final entry = find.byKey(const ValueKey('open-temporal-report'));
+        final selector = find.byType(
+          DropdownButtonFormField<PersonalReportKind>,
+        );
+        final entryCard = find
+            .ancestor(of: entry, matching: find.byType(Card))
+            .first;
+        final selectorCard = find
+            .ancestor(of: selector, matching: find.byType(Card))
+            .first;
+        expect(
+          tester.getRect(selectorCard).top - tester.getRect(entryCard).bottom,
+          closeTo(24, .01),
+        );
+        expect(tester.takeException(), isNull);
+        await tester.tap(entry);
+        await tester.pumpAndSettle();
+        expect(find.byType(TemporalFinancialPage), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
   testWidgets(
     'multi-account filter drafts apply through the shared report filter',
     (tester) async {
