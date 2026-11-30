@@ -22,7 +22,8 @@ Future<bool?> showAccountForm(
   isScrollControlled: true,
   useSafeArea: true,
   isDismissible: false,
-  enableDrag: false,
+  enableDrag: true,
+  showDragHandle: false,
   builder: (context) => AccountFormSheet(finance: finance, account: account),
 );
 

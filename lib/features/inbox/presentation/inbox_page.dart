@@ -541,7 +541,8 @@ class _InboxPageState extends State<InboxPage> with WidgetsBindingObserver {
         isScrollControlled: true,
         useSafeArea: true,
         isDismissible: false,
-        enableDrag: false,
+        enableDrag: true,
+        showDragHandle: false,
         builder: (_) => _ConfirmationSheet(
           item: item,
           inbox: widget.inbox,
@@ -714,7 +715,8 @@ class _InboxPageState extends State<InboxPage> with WidgetsBindingObserver {
         isScrollControlled: true,
         useSafeArea: true,
         isDismissible: false,
-        enableDrag: false,
+        enableDrag: true,
+        showDragHandle: false,
         builder: (_) =>
             SmsReviewEditor(suggestion: item.suggestion, inbox: widget.inbox),
       );
@@ -1261,7 +1263,8 @@ class _ConfirmationSheetState extends State<_ConfirmationSheet> {
       isScrollControlled: true,
       useSafeArea: true,
       isDismissible: false,
-      enableDrag: false,
+      enableDrag: true,
+      showDragHandle: false,
       builder: (_) =>
           SmsReviewEditor(suggestion: _item.suggestion, inbox: widget.inbox),
     );

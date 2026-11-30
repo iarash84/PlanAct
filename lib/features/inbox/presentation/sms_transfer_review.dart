@@ -89,6 +89,7 @@ class _SmsTransferReviewState extends State<SmsTransferReview> {
     final changed = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
+      showDragHandle: false,
       builder: (_) => SmsReviewEditor(suggestion: item, inbox: widget.inbox),
     );
     if (changed == true) await _refresh();

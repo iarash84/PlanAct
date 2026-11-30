@@ -149,7 +149,8 @@ class _CommitmentCyclesSectionState extends State<CommitmentCyclesSection> {
         isScrollControlled: true,
         useSafeArea: true,
         isDismissible: false,
-        enableDrag: false,
+        enableDrag: true,
+        showDragHandle: false,
         builder: (_) => QuickCaptureSheet(
           cycleOwner: widget.owner,
           onSave: (CommitmentDraft draft) async {

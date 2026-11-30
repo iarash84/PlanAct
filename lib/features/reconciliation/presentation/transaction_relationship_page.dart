@@ -199,16 +199,7 @@ class _TransactionRelationshipPageState
         builder: (context, update) {
           _sheetSetState = update;
           _sheetContext = context;
-          return PopScope(
-            canPop: !_saving,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              // Modal drag uses Navigator.pop, which bypasses PopScope. Win
-              // the vertical gesture inside the host while a command is pending.
-              onVerticalDragStart: _saving ? (_) {} : null,
-              child: _allocationSheet(),
-            ),
-          );
+          return _allocationSheet();
         },
       ),
     );
@@ -777,7 +768,8 @@ class _TransactionRelationshipPageState
       isScrollControlled: true,
       useSafeArea: true,
       isDismissible: false,
-      enableDrag: false,
+      enableDrag: true,
+      showDragHandle: false,
       builder: (context) => MatchCorrectionSheet(
         flow: widget.flow,
         data: correctionContext,

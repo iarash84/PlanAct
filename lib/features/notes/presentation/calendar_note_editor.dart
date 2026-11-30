@@ -27,8 +27,8 @@ class CalendarNoteEditor extends StatefulWidget {
     isScrollControlled: true,
     useSafeArea: true,
     isDismissible: false,
-    enableDrag: false,
-    showDragHandle: true,
+    enableDrag: true,
+    showDragHandle: false,
     builder: (_) => CalendarNoteEditor(repository: repository, note: note),
   );
 

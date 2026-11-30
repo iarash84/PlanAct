@@ -1132,6 +1132,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
+      showDragHandle: false,
       builder: (_) => QuickCaptureSheet(
         onSave: _saveCapturedCommitment,
         tagRepository: _tagRepository,
@@ -1226,9 +1227,9 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      showDragHandle: true,
+      showDragHandle: false,
       isDismissible: false,
-      enableDrag: false,
+      enableDrag: true,
       builder: (_) => QuickFinancialEntrySheet(
         accounts: accounts,
         income: income,
@@ -1275,7 +1276,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      showDragHandle: true,
+      showDragHandle: false,
       builder: (_) => QuickTransferSheet(accounts: accounts),
     );
     if (!mounted || result == null) return;

@@ -320,6 +320,7 @@ class FinancePageState extends State<FinancePage> {
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
+    showDragHandle: false,
     builder: (context) => SingleChildScrollView(
       padding: EdgeInsetsDirectional.only(
         start: PlanActSpacing.page,
@@ -477,7 +478,8 @@ class FinancePageState extends State<FinancePage> {
         isScrollControlled: true,
         useSafeArea: true,
         isDismissible: false,
-        enableDrag: false,
+        enableDrag: true,
+        showDragHandle: false,
         builder: (context) {
           sheetRemoved ??= ModalRoute.of(context)!.completed.then((_) {});
           return StatefulBuilder(
@@ -817,6 +819,7 @@ class FinancePageState extends State<FinancePage> {
     final result = await showModalBottomSheet<List<FinancialAccount>>(
       context: context,
       isScrollControlled: true,
+      showDragHandle: true,
       builder: (context) => _AccountReorderSheet(accounts: ordered),
     );
     if (!mounted || result == null) return;
