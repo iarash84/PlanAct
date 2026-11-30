@@ -4,9 +4,12 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:planact/app/money_unit_scope.dart';
+import 'package:planact/core/presentation/planact_jalali_date_picker.dart';
+import 'package:planact/features/inbox/domain/sms_currency_evidence.dart';
 import 'package:planact/app/theme/planact_theme.dart';
 import 'package:planact/core/database/app_database.dart' show AppDatabase;
 import 'package:planact/features/finance/data/drift_finance_repository.dart';
+import 'package:planact/features/finance/application/finance_use_cases.dart';
 import 'package:planact/core/ids/stable_id.dart';
 import 'package:planact/features/finance/domain/finance.dart';
 import 'package:planact/features/finance/domain/account_identifiers.dart';
@@ -17,6 +20,12 @@ import 'package:planact/features/inbox/application/inbox_use_cases.dart';
 import 'package:planact/features/inbox/data/drift_inbox_repository.dart';
 import 'package:planact/features/inbox/presentation/sms_transfer_review.dart';
 import 'package:planact/features/inbox/presentation/inbox_page.dart';
+import 'package:planact/features/calendar/data/drift_calendar_transaction_reader.dart';
+import 'package:planact/features/calendar/domain/calendar_visibility.dart';
+import 'package:planact/features/reports/data/drift_reports_reader.dart';
+import 'package:planact/features/reports/domain/personal_reports.dart';
+import 'package:planact/features/scheduling/domain/schedule_definition.dart';
+import 'package:planact/features/today/application/attention_engine.dart';
 
 import '../repository/sms_transfer_pair_test.dart' show stagePair;
 
@@ -130,6 +139,104 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 
 void main() {
   testWidgets(
+    'explicit unit and Jalali date/time UI edits unblock real pairing',
+    (tester) async {
+      final database = AppDatabase.forTesting(NativeDatabase.memory());
+      addTearDown(database.close);
+      final finance = DriftFinanceRepository(database);
+      for (final name in ['مبدأ', 'مقصد']) {
+        await finance.saveAccount(
+          FinancialAccount(
+            id: StableId.generate(),
+            name: name,
+            currency: 'IRR',
+            type: FinancialAccountType.bank,
+          ),
+        );
+      }
+      final repository = DriftInboxRepository(database);
+      final commands = InboxUseCases(repository);
+      final originals = <InboxSuggestion>[];
+      for (final direction in ['برداشت', 'واریز']) {
+        originals.add(
+          await commands.stageSms(
+            rawText: '$direction مبلغ ۲۵۰۰',
+            sourceKey: 'picker:$direction',
+            currency: 'IRR',
+            importedAt: DateTime(2026, 9, 20, 12),
+          ),
+        );
+      }
+      expect(
+        originals.every((s) => s.draft.currencyEvidence!.requiresSelection),
+        isTrue,
+      );
+      await _route(tester, database);
+      await _tap(
+        tester,
+        find.byKey(ValueKey('transfer-counterpart:${originals.first.id}')),
+      );
+      await _tap(tester, find.byType(SimpleDialogOption));
+      expect(
+        tester
+            .widget<FilledButton>(find.widgetWithText(FilledButton, _confirm))
+            .onPressed,
+        isNull,
+      );
+      await _tap(tester, find.text('انصراف'));
+      for (final original in originals) {
+        // The existing editor is reached from the item's own card, not invoked directly.
+        final card = find.byKey(ValueKey(original.id));
+        await _tap(
+          tester,
+          find.descendant(of: card, matching: find.text('ویرایش')),
+        );
+        await _tap(tester, find.byType(DropdownButtonFormField<SmsMoneyUnit>));
+        await _tap(tester, find.text('ریال').last);
+        await _tap(tester, find.byIcon(Icons.calendar_month_outlined).last);
+        expect(find.byType(PlanActJalaliDatePicker), findsOneWidget);
+        await _tap(tester, find.text('تأیید تاریخ'));
+        await _tap(tester, find.text('انتخاب ساعت تراکنش (نامشخص)'));
+        expect(find.byType(TimePickerDialog), findsOneWidget);
+        await _tap(tester, find.text('تأیید ساعت'));
+        await _tap(tester, find.text('ذخیره و بررسی'));
+        final edited = (await repository.listSuggestions()).singleWhere(
+          (s) => s.id == original.id,
+        );
+        expect(edited.revision, original.revision + 1);
+        expect(edited.draft.currencyEvidence!.selectedUnit, SmsMoneyUnit.rial);
+        expect(edited.draft.dateSource, TransactionDateSource.reviewer);
+        expect(
+          edited.draft.occurredAt.isAtSameMomentAs(DateTime(2026, 9, 20, 12)),
+          isTrue,
+        );
+        expect(
+          edited.extractedEvidence!.toJson(),
+          original.extractedEvidence!.toJson(),
+        );
+        expect(await finance.listEntries(), isEmpty);
+      }
+      await _tap(
+        tester,
+        find.byKey(ValueKey('transfer-counterpart:${originals.first.id}')),
+      );
+      await _tap(tester, find.byType(SimpleDialogOption));
+      await _tap(tester, find.byKey(const ValueKey('from:null')));
+      await _tap(tester, find.text('مبدأ').last);
+      await _tap(tester, find.byKey(const ValueKey('to:null')));
+      await _tap(tester, find.text('مقصد').last);
+      await _tap(tester, find.text(_confirm));
+      expect(await finance.listEntries(), hasLength(2));
+      expect(
+        (await repository.listSuggestions()).every(
+          (s) => s.status == SuggestionStatus.confirmed,
+        ),
+        isTrue,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+  testWidgets(
     'automatic route requires explicit confirmation and retains both originals',
     (tester) async {
       final database = AppDatabase.forTesting(NativeDatabase.memory());
@@ -140,11 +247,42 @@ void main() {
           .map((s) => s.extractedEvidence!.toJson())
           .toList();
       var changed = 0;
+      PersonalReport? refreshedReport;
+      TodayDashboard? refreshedToday;
+      var refreshedCalendarCount = -1;
       await _route(
         tester,
         database,
         onChanged: () async {
           changed++;
+          final filter = ReportFilter(
+            from: LocalDate(2026, 9, 20),
+            to: LocalDate(2026, 9, 20),
+          );
+          final snapshot = await DriftReportsReader(database)
+              .read(filter, now: DateTime(2026, 9, 21));
+          refreshedReport = buildPersonalReport(
+            snapshot,
+            filter,
+            kind: PersonalReportKind.accounts,
+            now: DateTime(2026, 9, 21),
+          );
+          refreshedToday = const AttentionEngine().build(
+            now: DateTime(2026, 9, 21),
+            commitments: snapshot.commitments,
+            plans: const {},
+            expectations: snapshot.expectations,
+            matches: snapshot.matches,
+            inboxSuggestions: await repository.listSuggestions(),
+            entries: snapshot.entries,
+            accounts: snapshot.accounts,
+          );
+          refreshedCalendarCount =
+              (await DriftCalendarTransactionReader(database).loadRange(
+                LocalDate(2026, 9, 20),
+                LocalDate(2026, 9, 21),
+                const CalendarVisibility(transfers: true),
+              )).length;
         },
       );
       expect(find.text(_review), findsOneWidget);
@@ -179,6 +317,24 @@ void main() {
       );
       expect(find.text(_review), findsNothing);
       expect(changed, greaterThan(0));
+      expect(refreshedCalendarCount, 1);
+      expect(refreshedReport!.cashTotals, isEmpty);
+      expect(refreshedReport!.movements, hasLength(2));
+      expect(
+        refreshedReport!.accounts
+            .singleWhere((a) => a.account.id == pair.fromAccountId)
+            .closing,
+        -2500,
+      );
+      expect(
+        refreshedReport!.accounts
+            .singleWhere((a) => a.account.id == pair.toAccountId)
+            .closing,
+        2500,
+      );
+      expect(refreshedToday!.inbox, isEmpty);
+      expect(refreshedToday!.attention, isEmpty);
+      expect(refreshedToday!.financialSnapshot.unmatchedTransactionCount, 0);
       expect(tester.takeException(), isNull);
     },
   );
@@ -329,6 +485,41 @@ void main() {
         stored.extractedEvidence!.toJson(),
         pair.incoming.extractedEvidence!.toJson(),
       );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'account archived while review is open rejects save; refresh disables stale selection and explicit restore retry succeeds',
+    (tester) async {
+      final database = AppDatabase.forTesting(NativeDatabase.memory());
+      addTearDown(database.close);
+      final pair = await _exactPair(database);
+      final finance = DriftFinanceRepository(database);
+      final account = (await finance.listAccounts()).singleWhere(
+        (a) => a.id == pair.toAccountId,
+      );
+      await _route(tester, database);
+      await _tap(tester, find.text(_review));
+      await FinanceUseCases(finance).archive(account);
+      await _tap(tester, find.text(_confirm));
+      expect(find.text(_refresh), findsOneWidget);
+      expect(await finance.listEntries(), isEmpty);
+      await _tap(tester, find.text(_refresh));
+      expect(
+        tester
+            .widget<FilledButton>(find.widgetWithText(FilledButton, _confirm))
+            .onPressed,
+        isNull,
+      );
+      expect(await finance.listEntries(), isEmpty);
+      await _tap(tester, find.text('انصراف'));
+      await FinanceUseCases(finance).restore(account);
+      await tester.pumpWidget(const SizedBox());
+      await _route(tester, database);
+      await _tap(tester, find.text(_review));
+      await _tap(tester, find.text(_confirm));
+      expect(await finance.listEntries(), hasLength(2));
       expect(tester.takeException(), isNull);
     },
   );

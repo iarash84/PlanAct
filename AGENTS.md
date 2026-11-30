@@ -40,6 +40,10 @@ File names and paths, code and interface identifiers, executable commands, offic
 
 User-approved translator metadata exception (2026-11-16): ARB message and placeholder descriptions must be English so future translators can understand their context. Reuse shared keys for semantically identical copy; identical Persian text with different translation contexts may remain separate with an English `x-planact-distinct-context` rationale. This exception covers technical catalog metadata, not surrounding project documentation.
 
+## SMS pairing writer compatibility boundary (2026-11-30)
+
+Schema 21 persists SQLite version guards that reject the known previous Drift writer during its downgrade callback; a version bump or ignored metadata alone is not protection. Preserve these guards in strict backup validation and require matching SQLite and metadata versions in native alarm admission. Never remove guards to permit downgrade or destructively recreate a rejected database. Stop old processes before upgrade; this boundary does not authenticate arbitrary SQL clients or already-open legacy connections. Keep actual previous-writer rejection and forward-preservation tests. See docs/adr/0026-sms-pairing-writer-admission.md; device and independent acceptance remain separate.
+
 ## 1. Product mission
 
 The product answers three questions reliably:

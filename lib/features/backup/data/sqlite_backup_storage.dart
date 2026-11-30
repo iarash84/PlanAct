@@ -86,6 +86,21 @@ class SqliteBackupStorage implements BackupStorage, BackupPayloadValidation {
   bool _matchesSchema(Database db) {
     final declarations = schema(db).join('\n');
     if (declarations == expectedSchema.join('\n')) return true;
+    // Only exact writer guards plus a previously trusted whole v20 layout
+    // qualify. Missing guards or unrelated schema changes remain rejected.
+    if (schemaVersion == 21) {
+      final guards = expectedSchema
+          .where((s) => s.startsWith('trigger|writer_version_'))
+          .toSet();
+      final actual = schema(db);
+      if (guards.length != 3 || !actual.toSet().containsAll(guards)) {
+        return false;
+      }
+      final prior = actual.where((s) => !guards.contains(s)).join('\n');
+      return _trustedMigratedV20.contains(
+        sha256.convert(utf8.encode(prior)).toString(),
+      );
+    }
     final fingerprint = sha256.convert(utf8.encode(declarations)).toString();
     return switch (schemaVersion) {
       18 => _trustedMigratedV18.contains(fingerprint),

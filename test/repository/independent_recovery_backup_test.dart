@@ -48,12 +48,12 @@ void main() {
         return BackupService(
           storage: SqliteBackupStorage(
             live: file,
-            schemaVersion: 20,
+            schemaVersion: 21,
             expectedSchema: schema,
             snapshot: file.readAsBytes,
             closeLive: () async {},
           ),
-          validator: const BackupValidator(currentSchemaVersion: 20),
+          validator: const BackupValidator(currentSchemaVersion: 21),
           rebuildHook: _Rebuild(),
           keyStorage: _NoInstallationKeys(),
           encryptor: AesGcmBackupEncryptor(),

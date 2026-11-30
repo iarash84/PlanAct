@@ -27,7 +27,7 @@ void main() {
         } finally {
           await database.close();
         }
-        expect(version, '20');
+        expect(version, '21');
         final raw = sqlite.sqlite3.open(file.path);
         late List<String> schema;
         try {
@@ -35,7 +35,7 @@ void main() {
         } finally {
           raw.close();
         }
-        final target = File('test/fixtures/backup_schema/$fixture-v20.json');
+        final target = File('test/fixtures/backup_schema/$fixture-v21.json');
         if (Platform.environment['REGENERATE_REVIEW_FIXTURES'] == '1') {
           await target.writeAsString(
             '${const JsonEncoder.withIndent('  ').convert(schema)}\n',

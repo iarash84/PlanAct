@@ -17,7 +17,10 @@ import 'package:planact/features/inbox/data/drift_inbox_repository.dart';
 import 'package:planact/features/inbox/domain/inbox.dart';
 import 'package:planact/features/inbox/domain/sms_transfer_pair.dart';
 
-Future<SmsTransferRequest> stagePair(AppDatabase database) async {
+Future<SmsTransferRequest> stagePair(
+  AppDatabase database, {
+  String sourcePrefix = 'pair',
+}) async {
   final finance = DriftFinanceRepository(database);
   final from = FinancialAccount(
     id: StableId.generate(),
@@ -36,13 +39,13 @@ Future<SmsTransferRequest> stagePair(AppDatabase database) async {
   final inbox = InboxUseCases(DriftInboxRepository(database));
   final outgoing = await inbox.stageSms(
     rawText: 'برداشت مبلغ ۲۵۰۰ rial; balance: 9000 rial; date: 2026-09-20; time: 12:00',
-    sourceKey: 'pair:out',
+    sourceKey: '$sourcePrefix:out',
     currency: 'IRR',
     importedAt: DateTime.utc(2026, 9, 20),
   );
   final incoming = await inbox.stageSms(
     rawText: 'واریز مبلغ ۲۵۰۰ rial; balance: 6000 rial; date: 2026-09-20; time: 12:02',
-    sourceKey: 'pair:in',
+    sourceKey: '$sourcePrefix:in',
     currency: 'IRR',
     importedAt: DateTime.utc(2026, 9, 20),
   );
