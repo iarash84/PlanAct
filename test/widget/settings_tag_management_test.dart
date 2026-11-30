@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:planact/app/planact_app.dart';
 import 'package:planact/core/database/app_database.dart' show AppDatabase;
 import 'package:planact/core/localization/planact_localizations.dart';
+import 'package:planact/core/presentation/planact_sheet_drag_handle.dart';
 import 'package:planact/features/classification/data/drift_tag_repository.dart';
 import 'package:planact/features/commitments/data/drift_commitment_repository.dart';
 import 'package:planact/features/settings/presentation/settings_page.dart';
@@ -28,6 +29,10 @@ void main() {
       addTearDown(database.close);
       final tags = DriftTagRepository(database);
       final original = await tags.getOrCreate('آموزش');
+      for (var index = 0; index < 20; index++) {
+        await tags.getOrCreate('برچسب $index');
+      }
+      final originalIds = (await tags.list()).map((tag) => tag.id).toSet();
       await tester.pumpWidget(
         PlanActApp(repository: DriftCommitmentRepository(database)),
       );
@@ -51,12 +56,25 @@ void main() {
         Theme.of(tester.element(find.text('#آموزش'))).brightness,
         dark ? Brightness.dark : Brightness.light,
       );
-      // Opening and dismissing management must not change durable tags.
-      Navigator.of(tester.element(find.byType(TextField))).pop();
+      // Drag cancellation must not save the unsubmitted label.
+      await tester.enterText(find.byType(TextField), 'ثبت نشود');
       await tester.pumpAndSettle();
+      expect(find.byType(PlanActSheetDragHandle).hitTestable(), findsOneWidget);
+      await tester.fling(
+        find.byType(PlanActSheetDragHandle),
+        const Offset(0, 500),
+        1500,
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsNothing);
       expect(find.byType(SettingsPage), findsOneWidget);
-      expect((await tags.list()).single.id, original.id);
+      expect((await tags.list()).map((tag) => tag.id).toSet(), originalIds);
+      expect(originalIds, contains(original.id));
       await tap(tester, link);
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        isEmpty,
+      );
       await tester.enterText(find.byType(TextField), 'سلامت');
       await tap(tester, find.text(l10n.tagControlsContentLabel));
       expect((await tags.list()).map((tag) => tag.label), contains('سلامت'));
@@ -78,7 +96,7 @@ void main() {
         find.descendant(of: panel, matching: find.text('#آموزش')),
         findsOneWidget,
       );
-      expect(await tags.list(), hasLength(2));
+      expect(await tags.list(), hasLength(originalIds.length + 1));
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();

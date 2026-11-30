@@ -574,17 +574,25 @@ class _TagPanelState extends State<_TagPanel> {
     return PlanActSheetDismissGuard(
       busy: _busy,
       child: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsetsDirectional.only(
-            start: PlanActSpacing.page,
-            end: PlanActSpacing.page,
-            top: PlanActSpacing.lg,
-            bottom: MediaQuery.viewInsetsOf(context).bottom + PlanActSpacing.lg,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [const PlanActSheetDragHandle(), content],
-          ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Keep the drag surface reachable even when the list scrolls.
+            const PlanActSheetDragHandle(),
+            Flexible(
+              child: SingleChildScrollView(
+                padding: EdgeInsetsDirectional.only(
+                  start: PlanActSpacing.page,
+                  end: PlanActSpacing.page,
+                  top: PlanActSpacing.lg,
+                  bottom:
+                      MediaQuery.viewInsetsOf(context).bottom +
+                      PlanActSpacing.lg,
+                ),
+                child: content,
+              ),
+            ),
+          ],
         ),
       ),
     );

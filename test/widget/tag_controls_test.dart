@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:planact/app/theme/planact_theme.dart';
 import 'package:planact/core/ids/stable_id.dart';
 import 'package:planact/core/money/money.dart';
+import 'package:planact/core/presentation/planact_sheet_drag_handle.dart';
 import 'package:planact/features/classification/application/tag_repository.dart';
 import 'package:planact/features/classification/domain/tag.dart';
 import 'package:planact/features/classification/presentation/tag_controls.dart';
@@ -43,6 +44,54 @@ class ControlledTags extends InMemoryTagRepository {
 }
 
 void main() {
+  testWidgets('manager blocks drag and Back until command refresh completes', (
+    tester,
+  ) async {
+    final repository = InMemoryTagRepository();
+    final refresh = Completer<void>();
+    await tester.pumpWidget(
+      host(
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () => showTagManager(
+              context,
+              repository: repository,
+              onChanged: () => refresh.future,
+            ),
+            child: const Text('Open manager'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open manager'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'آموزش');
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pump();
+    expect(await repository.list(), hasLength(1));
+    await tester.fling(
+      find.byType(PlanActSheetDragHandle),
+      const Offset(0, 500),
+      1500,
+    );
+    await tester.pump();
+    expect(find.byType(BottomSheet), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    expect(find.byType(BottomSheet), findsOneWidget);
+    refresh.complete();
+    await tester.pumpAndSettle();
+    await tester.fling(
+      find.byType(PlanActSheetDragHandle),
+      const Offset(0, 500),
+      1500,
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsNothing);
+    expect(await repository.list(), hasLength(1));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('assign and detach affect only this record, not global tag', (
     tester,
   ) async {
