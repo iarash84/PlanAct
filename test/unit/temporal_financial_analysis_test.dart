@@ -128,25 +128,64 @@ void main() {
     expect(month.otherAverage, isNull);
   });
   test(
-    'week of month follows clipped Saturday-Friday boundaries across years',
+    'week of month numbers majority-month Saturday-Friday weeks across years',
     () {
       for (var year = 1399; year <= 1406; year++) {
         for (var month = 1; month <= 12; month++) {
-          var expected = 1;
           final first = JalaliDate(year, month, 1);
+          final weeks = <DateTime, List<JalaliDate>>{};
           for (var day = 1; day <= first.monthLength; day++) {
             final date = JalaliDate(year, month, day);
-            if (day > 1 && date.weekDay == 1) expected++;
-            expect(
-              temporalBucketKey(date, TemporalDimension.weekOfMonth),
-              expected,
-            );
-            expect(expected, inInclusiveRange(1, 6));
+            final saturday = date.addDays(1 - date.weekDay).toDateTime();
+            weeks.putIfAbsent(saturday, () => []).add(date);
           }
+          var expected = 0;
+          for (final dates in weeks.values) {
+            final eligible = dates.length >= 4;
+            if (eligible) expected++;
+            for (final date in dates) {
+              expect(
+                temporalBucketKey(date, TemporalDimension.weekOfMonth),
+                eligible ? expected : 0,
+              );
+            }
+          }
+          expect(expected, inInclusiveRange(4, 5));
         }
       }
     },
   );
+  test('week rejection excludes both money and exposure from weighted baseline only', () {
+    // 1405 starts Saturday: days 1-7 and 8-14 are full weeks.
+    final from = const JalaliDate(1405, 1, 5).toDateTime();
+    final end = const JalaliDate(1405, 1, 18).toDateTime();
+    final snapshot = ReportSnapshot(
+      accounts: [account],
+      entries: [
+        entry(from, 9999), // Only three observed days: rejected week 1.
+        entry(const JalaliDate(1405, 1, 8).toDateTime(), 70),
+        entry(end, 40), // Four observed days: accepted week 3.
+      ],
+    );
+    final result = buildTemporalFinancialAnalysis(
+      snapshot,
+      ReportFilter(from: from, to: end),
+      now: const JalaliDate(1405, 1, 19).toDateTime(),
+    );
+    final weeks = result.byCurrency['IRR']![TemporalDimension.weekOfMonth]!;
+    expect(weeks.length, 5);
+    expect(weeks[0].days, 0);
+    expect(weeks[0].rank, isNull);
+    expect(weeks[0].total.expense, BigInt.zero);
+    expect(weeks[1].days, 7);
+    expect(weeks[2].days, 4);
+    expect(weeks[1].otherAverage!.numerator, BigInt.from(40));
+    expect(weeks[1].otherAverage!.denominator, BigInt.from(4));
+    expect(weeks[1].rank, weeks[2].rank);
+    final months = result.byCurrency['IRR']![TemporalDimension.month]!;
+    expect(months.first.total.expense, BigInt.from(10109));
+    expect(months.first.days, 14);
+  });
   test(
     'BigInt totals exceed int64 and exact ratios tie without floating point',
     () {

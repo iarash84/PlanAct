@@ -10805,7 +10805,7 @@ abstract class AppLocalizations {
   /// Read-only heatmap day selection hint.
   ///
   /// In fa, this message translates to:
-  /// **'برای جزئیات، روز را انتخاب کنید.'**
+  /// **'جزئیات روزانهٔ رکوردهای مالی'**
   String get reportsActivitySelect;
 
   /// Previous heatmap year navigation tooltip.
@@ -10843,6 +10843,12 @@ abstract class AppLocalizations {
   /// In fa, this message translates to:
   /// **'امسال'**
   String get reportsCurrentYear;
+
+  /// Explains majority-month and minimum-observed-day eligibility for week-of-month analysis.
+  ///
+  /// In fa, this message translates to:
+  /// **'فقط هفته‌های شنبه تا جمعه با حداقل چهار روز در همان ماه و چهار روز پایان‌یافته در بازه محاسبه می‌شوند. هفته‌های واجد شرایط ماه به‌ترتیب شماره می‌گیرند؛ روزهای کنارگذاشته‌شده در مبنای این بُعد نیز حساب نمی‌شوند.'**
+  String get temporalWeekHelp;
 }
 
 class _AppLocalizationsDelegate

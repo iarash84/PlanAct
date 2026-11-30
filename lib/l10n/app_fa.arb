@@ -10116,7 +10116,7 @@
       }
     }
   },
-  "reportsActivitySelect": "برای جزئیات، روز را انتخاب کنید.",
+  "reportsActivitySelect": "جزئیات روزانهٔ رکوردهای مالی",
   "@reportsActivitySelect": {
     "description": "Read-only heatmap day selection hint."
   },
@@ -10143,5 +10143,7 @@
   "reportsCurrentYear": "امسال",
   "@reportsCurrentYear": {
     "description": "Select the complete current Jalali year."
-  }
+  },
+  "temporalWeekHelp": "فقط هفته‌های شنبه تا جمعه با حداقل چهار روز در همان ماه و چهار روز پایان‌یافته در بازه محاسبه می‌شوند. هفته‌های واجد شرایط ماه به‌ترتیب شماره می‌گیرند؛ روزهای کنارگذاشته‌شده در مبنای این بُعد نیز حساب نمی‌شوند.",
+  "@temporalWeekHelp": {"description": "Explains majority-month and minimum-observed-day eligibility for week-of-month analysis."}
 }

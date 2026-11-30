@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:planact/app/theme/planact_theme.dart';
 import 'package:planact/features/reports/presentation/financial_report_chart.dart';
+import 'package:planact/features/reports/presentation/report_chart_axes.dart';
 
 void main() {
   for (final dark in [false, true]) {
@@ -38,6 +39,35 @@ void main() {
           ),
         );
         expect(find.text('نمودار مالی'), findsOneWidget);
+        if (style == FinancialChartStyle.grouped ||
+            style == FinancialChartStyle.stacked) {
+          final axes = find.byType(ReportChartAxes);
+          expect(axes, findsOneWidget);
+          expect(
+            find.descendant(of: axes, matching: find.text('آموزش')),
+            findsOneWidget,
+          );
+          expect(
+            find.descendant(of: axes, matching: find.text('خرید')),
+            findsOneWidget,
+          );
+          expect(
+            find.descendant(of: axes, matching: find.text('100 ریال')),
+            findsOneWidget,
+          );
+          expect(
+            find.descendant(of: axes, matching: find.text('-20 ریال')),
+            findsOneWidget,
+          );
+          expect(
+            find.descendant(of: axes, matching: find.text('0 ریال')),
+            findsOneWidget,
+          );
+          expect(
+            tester.widget<ReportChartAxes>(axes).zeroFraction,
+            closeTo(100 / 120, .001),
+          );
+        }
         await tester.ensureVisible(find.text('مقادیر دقیق نمودار'));
         await tester.tap(find.text('مقادیر دقیق نمودار'));
         await tester.pumpAndSettle();

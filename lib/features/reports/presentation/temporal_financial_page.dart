@@ -480,6 +480,8 @@ class _TemporalFinancialPageState extends State<TemporalFinancialPage> {
                 AccountEntrySource.sms => l.reportsPageFiltersChildren15,
                 AccountEntrySource.import => l.reportsPageFiltersChildren16,
               }, _number(rows.where((m) => m.entry.source == source).length)),
+            if (_dimension == TemporalDimension.weekOfMonth)
+              Text(l.temporalWeekHelp),
             ReportBarChart(
               title: l.temporalChart,
               vertical:

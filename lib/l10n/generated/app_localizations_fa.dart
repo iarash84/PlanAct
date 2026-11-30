@@ -6422,7 +6422,7 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get reportsActivitySelect => 'برای جزئیات، روز را انتخاب کنید.';
+  String get reportsActivitySelect => 'جزئیات روزانهٔ رکوردهای مالی';
 
   @override
   String get reportsActivityPrevious => 'سال پیشین';
@@ -6442,4 +6442,8 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get reportsCurrentYear => 'امسال';
+
+  @override
+  String get temporalWeekHelp =>
+      'فقط هفته‌های شنبه تا جمعه با حداقل چهار روز در همان ماه و چهار روز پایان‌یافته در بازه محاسبه می‌شوند. هفته‌های واجد شرایط ماه به‌ترتیب شماره می‌گیرند؛ روزهای کنارگذاشته‌شده در مبنای این بُعد نیز حساب نمی‌شوند.';
 }

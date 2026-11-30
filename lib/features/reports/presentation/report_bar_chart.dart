@@ -1,4 +1,6 @@
 import 'package:planact/core/localization/planact_localizations.dart';
+import 'package:planact/core/localization/persian_numbers.dart';
+import 'package:planact/features/reports/presentation/report_chart_axes.dart';
 import 'package:flutter/material.dart';
 import 'package:planact/app/theme/planact_chart_palette.dart';
 import 'package:planact/app/theme/planact_radius.dart';
@@ -34,6 +36,10 @@ class ReportBarChart extends StatelessWidget {
       (max, d) => d.value.abs() > max ? d.value.abs() : max,
     );
     final signed = data.any((d) => d.value < 0);
+    final high = data.reduce((a, b) => a.value > b.value ? a : b);
+    final low = data.reduce((a, b) => a.value < b.value ? a : b);
+    final upper = high.value > 0 ? high.value : 0;
+    final lower = low.value < 0 ? low.value : 0;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: PlanActSpacing.lg),
       child: Column(
@@ -42,9 +48,15 @@ class ReportBarChart extends StatelessWidget {
           Text(title, style: Theme.of(context).textTheme.titleMedium),
           if (signed) Text(planActL10n(context).reportBarChartBuildChildren),
           if (vertical)
-            ExcludeSemantics(
-              child: SizedBox(
-                height: 180,
+            ReportChartAxes(
+              labels: data.map((d) => d.label).toList(),
+              upper: upper == 0
+                  ? PersianNumbers.format(0)
+                  : high.formattedValue,
+              lower: lower == 0 ? PersianNumbers.format(0) : low.formattedValue,
+              zero: PersianNumbers.format(0),
+              zeroFraction: upper == lower ? 1 : upper / (upper - lower),
+              chart: ExcludeSemantics(
                 child: CustomPaint(
                   key: const ValueKey('report-vertical-bars'),
                   painter: _VerticalBars(
@@ -167,21 +179,19 @@ class _VerticalBars extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final maximum = data.fold<int>(
-      0,
-      (m, d) => d.value.abs() > m ? d.value.abs() : m,
-    );
-    final signed = data.any((d) => d.value < 0);
-    final baseline = signed ? size.height / 2 : size.height;
+    final upper = data.fold<int>(0, (m, d) => d.value > m ? d.value : m);
+    final lower = data.fold<int>(0, (m, d) => d.value < m ? d.value : m);
+    final extent = upper - lower;
+    final baseline = extent == 0 ? size.height : size.height * upper / extent;
     canvas.drawLine(
       Offset(0, baseline),
       Offset(size.width, baseline),
       Paint()..color = axis,
     );
-    if (maximum == 0) return;
+    if (extent == 0) return;
     final slot = size.width / data.length;
     for (var i = 0; i < data.length; i++) {
-      final height = baseline * data[i].value.abs() / maximum;
+      final height = size.height * data[i].value.abs() / extent;
       final x = direction == TextDirection.rtl
           ? size.width - slot * (i + 1)
           : slot * i;

@@ -1,4 +1,5 @@
 import 'package:planact/core/localization/planact_localizations.dart';
+import 'package:planact/features/reports/presentation/report_chart_axes.dart';
 
 import 'dart:math' as math;
 
@@ -45,6 +46,41 @@ class FinancialReportChart extends StatelessWidget {
     final colors = PlanActChartPalette.of(context);
     final values = series.expand((s) => s.values);
     final positive = values.where((v) => v > 0).fold<int>(0, (a, b) => a + b);
+    var low = 0, high = 0;
+    for (var i = 0; i < labels.length; i++) {
+      if (style == FinancialChartStyle.stacked) {
+        low = math.min(
+          low,
+          series
+              .where((s) => s.values[i] < 0)
+              .fold<int>(0, (n, s) => n + s.values[i]),
+        );
+        high = math.max(
+          high,
+          series
+              .where((s) => s.values[i] > 0)
+              .fold<int>(0, (n, s) => n + s.values[i]),
+        );
+      } else {
+        for (final s in series) {
+          low = math.min(low, s.values[i]);
+          high = math.max(high, s.values[i]);
+        }
+      }
+    }
+    final plot = ExcludeSemantics(
+      child: CustomPaint(
+        painter: _FinancialPainter(
+          labels,
+          series,
+          style,
+          colors,
+          scheme.outlineVariant,
+          Directionality.of(context),
+          positions,
+        ),
+      ),
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: PlanActSpacing.lg),
       child: Column(
@@ -76,6 +112,17 @@ class FinancialReportChart extends StatelessWidget {
             Text(planActL10n(context).financialReportChartBuildChildren5),
           if (values.every((v) => v == 0))
             Text(planActL10n(context).financialReportChartBuildChildren6)
+          else if (style == FinancialChartStyle.grouped ||
+              style == FinancialChartStyle.stacked)
+            ReportChartAxes(
+              labels: labels,
+              upper: format(high),
+              lower: format(low),
+              zero: format(0),
+              zeroFraction: high == low ? 1 : high / (high - low),
+              chart: plot,
+              height: 220,
+            )
           else
             ExcludeSemantics(
               child: Container(
@@ -85,17 +132,7 @@ class FinancialReportChart extends StatelessWidget {
                   borderRadius: PlanActRadius.card,
                 ),
                 height: 220,
-                child: CustomPaint(
-                  painter: _FinancialPainter(
-                    labels,
-                    series,
-                    style,
-                    colors,
-                    scheme.outlineVariant,
-                    Directionality.of(context),
-                    positions,
-                  ),
-                ),
+                child: plot,
               ),
             ),
           for (var i = 0; i < series.length; i++)
@@ -219,12 +256,12 @@ class _FinancialPainter extends CustomPainter {
   final List<int>? positions;
   @override
   void paint(Canvas canvas, Size size) {
-    final rect = Rect.fromLTWH(
-      16,
-      16,
-      math.max(0, size.width - 32),
-      size.height - 32,
-    );
+    final columns =
+        style == FinancialChartStyle.grouped ||
+        style == FinancialChartStyle.stacked;
+    final rect = columns
+        ? Offset.zero & size
+        : Rect.fromLTWH(16, 16, math.max(0, size.width - 32), size.height - 32);
     if (style == FinancialChartStyle.donut) {
       final values = series.first.values;
       final total = values.where((v) => v > 0).fold<int>(0, (a, b) => a + b);

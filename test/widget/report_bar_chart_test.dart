@@ -27,8 +27,8 @@ void main() {
       ),
     );
     expect(find.byKey(const ValueKey('report-vertical-bars')), findsOneWidget);
-    expect(find.textContaining('۱۰۰/۳ ریال'), findsOneWidget);
-    expect(find.textContaining('−۵۰/۳ ریال'), findsOneWidget);
+    expect(find.textContaining('۱۰۰/۳ ریال'), findsNWidgets(2));
+    expect(find.textContaining('−۵۰/۳ ریال'), findsNWidgets(2));
     expect(tester.takeException(), isNull);
   });
   for (final dark in [false, true]) {
