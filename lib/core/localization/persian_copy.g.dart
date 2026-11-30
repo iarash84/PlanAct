@@ -810,4 +810,20 @@ abstract final class PersianCopy {
   static const smsDetectionFailure = "اعلان به‌روز نشد. دوباره تلاش کنید؛ دریافت پیامک ادامه دارد.";
   static String smsDetectionAmountBody(String amount, String invitation) => "${amount} ریال — ${invitation}";
   static const bankEvidenceDependency = "این حساب تطبیق فعال دارد. ابتدا تطبیق وابسته را از مسیر مالی باطل کنید؛ سپس گزارش موجودی را دوباره بررسی کنید. بازیابی خودکار در این مرحله پشتیبانی نمی‌شود.";
+  static const smsTransferInvalid = "برای انتقال، دو پیامک با جهت مخالف، مبلغ و واحد دقیق برابر، زمان مشخص و دو حساب متفاوت لازم است.";
+  static const smsTransferStale = "اطلاعات پیامک یا حساب تغییر کرده است؛ تازه‌سازی کنید و دوباره بررسی کنید.";
+  static const smsTransferTitle = "انتقال بین حساب‌های خود";
+  static const smsTransferReview = "بررسی انتقال";
+  static const smsTransferConfirm = "تأیید و ثبت انتقال";
+  static const smsTransferDismiss = "این دو مربوط نیستند";
+  static const smsTransferManual = "انتخاب پیامک مقابل برای انتقال";
+  static const smsTransferFrom = "از حساب";
+  static const smsTransferTo = "به حساب";
+  static const smsTransferNoFee = "مبلغ دو پیامک باید دقیقاً برابر باشد. کارمزد مستقل است و در این انتقال ثبت نمی‌شود.";
+  static const smsTransferSaved = "انتقال ثبت شد.";
+  static const smsTransferRetry = "ثبت انجام نشد؛ پیش‌نویس حفظ شد. اطلاعات را تازه‌سازی و دوباره بررسی کنید.";
+  static const smsTransferCounterpart = "پیامک مقابل";
+  static const smsTransferNoCounterpart = "پیامک مقابلِ تأییدنشده‌ای با جهت مخالف وجود ندارد.";
+  static const smsTransferResolvedRequired = "ابتدا واحد و زمان واقعی هر دو پیامک را در ویرایش بررسی و ذخیره کنید. زمان دریافت جای زمان منبع نیست.";
+  static const smsTransferRefresh = "تازه‌سازی اطلاعات برای بررسی دوباره";
 }

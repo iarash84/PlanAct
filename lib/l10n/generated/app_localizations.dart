@@ -10435,6 +10435,102 @@ abstract class AppLocalizations {
   /// In fa, this message translates to:
   /// **'دوره با شروع {date}'**
   String calendarCycleProgressStart(String date);
+
+  /// Own-account SMS transfer pairing review and validation copy.
+  ///
+  /// In fa, this message translates to:
+  /// **'برای انتقال، دو پیامک با جهت مخالف، مبلغ و واحد دقیق برابر، زمان مشخص و دو حساب متفاوت لازم است.'**
+  String get smsTransferInvalid;
+
+  /// Own-account SMS transfer pairing review and validation copy.
+  ///
+  /// In fa, this message translates to:
+  /// **'اطلاعات پیامک یا حساب تغییر کرده است؛ تازه‌سازی کنید و دوباره بررسی کنید.'**
+  String get smsTransferStale;
+
+  /// Own-account SMS transfer pairing review and validation copy.
+  ///
+  /// In fa, this message translates to:
+  /// **'انتقال بین حساب‌های خود'**
+  String get smsTransferTitle;
+
+  /// Own-account SMS transfer pairing review and validation copy.
+  ///
+  /// In fa, this message translates to:
+  /// **'بررسی انتقال'**
+  String get smsTransferReview;
+
+  /// Own-account SMS transfer pairing review and validation copy.
+  ///
+  /// In fa, this message translates to:
+  /// **'تأیید و ثبت انتقال'**
+  String get smsTransferConfirm;
+
+  /// Own-account SMS transfer pairing review and validation copy.
+  ///
+  /// In fa, this message translates to:
+  /// **'این دو مربوط نیستند'**
+  String get smsTransferDismiss;
+
+  /// Own-account SMS transfer pairing review and validation copy.
+  ///
+  /// In fa, this message translates to:
+  /// **'انتخاب پیامک مقابل برای انتقال'**
+  String get smsTransferManual;
+
+  /// Own-account SMS transfer pairing review and validation copy.
+  ///
+  /// In fa, this message translates to:
+  /// **'از حساب'**
+  String get smsTransferFrom;
+
+  /// Own-account SMS transfer pairing review and validation copy.
+  ///
+  /// In fa, this message translates to:
+  /// **'به حساب'**
+  String get smsTransferTo;
+
+  /// Own-account SMS transfer pairing review and validation copy.
+  ///
+  /// In fa, this message translates to:
+  /// **'مبلغ دو پیامک باید دقیقاً برابر باشد. کارمزد مستقل است و در این انتقال ثبت نمی‌شود.'**
+  String get smsTransferNoFee;
+
+  /// Own-account SMS transfer pairing review and validation copy.
+  ///
+  /// In fa, this message translates to:
+  /// **'انتقال ثبت شد.'**
+  String get smsTransferSaved;
+
+  /// Own-account SMS transfer pairing review and validation copy.
+  ///
+  /// In fa, this message translates to:
+  /// **'ثبت انجام نشد؛ پیش‌نویس حفظ شد. اطلاعات را تازه‌سازی و دوباره بررسی کنید.'**
+  String get smsTransferRetry;
+
+  /// Own-account SMS transfer pairing review and validation copy.
+  ///
+  /// In fa, this message translates to:
+  /// **'پیامک مقابل'**
+  String get smsTransferCounterpart;
+
+  /// Own-account SMS transfer pairing review and validation copy.
+  ///
+  /// In fa, this message translates to:
+  /// **'پیامک مقابلِ تأییدنشده‌ای با جهت مخالف وجود ندارد.'**
+  String get smsTransferNoCounterpart;
+
+  /// Own-account SMS transfer pairing review and validation copy.
+  ///
+  /// In fa, this message translates to:
+  /// **'ابتدا واحد و زمان واقعی هر دو پیامک را در ویرایش بررسی و ذخیره کنید. زمان دریافت جای زمان منبع نیست.'**
+  String get smsTransferResolvedRequired;
+
+  /// Own-account SMS transfer pairing review and validation copy.
+  ///
+  /// In fa, this message translates to:
+  /// **'تازه‌سازی اطلاعات برای بررسی دوباره'**
+  String get smsTransferRefresh;
 }
 
 class _AppLocalizationsDelegate

@@ -1,3 +1,4 @@
+import 'package:planact/features/finance/domain/finance_transfer_grouping.dart';
 import 'package:planact/core/presentation/planact_state_message.dart';
 import 'package:planact/features/reconciliation/application/financial_relationship_summary.dart';
 import 'package:planact/features/finance/domain/transaction_history.dart';
@@ -875,7 +876,11 @@ class FinancePageState extends State<FinancePage> {
             final byTime = b.occurredAt.compareTo(a.occurredAt);
             return byTime != 0 ? byTime : b.id.value.compareTo(a.id.value);
           });
-    return entries;
+    return groupFinanceTransfers(
+      entries,
+      _entries,
+      focused: widget.focusedRecordId != null,
+    );
   }
 
   Iterable<AccountEntry> get _visibleEntries {
@@ -1248,7 +1253,15 @@ class FinancePageState extends State<FinancePage> {
                                     entry: entry,
                                     relationshipSummary:
                                         _relationshipSummaries[entry.id],
-                                    label: transactionLabel(entry),
+                                    label:
+                                        financeTransferAccounts(
+                                              entry,
+                                              _entries,
+                                              _accounts,
+                                            ) ==
+                                            null
+                                        ? transactionLabel(entry)
+                                        : planActL10n(context).smsTransferTitle,
                                     amount: _money(entry.amount),
                                     operations: _entryOperations(entry),
                                     children: [
@@ -1288,7 +1301,17 @@ class FinancePageState extends State<FinancePage> {
                                             const SizedBox(
                                               height: PlanActSpacing.sm,
                                             ),
-                                            _buildEntryAccountIdentity(entry),
+                                            if (financeTransferAccounts(
+                                                  entry,
+                                                  _entries,
+                                                  _accounts,
+                                                )
+                                                case final pair?)
+                                              Text(
+                                                '${planActL10n(context).smsTransferFrom}: ${pair.$1?.name ?? planActL10n(context).commonUnknown} · ${planActL10n(context).smsTransferTo}: ${pair.$2?.name ?? planActL10n(context).commonUnknown}',
+                                              )
+                                            else
+                                              _buildEntryAccountIdentity(entry),
                                             const SizedBox(
                                               height: PlanActSpacing.sm,
                                             ),

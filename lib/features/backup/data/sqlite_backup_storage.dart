@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:planact/features/inbox/data/sms_transfer_metadata.dart';
+
 import 'package:planact/core/ids/stable_id.dart';
 import 'package:planact/features/actuals/domain/actual.dart';
 import 'package:planact/features/actuals/data/actual_evidence_metadata.dart';
@@ -211,6 +213,24 @@ class SqliteBackupStorage implements BackupStorage, BackupPayloadValidation {
         commitmentIds: {
           for (final row in db.select('SELECT id FROM commitments'))
             row['id'] as String,
+        },
+      );
+      SmsTransferMetadata.validate(
+        metadata: {
+          for (final row in db.select('SELECT key, value FROM schema_metadata'))
+            row['key'] as String: row['value'] as String,
+        },
+        suggestions: {
+          for (final row in db.select('SELECT * FROM inbox_suggestions'))
+            row['id'] as String: Map<String, Object?>.from(row),
+        },
+        entries: {
+          for (final row in db.select('SELECT * FROM account_entries'))
+            row['id'] as String: Map<String, Object?>.from(row),
+        },
+        imports: {
+          for (final row in db.select('SELECT * FROM staged_imports'))
+            row['id'] as String: Map<String, Object?>.from(row),
         },
       );
       final metadata = db.select(

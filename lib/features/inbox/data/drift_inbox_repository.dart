@@ -20,11 +20,15 @@ import 'package:planact/features/finance/domain/finance.dart';
 import 'package:planact/features/finance/data/drift_finance_repository.dart';
 import 'package:planact/features/inbox/domain/inbox.dart';
 import 'package:planact/features/inbox/domain/sms_currency_evidence.dart';
+import 'package:planact/features/inbox/domain/sms_transfer_pair.dart';
+
+part 'drift_sms_transfer_pair.dart';
 
 class DriftInboxRepository
     implements
         CommandGateProvider,
         InboxRepository,
+        SmsTransferRepository,
         AtomicInboxConfirmation,
         AtomicInboxStaging,
         AtomicInboxReview,
@@ -37,6 +41,18 @@ class DriftInboxRepository
   CommandGate? get commandGate => CommandGate.forOwner(database);
 
   final db.AppDatabase database;
+
+  @override
+  Future<Set<String>> dismissedTransferPairs() =>
+      _SmsTransferStore(this).dismissed();
+
+  @override
+  Future<void> dismissTransferPair(InboxSuggestion a, InboxSuggestion b) =>
+      _SmsTransferStore(this).dismiss(a, b);
+
+  @override
+  Future<List<AccountEntry>> confirmTransferPair(SmsTransferRequest request) =>
+      _SmsTransferStore(this).confirm(request);
   static const smsScanMetadataKey = 'sms_scan_v1';
   static const automaticSmsScanMetadataKey = 'sms_automatic_scan_v1';
   static const manualSmsScanMetadataKey = 'sms_manual_scan_v1';
@@ -79,6 +95,7 @@ class DriftInboxRepository
   }) => CommandGate.runFor(
     this,
     () => database.transaction(() async {
+      await _admitScanWriter();
       final row = await (database.select(
         database.inboxSuggestions,
       )..where((t) => t.id.equals(suggestion.id.value))).getSingle();
@@ -526,6 +543,7 @@ class DriftInboxRepository
   Future<void> saveSuggestion(InboxSuggestion suggestion) => CommandGate.runFor(
     this,
     () => database.transaction(() async {
+      await _admitScanWriter();
       final stored =
           await (database.select(database.inboxSuggestions)
                 ..where((table) => table.id.equals(suggestion.id.value)))

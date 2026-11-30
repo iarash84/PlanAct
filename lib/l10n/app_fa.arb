@@ -9746,5 +9746,85 @@
         "description": "Localized Jalali cycle start date."
       }
     }
+  },
+  "smsTransferInvalid": "برای انتقال، دو پیامک با جهت مخالف، مبلغ و واحد دقیق برابر، زمان مشخص و دو حساب متفاوت لازم است.",
+  "@smsTransferInvalid": {
+    "description": "Own-account SMS transfer pairing review and validation copy.",
+    "x-planact-default": true
+  },
+  "smsTransferStale": "اطلاعات پیامک یا حساب تغییر کرده است؛ تازه‌سازی کنید و دوباره بررسی کنید.",
+  "@smsTransferStale": {
+    "description": "Own-account SMS transfer pairing review and validation copy.",
+    "x-planact-default": true
+  },
+  "smsTransferTitle": "انتقال بین حساب‌های خود",
+  "@smsTransferTitle": {
+    "description": "Own-account SMS transfer pairing review and validation copy.",
+    "x-planact-default": true
+  },
+  "smsTransferReview": "بررسی انتقال",
+  "@smsTransferReview": {
+    "description": "Own-account SMS transfer pairing review and validation copy.",
+    "x-planact-default": true
+  },
+  "smsTransferConfirm": "تأیید و ثبت انتقال",
+  "@smsTransferConfirm": {
+    "description": "Own-account SMS transfer pairing review and validation copy.",
+    "x-planact-default": true
+  },
+  "smsTransferDismiss": "این دو مربوط نیستند",
+  "@smsTransferDismiss": {
+    "description": "Own-account SMS transfer pairing review and validation copy.",
+    "x-planact-default": true
+  },
+  "smsTransferManual": "انتخاب پیامک مقابل برای انتقال",
+  "@smsTransferManual": {
+    "description": "Own-account SMS transfer pairing review and validation copy.",
+    "x-planact-default": true
+  },
+  "smsTransferFrom": "از حساب",
+  "@smsTransferFrom": {
+    "description": "Own-account SMS transfer pairing review and validation copy.",
+    "x-planact-default": true
+  },
+  "smsTransferTo": "به حساب",
+  "@smsTransferTo": {
+    "description": "Own-account SMS transfer pairing review and validation copy.",
+    "x-planact-default": true
+  },
+  "smsTransferNoFee": "مبلغ دو پیامک باید دقیقاً برابر باشد. کارمزد مستقل است و در این انتقال ثبت نمی‌شود.",
+  "@smsTransferNoFee": {
+    "description": "Own-account SMS transfer pairing review and validation copy.",
+    "x-planact-default": true
+  },
+  "smsTransferSaved": "انتقال ثبت شد.",
+  "@smsTransferSaved": {
+    "description": "Own-account SMS transfer pairing review and validation copy.",
+    "x-planact-default": true
+  },
+  "smsTransferRetry": "ثبت انجام نشد؛ پیش‌نویس حفظ شد. اطلاعات را تازه‌سازی و دوباره بررسی کنید.",
+  "@smsTransferRetry": {
+    "description": "Own-account SMS transfer pairing review and validation copy.",
+    "x-planact-default": true
+  },
+  "smsTransferCounterpart": "پیامک مقابل",
+  "@smsTransferCounterpart": {
+    "description": "Own-account SMS transfer pairing review and validation copy.",
+    "x-planact-default": true
+  },
+  "smsTransferNoCounterpart": "پیامک مقابلِ تأییدنشده‌ای با جهت مخالف وجود ندارد.",
+  "@smsTransferNoCounterpart": {
+    "description": "Own-account SMS transfer pairing review and validation copy.",
+    "x-planact-default": true
+  },
+  "smsTransferResolvedRequired": "ابتدا واحد و زمان واقعی هر دو پیامک را در ویرایش بررسی و ذخیره کنید. زمان دریافت جای زمان منبع نیست.",
+  "@smsTransferResolvedRequired": {
+    "description": "Own-account SMS transfer pairing review and validation copy.",
+    "x-planact-default": true
+  },
+  "smsTransferRefresh": "تازه‌سازی اطلاعات برای بررسی دوباره",
+  "@smsTransferRefresh": {
+    "description": "Own-account SMS transfer pairing review and validation copy.",
+    "x-planact-default": true
   }
 }

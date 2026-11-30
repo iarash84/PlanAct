@@ -6219,4 +6219,58 @@ class AppLocalizationsFa extends AppLocalizations {
   String calendarCycleProgressStart(String date) {
     return 'دوره با شروع $date';
   }
+
+  @override
+  String get smsTransferInvalid =>
+      'برای انتقال، دو پیامک با جهت مخالف، مبلغ و واحد دقیق برابر، زمان مشخص و دو حساب متفاوت لازم است.';
+
+  @override
+  String get smsTransferStale =>
+      'اطلاعات پیامک یا حساب تغییر کرده است؛ تازه‌سازی کنید و دوباره بررسی کنید.';
+
+  @override
+  String get smsTransferTitle => 'انتقال بین حساب‌های خود';
+
+  @override
+  String get smsTransferReview => 'بررسی انتقال';
+
+  @override
+  String get smsTransferConfirm => 'تأیید و ثبت انتقال';
+
+  @override
+  String get smsTransferDismiss => 'این دو مربوط نیستند';
+
+  @override
+  String get smsTransferManual => 'انتخاب پیامک مقابل برای انتقال';
+
+  @override
+  String get smsTransferFrom => 'از حساب';
+
+  @override
+  String get smsTransferTo => 'به حساب';
+
+  @override
+  String get smsTransferNoFee =>
+      'مبلغ دو پیامک باید دقیقاً برابر باشد. کارمزد مستقل است و در این انتقال ثبت نمی‌شود.';
+
+  @override
+  String get smsTransferSaved => 'انتقال ثبت شد.';
+
+  @override
+  String get smsTransferRetry =>
+      'ثبت انجام نشد؛ پیش‌نویس حفظ شد. اطلاعات را تازه‌سازی و دوباره بررسی کنید.';
+
+  @override
+  String get smsTransferCounterpart => 'پیامک مقابل';
+
+  @override
+  String get smsTransferNoCounterpart =>
+      'پیامک مقابلِ تأییدنشده‌ای با جهت مخالف وجود ندارد.';
+
+  @override
+  String get smsTransferResolvedRequired =>
+      'ابتدا واحد و زمان واقعی هر دو پیامک را در ویرایش بررسی و ذخیره کنید. زمان دریافت جای زمان منبع نیست.';
+
+  @override
+  String get smsTransferRefresh => 'تازه‌سازی اطلاعات برای بررسی دوباره';
 }
