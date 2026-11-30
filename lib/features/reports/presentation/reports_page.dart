@@ -130,9 +130,9 @@ class _ReportsPageState extends State<ReportsPage> {
   void initState() {
     super.initState();
     final today = JalaliDate.fromDateTime(_now);
-    final first = JalaliDate(today.year, today.month, 1);
+    final first = JalaliDate(today.year, 1, 1);
     _from = first.toDateTime();
-    _to = first.addMonths(1).addDays(-1).toDateTime();
+    _to = first.addMonths(12).addDays(-1).toDateTime();
     _load();
   }
 
@@ -209,6 +209,9 @@ class _ReportsPageState extends State<ReportsPage> {
     final month = JalaliDate(today.year, today.month, 1);
     late JalaliDate start, end;
     switch (preset) {
+      case 'current-year':
+        start = JalaliDate(today.year, 1, 1);
+        end = JalaliDate(today.year + 1, 1, 1).addDays(-1);
       case PersianCopy.commonToday:
         start = today;
         end = today;
@@ -540,6 +543,14 @@ class _ReportsPageState extends State<ReportsPage> {
               key: const PageStorageKey('reports-list'),
               padding: const EdgeInsets.all(PlanActSpacing.page),
               children: [
+                if (!_loading && _error == null && report != null) ...[
+                  ReportActivityHeatmap(
+                    counts: financialRecordCounts(report.movements, _filter),
+                    filter: _filter,
+                    now: _now,
+                  ),
+                  const SizedBox(height: PlanActSpacing.xl),
+                ],
                 if (widget.reader is TemporalReportsReader) ...[
                   Card.filled(
                     margin: EdgeInsets.zero,
@@ -601,6 +612,14 @@ class _ReportsPageState extends State<ReportsPage> {
                           spacing: PlanActSpacing.sm,
                           runSpacing: PlanActSpacing.xs,
                           children: [
+                            ActionChip(
+                              label: Text(
+                                planActL10n(context).reportsCurrentYear,
+                              ),
+                              onPressed: _loading
+                                  ? null
+                                  : () => _preset('current-year'),
+                            ),
                             for (final p in [
                               planActL10n(context).commonToday,
                               planActL10n(context).reportsPagePresetMessage,
@@ -709,13 +728,6 @@ class _ReportsPageState extends State<ReportsPage> {
     if (_kind == PersonalReportKind.overview ||
         _kind == PersonalReportKind.cashFlow) {
       widgets.addAll(_cashCharts(report, data));
-      widgets.add(
-        ReportActivityHeatmap(
-          counts: financialRecordCounts(report.movements, _filter),
-          filter: _filter,
-          now: _now,
-        ),
-      );
     }
     if (_combined ||
         [

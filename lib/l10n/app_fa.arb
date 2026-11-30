@@ -10120,16 +10120,28 @@
   "@reportsActivitySelect": {
     "description": "Read-only heatmap day selection hint."
   },
-  "reportsActivityPrevious": "ماه پیشین",
+  "reportsActivityPrevious": "سال پیشین",
   "@reportsActivityPrevious": {
-    "description": "Previous heatmap month navigation tooltip."
+    "description": "Previous heatmap year navigation tooltip."
   },
-  "reportsActivityNext": "ماه بعدی",
+  "reportsActivityNext": "سال بعدی",
   "@reportsActivityNext": {
-    "description": "Next heatmap month navigation tooltip."
+    "description": "Next heatmap year navigation tooltip."
   },
   "reportsOutcomeBasis": "سهم وضعیت‌ها از نوبت‌های ثبت‌شدهٔ همین گزارش؛ نه پیشرفت کل دوره یا اعتبار جلسات. درصدها به پایین گرد شده‌اند.",
   "@reportsOutcomeBasis": {
     "description": "Explains denominator and integer percentage rounding for filtered occurrence statuses."
+  },
+  "reportsActivityLess": "رکورد کمتر",
+  "@reportsActivityLess": {
+    "description": "Low end of annual record count legend."
+  },
+  "reportsActivityMore": "رکورد بیشتر",
+  "@reportsActivityMore": {
+    "description": "High end of annual record count legend."
+  },
+  "reportsCurrentYear": "امسال",
+  "@reportsCurrentYear": {
+    "description": "Select the complete current Jalali year."
   }
 }

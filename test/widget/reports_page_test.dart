@@ -33,6 +33,7 @@ import 'package:planact/features/scheduling/domain/schedule_definition.dart';
 class _Reader implements ReportsReader {
   bool fail = true;
   int reads = 0;
+  ReportFilter? lastFilter;
   ReportSnapshot snapshot = const ReportSnapshot();
   @override
   Future<ReportSnapshot> read(
@@ -41,6 +42,7 @@ class _Reader implements ReportsReader {
     bool includePreviews = false,
   }) async {
     reads++;
+    lastFilter = filter;
     if (fail) throw StateError('injected');
     return snapshot;
   }
@@ -55,7 +57,9 @@ Future<void> chooseReport(WidgetTester tester, PersonalReportKind kind) async {
           matching: find.byType(Scrollable),
         )
         .first;
-    await tester.scrollUntilVisible(selector, -180, scrollable: scroll);
+    tester.state<ScrollableState>(scroll).position.jumpTo(0);
+    await tester.pump();
+    await tester.scrollUntilVisible(selector, 180, scrollable: scroll);
   }
   if (tester
           .widget<DropdownButtonFormField<PersonalReportKind>>(selector)
@@ -82,7 +86,7 @@ Future<void> chooseReport(WidgetTester tester, PersonalReportKind kind) async {
 
 void main() {
   testWidgets(
-    'overview prioritizes monthly columns and read-only financial heatmap',
+    'overview starts with annual heatmap and reads current Jalali year once',
     (tester) async {
       final account = FinancialAccount(
         id: StableId.generate(),
@@ -110,6 +114,12 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      expect(reader.lastFilter!.from, DateTime(2026, 3, 21));
+      expect(reader.lastFilter!.to, DateTime(2027, 3, 20));
+      expect(
+        tester.getTopLeft(find.byType(ReportActivityHeatmap)).dy,
+        lessThan(tester.view.physicalSize.height),
+      );
       final scroll = find
           .descendant(
             of: find.byType(ReportsPage),
@@ -128,7 +138,7 @@ void main() {
       expect(chart.series[1].values.reduce((a, b) => a + b), 100);
       await tester.scrollUntilVisible(
         find.byType(ReportActivityHeatmap),
-        180,
+        -180,
         scrollable: scroll,
       );
       final heatmap = tester.widget<ReportActivityHeatmap>(

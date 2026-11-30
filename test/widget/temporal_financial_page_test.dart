@@ -88,6 +88,18 @@ void main() {
         );
         await tester.pumpAndSettle();
         final entry = find.byKey(const ValueKey('open-temporal-report'));
+        await tester.scrollUntilVisible(
+          entry,
+          220,
+          scrollable: find
+              .descendant(
+                of: find.byType(ReportsPage),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.ensureVisible(entry);
+        await tester.pumpAndSettle();
         final selector = find.byType(
           DropdownButtonFormField<PersonalReportKind>,
         );
@@ -167,7 +179,20 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const ValueKey('open-temporal-report')));
+        final entry = find.byKey(const ValueKey('open-temporal-report'));
+        await tester.scrollUntilVisible(
+          entry,
+          220,
+          scrollable: find
+              .descendant(
+                of: find.byType(ReportsPage),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.ensureVisible(entry);
+        await tester.pumpAndSettle();
+        await tester.tap(entry);
         await tester.pumpAndSettle();
         expect(find.byType(TemporalFinancialPage), findsOneWidget);
         expect(reader.filters, hasLength(1));

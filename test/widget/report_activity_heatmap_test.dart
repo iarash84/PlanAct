@@ -6,6 +6,73 @@ import 'package:planact/features/reports/presentation/report_activity_heatmap.da
 import 'package:planact/core/time/jalali_date.dart';
 
 void main() {
+  for (final year in [1403, 1404]) {
+    testWidgets('complete annual grid and bounded navigation $year', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: ReportActivityHeatmap(
+                counts: const {},
+                filter: ReportFilter(
+                  from: JalaliDate(year, 12, 1).toDateTime(),
+                  to: JalaliDate(year + 1, 1, 31).toDateTime(),
+                ),
+                now: JalaliDate(year, 12, 2).toDateTime(),
+              ),
+            ),
+          ),
+        ),
+      );
+      final days = find.byWidgetPredicate(
+        (w) => w is InkWell && w.key.toString().contains('report-activity:'),
+      );
+      expect(days, findsNWidgets(year == 1403 ? 366 : 365));
+      expect(find.text('فروردین'), findsOneWidget);
+      expect(find.text('اسفند'), findsOneWidget);
+      expect(find.text('رکورد کمتر'), findsOneWidget);
+      final first = find.byKey(ValueKey('report-activity:$year-1-1'));
+      final second = find.byKey(ValueKey('report-activity:$year-1-2'));
+      // The second date wraps to Saturday in the next column in 1404.
+      expect(
+        tester.getTopLeft(second).dy - tester.getTopLeft(first).dy,
+        year == 1403 ? 48 : -288,
+      );
+      expect(
+        tester.getTopLeft(second).dx - tester.getTopLeft(first).dx,
+        year == 1403 ? 0 : 48,
+      );
+      final previous = find.byWidgetPredicate(
+        (w) => w is IconButton && w.tooltip == 'سال پیشین',
+      );
+      expect(tester.widget<IconButton>(previous).onPressed, isNull);
+      await tester.tap(find.byTooltip('سال بعدی'));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(ValueKey('report-activity-year:${year + 1}')),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<IconButton>(
+              find.byWidgetPredicate(
+                (w) => w is IconButton && w.tooltip == 'سال بعدی',
+              ),
+            )
+            .onPressed,
+        isNull,
+      );
+      await tester.tap(find.byTooltip('سال پیشین'));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(ValueKey('report-activity-year:$year')),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
   for (final dark in [false, true]) {
     testWidgets(
       'Jalali heatmap truthful dates, selection and 48dp targets dark=$dark',

@@ -9,7 +9,7 @@ import 'package:planact/core/localization/planact_localizations.dart';
 import 'package:planact/core/time/jalali_date.dart';
 import 'package:planact/features/reports/domain/personal_reports.dart';
 
-/// Read-only month window over the already filtered report snapshot.
+/// Read-only full Jalali year over the already filtered report snapshot.
 class ReportActivityHeatmap extends StatefulWidget {
   const ReportActivityHeatmap({
     super.key,
@@ -26,7 +26,7 @@ class ReportActivityHeatmap extends StatefulWidget {
 }
 
 class _ReportActivityHeatmapState extends State<ReportActivityHeatmap> {
-  late JalaliDate _month;
+  late int _year;
   JalaliDate? _selected;
 
   @override
@@ -42,8 +42,7 @@ class _ReportActivityHeatmapState extends State<ReportActivityHeatmap> {
         : today.isAfter(widget.filter.to)
         ? widget.filter.to
         : today;
-    final jalali = JalaliDate.fromDateTime(date);
-    _month = JalaliDate(jalali.year, jalali.month, 1);
+    _year = JalaliDate.fromDateTime(date).year;
     _selected = null;
   }
 
@@ -75,16 +74,28 @@ class _ReportActivityHeatmapState extends State<ReportActivityHeatmap> {
   @override
   Widget build(BuildContext context) {
     final l = planActL10n(context);
-    final scheme = Theme.of(context).colorScheme;
-    final first = JalaliDate.fromDateTime(widget.filter.from);
-    final last = JalaliDate.fromDateTime(widget.filter.to);
-    final maximum = widget.counts.values.fold<int>(0, math.max);
-    final offset = _month.weekDay - 1;
-    final slots = ((_month.monthLength + offset + 6) ~/ 7) * 7;
+    final start = JalaliDate(_year, 1, 1);
+    final offset = start.weekDay - 1;
+    final yearDays = List.generate(
+      12,
+      (i) => JalaliDate(_year, i + 1, 1).monthLength,
+    ).fold<int>(0, (sum, length) => sum + length);
+    final weeks = (yearDays + offset + 6) ~/ 7;
+    final maximum = widget.counts.entries
+        .where(
+          (e) =>
+              JalaliDate.fromDateTime(e.key).year == _year &&
+              widget.filter.dateMatches(e.key),
+        )
+        .fold<int>(0, (value, e) => math.max(value, e.value));
     final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
-    // Unlike the main Calendar's approved dense-grid exception, targets remain
-    // at least 48dp here; narrow reports can scroll this month horizontally.
     final cell = math.max(48.0, 48.0 * scale);
+    final monthStarts = <int, int>{};
+    var dayIndex = offset;
+    for (var month = 1; month <= 12; month++) {
+      monthStarts[dayIndex ~/ 7] = month;
+      dayIndex += JalaliDate(_year, month, 1).monthLength;
+    }
     return Column(
       key: const ValueKey('report-financial-activity'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -101,58 +112,114 @@ class _ReportActivityHeatmapState extends State<ReportActivityHeatmap> {
             IconButton(
               tooltip: l.reportsActivityPrevious,
               onPressed:
-                  _month.year == first.year && _month.month == first.month
+                  _year <= JalaliDate.fromDateTime(widget.filter.from).year
                   ? null
-                  : () => setState(() => _month = _month.addMonths(-1)),
+                  : () => setState(() {
+                      _year--;
+                      _selected = null;
+                    }),
               icon: const BackButtonIcon(),
             ),
             Expanded(
               child: Text(
-                PersianDateFormatter.month(_month),
+                PersianNumbers.format(_year),
                 textAlign: TextAlign.center,
               ),
             ),
             IconButton(
               tooltip: l.reportsActivityNext,
-              onPressed: _month.year == last.year && _month.month == last.month
+              onPressed: _year >= JalaliDate.fromDateTime(widget.filter.to).year
                   ? null
-                  : () => setState(() => _month = _month.addMonths(1)),
+                  : () => setState(() {
+                      _year++;
+                      _selected = null;
+                    }),
               icon: const Icon(Icons.arrow_forward),
             ),
           ],
         ),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: SizedBox(
-            width: cell * 7,
-            child: Column(
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Column(
               children: [
-                Row(
-                  children: [
-                    for (var weekday = 0; weekday < 7; weekday++)
-                      SizedBox(
-                        width: cell,
-                        child: Semantics(
-                          label: PersianDateFormatter.weekdayNames[weekday],
-                          excludeSemantics: true,
-                          child: Text(
-                            PersianDateFormatter.compactWeekdayNames[weekday],
-                            textAlign: TextAlign.center,
-                          ),
+                SizedBox(height: cell),
+                for (var weekday = 0; weekday < 7; weekday++)
+                  SizedBox(
+                    width: cell,
+                    height: cell,
+                    child: Center(
+                      child: Semantics(
+                        label: PersianDateFormatter.weekdayNames[weekday],
+                        excludeSemantics: true,
+                        child: Text(
+                          PersianDateFormatter.compactWeekdayNames[weekday],
                         ),
                       ),
-                  ],
-                ),
-                for (var row = 0; row < slots ~/ 7; row++)
-                  Row(
-                    children: [
-                      for (var column = 0; column < 7; column++)
-                        _cell(row * 7 + column - offset + 1, cell, maximum),
-                    ],
+                    ),
                   ),
               ],
             ),
-          ),
+            Expanded(
+              child: SingleChildScrollView(
+                key: ValueKey('report-activity-year:$_year'),
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (var week = 0; week < weeks; week++)
+                      Column(
+                        children: [
+                          SizedBox(
+                            width: cell,
+                            height: cell,
+                            child: OverflowBox(
+                              alignment: AlignmentDirectional.centerStart,
+                              maxWidth: cell * 4,
+                              child: monthStarts.containsKey(week)
+                                  ? Text(
+                                      PersianDateFormatter
+                                          .monthNames[monthStarts[week]! - 1],
+                                    )
+                                  : const SizedBox.shrink(),
+                            ),
+                          ),
+                          for (var weekday = 0; weekday < 7; weekday++)
+                            if (week * 7 + weekday < offset ||
+                                week * 7 + weekday >= offset + yearDays)
+                              SizedBox(width: cell, height: cell)
+                            else
+                              _cell(
+                                start.addDays(week * 7 + weekday - offset),
+                                cell,
+                                maximum,
+                              ),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: PlanActSpacing.md),
+        Wrap(
+          spacing: PlanActSpacing.sm,
+          runSpacing: PlanActSpacing.sm,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(l.reportsActivityLess),
+            for (var level = 0; level <= 4; level++)
+              Container(
+                width: PlanActSpacing.lg,
+                height: PlanActSpacing.lg,
+                decoration: BoxDecoration(
+                  color: _background(level),
+                  borderRadius: PlanActRadius.chip,
+                ),
+              ),
+            Text(l.reportsActivityMore),
+          ],
         ),
         const SizedBox(height: PlanActSpacing.md),
         Semantics(
@@ -163,31 +230,40 @@ class _ReportActivityHeatmapState extends State<ReportActivityHeatmap> {
         ),
         Text(
           l.reportsActivityEmpty,
-          style: Theme.of(context).textTheme.bodySmall
-              ?.copyWith(color: scheme.onSurfaceVariant),
+          style: Theme.of(context).textTheme.bodySmall,
         ),
       ],
     );
   }
 
-  Widget _cell(int day, double extent, int maximum) {
-    if (day < 1 || day > _month.monthLength) {
-      return SizedBox(width: extent, height: extent);
-    }
-    final date = JalaliDate(_month.year, _month.month, day);
+  Color _background(int level) {
+    final scheme = Theme.of(context).colorScheme;
+    return switch (level) {
+      0 => scheme.surfaceContainerHighest,
+      1 => Color.alphaBlend(
+        scheme.primary.withValues(alpha: .25),
+        scheme.surface,
+      ),
+      2 => Color.alphaBlend(
+        scheme.primary.withValues(alpha: .5),
+        scheme.surface,
+      ),
+      3 => Color.alphaBlend(
+        scheme.primary.withValues(alpha: .75),
+        scheme.surface,
+      ),
+      _ => scheme.primary,
+    };
+  }
+
+  Widget _cell(JalaliDate date, double extent, int maximum) {
     final civil = reportDate(date.toDateTime());
     final available = widget.filter.dateMatches(civil);
     final count = available ? widget.counts[civil] ?? 0 : 0;
     final future = civil.isAfter(reportDate(widget.now));
     final scheme = Theme.of(context).colorScheme;
     final selected = _selected == date;
-    final background = !available || future && count == 0
-        ? scheme.surfaceContainerLow
-        : count == 0
-        ? scheme.surfaceContainerHighest
-        : count * 2 > maximum
-        ? scheme.primary
-        : scheme.primaryContainer;
+    final level = count == 0 ? 0 : (count * 4 + maximum - 1) ~/ maximum;
     return SizedBox(
       width: extent,
       height: extent,
@@ -198,33 +274,41 @@ class _ReportActivityHeatmapState extends State<ReportActivityHeatmap> {
         excludeSemantics: true,
         child: Tooltip(
           message: _detail(date),
-          child: Material(
-            color: background,
-            shape: RoundedRectangleBorder(
-              borderRadius: PlanActRadius.chip,
-              side: BorderSide(
-                color: selected ? scheme.primary : scheme.outlineVariant,
-                width: selected ? 2 : 1,
+          child: Padding(
+            padding: const EdgeInsets.all(0),
+            child: Material(
+              color: !available || future && count == 0
+                  ? scheme.surfaceContainerLow
+                  : _background(level),
+              shape: RoundedRectangleBorder(
+                borderRadius: PlanActRadius.chip,
+                side: BorderSide(
+                  color: selected ? scheme.primary : scheme.outlineVariant,
+                  width: selected ? 2 : 1,
+                ),
               ),
-            ),
-            child: InkWell(
-              key: ValueKey('report-activity:${date.year}-${date.month}-$day'),
-              borderRadius: PlanActRadius.chip,
-              onTap: () => setState(() => _selected = date),
-              child: Center(
-                child: Text(
-                  '${PersianNumbers.format(day)}\n${!available
-                      ? '—'
-                      : future && count == 0
-                      ? '◷'
-                      : PersianNumbers.format(count)}',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: count > 0
-                        ? count * 2 > maximum
-                              ? scheme.onPrimary
-                              : scheme.onPrimaryContainer
-                        : scheme.onSurface,
+              child: InkWell(
+                key: ValueKey(
+                  'report-activity:${date.year}-${date.month}-${date.day}',
+                ),
+                borderRadius: PlanActRadius.chip,
+                onTap: () => setState(() => _selected = date),
+                child: Center(
+                  child: Text(
+                    !available
+                        ? '—'
+                        : future && count == 0
+                        ? '◷'
+                        : PersianNumbers.format(count),
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color:
+                          ThemeData.estimateBrightnessForColor(
+                                _background(level),
+                              ) ==
+                              Brightness.dark
+                          ? Colors.white
+                          : Colors.black,
+                    ),
                   ),
                 ),
               ),

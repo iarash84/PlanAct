@@ -6425,12 +6425,21 @@ class AppLocalizationsFa extends AppLocalizations {
   String get reportsActivitySelect => 'برای جزئیات، روز را انتخاب کنید.';
 
   @override
-  String get reportsActivityPrevious => 'ماه پیشین';
+  String get reportsActivityPrevious => 'سال پیشین';
 
   @override
-  String get reportsActivityNext => 'ماه بعدی';
+  String get reportsActivityNext => 'سال بعدی';
 
   @override
   String get reportsOutcomeBasis =>
       'سهم وضعیت‌ها از نوبت‌های ثبت‌شدهٔ همین گزارش؛ نه پیشرفت کل دوره یا اعتبار جلسات. درصدها به پایین گرد شده‌اند.';
+
+  @override
+  String get reportsActivityLess => 'رکورد کمتر';
+
+  @override
+  String get reportsActivityMore => 'رکورد بیشتر';
+
+  @override
+  String get reportsCurrentYear => 'امسال';
 }

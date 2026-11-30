@@ -10808,16 +10808,16 @@ abstract class AppLocalizations {
   /// **'برای جزئیات، روز را انتخاب کنید.'**
   String get reportsActivitySelect;
 
-  /// Previous heatmap month navigation tooltip.
+  /// Previous heatmap year navigation tooltip.
   ///
   /// In fa, this message translates to:
-  /// **'ماه پیشین'**
+  /// **'سال پیشین'**
   String get reportsActivityPrevious;
 
-  /// Next heatmap month navigation tooltip.
+  /// Next heatmap year navigation tooltip.
   ///
   /// In fa, this message translates to:
-  /// **'ماه بعدی'**
+  /// **'سال بعدی'**
   String get reportsActivityNext;
 
   /// Explains denominator and integer percentage rounding for filtered occurrence statuses.
@@ -10825,6 +10825,24 @@ abstract class AppLocalizations {
   /// In fa, this message translates to:
   /// **'سهم وضعیت‌ها از نوبت‌های ثبت‌شدهٔ همین گزارش؛ نه پیشرفت کل دوره یا اعتبار جلسات. درصدها به پایین گرد شده‌اند.'**
   String get reportsOutcomeBasis;
+
+  /// Low end of annual record count legend.
+  ///
+  /// In fa, this message translates to:
+  /// **'رکورد کمتر'**
+  String get reportsActivityLess;
+
+  /// High end of annual record count legend.
+  ///
+  /// In fa, this message translates to:
+  /// **'رکورد بیشتر'**
+  String get reportsActivityMore;
+
+  /// Select the complete current Jalali year.
+  ///
+  /// In fa, this message translates to:
+  /// **'امسال'**
+  String get reportsCurrentYear;
 }
 
 class _AppLocalizationsDelegate
