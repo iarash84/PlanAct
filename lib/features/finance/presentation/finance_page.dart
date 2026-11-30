@@ -20,6 +20,7 @@ import 'package:planact/features/finance/presentation/financial_account_picker.d
 import 'package:planact/features/finance/presentation/transaction_direction.dart';
 import 'package:planact/features/finance/presentation/transaction_card.dart';
 import 'package:planact/app/theme/planact_spacing.dart';
+import 'package:planact/features/finance/domain/finance_period.dart';
 import 'package:planact/features/classification/application/tag_repository.dart';
 import 'package:planact/features/classification/domain/tag.dart';
 import 'package:planact/features/classification/presentation/tag_controls.dart';
@@ -153,6 +154,8 @@ class FinancePageState extends State<FinancePage> {
   Set<String>? _tagMatches;
   bool _filterBusy = false;
   AccountEntryType? _typeFilter;
+  int? _periodYear;
+  int? _periodMonth;
   final Set<StableId> _pendingEntries = {};
   final Set<StableId> _pendingAccounts = {};
 
@@ -850,6 +853,9 @@ class FinancePageState extends State<FinancePage> {
     final byId = {for (final e in _entries) e.id.value: e};
     AccountEntry classification(AccountEntry e) =>
         e.type == AccountEntryType.reversal ? byId[e.referenceId] ?? e : e;
+    final period = _periodYear == null
+        ? null
+        : FinancePeriod(year: _periodYear!, month: _periodMonth);
     final entries =
         _entries
             .where(
@@ -860,6 +866,9 @@ class FinancePageState extends State<FinancePage> {
                     showCorrectionHistory:
                         widget.showTransactionCorrectionHistory,
                   ),
+            )
+            .where(
+              (entry) => period == null || period.contains(entry.occurredAt),
             )
             .where(
               (entry) =>
@@ -1052,8 +1061,95 @@ class FinancePageState extends State<FinancePage> {
     );
   }
 
+  Widget _buildPeriodFilter() {
+    final l10n = planActL10n(context);
+    final years = financePeriodYears(
+      _entries.map((entry) => entry.occurredAt),
+      selectedYear: _periodYear,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        DropdownButtonFormField<int?>(
+          key: ValueKey('finance-period-year:${_periodYear ?? 'all'}'),
+          initialValue: _periodYear,
+          isExpanded: true,
+          itemHeight: null,
+          decoration: InputDecoration(labelText: l10n.financePeriodYearLabel),
+          items: [
+            DropdownMenuItem(
+              value: null,
+              child: Text(l10n.financePeriodAllYears),
+            ),
+            for (final year in years)
+              DropdownMenuItem(
+                value: year,
+                child: Text(PersianNumbers.format('$year')),
+              ),
+          ],
+          onChanged: (year) {
+            setState(() {
+              _periodYear = year;
+              if (year == null) _periodMonth = null;
+              _entryPage = 0;
+            });
+            _refreshRelationshipSummaries();
+          },
+        ),
+        const SizedBox(height: PlanActSpacing.md),
+        DropdownButtonFormField<int?>(
+          key: ValueKey('finance-period-month:${_periodMonth ?? 'all'}'),
+          initialValue: _periodMonth,
+          isExpanded: true,
+          itemHeight: null,
+          decoration: InputDecoration(labelText: l10n.financePeriodMonthLabel),
+          items: [
+            DropdownMenuItem(
+              value: null,
+              child: Text(l10n.financePeriodAllMonths),
+            ),
+            for (var month = 1; month <= 12; month++)
+              DropdownMenuItem(
+                value: month,
+                child: Text(PersianDateFormatter.monthNames[month - 1]),
+              ),
+          ],
+          onChanged: _periodYear == null
+              ? null
+              : (month) {
+                  setState(() {
+                    _periodMonth = month;
+                    _entryPage = 0;
+                  });
+                  _refreshRelationshipSummaries();
+                },
+        ),
+      ],
+    );
+  }
+
+  bool get _hasActiveFilters =>
+      _accountFilter != null ||
+      _typeFilter != null ||
+      _tagFilter != null ||
+      _periodYear != null;
+
+  void _clearFilters() {
+    setState(() {
+      _accountFilter = null;
+      _typeFilter = null;
+      _tagFilter = null;
+      _tagMatches = null;
+      _periodYear = null;
+      _periodMonth = null;
+      _entryPage = 0;
+    });
+    _refreshRelationshipSummaries();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = planActL10n(context);
     final filteredEntries = _filteredEntries;
     final lastPage = filteredEntries.isEmpty
         ? 0
@@ -1139,6 +1235,8 @@ class FinancePageState extends State<FinancePage> {
                             const SizedBox(height: PlanActSpacing.lg),
                             _buildAccountFilter(),
                             const SizedBox(height: PlanActSpacing.lg),
+                            _buildPeriodFilter(),
+                            const SizedBox(height: PlanActSpacing.lg),
                             _buildFilters(),
                             if (widget.tagRepository != null) ...[
                               if (_filterBusy) const LinearProgressIndicator(),
@@ -1160,6 +1258,16 @@ class FinancePageState extends State<FinancePage> {
                                 ),
                               ),
                             ],
+                            if (_hasActiveFilters)
+                              Align(
+                                alignment: AlignmentDirectional.centerStart,
+                                child: TextButton.icon(
+                                  key: const ValueKey('finance-clear-filters'),
+                                  onPressed: _filterBusy ? null : _clearFilters,
+                                  icon: const Icon(Icons.filter_alt_off),
+                                  label: Text(l10n.financeClearFilters),
+                                ),
+                              ),
                             const SizedBox(height: PlanActSpacing.lg),
                             Align(
                               alignment: AlignmentDirectional.centerStart,
@@ -1239,8 +1347,11 @@ class FinancePageState extends State<FinancePage> {
                                 Card(
                                   child: ListTile(
                                     title: Text(
-                                      planActL10n(context)
-                                          .financePageBuildTitle4,
+                                      _periodYear == null
+                                          ? planActL10n(context)
+                                                .financePageBuildTitle4
+                                          : planActL10n(context)
+                                                .financePeriodEmptyMessage,
                                     ),
                                   ),
                                 ),
