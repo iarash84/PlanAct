@@ -6299,7 +6299,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get temporalWeekday => 'روز هفته';
 
   @override
-  String get temporalWeekOfMonth => 'هفتهٔ ماه';
+  String get temporalWeekOfMonth => 'بازهٔ ماه';
 
   @override
   String get temporalDayOfMonth => 'روز ماه';
@@ -6445,5 +6445,13 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get temporalWeekHelp =>
-      'فقط هفته‌های شنبه تا جمعه با حداقل چهار روز در همان ماه و چهار روز پایان‌یافته در بازه محاسبه می‌شوند. هفته‌های واجد شرایط ماه به‌ترتیب شماره می‌گیرند؛ روزهای کنارگذاشته‌شده در مبنای این بُعد نیز حساب نمی‌شوند.';
+      'بازه‌های ماه: روزهای ۱ تا ۷، ۸ تا ۱۴، ۱۵ تا ۲۱ و ۲۲ تا پایان ماه. همهٔ روزهای بازه تا دیروز، حتی بدون تراکنش، محاسبه می‌شوند. دورهٔ جاری یا بریده‌شده ناقص است؛ مقایسه بر میانگین روزانهٔ دقیق است.';
+
+  @override
+  String temporalMonthPosition(String from, String to) {
+    return 'روزهای $from تا $to';
+  }
+
+  @override
+  String get temporalMonthEnd => 'پایان ماه';
 }

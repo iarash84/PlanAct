@@ -3,9 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:planact/app/theme/planact_spacing.dart';
 
-/// Keeps category labels on their plotted columns at large text scales too.
-/// Exact endpoint labels are supplied by the owner, never reverse-converted
-/// from normalized geometry (in particular for rational temporal averages).
+/// Measures the real label style and scaler rather than imposing a scroll width.
+/// Three readable lines are preferable to a tall, letter-by-letter category.
 class ReportChartAxes extends StatelessWidget {
   const ReportChartAxes({
     super.key,
@@ -22,89 +21,108 @@ class ReportChartAxes extends StatelessWidget {
   final double zeroFraction, height;
   final Widget chart;
 
+  static double _axisWidth(BuildContext context, double width) {
+    final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    return math.min(120 * scale, width * .35);
+  }
+
+  static bool fits(BuildContext context, double width, List<String> labels) {
+    if (labels.isEmpty) return true;
+    final slot =
+        (width - _axisWidth(context, width) - PlanActSpacing.sm) /
+        labels.length;
+    final scaler = MediaQuery.textScalerOf(context);
+    if (slot < scaler.scale(24)) return false;
+    for (final label in labels) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: label,
+          style: Theme.of(context).textTheme.labelSmall,
+        ),
+        textDirection: Directionality.of(context),
+        textScaler: scaler,
+        maxLines: 3,
+      )..layout(maxWidth: math.max(1, slot - PlanActSpacing.sm));
+      final overflow = painter.didExceedMaxLines;
+      painter.dispose();
+      if (overflow) return false;
+    }
+    return true;
+  }
+
   @override
   Widget build(BuildContext context) {
     final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
-    final axisWidth = math.min(
-      120.0 * scale,
-      MediaQuery.sizeOf(context).width * .35,
-    );
     final plotHeight = height * math.min(scale, 2);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: axisWidth,
-          height: plotHeight,
-          child: Stack(
-            children: [
-              Align(
-                alignment: AlignmentDirectional.topStart,
-                child: Text(
-                  upper,
-                  style: Theme.of(context).textTheme.labelSmall,
-                ),
-              ),
-              if (zeroFraction > 0 && zeroFraction < 1)
-                Align(
-                  alignment: AlignmentDirectional(-1, zeroFraction * 2 - 1),
-                  child: Text(
-                    zero,
-                    style: Theme.of(context).textTheme.labelSmall,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: _axisWidth(context, constraints.maxWidth),
+              height: plotHeight,
+              child: Stack(
+                children: [
+                  Align(
+                    alignment: AlignmentDirectional.topStart,
+                    child: Text(
+                      upper,
+                      style: Theme.of(context).textTheme.labelSmall,
+                    ),
                   ),
-                ),
-              Align(
-                alignment: AlignmentDirectional.bottomStart,
-                child: Text(
-                  lower,
-                  style: Theme.of(context).textTheme.labelSmall,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: PlanActSpacing.sm),
-        Expanded(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final width = math.max(
-                constraints.maxWidth,
-                labels.length * 64.0 * scale,
-              );
-              return SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: SizedBox(
-                  width: width,
-                  child: Column(
-                    children: [
-                      SizedBox(height: plotHeight, width: width, child: chart),
-                      const SizedBox(height: PlanActSpacing.sm),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          for (final label in labels)
-                            Expanded(
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: PlanActSpacing.xs,
-                                ),
-                                child: Text(
-                                  label,
-                                  textAlign: TextAlign.center,
-                                  style: Theme.of(context).textTheme.labelSmall,
-                                ),
-                              ),
-                            ),
-                        ],
+                  if (zeroFraction > 0 && zeroFraction < 1)
+                    Align(
+                      alignment: AlignmentDirectional(-1, zeroFraction * 2 - 1),
+                      child: Text(
+                        zero,
+                        style: Theme.of(context).textTheme.labelSmall,
                       ),
+                    ),
+                  Align(
+                    alignment: AlignmentDirectional.bottomStart,
+                    child: Text(
+                      lower,
+                      style: Theme.of(context).textTheme.labelSmall,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: PlanActSpacing.sm),
+            Expanded(
+              child: Column(
+                children: [
+                  SizedBox(
+                    height: plotHeight,
+                    width: double.infinity,
+                    child: chart,
+                  ),
+                  const SizedBox(height: PlanActSpacing.sm),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (final label in labels)
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: PlanActSpacing.xs,
+                            ),
+                            child: Text(
+                              label,
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.labelSmall,
+                            ),
+                          ),
+                        ),
                     ],
                   ),
-                ),
-              );
-            },
-          ),
-        ),
-      ],
+                ],
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

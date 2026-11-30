@@ -309,6 +309,12 @@ class _TemporalFinancialPageState extends State<TemporalFinancialPage> {
     return switch (_dimension) {
       TemporalDimension.weekday =>
         PersianDateFormatter.weekdayNames[bucket.key - 1],
+      TemporalDimension.weekOfMonth => l.temporalMonthPosition(
+        PersianNumbers.format((bucket.key - 1) * 7 + 1),
+        bucket.key == 4
+            ? l.temporalMonthEnd
+            : PersianNumbers.format(bucket.key * 7),
+      ),
       TemporalDimension.month =>
         PersianDateFormatter.monthNames[bucket.key - 1],
       TemporalDimension.season => [

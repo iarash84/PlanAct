@@ -1,5 +1,6 @@
 import 'package:planact/core/localization/planact_localizations.dart';
 import 'package:planact/features/reports/presentation/report_chart_axes.dart';
+import 'package:planact/features/reports/presentation/report_bar_chart.dart';
 
 import 'dart:math' as math;
 
@@ -81,128 +82,173 @@ class FinancialReportChart extends StatelessWidget {
         ),
       ),
     );
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: PlanActSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(title, style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: PlanActSpacing.md),
-          if (style != FinancialChartStyle.donut)
-            Text('${labels.first} ← ${labels.last}'),
-          if (style != FinancialChartStyle.donut)
-            Text(
-              planActL10n(context).financialReportChartBuildChildren(
-                (format(values.fold<int>(0, math.min))).toString(),
-                (format(values.fold<int>(0, math.max))).toString(),
-              ),
-            ),
-          if (style == FinancialChartStyle.grouped)
-            Text(
-              planActL10n(context).financialReportChartBuildChildren2(
-                (labels.join(planActL10n(context).commonListSeparator))
-                    .toString(),
-              ),
-            ),
-          if (style == FinancialChartStyle.line)
-            Text(planActL10n(context).financialReportChartBuildChildren3),
-          if (style == FinancialChartStyle.donut && values.any((v) => v <= 0))
-            Text(planActL10n(context).financialReportChartBuildChildren4),
-          if (style == FinancialChartStyle.donut && positive == 0)
-            Text(planActL10n(context).financialReportChartBuildChildren5),
-          if (values.every((v) => v == 0))
-            Text(planActL10n(context).financialReportChartBuildChildren6)
-          else if (style == FinancialChartStyle.grouped ||
-              style == FinancialChartStyle.stacked)
-            ReportChartAxes(
-              labels: labels,
-              upper: format(high),
-              lower: format(low),
-              zero: format(0),
-              zeroFraction: high == low ? 1 : high / (high - low),
-              chart: plot,
-              height: 220,
-            )
-          else
-            ExcludeSemantics(
-              child: Container(
-                margin: const EdgeInsets.symmetric(vertical: PlanActSpacing.md),
-                decoration: BoxDecoration(
-                  color: scheme.surfaceContainerLow,
-                  borderRadius: PlanActRadius.card,
-                ),
-                height: 220,
-                child: plot,
-              ),
-            ),
-          for (var i = 0; i < series.length; i++)
-            if (style != FinancialChartStyle.donut)
-              _legend(
-                colors[i % colors.length],
-                '${PersianNumbers.format(i + 1)} · ${series[i].label}',
-              ),
-          if (style == FinancialChartStyle.donut)
-            for (var i = 0; i < labels.length; i++)
-              _legend(
-                colors[i % colors.length],
-                planActL10n(context).financialReportChartBuildChildren8(
-                  (PersianNumbers.format(i + 1)).toString(),
-                  (labels[i]).toString(),
-                  (format(series.first.values[i])).toString(),
-                  (positive > 0 && series.first.values[i] > 0
-                          ? planActL10n(
-                              context,
-                            ).financialReportChartBuildChildren7(
-                              (PersianNumbers.format(
-                                _percentage(series.first.values[i], positive),
-                              )).toString(),
-                            )
-                          : '')
-                      .toString(),
-                ),
-              ),
-          ExpansionTile(
-            key: PageStorageKey('financial-chart-details:$title'),
-            title: Text(planActL10n(context).financialReportChartBuildTitle),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columnsFit = ReportChartAxes.fits(
+          context,
+          constraints.maxWidth,
+          labels,
+        );
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: PlanActSpacing.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (var i = 0; i < labels.length; i++)
-                Padding(
-                  padding: const EdgeInsets.all(PlanActSpacing.sm),
-                  child: Text(
-                    planActL10n(context).financialReportChartBuildChildren10(
-                      (labels[i]).toString(),
-                      ([
+              Text(title, style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: PlanActSpacing.md),
+              if (style != FinancialChartStyle.donut)
+                Text('${labels.first} ← ${labels.last}'),
+              if (style != FinancialChartStyle.donut)
+                Text(
+                  planActL10n(context).financialReportChartBuildChildren(
+                    (format(values.fold<int>(0, math.min))).toString(),
+                    (format(values.fold<int>(0, math.max))).toString(),
+                  ),
+                ),
+              if (style == FinancialChartStyle.grouped)
+                Text(
+                  planActL10n(context).financialReportChartBuildChildren2(
+                    (labels.join(planActL10n(context).commonListSeparator))
+                        .toString(),
+                  ),
+                ),
+              if (style == FinancialChartStyle.line)
+                Text(planActL10n(context).financialReportChartBuildChildren3),
+              if (style == FinancialChartStyle.donut &&
+                  values.any((v) => v <= 0))
+                Text(planActL10n(context).financialReportChartBuildChildren4),
+              if (style == FinancialChartStyle.donut && positive == 0)
+                Text(planActL10n(context).financialReportChartBuildChildren5),
+              if (values.every((v) => v == 0))
+                Text(planActL10n(context).financialReportChartBuildChildren6)
+              else if (style == FinancialChartStyle.grouped ||
+                  style == FinancialChartStyle.stacked)
+                if (!columnsFit)
+                  Column(
+                    key: const ValueKey('financial-column-bar-fallback'),
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var i = 0; i < labels.length; i++)
+                        ReportBarChart(
+                          title: labels[i],
+                          signedAxis: values.any((value) => value < 0),
+                          maximumMagnitude: values.fold<int>(
+                            0,
+                            (m, v) => math.max(m, v.abs()),
+                          ),
+                          data: [
                             for (final s in series)
-                              planActL10n(
-                                context,
-                              ).financialReportChartBuildChildren9(
-                                (s.label).toString(),
-                                (format(s.values[i])).toString(),
-                                (style == FinancialChartStyle.donut &&
-                                            positive > 0 &&
-                                            s.values[i] > 0
-                                        ? planActL10n(
-                                            context,
-                                          ).financialReportChartBuildChildren7(
-                                            (PersianNumbers.format(
-                                              _percentage(
-                                                s.values[i],
-                                                positive,
-                                              ),
-                                            )).toString(),
-                                          )
-                                        : '')
-                                    .toString(),
+                              ReportBarDatum(
+                                s.label,
+                                s.values[i],
+                                format(s.values[i]),
                               ),
-                          ].join(planActL10n(context).commonClauseSeparator))
+                          ],
+                        ),
+                    ],
+                  )
+                else
+                  ReportChartAxes(
+                    labels: labels,
+                    upper: format(high),
+                    lower: format(low),
+                    zero: format(0),
+                    zeroFraction: high == low ? 1 : high / (high - low),
+                    chart: plot,
+                    height: 220,
+                  )
+              else
+                ExcludeSemantics(
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(
+                      vertical: PlanActSpacing.md,
+                    ),
+                    decoration: BoxDecoration(
+                      color: scheme.surfaceContainerLow,
+                      borderRadius: PlanActRadius.card,
+                    ),
+                    height: 220,
+                    child: plot,
+                  ),
+                ),
+              for (var i = 0; i < series.length; i++)
+                if (style != FinancialChartStyle.donut)
+                  _legend(
+                    colors[i % colors.length],
+                    '${PersianNumbers.format(i + 1)} · ${series[i].label}',
+                  ),
+              if (style == FinancialChartStyle.donut)
+                for (var i = 0; i < labels.length; i++)
+                  _legend(
+                    colors[i % colors.length],
+                    planActL10n(context).financialReportChartBuildChildren8(
+                      (PersianNumbers.format(i + 1)).toString(),
+                      (labels[i]).toString(),
+                      (format(series.first.values[i])).toString(),
+                      (positive > 0 && series.first.values[i] > 0
+                              ? planActL10n(context)
+                                    .financialReportChartBuildChildren7(
+                                      (PersianNumbers.format(
+                                        _percentage(
+                                          series.first.values[i],
+                                          positive,
+                                        ),
+                                      )).toString(),
+                                    )
+                              : '')
                           .toString(),
                     ),
                   ),
+              ExpansionTile(
+                key: PageStorageKey('financial-chart-details:$title'),
+                title: Text(
+                  planActL10n(context).financialReportChartBuildTitle,
                 ),
+                children: [
+                  for (var i = 0; i < labels.length; i++)
+                    Padding(
+                      padding: const EdgeInsets.all(PlanActSpacing.sm),
+                      child: Text(
+                        planActL10n(
+                          context,
+                        ).financialReportChartBuildChildren10(
+                          (labels[i]).toString(),
+                          ([
+                                for (final s in series)
+                                  planActL10n(
+                                    context,
+                                  ).financialReportChartBuildChildren9(
+                                    (s.label).toString(),
+                                    (format(s.values[i])).toString(),
+                                    (style == FinancialChartStyle.donut &&
+                                                positive > 0 &&
+                                                s.values[i] > 0
+                                            ? planActL10n(
+                                                context,
+                                              ).financialReportChartBuildChildren7(
+                                                (PersianNumbers.format(
+                                                  _percentage(
+                                                    s.values[i],
+                                                    positive,
+                                                  ),
+                                                )).toString(),
+                                              )
+                                            : '')
+                                        .toString(),
+                                  ),
+                              ].join(
+                                planActL10n(context).commonClauseSeparator,
+                              ))
+                              .toString(),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 

@@ -10583,7 +10583,7 @@ abstract class AppLocalizations {
   /// Temporal financial analysis: temporalWeekOfMonth
   ///
   /// In fa, this message translates to:
-  /// **'هفتهٔ ماه'**
+  /// **'بازهٔ ماه'**
   String get temporalWeekOfMonth;
 
   /// Temporal financial analysis: temporalDayOfMonth
@@ -10844,11 +10844,23 @@ abstract class AppLocalizations {
   /// **'امسال'**
   String get reportsCurrentYear;
 
-  /// Explains majority-month and minimum-observed-day eligibility for week-of-month analysis.
+  /// Explains four fixed month-position periods, all observed past days and partial-period disclosure.
   ///
   /// In fa, this message translates to:
-  /// **'فقط هفته‌های شنبه تا جمعه با حداقل چهار روز در همان ماه و چهار روز پایان‌یافته در بازه محاسبه می‌شوند. هفته‌های واجد شرایط ماه به‌ترتیب شماره می‌گیرند؛ روزهای کنارگذاشته‌شده در مبنای این بُعد نیز حساب نمی‌شوند.'**
+  /// **'بازه‌های ماه: روزهای ۱ تا ۷، ۸ تا ۱۴، ۱۵ تا ۲۱ و ۲۲ تا پایان ماه. همهٔ روزهای بازه تا دیروز، حتی بدون تراکنش، محاسبه می‌شوند. دورهٔ جاری یا بریده‌شده ناقص است؛ مقایسه بر میانگین روزانهٔ دقیق است.'**
   String get temporalWeekHelp;
+
+  /// Calendar day bounds of a month-position period, not a natural week.
+  ///
+  /// In fa, this message translates to:
+  /// **'روزهای {from} تا {to}'**
+  String temporalMonthPosition(String from, String to);
+
+  /// End of the actual Jalali month in the fourth month-position period.
+  ///
+  /// In fa, this message translates to:
+  /// **'پایان ماه'**
+  String get temporalMonthEnd;
 }
 
 class _AppLocalizationsDelegate

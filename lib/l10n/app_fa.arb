@@ -9934,7 +9934,7 @@
   },
   "temporalTitle": "الگوی زمانی درآمد و هزینه",
   "temporalWeekday": "روز هفته",
-  "temporalWeekOfMonth": "هفتهٔ ماه",
+  "temporalWeekOfMonth": "بازهٔ ماه",
   "temporalDayOfMonth": "روز ماه",
   "temporalMonth": "ماه سال",
   "temporalSeason": "فصل",
@@ -10144,6 +10144,10 @@
   "@reportsCurrentYear": {
     "description": "Select the complete current Jalali year."
   },
-  "temporalWeekHelp": "فقط هفته‌های شنبه تا جمعه با حداقل چهار روز در همان ماه و چهار روز پایان‌یافته در بازه محاسبه می‌شوند. هفته‌های واجد شرایط ماه به‌ترتیب شماره می‌گیرند؛ روزهای کنارگذاشته‌شده در مبنای این بُعد نیز حساب نمی‌شوند.",
-  "@temporalWeekHelp": {"description": "Explains majority-month and minimum-observed-day eligibility for week-of-month analysis."}
+  "temporalWeekHelp": "بازه‌های ماه: روزهای ۱ تا ۷، ۸ تا ۱۴، ۱۵ تا ۲۱ و ۲۲ تا پایان ماه. همهٔ روزهای بازه تا دیروز، حتی بدون تراکنش، محاسبه می‌شوند. دورهٔ جاری یا بریده‌شده ناقص است؛ مقایسه بر میانگین روزانهٔ دقیق است.",
+  "@temporalWeekHelp": {"description": "Explains four fixed month-position periods, all observed past days and partial-period disclosure."},
+  "temporalMonthPosition": "روزهای {from} تا {to}",
+  "@temporalMonthPosition": {"description": "Calendar day bounds of a month-position period, not a natural week.", "placeholders": {"from": {"type": "String", "description": "First Persian day number"}, "to": {"type": "String", "description": "Last Persian day number or localized month end"}}},
+  "temporalMonthEnd": "پایان ماه",
+  "@temporalMonthEnd": {"description": "End of the actual Jalali month in the fourth month-position period."}
 }

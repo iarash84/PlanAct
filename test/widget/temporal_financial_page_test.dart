@@ -235,6 +235,28 @@ void main() {
           reason: 'Changing dimension is a read-only projection, not another query.',
         );
         expect(tester.takeException(), isNull);
+        final position = find.widgetWithText(ChoiceChip, 'بازهٔ ماه');
+        await tester.ensureVisible(position);
+        await tester.pumpAndSettle();
+        await tester.tap(position);
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(
+          find.byType(ReportBarChart).first,
+          160,
+          scrollable: scroll,
+        );
+        final monthChart = tester.widget<ReportBarChart>(
+          find.byType(ReportBarChart).first,
+        );
+        expect(monthChart.data.map((d) => d.label), [
+          'روزهای ۱ تا ۷',
+          'روزهای ۸ تا ۱۴',
+          'روزهای ۱۵ تا ۲۱',
+          'روزهای ۲۲ تا پایان ماه',
+        ]);
+        expect(monthChart.data.first.formattedValue, contains('۱۰۱ / ۷'));
+        expect(reader.filters, hasLength(1));
+        expect(tester.takeException(), isNull);
       },
     );
   }

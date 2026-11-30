@@ -111,35 +111,12 @@ class TemporalFinancialAnalysis {
 int temporalBucketKey(JalaliDate day, TemporalDimension dimension) =>
     switch (dimension) {
       TemporalDimension.weekday => day.weekDay,
-      TemporalDimension.weekOfMonth => _monthWeekKey(day),
+      TemporalDimension.weekOfMonth =>
+        (day.day <= 21 ? (day.day - 1) ~/ 7 + 1 : 4),
       TemporalDimension.dayOfMonth => day.day,
       TemporalDimension.month => day.month,
       TemporalDimension.season => (day.month - 1) ~/ 3 + 1,
     };
-
-// Zero means a natural edge week has fewer than four days in this month.
-int _monthWeekKey(JalaliDate day) {
-  final offset = JalaliDate(day.year, day.month, 1).weekDay - 1;
-  final natural = (day.day + offset - 1) ~/ 7;
-  final firstEligible = 7 - offset >= 4 ? 0 : 1;
-  final start = natural * 7 - offset + 1;
-  final from = start.clamp(1, day.monthLength);
-  final to = (start + 6).clamp(1, day.monthLength);
-  return to - from + 1 < 4 ? 0 : natural - firstEligible + 1;
-}
-
-bool _eligibleWeek(JalaliDate day, TemporalRange range) {
-  if (_monthWeekKey(day) == 0 || range.isEmpty) return false;
-  final (start, end) = _period(day, TemporalDimension.weekOfMonth);
-  final from = start.isBefore(range.from) ? range.from : start;
-  final to = end.isAfter(range.to) ? range.to : end;
-  return DateTime.utc(
-        to.year,
-        to.month,
-        to.day,
-      ).difference(DateTime.utc(from.year, from.month, from.day)).inDays >=
-      3;
-}
 
 (DateTime, DateTime) _period(JalaliDate day, TemporalDimension dimension) {
   final date = day.toDateTime();
@@ -149,8 +126,8 @@ bool _eligibleWeek(JalaliDate day, TemporalRange range) {
   }
   final month = JalaliDate(day.year, day.month, 1);
   if (dimension == TemporalDimension.weekOfMonth) {
-    final start = (day.day - day.weekDay + 1).clamp(1, day.monthLength);
-    final end = (day.day + 7 - day.weekDay).clamp(1, day.monthLength);
+    final start = day.day <= 21 ? ((day.day - 1) ~/ 7) * 7 + 1 : 22;
+    final end = start == 22 ? day.monthLength : start + 6;
     return (
       JalaliDate(day.year, day.month, start).toDateTime(),
       JalaliDate(day.year, day.month, end).toDateTime(),
@@ -193,7 +170,7 @@ TemporalFinancialAnalysis buildTemporalFinancialAnalysis(
     for (final dimension in TemporalDimension.values) {
       final count = switch (dimension) {
         TemporalDimension.weekday => 7,
-        TemporalDimension.weekOfMonth => 5,
+        TemporalDimension.weekOfMonth => 4,
         TemporalDimension.dayOfMonth => 31,
         TemporalDimension.month => 12,
         TemporalDimension.season => 4,
@@ -209,10 +186,6 @@ TemporalFinancialAnalysis buildTemporalFinancialAnalysis(
           range.from.day + offset,
         );
         final jalali = JalaliDate.fromDateTime(date);
-        if (dimension == TemporalDimension.weekOfMonth &&
-            !_eligibleWeek(jalali, range)) {
-          continue;
-        }
         final index = temporalBucketKey(jalali, dimension) - 1;
         days[index]++;
         final (start, end) = _period(jalali, dimension);
@@ -232,10 +205,6 @@ TemporalFinancialAnalysis buildTemporalFinancialAnalysis(
           continue;
         }
         final jalali = JalaliDate.fromDateTime(date);
-        if (dimension == TemporalDimension.weekOfMonth &&
-            !_eligibleWeek(jalali, range)) {
-          continue;
-        }
         final index = temporalBucketKey(jalali, dimension) - 1;
         final amount = BigInt.from(movement.minorUnits);
         if (movement.cashType == AccountEntryType.income ||
