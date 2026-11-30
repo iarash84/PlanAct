@@ -2275,6 +2275,24 @@ class AppLocalizationsFa extends AppLocalizations {
   String get financePageBuildFiltersItems3 => 'خروجی';
 
   @override
+  String get financePeriodYearLabel => 'سال شمسی';
+
+  @override
+  String get financePeriodAllYears => 'همهٔ سال‌ها';
+
+  @override
+  String get financePeriodMonthLabel => 'ماه شمسی';
+
+  @override
+  String get financePeriodAllMonths => 'همهٔ ماه‌ها';
+
+  @override
+  String get financePeriodEmptyMessage => 'در این بازه تراکنشی پیدا نشد.';
+
+  @override
+  String get financeClearFilters => 'پاک‌کردن فیلترها';
+
+  @override
   String get financePageBuildFiltersHint2 => 'دسته‌بندی';
 
   @override
@@ -6273,4 +6291,112 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get smsTransferRefresh => 'تازه‌سازی اطلاعات برای بررسی دوباره';
+
+  @override
+  String get temporalTitle => 'الگوی زمانی درآمد و هزینه';
+
+  @override
+  String get temporalWeekday => 'روز هفته';
+
+  @override
+  String get temporalWeekOfMonth => 'هفتهٔ ماه';
+
+  @override
+  String get temporalDayOfMonth => 'روز ماه';
+
+  @override
+  String get temporalMonth => 'ماه سال';
+
+  @override
+  String get temporalSeason => 'فصل';
+
+  @override
+  String get temporalSpring => 'بهار';
+
+  @override
+  String get temporalSummer => 'تابستان';
+
+  @override
+  String get temporalAutumn => 'پاییز';
+
+  @override
+  String get temporalWinter => 'زمستان';
+
+  @override
+  String get temporalRangeHelp =>
+      'بازه حداکثر پنج سال شمسی است. فقط روزهای پایان‌یافته تا دیروز محاسبه می‌شوند؛ این محدودیت به معنی کامل بودن ثبت‌ها نیست.';
+
+  @override
+  String get temporalTruncated =>
+      'پایان بازه برای محاسبه به دیروز محدود شده است.';
+
+  @override
+  String get temporalZeroDays =>
+      'این بازه هنوز روز پایان‌یافته‌ای ندارد؛ میانگین و رتبه قابل محاسبه نیست.';
+
+  @override
+  String get temporalNoCurrency => 'حساب یا ارز قابل گزارش یافت نشد.';
+
+  @override
+  String get temporalRangeError =>
+      'بازه باید مرتب و کوتاه‌تر از پنج سال شمسی باشد.';
+
+  @override
+  String get temporalExactHelp =>
+      'کسرها دقیق‌اند و گرد نمی‌شوند. رتبه بر پایهٔ میانگین روزانه است؛ مبنا میانگین سایر روزهای همین بازه است. روز بدون ثبت نیز در مخرج حساب می‌شود؛ صفر به معنی کامل بودن داده نیست.';
+
+  @override
+  String get temporalTotal => 'مجموع';
+
+  @override
+  String get temporalDaily => 'میانگین روزانه';
+
+  @override
+  String get temporalPeriodAverage => 'میانگین هر دوره';
+
+  @override
+  String get temporalBaseline => 'میانگین سایر روزها';
+
+  @override
+  String get temporalRatio => 'نسبت به مبنا';
+
+  @override
+  String get temporalRank => 'رتبه';
+
+  @override
+  String get temporalDays => 'روزهای نمونه';
+
+  @override
+  String get temporalPeriods => 'دوره‌های نمونه';
+
+  @override
+  String get temporalPartial => 'دوره‌های ناقص';
+
+  @override
+  String get temporalTransactions => 'تعداد ثبت‌های مؤثر';
+
+  @override
+  String get temporalReversals => 'ثبت‌های برگشت';
+
+  @override
+  String get temporalUnavailable => 'قابل محاسبه نیست';
+
+  @override
+  String get temporalApply => 'محاسبه با این فیلترها';
+
+  @override
+  String get temporalChart => 'نمودار میانگین روزانه';
+
+  @override
+  String get temporalTable => 'جدول دقیق و نمونه‌ها';
+
+  @override
+  String temporalValue(String label, String value) {
+    return '$label: $value';
+  }
+
+  @override
+  String temporalNumbered(String label, String number) {
+    return '$label $number';
+  }
 }

@@ -24,6 +24,7 @@ import 'package:planact/features/finance/domain/financial_expectation.dart';
 import 'package:planact/features/reports/application/reports_reader.dart';
 import 'package:planact/features/reports/domain/personal_reports.dart';
 import 'package:planact/features/reports/presentation/report_bar_chart.dart';
+import 'package:planact/features/reports/presentation/temporal_financial_page.dart';
 import 'package:planact/features/reports/presentation/financial_report_chart.dart';
 import 'package:planact/features/reports/domain/financial_chart_projections.dart';
 import 'package:planact/features/scheduling/domain/occurrence.dart';
@@ -535,6 +536,20 @@ class _ReportsPageState extends State<ReportsPage> {
               key: const PageStorageKey('reports-list'),
               padding: const EdgeInsets.all(PlanActSpacing.page),
               children: [
+                if (widget.reader is TemporalReportsReader)
+                  OutlinedButton.icon(
+                    key: const ValueKey('open-temporal-report'),
+                    icon: const Icon(Icons.calendar_view_week),
+                    label: Text(planActL10n(context).temporalTitle),
+                    onPressed: () => Navigator.of(context).push<void>(
+                      MaterialPageRoute(
+                        builder: (_) => TemporalFinancialPage(
+                          reader: widget.reader as TemporalReportsReader,
+                          now: widget.now,
+                        ),
+                      ),
+                    ),
+                  ),
                 DropdownButtonFormField<PersonalReportKind>(
                   initialValue: _kind,
                   isExpanded: true,

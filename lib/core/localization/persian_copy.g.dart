@@ -366,6 +366,12 @@ abstract final class PersianCopy {
   static const financePageBuildFiltersItems = "همه تراکنش‌ها";
   static const financePageBuildFiltersItems2 = "ورودی";
   static const financePageBuildFiltersItems3 = "خروجی";
+  static const financePeriodYearLabel = "سال شمسی";
+  static const financePeriodAllYears = "همهٔ سال‌ها";
+  static const financePeriodMonthLabel = "ماه شمسی";
+  static const financePeriodAllMonths = "همهٔ ماه‌ها";
+  static const financePeriodEmptyMessage = "در این بازه تراکنشی پیدا نشد.";
+  static const financeClearFilters = "پاک‌کردن فیلترها";
   static const financePageBuildFiltersHint2 = "دسته‌بندی";
   static const financePageBuildFiltersItems4 = "همه دسته‌ها";
   static const financePageEntryOperationsTooltip = "عملیات تراکنش";

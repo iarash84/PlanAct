@@ -3890,6 +3890,42 @@ abstract class AppLocalizations {
   /// **'خروجی'**
   String get financePageBuildFiltersItems3;
 
+  /// Label for the optional Jalali year filter in Finance.
+  ///
+  /// In fa, this message translates to:
+  /// **'سال شمسی'**
+  String get financePeriodYearLabel;
+
+  /// Unfiltered choice for the Finance Jalali year filter.
+  ///
+  /// In fa, this message translates to:
+  /// **'همهٔ سال‌ها'**
+  String get financePeriodAllYears;
+
+  /// Label for the optional Jalali month filter in Finance.
+  ///
+  /// In fa, this message translates to:
+  /// **'ماه شمسی'**
+  String get financePeriodMonthLabel;
+
+  /// Unfiltered choice for months within a selected Finance year.
+  ///
+  /// In fa, this message translates to:
+  /// **'همهٔ ماه‌ها'**
+  String get financePeriodAllMonths;
+
+  /// Empty state when a selected Finance period has no matching transactions.
+  ///
+  /// In fa, this message translates to:
+  /// **'در این بازه تراکنشی پیدا نشد.'**
+  String get financePeriodEmptyMessage;
+
+  /// Action that clears all Finance transaction filters.
+  ///
+  /// In fa, this message translates to:
+  /// **'پاک‌کردن فیلترها'**
+  String get financeClearFilters;
+
   /// Application copy. Original usage: lib/features/finance/presentation/finance_page.dart:594.
   ///
   /// In fa, this message translates to:
@@ -10531,6 +10567,204 @@ abstract class AppLocalizations {
   /// In fa, this message translates to:
   /// **'تازه‌سازی اطلاعات برای بررسی دوباره'**
   String get smsTransferRefresh;
+
+  /// Temporal financial analysis: temporalTitle
+  ///
+  /// In fa, this message translates to:
+  /// **'الگوی زمانی درآمد و هزینه'**
+  String get temporalTitle;
+
+  /// Temporal financial analysis: temporalWeekday
+  ///
+  /// In fa, this message translates to:
+  /// **'روز هفته'**
+  String get temporalWeekday;
+
+  /// Temporal financial analysis: temporalWeekOfMonth
+  ///
+  /// In fa, this message translates to:
+  /// **'هفتهٔ ماه'**
+  String get temporalWeekOfMonth;
+
+  /// Temporal financial analysis: temporalDayOfMonth
+  ///
+  /// In fa, this message translates to:
+  /// **'روز ماه'**
+  String get temporalDayOfMonth;
+
+  /// Temporal financial analysis: temporalMonth
+  ///
+  /// In fa, this message translates to:
+  /// **'ماه سال'**
+  String get temporalMonth;
+
+  /// Temporal financial analysis: temporalSeason
+  ///
+  /// In fa, this message translates to:
+  /// **'فصل'**
+  String get temporalSeason;
+
+  /// Temporal financial analysis: temporalSpring
+  ///
+  /// In fa, this message translates to:
+  /// **'بهار'**
+  String get temporalSpring;
+
+  /// Temporal financial analysis: temporalSummer
+  ///
+  /// In fa, this message translates to:
+  /// **'تابستان'**
+  String get temporalSummer;
+
+  /// Temporal financial analysis: temporalAutumn
+  ///
+  /// In fa, this message translates to:
+  /// **'پاییز'**
+  String get temporalAutumn;
+
+  /// Temporal financial analysis: temporalWinter
+  ///
+  /// In fa, this message translates to:
+  /// **'زمستان'**
+  String get temporalWinter;
+
+  /// Temporal financial analysis: temporalRangeHelp
+  ///
+  /// In fa, this message translates to:
+  /// **'بازه حداکثر پنج سال شمسی است. فقط روزهای پایان‌یافته تا دیروز محاسبه می‌شوند؛ این محدودیت به معنی کامل بودن ثبت‌ها نیست.'**
+  String get temporalRangeHelp;
+
+  /// Temporal financial analysis: temporalTruncated
+  ///
+  /// In fa, this message translates to:
+  /// **'پایان بازه برای محاسبه به دیروز محدود شده است.'**
+  String get temporalTruncated;
+
+  /// Temporal financial analysis: temporalZeroDays
+  ///
+  /// In fa, this message translates to:
+  /// **'این بازه هنوز روز پایان‌یافته‌ای ندارد؛ میانگین و رتبه قابل محاسبه نیست.'**
+  String get temporalZeroDays;
+
+  /// Temporal financial analysis: temporalNoCurrency
+  ///
+  /// In fa, this message translates to:
+  /// **'حساب یا ارز قابل گزارش یافت نشد.'**
+  String get temporalNoCurrency;
+
+  /// Temporal financial analysis: temporalRangeError
+  ///
+  /// In fa, this message translates to:
+  /// **'بازه باید مرتب و کوتاه‌تر از پنج سال شمسی باشد.'**
+  String get temporalRangeError;
+
+  /// Temporal financial analysis: temporalExactHelp
+  ///
+  /// In fa, this message translates to:
+  /// **'کسرها دقیق‌اند و گرد نمی‌شوند. رتبه بر پایهٔ میانگین روزانه است؛ مبنا میانگین سایر روزهای همین بازه است. روز بدون ثبت نیز در مخرج حساب می‌شود؛ صفر به معنی کامل بودن داده نیست.'**
+  String get temporalExactHelp;
+
+  /// Temporal financial analysis: temporalTotal
+  ///
+  /// In fa, this message translates to:
+  /// **'مجموع'**
+  String get temporalTotal;
+
+  /// Temporal financial analysis: temporalDaily
+  ///
+  /// In fa, this message translates to:
+  /// **'میانگین روزانه'**
+  String get temporalDaily;
+
+  /// Temporal financial analysis: temporalPeriodAverage
+  ///
+  /// In fa, this message translates to:
+  /// **'میانگین هر دوره'**
+  String get temporalPeriodAverage;
+
+  /// Temporal financial analysis: temporalBaseline
+  ///
+  /// In fa, this message translates to:
+  /// **'میانگین سایر روزها'**
+  String get temporalBaseline;
+
+  /// Temporal financial analysis: temporalRatio
+  ///
+  /// In fa, this message translates to:
+  /// **'نسبت به مبنا'**
+  String get temporalRatio;
+
+  /// Temporal financial analysis: temporalRank
+  ///
+  /// In fa, this message translates to:
+  /// **'رتبه'**
+  String get temporalRank;
+
+  /// Temporal financial analysis: temporalDays
+  ///
+  /// In fa, this message translates to:
+  /// **'روزهای نمونه'**
+  String get temporalDays;
+
+  /// Temporal financial analysis: temporalPeriods
+  ///
+  /// In fa, this message translates to:
+  /// **'دوره‌های نمونه'**
+  String get temporalPeriods;
+
+  /// Temporal financial analysis: temporalPartial
+  ///
+  /// In fa, this message translates to:
+  /// **'دوره‌های ناقص'**
+  String get temporalPartial;
+
+  /// Temporal financial analysis: temporalTransactions
+  ///
+  /// In fa, this message translates to:
+  /// **'تعداد ثبت‌های مؤثر'**
+  String get temporalTransactions;
+
+  /// Temporal financial analysis: temporalReversals
+  ///
+  /// In fa, this message translates to:
+  /// **'ثبت‌های برگشت'**
+  String get temporalReversals;
+
+  /// Temporal financial analysis: temporalUnavailable
+  ///
+  /// In fa, this message translates to:
+  /// **'قابل محاسبه نیست'**
+  String get temporalUnavailable;
+
+  /// Temporal financial analysis: temporalApply
+  ///
+  /// In fa, this message translates to:
+  /// **'محاسبه با این فیلترها'**
+  String get temporalApply;
+
+  /// Temporal financial analysis: temporalChart
+  ///
+  /// In fa, this message translates to:
+  /// **'نمودار میانگین روزانه'**
+  String get temporalChart;
+
+  /// Temporal financial analysis: temporalTable
+  ///
+  /// In fa, this message translates to:
+  /// **'جدول دقیق و نمونه‌ها'**
+  String get temporalTable;
+
+  /// Temporal financial analysis: temporalValue
+  ///
+  /// In fa, this message translates to:
+  /// **'{label}: {value}'**
+  String temporalValue(String label, String value);
+
+  /// Temporal financial analysis: temporalNumbered
+  ///
+  /// In fa, this message translates to:
+  /// **'{label} {number}'**
+  String temporalNumbered(String label, String number);
 }
 
 class _AppLocalizationsDelegate

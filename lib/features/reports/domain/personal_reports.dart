@@ -55,6 +55,7 @@ class ReportFilter {
     this.commitmentKind,
     this.occurrenceStatus,
     this.accountId,
+    Set<StableId> accountIds = const {},
     this.category,
     this.entryType,
     this.currency,
@@ -62,7 +63,8 @@ class ReportFilter {
     this.settlementState,
     this.query = '',
     this.originalDate = false,
-  }) : from = reportDate(from),
+  }) : accountIds = Set.unmodifiable(accountIds),
+       from = reportDate(from),
        to = reportDate(to) {
     if (this.to.isBefore(this.from)) throw ArgumentError('Invalid date range');
   }
@@ -77,6 +79,12 @@ class ReportFilter {
   final ReportTagMode tagMode;
   final ReportTagSource tagSource;
   final StableId? commitmentId, cycleId, accountId;
+  final Set<StableId> accountIds;
+
+  /// Both constraints apply when legacy and multi-account selectors coexist.
+  bool accountMatches(StableId? id) =>
+      (accountId == null || accountId == id) &&
+      (accountIds.isEmpty || accountIds.contains(id));
   final CommitmentKind? commitmentKind;
   final OccurrenceStatus? occurrenceStatus;
   final String? category, currency;
@@ -369,7 +377,7 @@ PersonalReport buildPersonalReport(
         : null;
     final classification = original ?? e;
     if (!filter.dateMatches(e.occurredAt) ||
-        (filter.accountId != null && filter.accountId != e.accountId) ||
+        !filter.accountMatches(e.accountId) ||
         (filter.category != null &&
             filter.category != classification.category) ||
         (filter.currency != null && filter.currency != e.amount.currency) ||
@@ -475,8 +483,7 @@ PersonalReport buildPersonalReport(
     if (r == null ||
         !rowMatches(r) ||
         expectation.status != FinancialExpectationStatus.active ||
-        (filter.accountId != null &&
-            expectation.accountId != filter.accountId) ||
+        !filter.accountMatches(expectation.accountId) ||
         (filter.currency != null && expectation.currency != filter.currency)) {
       continue;
     }
@@ -537,7 +544,7 @@ PersonalReport buildPersonalReport(
   }
   final accounts = <ReportAccount>[];
   for (final account in data.accounts) {
-    if ((filter.accountId != null && filter.accountId != account.id) ||
+    if (!filter.accountMatches(account.id) ||
         (filter.currency != null && filter.currency != account.currency)) {
       continue;
     }
@@ -578,7 +585,7 @@ PersonalReport buildPersonalReport(
         filter.cycleId != null ||
         filter.occurrenceStatus != null ||
         filter.settlementState != null ||
-        (filter.accountId != null && filter.accountId != entry.accountId) ||
+        !filter.accountMatches(entry.accountId) ||
         (filter.currency != null && filter.currency != entry.amount.currency) ||
         (filter.entryType != null && filter.entryType != entry.type) ||
         (filter.source != null && filter.source != entry.source) ||

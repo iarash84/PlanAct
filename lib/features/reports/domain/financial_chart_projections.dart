@@ -136,6 +136,7 @@ ReportFilter precedingPeriod(ReportFilter f) {
     commitmentKind: f.commitmentKind,
     occurrenceStatus: f.occurrenceStatus,
     accountId: f.accountId,
+    accountIds: f.accountIds,
     category: f.category,
     entryType: f.entryType,
     currency: f.currency,
