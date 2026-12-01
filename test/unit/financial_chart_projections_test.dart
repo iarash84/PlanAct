@@ -159,7 +159,7 @@ void main() {
     expect(() => previous.accountIds.clear(), throwsUnsupportedError);
   });
 
-  test('category shares preserve signed corrections and isolate currency and direction', () {
+  test('tag combination shares preserve signed corrections and isolate currency and direction', () {
     final original = entry(
       100,
       DateTime(2026),
@@ -187,9 +187,15 @@ void main() {
       ),
       ReportMovement(entry(700, DateTime(2026)), 700, AccountEntryType.income),
     ];
-    expect(categoryShares(movements, 'IRR', AccountEntryType.expense), {
-      'آموزش': 70,
-    });
+    final shares = tagCombinationShares(
+      movements,
+      const ReportSnapshot(),
+      'IRR',
+      AccountEntryType.expense,
+    );
+    expect(shares.single.tagIds, isEmpty);
+    expect(shares.single.label, 'بدون برچسب');
+    expect(shares.single.minorUnits, 70);
   });
 
   test('financial overdue uses due time or civil end-day, never completed status or creation date', () {

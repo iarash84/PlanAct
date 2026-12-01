@@ -1313,10 +1313,18 @@ class _ReportsPageState extends State<ReportsPage> {
           format: (v) => _money(v, currency),
         ),
       );
+      result.add(Text(planActL10n(context).reportsPrimaryTagExplanation));
       for (final type in [AccountEntryType.expense, AccountEntryType.income]) {
-        final shares = categoryShares(report.movements, currency, type);
+        final distribution = primaryReportTagShares(
+          report.movements,
+          data,
+          currency,
+          type,
+        );
+        final shares = distribution.chartGroups;
         result.add(
           FinancialReportChart(
+            key: ValueKey('report-primary-tags:${type.name}:$currency'),
             title: PersianCopy.reportsPageFiltersChildren7(
               (type == AccountEntryType.expense
                       ? PersianCopy.reportsPageCashChartsTitle4
@@ -1325,16 +1333,47 @@ class _ReportsPageState extends State<ReportsPage> {
               (currency).toString(),
             ),
             style: FinancialChartStyle.donut,
-            labels: shares.keys.toList(),
+            labels: shares.map((share) => share.label).toList(),
             series: [
               FinancialChartSeries(
                 PersianCopy.reportsPageCashChartsSeries,
-                shares.values.toList(),
+                shares.map((share) => share.minorUnits).toList(),
               ),
             ],
             format: (v) => _money(v, currency),
           ),
         );
+        if (distribution.groups.isNotEmpty) {
+          result.add(
+            ExpansionTile(
+              key: PageStorageKey(
+                'report-primary-tag-details:${type.name}:$currency',
+              ),
+              title: Text(planActL10n(context).reportsPrimaryTagDetails),
+              children: [
+                for (final group in distribution.groups)
+                  Padding(
+                    padding: const EdgeInsets.all(PlanActSpacing.sm),
+                    child: Text(
+                      planActL10n(context).financialReportChartBuildChildren9(
+                        group.label,
+                        _money(group.minorUnits, currency),
+                        group.minorUnits > 0
+                            ? planActL10n(
+                                context,
+                              ).financialReportChartBuildChildren7(
+                                PersianNumbers.format(
+                                  group.percentage(distribution.positiveTotal),
+                                ),
+                              )
+                            : '',
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          );
+        }
       }
     }
     final comparisonHeader = <Widget>[

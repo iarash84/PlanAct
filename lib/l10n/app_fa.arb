@@ -6700,12 +6700,39 @@
     },
     "x-planact-default": true
   },
-  "reportsPageCashChartsTitle3": "سهم منابع درآمد بر اساس دسته",
+  "reportsPrimaryTagMissing": "بدون تگ اصلی",
+  "@reportsPrimaryTagMissing": {
+    "description": "Explicit report group for movements without a chosen primary tag, regardless of supplemental memberships.",
+    "x-planact-default": true
+  },
+  "reportsPrimaryTagOther": "سایر",
+  "@reportsPrimaryTagOther": {
+    "description": "Disjoint sum of positive named primary-tag groups ranked below the top ten; never includes missing-primary movements.",
+    "x-planact-default": true
+  },
+  "reportsPrimaryTagDetails": "جزئیات همهٔ تگ‌های اصلی",
+  "@reportsPrimaryTagDetails": {
+    "description": "Expandable exact amounts and positive-total percentages for every primary-tag group, including members of Other and nonpositive groups."
+  },
+  "reportsPrimaryTagExplanation": "گروه‌بندی فقط بر اساس تگ اصلیِ انتخاب‌شده است؛ تگ‌های مکمل گروه را تغییر نمی‌دهند. ده گروه مثبت بزرگ‌تر نمایش داده می‌شوند و سایر، جمع گروه‌های مثبت باقی‌مانده است. بدون تگ اصلی همیشه جداست. درصدها سهم مجموع گروه‌های مثبت‌اند، نه جمع خالص؛ صفر و منفی در جزئیات حفظ می‌شوند. در حالت تخصیص فقط سهم واقعی محاسبه می‌شود.",
+  "@reportsPrimaryTagExplanation": {
+    "description": "Explains explicit primary-tag grouping, top ten and Other, separate missing-primary group, positive-only denominator and exact allocation-only amounts."
+  },
+  "reportsTagCombinationUntagged": "بدون برچسب",
+  "@reportsTagCombinationUntagged": {
+    "description": "Cash chart group for transactions with no direct tag memberships.",
+    "x-planact-default": true
+  },
+  "reportsTagCombinationExplanation": "هر ترکیب برچسب یک گروه مستقل است؛ هر تراکنش فقط یک‌بار شمرده می‌شود. درصدها سهم از مجموع گروه‌های مثبت‌اند، نه جمع خالص درآمد یا هزینه. برچسب‌ها متعلق به خود تراکنش‌اند، حتی در حالت سهم تخصیص.",
+  "@reportsTagCombinationExplanation": {
+    "description": "Explains disjoint direct tag combinations, positive-only donut denominator, and allocation-filtered amounts without implying commitment tag inheritance."
+  },
+  "reportsPageCashChartsTitle3": "سهم منابع درآمد بر اساس تگ اصلی",
   "@reportsPageCashChartsTitle3": {
     "description": "Application copy. Original usage: lib/features/reports/presentation/reports_page.dart:1077.",
     "x-planact-default": true
   },
-  "reportsPageCashChartsTitle4": "سهم دسته‌های هزینه",
+  "reportsPageCashChartsTitle4": "سهم هزینه بر اساس تگ اصلی",
   "@reportsPageCashChartsTitle4": {
     "description": "Application copy. Original usage: lib/features/reports/presentation/reports_page.dart:1077.",
     "x-planact-default": true
@@ -10149,5 +10176,11 @@
   "temporalMonthPosition": "روزهای {from} تا {to}",
   "@temporalMonthPosition": {"description": "Calendar day bounds of a month-position period, not a natural week.", "placeholders": {"from": {"type": "String", "description": "First Persian day number"}, "to": {"type": "String", "description": "Last Persian day number or localized month end"}}},
   "temporalMonthEnd": "پایان ماه",
-  "@temporalMonthEnd": {"description": "End of the actual Jalali month in the fourth month-position period."}
+  "@temporalMonthEnd": {"description": "End of the actual Jalali month in the fourth month-position period."},
+  "primaryReportTagTitle": "برچسب اصلی گزارش (اختیاری)",
+  "@primaryReportTagTitle": {"description": "Optional single primary report tag field title for income and expense authoring."},
+  "primaryReportTagHelp": "فقط یکی از برچسب‌های موجودِ انتخاب‌شده را برای گزارش اصلی تعیین کنید؛ برچسب‌های دیگر حفظ می‌شوند.",
+  "@primaryReportTagHelp": {"description": "Explains explicit selection from existing direct tags without removing supplementary memberships."},
+  "primaryReportTagNone": "بدون برچسب اصلی",
+  "@primaryReportTagNone": {"description": "Explicit empty or clear choice for the optional primary report tag."}
 }

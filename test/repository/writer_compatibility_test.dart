@@ -61,7 +61,7 @@ void main() {
       raw.close();
       final storage = SqliteBackupStorage(
         live: file,
-        schemaVersion: 21,
+        schemaVersion: 22,
         expectedSchema: expected,
         snapshot: file.readAsBytes,
         closeLive: () async {},
@@ -71,7 +71,7 @@ void main() {
         final historical = File('${directory.path}/$fixture.sqlite');
         await createHistorical(historical, fixture);
         final migrated = AppDatabase(NativeDatabase(historical));
-        expect(await migrated.readMetadata('schema_version'), '21');
+        expect(await migrated.readMetadata('schema_version'), '22');
         await migrated.close();
         storage.validateFile(historical);
         final stripped = sqlite.sqlite3.open(historical.path);
@@ -129,7 +129,7 @@ void main() {
       );
       await old.close();
       final current = AppDatabase(NativeDatabase(file));
-      expect(await current.readMetadata('schema_version'), '21');
+      expect(await current.readMetadata('schema_version'), '22');
       expect(await current.readMetadata('retained'), 'source-and-decisions');
       expect(
         (await current.select(current.accountEntries).get()).single.minorUnits,
@@ -150,7 +150,7 @@ void main() {
       await unaware.close();
       expect(await file.readAsBytes(), before);
       final reopened = AppDatabase(NativeDatabase(file));
-      expect(await reopened.readMetadata('schema_version'), '21');
+      expect(await reopened.readMetadata('schema_version'), '22');
       expect(await reopened.readMetadata('unaware-write'), isNull);
       expect(await reopened.readMetadata('retained'), 'source-and-decisions');
       expect(
@@ -170,7 +170,7 @@ void main() {
       await current.customSelect('SELECT 1').get();
       await current.close();
       final raw = sqlite.sqlite3.open(file.path);
-      raw.execute('PRAGMA user_version = 22');
+      raw.execute('PRAGMA user_version = 23');
       raw.close();
       final before = await file.readAsBytes();
       final future = AppDatabase(NativeDatabase(file));
@@ -201,7 +201,7 @@ void main() {
       await current.customStatement(
         "UPDATE schema_metadata SET value=value WHERE key='schema_version'",
       );
-      expect(await current.readMetadata('schema_version'), '21');
+      expect(await current.readMetadata('schema_version'), '22');
       await current.close();
     },
   );

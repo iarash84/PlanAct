@@ -334,6 +334,9 @@ class FinancePageState extends State<FinancePage> {
       child: RecordTagEditor(
         repository: widget.tagRepository!,
         recordId: entry.id.value,
+        allowPrimaryReportTag:
+            entry.type == AccountEntryType.income ||
+            entry.type == AccountEntryType.expense,
         type: TaggableType.accountEntry,
         onChanged: _tagsChanged,
       ),

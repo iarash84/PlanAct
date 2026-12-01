@@ -1,3 +1,5 @@
+import 'package:planact/features/classification/application/primary_report_tag_repository.dart';
+import 'package:planact/features/classification/data/drift_primary_report_tag_repository.dart';
 import 'package:planact/features/classification/data/drift_tag_repository.dart';
 import 'package:planact/features/finance/data/bank_balance_store.dart';
 import 'package:planact/features/finance/domain/bank_balance.dart';
@@ -289,6 +291,7 @@ class DriftInboxRepository
     int? expectedRevision,
     SmsMoneyUnit? selectedUnit,
     Set<String> tags = const {},
+    StableId? primaryReportTagId,
   }) => CommandGate.runFor(
     this,
     () => database.transaction(() async {
@@ -394,6 +397,12 @@ class DriftInboxRepository
             recordId: entry.id.value,
             tag: tag,
             type: TaggableType.accountEntry,
+          );
+        }
+        if (primaryReportTagId != null) {
+          await DriftPrimaryReportTagRepository(database).setPrimary(
+            expected: PrimaryReportTagState(transactionId: entry.id),
+            tagId: primaryReportTagId,
           );
         }
         await _decision(suggestion.id, metadata, 'confirmed');

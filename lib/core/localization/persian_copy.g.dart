@@ -669,8 +669,11 @@ abstract final class PersianCopy {
   static const reportsPageCashChartsLabels = "دورهٔ قبلی";
   static const reportsPageCashChartsLabels2 = "دورهٔ انتخاب‌شده";
   static String reportsPageCashChartsTitle2(String value1) => "درآمد و هزینهٔ ماهانه — ${value1}";
-  static const reportsPageCashChartsTitle3 = "سهم منابع درآمد بر اساس دسته";
-  static const reportsPageCashChartsTitle4 = "سهم دسته‌های هزینه";
+  static const reportsPrimaryTagMissing = "بدون تگ اصلی";
+  static const reportsPrimaryTagOther = "سایر";
+  static const reportsTagCombinationUntagged = "بدون برچسب";
+  static const reportsPageCashChartsTitle3 = "سهم منابع درآمد بر اساس تگ اصلی";
+  static const reportsPageCashChartsTitle4 = "سهم هزینه بر اساس تگ اصلی";
   static const reportsPageCashChartsSeries = "مبلغ";
   static const reportsPageRecurringChartsMessage = "تعهدهای صریحاً تکرارشونده؛ مبنا سررسید و تطبیق فعلی است، نه اصل بدهی یا تاریخ پرداخت. آینده فقط شامل انتظارهای مالی ثبت‌شده است.";
   static const reportsPageRecurringChartsTitle = "روند هزینه‌های تکرارشونده و اقساط";

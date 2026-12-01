@@ -1,3 +1,7 @@
+import 'package:planact/features/classification/application/primary_report_tag_repository.dart';
+
+import 'primary_report_tag_picker.dart';
+
 import 'package:planact/core/presentation/planact_sheet_drag_handle.dart';
 import 'package:planact/core/presentation/planact_sheet_dismiss_guard.dart';
 import 'package:planact/core/localization/planact_localizations.dart';
@@ -33,7 +37,11 @@ class DraftTagPicker extends StatefulWidget {
     required this.onChanged,
     this.enabled = true,
     this.inlineSuggestions = false,
+    this.primaryReportTagId,
+    this.onPrimaryReportTagChanged,
   });
+  final StableId? primaryReportTagId;
+  final ValueChanged<StableId?>? onPrimaryReportTagChanged;
   final bool inlineSuggestions;
   final TagRepository? repository;
   final Set<String> selected;
@@ -80,6 +88,19 @@ class _DraftTagPickerState extends State<DraftTagPicker> {
     }
   }
 
+  void _changed(Set<String> draft) {
+    final chosen = _tags
+        .where((tag) => tag.id == widget.primaryReportTagId)
+        .firstOrNull;
+    if (chosen != null &&
+        !draft.any(
+          (label) => normalizeTagKey(label) == chosen.normalizedLabel,
+        )) {
+      widget.onPrimaryReportTagChanged?.call(null);
+    }
+    widget.onChanged(Set.unmodifiable(draft));
+  }
+
   Future<void> _open() async {
     // Keep a local draft while the modal and parent rebuild independently.
     var draft = {...widget.selected};
@@ -97,11 +118,11 @@ class _DraftTagPickerState extends State<DraftTagPicker> {
           (value) => normalizeTagKey(value) == normalizeTagKey(label),
         );
         if (selected) draft.add(label);
-        widget.onChanged(Set.unmodifiable(draft));
+        _changed(draft);
       },
       onCreate: (label) async {
         draft.add(label);
-        widget.onChanged(Set.unmodifiable(draft));
+        _changed(draft);
       },
       description: planActL10n(context).tagControlsBuildChildren2,
       error: () => _error,
@@ -162,7 +183,7 @@ class _DraftTagPickerState extends State<DraftTagPicker> {
                                   normalizeTagKey(label),
                             );
                           if (selected) draft.add(label);
-                          widget.onChanged(Set.unmodifiable(draft));
+                          _changed(draft);
                         }
                       : null,
                 ),
@@ -184,6 +205,19 @@ class _DraftTagPickerState extends State<DraftTagPicker> {
             enabled: widget.enabled && !_loading,
             onOpen: _open,
           ),
+        if (widget.onPrimaryReportTagChanged != null) ...[
+          const SizedBox(height: PlanActSpacing.lg),
+          PrimaryReportTagPicker(
+            tags: _tags.where(
+              (tag) => widget.selected.any(
+                (label) => normalizeTagKey(label) == tag.normalizedLabel,
+              ),
+            ),
+            selected: widget.primaryReportTagId,
+            enabled: widget.enabled && !_loading && _error == null,
+            onChanged: widget.onPrimaryReportTagChanged!,
+          ),
+        ],
       ],
     );
   }
@@ -244,7 +278,9 @@ class RecordTagEditor extends StatefulWidget {
     required this.recordId,
     required this.type,
     required this.onChanged,
+    this.allowPrimaryReportTag = false,
   });
+  final bool allowPrimaryReportTag;
   final TagRepository repository;
   final String recordId;
   final TaggableType type;
@@ -263,6 +299,7 @@ class _RecordTagEditorState extends State<RecordTagEditor> {
     repository: widget.repository,
     recordId: widget.recordId,
     type: widget.type,
+    allowPrimaryReportTag: widget.allowPrimaryReportTag,
     onChanged: widget.onChanged,
     onManage: () async {
       await showTagManager(
@@ -283,7 +320,9 @@ class _TagPanel extends StatefulWidget {
     this.recordId,
     this.type,
     this.onManage,
+    this.allowPrimaryReportTag = false,
   });
+  final bool allowPrimaryReportTag;
   final TagRepository repository;
   final Future<void> Function() onChanged;
   final String? recordId;
@@ -301,6 +340,13 @@ class _TagPanelState extends State<_TagPanel> {
   bool _loading = true;
   bool _busy = false;
   String? _error;
+  PrimaryReportTagState? _primary;
+  PrimaryReportTagRepository? get _primaryRepository =>
+      widget.allowPrimaryReportTag &&
+          widget.type == TaggableType.accountEntry &&
+          widget.repository is PrimaryReportTagProvider
+      ? (widget.repository as PrimaryReportTagProvider).primaryReportTags
+      : null;
   bool get _manager => widget.recordId == null;
 
   @override
@@ -322,6 +368,11 @@ class _TagPanelState extends State<_TagPanel> {
       final assigned = _manager
           ? <StableId>{}
           : await widget.repository.tagsFor(widget.recordId!, widget.type!);
+      _primary = _primaryRepository == null
+          ? null
+          : (await _primaryRepository!.loadMany([
+              widget.recordId!,
+            ]))[widget.recordId!];
       _tags = tags;
       _assigned = assigned;
       _loading = false;
@@ -488,6 +539,20 @@ class _TagPanelState extends State<_TagPanel> {
                 }),
               ),
             ),
+            if (_primary != null) ...[
+              const SizedBox(height: PlanActSpacing.lg),
+              PrimaryReportTagPicker(
+                tags: _tags.where((tag) => _assigned.contains(tag.id)),
+                selected: _primary!.tagId,
+                enabled: !_loading && !_busy && _error == null,
+                onChanged: (id) => _mutate(() async {
+                  await _primaryRepository!.setPrimary(
+                    expected: _primary!,
+                    tagId: id,
+                  );
+                }),
+              ),
+            ],
             if (_error != null)
               TextButton(
                 onPressed: _busy ? null : _load,

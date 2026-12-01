@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:planact/features/classification/data/drift_primary_report_tag_repository.dart';
 import 'package:planact/features/finance/domain/finance.dart';
 import 'package:planact/features/commitments/domain/commitment.dart';
 import 'package:planact/features/reconciliation/domain/reconciliation.dart';
@@ -43,6 +44,9 @@ class DriftReportsReader
       final commitments = await DriftCommitmentRepository(database).list();
       final finance = DriftFinanceRepository(database);
       final expectations = DriftFinancialExpectationRepository(database);
+      final entries = await finance.listEntries();
+      final primaryTags = await DriftPrimaryReportTagRepository(database)
+          .loadMany(entries.map((entry) => entry.id.value));
       final cycleRows = await database.select(database.commitmentCycles).get();
       final occurrenceRows = await database.select(database.occurrences).get();
       final planRows = await database.select(database.entitlementPlans).get();
@@ -124,7 +128,11 @@ class DriftReportsReader
             .toList(),
         actuals: await DriftActualRepository(database).list(),
         accounts: await finance.listAccounts(),
-        entries: await finance.listEntries(),
+        entries: entries,
+        primaryReportTagIds: {
+          for (final state in primaryTags.values)
+            state.transactionId: state.tagId,
+        },
         expectations: await expectations.listExpectations(),
         matches: await expectations.listMatches(),
         reviews: reviewRows
@@ -270,6 +278,8 @@ class DriftReportsReader
           }
         }
       }
+      final primaryTags = await DriftPrimaryReportTagRepository(database)
+          .loadMany(entries.keys);
       final entryTags = <StableId, Set<StableId>>{};
       if (filter.tagSource == ReportTagSource.direct) {
         for (final batch in _batches(entries.keys)) {
@@ -424,6 +434,10 @@ class DriftReportsReader
             .toList(),
         entryTags: entryTags,
         commitmentTags: ownerTags,
+        primaryReportTagIds: {
+          for (final state in primaryTags.values)
+            state.transactionId: state.tagId,
+        },
         commitments: owners,
         cycles: cycles,
         occurrences: occurrences,

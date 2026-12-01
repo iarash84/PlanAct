@@ -136,6 +136,7 @@ class ReportSnapshot {
     this.tags = const [],
     this.commitmentTags = const {},
     this.entryTags = const {},
+    this.primaryReportTagIds = const {},
     this.previews = const [],
   });
   final List<Commitment> commitments;
@@ -152,6 +153,10 @@ class ReportSnapshot {
   final List<EntitlementLedgerEntry> ledger;
   final List<Tag> tags;
   final Map<StableId, Set<StableId>> commitmentTags, entryTags;
+
+  /// Explicit direct designation only; absent and cleared both project to null.
+  /// Includes original entries needed to classify reversals outside the range.
+  final Map<StableId, StableId?> primaryReportTagIds;
   final List<ReportPreview> previews;
 }
 
@@ -180,7 +185,11 @@ class ReportMovement {
     this.minorUnits,
     this.cashType, {
     this.original,
+    this.primaryReportTagId,
   });
+
+  /// Original entry's explicit designation for reversals, never inherited tags.
+  final StableId? primaryReportTagId;
   final AccountEntry entry;
   final AccountEntry? original;
   String? get category => (original ?? entry).category;
@@ -442,7 +451,15 @@ PersonalReport buildPersonalReport(
     if (kind == PersonalReportKind.attention && !unreviewed.containsKey(e.id)) {
       continue;
     }
-    movements.add(ReportMovement(e, amount, cashType, original: original));
+    movements.add(
+      ReportMovement(
+        e,
+        amount,
+        cashType,
+        original: original,
+        primaryReportTagId: data.primaryReportTagIds[classification.id],
+      ),
+    );
   }
   movements.sort((a, b) => b.entry.occurredAt.compareTo(a.entry.occurredAt));
   final cashTotals = <String, ReportCashTotal>{};

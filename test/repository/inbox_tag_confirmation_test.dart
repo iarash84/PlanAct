@@ -1,3 +1,4 @@
+import 'package:planact/features/classification/data/drift_primary_report_tag_repository.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:planact/core/database/app_database.dart' show AppDatabase;
@@ -39,6 +40,7 @@ void main() {
       account: account,
       finance: finance,
       tags: {'#WORK', 'work', 'جدید'},
+      primaryReportTagId: existing.id,
     );
     await expectLater(confirm(), throwsA(anything));
     expect(await finance.listEntries(), isEmpty);
@@ -51,7 +53,32 @@ void main() {
       isEmpty,
     );
     await database.customStatement('DROP TRIGGER fail_tag');
+    // Fail after supplementary membership creation, at primary admission.
+    await expectLater(
+      inbox.confirm(
+        suggestion: suggestion,
+        account: account,
+        finance: finance,
+        tags: {'#WORK', 'work', 'جدید'},
+        primaryReportTagId: StableId.generate(),
+      ),
+      throwsA(anything),
+    );
+    expect(await finance.listEntries(), isEmpty);
+    expect((await tags.list()).map((tag) => tag.id), [existing.id]);
+    final afterPrimaryFailure = (await repository.listSuggestions()).single;
+    expect(afterPrimaryFailure.status, before.status);
+    expect(afterPrimaryFailure.revision, before.revision);
+    expect(
+      await tags.recordsWithTag(existing.id, TaggableType.accountEntry),
+      isEmpty,
+    );
     final entry = await confirm();
+    final primary = DriftPrimaryReportTagRepository(database);
+    expect(
+      (await primary.loadMany([entry.id.value]))[entry.id.value]!.tagId,
+      existing.id,
+    );
     expect(await tags.list(), hasLength(2));
     expect(
       await tags.tagsFor(entry.id.value, TaggableType.accountEntry),

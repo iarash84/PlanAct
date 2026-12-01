@@ -107,18 +107,131 @@ FinancialDueState financialDueState(ReportSettlement item, DateTime now) {
       : FinancialDueState.pending;
 }
 
-Map<String, int> categoryShares(
+class ReportPrimaryTagShare {
+  const ReportPrimaryTagShare(this.tagId, this.label, this.minorUnits);
+
+  /// Null is the explicit no-primary group, never a membership fallback.
+  final StableId? tagId;
+  final String label;
+  final int minorUnits;
+
+  String percentage(int positiveTotal) {
+    if (minorUnits <= 0 || positiveTotal <= 0) return '';
+    final tenths =
+        (BigInt.from(minorUnits) * BigInt.from(1000) +
+            BigInt.from(positiveTotal ~/ 2)) ~/
+        BigInt.from(positiveTotal);
+    return '${tenths ~/ BigInt.from(10)}.${tenths % BigInt.from(10)}';
+  }
+}
+
+class ReportPrimaryTagDistribution {
+  const ReportPrimaryTagDistribution(this.groups, this.chartGroups);
+
+  /// Every exact group, including those aggregated into Other and nonpositive.
+  final List<ReportPrimaryTagShare> groups;
+  final List<ReportPrimaryTagShare> chartGroups;
+  int get positiveTotal => groups
+      .where((group) => group.minorUnits > 0)
+      .fold<int>(0, (total, group) => total + group.minorUnits);
+}
+
+/// Consumes already-filtered movement amounts and explicit reader designations.
+/// No membership/category inference, money splitting, or additional reads.
+ReportPrimaryTagDistribution primaryReportTagShares(
   List<ReportMovement> movements,
+  ReportSnapshot snapshot,
   String currency,
   AccountEntryType type,
 ) {
+  final labels = {for (final tag in snapshot.tags) tag.id: tag.displayLabel};
+  final totals = <StableId?, int>{};
+  for (final movement in movements) {
+    if (movement.entry.amount.currency != currency ||
+        movement.cashType != type) {
+      continue;
+    }
+    final id = movement.primaryReportTagId;
+    totals[id] = (totals[id] ?? 0) + movement.minorUnits;
+  }
+  final named =
+      [
+        for (final item in totals.entries)
+          if (item.key != null)
+            ReportPrimaryTagShare(
+              item.key,
+              labels[item.key] ?? item.key!.value,
+              item.value,
+            ),
+      ]..sort((a, b) {
+        final amount = b.minorUnits.compareTo(a.minorUnits);
+        return amount != 0 ? amount : a.tagId!.value.compareTo(b.tagId!.value);
+      });
+  final positive = named.where((group) => group.minorUnits > 0).toList();
+  final withoutPrimary = totals.containsKey(null)
+      ? ReportPrimaryTagShare(
+          null,
+          PersianCopy.reportsPrimaryTagMissing,
+          totals[null]!,
+        )
+      : null;
+  return ReportPrimaryTagDistribution(
+    List.unmodifiable([...named, ?withoutPrimary]),
+    List.unmodifiable([
+      ...positive.take(10),
+      if (positive.length > 10)
+        ReportPrimaryTagShare(
+          null,
+          PersianCopy.reportsPrimaryTagOther,
+          positive
+              .skip(10)
+              .fold<int>(0, (sum, group) => sum + group.minorUnits),
+        ),
+      ?withoutPrimary,
+      ...named.where((group) => group.minorUnits <= 0),
+    ]),
+  );
+}
+
+class ReportTagCombinationShare {
+  const ReportTagCombinationShare(this.tagIds, this.label, this.minorUnits);
+
+  final List<StableId> tagIds;
+  final String label;
+  final int minorUnits;
+}
+
+/// Disjoint direct-membership sets: never split or duplicate a movement amount.
+/// Movements already carry report filters and any allocation-only amount.
+List<ReportTagCombinationShare> tagCombinationShares(
+  List<ReportMovement> movements,
+  ReportSnapshot snapshot,
+  String currency,
+  AccountEntryType type,
+) {
+  final tags = {for (final tag in snapshot.tags) tag.id: tag.displayLabel};
+  final memberships = <String, List<StableId>>{};
   final totals = <String, int>{};
   for (final m in movements) {
     if (m.entry.amount.currency != currency || m.cashType != type) continue;
-    final key = m.category ?? PersianCopy.financeReportsKeyMessage;
+    final ids = (snapshot.entryTags[(m.original ?? m.entry).id] ?? {}).toList()
+      ..sort((a, b) => a.value.compareTo(b.value));
+    final key = ids.map((id) => id.value).join(',');
+    memberships[key] = ids;
     totals[key] = (totals[key] ?? 0) + m.minorUnits;
   }
-  return totals;
+  return [
+    for (final item in totals.entries)
+      ReportTagCombinationShare(
+        List.unmodifiable(memberships[item.key]!),
+        memberships[item.key]!.isEmpty
+            ? PersianCopy.reportsTagCombinationUntagged
+            : memberships[item.key]!
+                  .map((id) => tags[id] ?? id.value)
+                  .join(' + '),
+        item.value,
+      ),
+  ];
 }
 
 ReportFilter precedingPeriod(ReportFilter f) {

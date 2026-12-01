@@ -403,6 +403,10 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('tag-selection-open')),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('tag-selection-open')));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(CheckboxListTile, '#خانه'));

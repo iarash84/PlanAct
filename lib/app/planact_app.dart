@@ -1250,6 +1250,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       occurredAt: result.resolveOccurredAt(DateTime.now()),
       note: result.note,
       tags: result.tags,
+      primaryReportTagId: result.primaryReportTagId,
       category: result.income ? 'دریافت' : 'عمومی',
     );
     try {

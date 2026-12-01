@@ -7062,16 +7062,52 @@ abstract class AppLocalizations {
   /// **'درآمد و هزینهٔ ماهانه — {value1}'**
   String reportsPageCashChartsTitle2(String value1);
 
+  /// Explicit report group for movements without a chosen primary tag, regardless of supplemental memberships.
+  ///
+  /// In fa, this message translates to:
+  /// **'بدون تگ اصلی'**
+  String get reportsPrimaryTagMissing;
+
+  /// Disjoint sum of positive named primary-tag groups ranked below the top ten; never includes missing-primary movements.
+  ///
+  /// In fa, this message translates to:
+  /// **'سایر'**
+  String get reportsPrimaryTagOther;
+
+  /// Expandable exact amounts and positive-total percentages for every primary-tag group, including members of Other and nonpositive groups.
+  ///
+  /// In fa, this message translates to:
+  /// **'جزئیات همهٔ تگ‌های اصلی'**
+  String get reportsPrimaryTagDetails;
+
+  /// Explains explicit primary-tag grouping, top ten and Other, separate missing-primary group, positive-only denominator and exact allocation-only amounts.
+  ///
+  /// In fa, this message translates to:
+  /// **'گروه‌بندی فقط بر اساس تگ اصلیِ انتخاب‌شده است؛ تگ‌های مکمل گروه را تغییر نمی‌دهند. ده گروه مثبت بزرگ‌تر نمایش داده می‌شوند و سایر، جمع گروه‌های مثبت باقی‌مانده است. بدون تگ اصلی همیشه جداست. درصدها سهم مجموع گروه‌های مثبت‌اند، نه جمع خالص؛ صفر و منفی در جزئیات حفظ می‌شوند. در حالت تخصیص فقط سهم واقعی محاسبه می‌شود.'**
+  String get reportsPrimaryTagExplanation;
+
+  /// Cash chart group for transactions with no direct tag memberships.
+  ///
+  /// In fa, this message translates to:
+  /// **'بدون برچسب'**
+  String get reportsTagCombinationUntagged;
+
+  /// Explains disjoint direct tag combinations, positive-only donut denominator, and allocation-filtered amounts without implying commitment tag inheritance.
+  ///
+  /// In fa, this message translates to:
+  /// **'هر ترکیب برچسب یک گروه مستقل است؛ هر تراکنش فقط یک‌بار شمرده می‌شود. درصدها سهم از مجموع گروه‌های مثبت‌اند، نه جمع خالص درآمد یا هزینه. برچسب‌ها متعلق به خود تراکنش‌اند، حتی در حالت سهم تخصیص.'**
+  String get reportsTagCombinationExplanation;
+
   /// Application copy. Original usage: lib/features/reports/presentation/reports_page.dart:1077.
   ///
   /// In fa, this message translates to:
-  /// **'سهم منابع درآمد بر اساس دسته'**
+  /// **'سهم منابع درآمد بر اساس تگ اصلی'**
   String get reportsPageCashChartsTitle3;
 
   /// Application copy. Original usage: lib/features/reports/presentation/reports_page.dart:1077.
   ///
   /// In fa, this message translates to:
-  /// **'سهم دسته‌های هزینه'**
+  /// **'سهم هزینه بر اساس تگ اصلی'**
   String get reportsPageCashChartsTitle4;
 
   /// Application copy. Original usage: lib/features/reports/presentation/reports_page.dart:1080.
@@ -10861,6 +10897,24 @@ abstract class AppLocalizations {
   /// In fa, this message translates to:
   /// **'پایان ماه'**
   String get temporalMonthEnd;
+
+  /// Optional single primary report tag field title for income and expense authoring.
+  ///
+  /// In fa, this message translates to:
+  /// **'برچسب اصلی گزارش (اختیاری)'**
+  String get primaryReportTagTitle;
+
+  /// Explains explicit selection from existing direct tags without removing supplementary memberships.
+  ///
+  /// In fa, this message translates to:
+  /// **'فقط یکی از برچسب‌های موجودِ انتخاب‌شده را برای گزارش اصلی تعیین کنید؛ برچسب‌های دیگر حفظ می‌شوند.'**
+  String get primaryReportTagHelp;
+
+  /// Explicit empty or clear choice for the optional primary report tag.
+  ///
+  /// In fa, this message translates to:
+  /// **'بدون برچسب اصلی'**
+  String get primaryReportTagNone;
 }
 
 class _AppLocalizationsDelegate

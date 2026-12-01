@@ -49,6 +49,7 @@ abstract interface class AtomicInboxConfirmation {
     int? expectedRevision,
     SmsMoneyUnit? selectedUnit,
     Set<String> tags = const {},
+    StableId? primaryReportTagId,
   });
 }
 
@@ -695,8 +696,10 @@ class InboxUseCases {
     required FinanceRepository finance,
     SmsMoneyUnit? selectedUnit,
     Set<String> tags = const {},
+    StableId? primaryReportTagId,
   }) => CommandGate.runFor(repository, () async {
-    if (tags.isNotEmpty && repository is! AtomicInboxConfirmation) {
+    if ((tags.isNotEmpty || primaryReportTagId != null) &&
+        repository is! AtomicInboxConfirmation) {
       throw const ValidationError('Atomic tag confirmation is unavailable');
     }
     if (suggestion.status == SuggestionStatus.rejected ||
@@ -720,6 +723,7 @@ class InboxUseCases {
         expectedRevision: suggestion.revision,
         selectedUnit: selectedUnit,
         tags: tags,
+        primaryReportTagId: primaryReportTagId,
       );
     }
     return _confirmWithoutAtomicAdapter(

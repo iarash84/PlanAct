@@ -1,3 +1,4 @@
+import 'package:planact/core/ids/stable_id.dart';
 import 'package:planact/core/presentation/planact_jalali_date_picker.dart';
 import 'package:planact/core/localization/persian_date_formatter.dart';
 import 'package:planact/core/localization/persian_numbers.dart';
@@ -140,6 +141,7 @@ class _QuickFinancialEntrySheetState extends State<QuickFinancialEntrySheet> {
   String? _error;
   bool _saving = false;
   Set<String> _tags = {};
+  StableId? _primaryReportTagId;
   bool _moreOptions = false;
   DateTime? _selectedDate;
   TimeOfDay? _selectedTime;
@@ -199,6 +201,7 @@ class _QuickFinancialEntrySheetState extends State<QuickFinancialEntrySheet> {
       note: _note.text.trim().isEmpty ? null : _note.text.trim(),
       income: widget.income,
       tags: Set.unmodifiable(_tags),
+      primaryReportTagId: _primaryReportTagId,
       selectedDate: _selectedDate,
       selectedTime: _selectedTime,
     );
@@ -281,6 +284,9 @@ class _QuickFinancialEntrySheetState extends State<QuickFinancialEntrySheet> {
           DraftTagPicker(
             repository: widget.tagRepository,
             selected: _tags,
+            primaryReportTagId: _primaryReportTagId,
+            onPrimaryReportTagChanged: (id) =>
+                setState(() => _primaryReportTagId = id),
             enabled: !_saving,
             onChanged: (tags) => setState(() => _tags = tags),
           ),
@@ -358,6 +364,7 @@ class QuickFinancialEntry {
     required this.note,
     required this.income,
     this.tags = const {},
+    this.primaryReportTagId,
     this.selectedDate,
     this.selectedTime,
   });
@@ -366,6 +373,7 @@ class QuickFinancialEntry {
   final String? note;
   final bool income;
   final Set<String> tags;
+  final StableId? primaryReportTagId;
   final DateTime? selectedDate;
   final TimeOfDay? selectedTime;
 

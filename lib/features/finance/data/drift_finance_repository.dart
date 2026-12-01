@@ -1,5 +1,8 @@
 import 'dart:convert';
 
+import 'package:planact/features/classification/data/drift_primary_report_tag_repository.dart';
+import 'package:planact/features/classification/application/primary_report_tag_repository.dart';
+
 import 'package:planact/features/finance/domain/transaction_history.dart';
 
 import 'package:planact/features/finance/domain/bank_balance.dart';
@@ -31,7 +34,8 @@ class DriftFinanceRepository
         AtomicTransactionNoteEditing,
         AtomicFinanceReversal,
         AccountStatusUndoRepository,
-        TaggedFinanceCreation {
+        TaggedFinanceCreation,
+        PrimaryTaggedFinanceCreation {
   DriftFinanceRepository(this.database);
 
   @override
@@ -276,6 +280,10 @@ class DriftFinanceRepository
               );
         }
       }
+      if (corrected != null) {
+        await DriftPrimaryReportTagRepository(database)
+            .copyForCorrection(expected.id.value, corrected.id.value);
+      }
       await journal.append(
         owner: 'finance:${expected.id.value}',
         before: [for (final e in reversals) e.referenceId],
@@ -305,6 +313,45 @@ class DriftFinanceRepository
           }
         }),
       );
+
+  /// Explicit creation seam for authoring routes. The selected ID must already
+  /// exist; selecting it explicitly also creates its direct membership.
+  @override
+  Future<void> createTaggedEntryWithPrimary(
+    AccountEntry entry,
+    Set<String> tags, {
+    required StableId? primaryReportTagId,
+  }) => CommandGate.runFor(
+    this,
+    () => database.transaction(() async {
+      await UndoJournal(database).admitWriter();
+      final exists = await (database.select(
+        database.accountEntries,
+      )..where((t) => t.id.equals(entry.id.value))).getSingleOrNull();
+      if (exists != null) {
+        throw const ValidationError('Transaction already exists');
+      }
+      await createTaggedEntry(entry, tags);
+      if (primaryReportTagId != null) {
+        final tagRepository = DriftTagRepository(database);
+        final tag = (await tagRepository.list())
+            .where((t) => t.id == primaryReportTagId)
+            .firstOrNull;
+        if (tag == null) {
+          throw const ValidationError('Primary report tag does not exist');
+        }
+        await tagRepository.attach(
+          recordId: entry.id.value,
+          tag: tag,
+          type: TaggableType.accountEntry,
+        );
+        await DriftPrimaryReportTagRepository(database).setPrimary(
+          expected: PrimaryReportTagState(transactionId: entry.id),
+          tagId: primaryReportTagId,
+        );
+      }
+    }),
+  );
 
   @override
   Future<List<FinancialAccount>> listAccounts() =>

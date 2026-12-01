@@ -1315,6 +1315,7 @@ class _ConfirmationSheetState extends State<_ConfirmationSheet> {
   }
 
   Set<String> _tags = {};
+  StableId? _primaryReportTagId;
   bool _saving = false;
   String? _error;
   bool _dateAcknowledged = false;
@@ -1391,6 +1392,7 @@ class _ConfirmationSheetState extends State<_ConfirmationSheet> {
         finance: widget.finance,
         selectedUnit: _proposedUnit,
         tags: _tags,
+        primaryReportTagId: _primaryReportTagId,
       );
       if (mounted) {
         setState(() => _saving = false);
@@ -1562,6 +1564,9 @@ class _ConfirmationSheetState extends State<_ConfirmationSheet> {
             DraftTagPicker(
               repository: widget.tagRepository,
               selected: _tags,
+              primaryReportTagId: _primaryReportTagId,
+              onPrimaryReportTagChanged: (id) =>
+                  setState(() => _primaryReportTagId = id),
               enabled: !_saving,
               inlineSuggestions: true,
               onChanged: (tags) => setState(() => _tags = tags),

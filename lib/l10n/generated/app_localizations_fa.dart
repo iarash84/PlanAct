@@ -4230,10 +4230,30 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get reportsPageCashChartsTitle3 => 'سهم منابع درآمد بر اساس دسته';
+  String get reportsPrimaryTagMissing => 'بدون تگ اصلی';
 
   @override
-  String get reportsPageCashChartsTitle4 => 'سهم دسته‌های هزینه';
+  String get reportsPrimaryTagOther => 'سایر';
+
+  @override
+  String get reportsPrimaryTagDetails => 'جزئیات همهٔ تگ‌های اصلی';
+
+  @override
+  String get reportsPrimaryTagExplanation =>
+      'گروه‌بندی فقط بر اساس تگ اصلیِ انتخاب‌شده است؛ تگ‌های مکمل گروه را تغییر نمی‌دهند. ده گروه مثبت بزرگ‌تر نمایش داده می‌شوند و سایر، جمع گروه‌های مثبت باقی‌مانده است. بدون تگ اصلی همیشه جداست. درصدها سهم مجموع گروه‌های مثبت‌اند، نه جمع خالص؛ صفر و منفی در جزئیات حفظ می‌شوند. در حالت تخصیص فقط سهم واقعی محاسبه می‌شود.';
+
+  @override
+  String get reportsTagCombinationUntagged => 'بدون برچسب';
+
+  @override
+  String get reportsTagCombinationExplanation =>
+      'هر ترکیب برچسب یک گروه مستقل است؛ هر تراکنش فقط یک‌بار شمرده می‌شود. درصدها سهم از مجموع گروه‌های مثبت‌اند، نه جمع خالص درآمد یا هزینه. برچسب‌ها متعلق به خود تراکنش‌اند، حتی در حالت سهم تخصیص.';
+
+  @override
+  String get reportsPageCashChartsTitle3 => 'سهم منابع درآمد بر اساس تگ اصلی';
+
+  @override
+  String get reportsPageCashChartsTitle4 => 'سهم هزینه بر اساس تگ اصلی';
 
   @override
   String get reportsPageCashChartsSeries => 'مبلغ';
@@ -6454,4 +6474,14 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get temporalMonthEnd => 'پایان ماه';
+
+  @override
+  String get primaryReportTagTitle => 'برچسب اصلی گزارش (اختیاری)';
+
+  @override
+  String get primaryReportTagHelp =>
+      'فقط یکی از برچسب‌های موجودِ انتخاب‌شده را برای گزارش اصلی تعیین کنید؛ برچسب‌های دیگر حفظ می‌شوند.';
+
+  @override
+  String get primaryReportTagNone => 'بدون برچسب اصلی';
 }
