@@ -107,6 +107,89 @@ FinancialDueState financialDueState(ReportSettlement item, DateTime now) {
       : FinancialDueState.pending;
 }
 
+class ReportDirectTagAmount {
+  const ReportDirectTagAmount(this.tagId, this.label, this.minorUnits);
+  final StableId? tagId;
+  final String label;
+  final int minorUnits;
+}
+
+class ReportDirectTagAmounts {
+  const ReportDirectTagAmounts({
+    required this.total,
+    required this.leading,
+    required this.remaining,
+    required this.untagged,
+    required this.maximumMagnitude,
+  });
+  final int total;
+  final List<ReportDirectTagAmount> leading;
+  final List<ReportDirectTagAmount> remaining;
+  final ReportDirectTagAmount? untagged;
+  final int maximumMagnitude;
+  bool get signedAxis =>
+      [...leading, ...remaining, ?untagged].any((g) => g.minorUnits < 0);
+}
+
+/// Already-filtered exact amounts; memberships overlap, the unique total does not.
+ReportDirectTagAmounts directReportTagAmounts(
+  List<ReportMovement> movements,
+  ReportSnapshot snapshot,
+  String currency,
+  AccountEntryType type,
+) {
+  final labels = {for (final tag in snapshot.tags) tag.id: tag.displayLabel};
+  final totals = <StableId, int>{};
+  var total = 0;
+  int? untagged;
+  for (final movement in movements) {
+    if (movement.entry.amount.currency != currency ||
+        movement.cashType != type) {
+      continue;
+    }
+    total += movement.minorUnits;
+    final ids =
+        snapshot.entryTags[(movement.original ?? movement.entry).id] ??
+        <StableId>{};
+    if (ids.isEmpty) {
+      untagged = (untagged ?? 0) + movement.minorUnits;
+    }
+    for (final id in ids) {
+      totals[id] = (totals[id] ?? 0) + movement.minorUnits;
+    }
+  }
+  final groups =
+      [
+        for (final item in totals.entries)
+          ReportDirectTagAmount(
+            item.key,
+            labels[item.key] ?? item.key.value,
+            item.value,
+          ),
+      ]..sort((a, b) {
+        final amount = b.minorUnits.compareTo(a.minorUnits);
+        return amount != 0 ? amount : a.tagId!.value.compareTo(b.tagId!.value);
+      });
+  final leading = groups.where((g) => g.minorUnits > 0).take(5).toList();
+  final missing = untagged == null
+      ? null
+      : ReportDirectTagAmount(
+          null,
+          PersianCopy.reportsTagCombinationUntagged,
+          untagged,
+        );
+  return ReportDirectTagAmounts(
+    total: total,
+    leading: List.unmodifiable(leading),
+    remaining: List.unmodifiable(groups.skip(leading.length)),
+    untagged: missing,
+    maximumMagnitude: [...groups, ?missing].fold<int>(
+      0,
+      (max, g) => g.minorUnits.abs() > max ? g.minorUnits.abs() : max,
+    ),
+  );
+}
+
 class ReportPrimaryTagShare {
   const ReportPrimaryTagShare(this.tagId, this.label, this.minorUnits);
 

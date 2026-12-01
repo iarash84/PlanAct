@@ -10915,6 +10915,36 @@ abstract class AppLocalizations {
   /// In fa, this message translates to:
   /// **'بدون برچسب اصلی'**
   String get primaryReportTagNone;
+
+  /// Direct transaction tag amount report; groups can overlap.
+  ///
+  /// In fa, this message translates to:
+  /// **'هزینه‌ها به تفکیک برچسب'**
+  String get reportsDirectTagExpense;
+
+  /// Direct transaction tag amount report; groups can overlap.
+  ///
+  /// In fa, this message translates to:
+  /// **'درآمدها به تفکیک برچسب'**
+  String get reportsDirectTagIncome;
+
+  /// Direct transaction tag amount report; groups can overlap.
+  ///
+  /// In fa, this message translates to:
+  /// **'تراکنش‌های چندبرچسبی در چند ردیف دیده می‌شوند؛ مبلغ ردیف‌ها قابل جمع‌زدن نیست.'**
+  String get reportsDirectTagOverlap;
+
+  /// Direct transaction tag amount report; groups can overlap.
+  ///
+  /// In fa, this message translates to:
+  /// **'جمع کل بدون دوباره‌شماری'**
+  String get reportsDirectTagTotal;
+
+  /// Direct transaction tag amount report; groups can overlap.
+  ///
+  /// In fa, this message translates to:
+  /// **'نمایش بقیهٔ برچسب‌ها'**
+  String get reportsDirectTagRemaining;
 }
 
 class _AppLocalizationsDelegate

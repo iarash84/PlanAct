@@ -6484,4 +6484,20 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get primaryReportTagNone => 'بدون برچسب اصلی';
+
+  @override
+  String get reportsDirectTagExpense => 'هزینه‌ها به تفکیک برچسب';
+
+  @override
+  String get reportsDirectTagIncome => 'درآمدها به تفکیک برچسب';
+
+  @override
+  String get reportsDirectTagOverlap =>
+      'تراکنش‌های چندبرچسبی در چند ردیف دیده می‌شوند؛ مبلغ ردیف‌ها قابل جمع‌زدن نیست.';
+
+  @override
+  String get reportsDirectTagTotal => 'جمع کل بدون دوباره‌شماری';
+
+  @override
+  String get reportsDirectTagRemaining => 'نمایش بقیهٔ برچسب‌ها';
 }

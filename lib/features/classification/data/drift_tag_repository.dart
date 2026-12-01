@@ -110,6 +110,17 @@ class DriftTagRepository
     this,
     () => database.transaction(() async {
       await UndoJournal(database).admitWriter();
+      final designated = await database
+          .customSelect(
+            'SELECT 1 FROM primary_report_tags WHERE tag_id = ? LIMIT 1',
+            variables: [Variable.withString(id.value)],
+          )
+          .get();
+      if (designated.isNotEmpty) {
+        throw const ValidationError(
+          'Cannot remove a designated primary report tag',
+        );
+      }
       final records = await recordsWithTag(id, TaggableType.commitment);
       await (database.delete(
         database.commitmentTags,
@@ -330,6 +341,14 @@ class DriftTagRepository
             ))
             .go();
       } else {
+        final primary = (await primaryReportTags.loadMany([
+          recordId,
+        ]))[recordId];
+        if (primary?.tagId == tag.id) {
+          throw const ValidationError(
+            'Cannot detach a designated primary report tag',
+          );
+        }
         await (database.delete(database.accountEntryTags)..where(
               (row) =>
                   row.accountEntryId.equals(recordId) &

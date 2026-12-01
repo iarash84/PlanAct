@@ -74,3 +74,5 @@ app.*.map.json
 /tool/build_store_marketing.ps1
 test-reports/*
 .vscode/issues.json
+.roomodes
+.roo/*

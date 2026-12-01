@@ -141,7 +141,6 @@ class _QuickFinancialEntrySheetState extends State<QuickFinancialEntrySheet> {
   String? _error;
   bool _saving = false;
   Set<String> _tags = {};
-  StableId? _primaryReportTagId;
   bool _moreOptions = false;
   DateTime? _selectedDate;
   TimeOfDay? _selectedTime;
@@ -201,7 +200,6 @@ class _QuickFinancialEntrySheetState extends State<QuickFinancialEntrySheet> {
       note: _note.text.trim().isEmpty ? null : _note.text.trim(),
       income: widget.income,
       tags: Set.unmodifiable(_tags),
-      primaryReportTagId: _primaryReportTagId,
       selectedDate: _selectedDate,
       selectedTime: _selectedTime,
     );
@@ -284,9 +282,6 @@ class _QuickFinancialEntrySheetState extends State<QuickFinancialEntrySheet> {
           DraftTagPicker(
             repository: widget.tagRepository,
             selected: _tags,
-            primaryReportTagId: _primaryReportTagId,
-            onPrimaryReportTagChanged: (id) =>
-                setState(() => _primaryReportTagId = id),
             enabled: !_saving,
             onChanged: (tags) => setState(() => _tags = tags),
           ),

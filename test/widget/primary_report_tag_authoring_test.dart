@@ -21,182 +21,114 @@ Widget host(Widget child, {bool dark = false}) => MaterialApp(
 );
 
 void main() {
-  for (final dark in [false, true]) {
+  testWidgets('ordinary record editor has no primary selector', (tester) async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    final tags = DriftTagRepository(db);
+    final chosen = await tags.getOrCreate('chosen');
+    final finance = DriftFinanceRepository(db);
+    final account = FinancialAccount(
+      id: StableId.generate(),
+      name: 'wallet',
+      currency: 'IRR',
+      type: FinancialAccountType.cash,
+    );
+    await finance.saveAccount(account);
+    final entry = await FinanceUseCases(finance).record(
+      account: account,
+      type: AccountEntryType.expense,
+      amount: const Money(minorUnits: 100, currency: 'IRR'),
+      occurredAt: DateTime.utc(2026, 12),
+      tags: {'chosen', 'supplement'},
+      primaryReportTagId: chosen.id,
+    );
+    await tester.pumpWidget(
+      host(
+        RecordTagEditor(
+          repository: tags,
+          recordId: entry.id.value,
+          type: TaggableType.accountEntry,
+          onChanged: () async {},
+        ),
+      ),
+    );
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('primary-report-tag-none')), findsNothing);
+    expect(
+      (await tags.primaryReportTags.loadMany([
+        entry.id.value,
+      ]))[entry.id.value]!.tagId,
+      chosen.id,
+    );
+    expect(
+      await tags.tagsFor(entry.id.value, TaggableType.accountEntry),
+      hasLength(2),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final income in [false, true]) {
     testWidgets(
-      'draft primary is explicit, existing, single and clearable $dark',
+      'quick creation has no primary selector and retains tags on retry $income',
       (tester) async {
         final tags = InMemoryTagRepository();
-        final first = await tags.getOrCreate('first');
-        final second = await tags.getOrCreate('second');
-        StableId? primary;
-        Set<String> selected = {'first', 'second', 'new draft'};
+        await tags.getOrCreate('chosen');
+        final account = FinancialAccount(
+          id: StableId.generate(),
+          name: 'wallet',
+          currency: 'IRR',
+          type: FinancialAccountType.cash,
+        );
+        QuickFinancialEntry? saved;
+        var attempts = 0;
         await tester.pumpWidget(
           host(
-            StatefulBuilder(
-              builder: (context, update) => DraftTagPicker(
-                repository: tags,
-                selected: selected,
-                primaryReportTagId: primary,
-                onPrimaryReportTagChanged: (id) => update(() => primary = id),
-                onChanged: (value) => update(() => selected = value),
-              ),
+            QuickFinancialEntrySheet(
+              accounts: [account],
+              income: income,
+              tagRepository: tags,
+              onSave: (entry) async {
+                saved = entry;
+                if (++attempts == 1) throw StateError('injected');
+              },
             ),
-            dark: dark,
+            dark: income,
           ),
         );
         await tester.pumpAndSettle();
-        expect(primary, isNull);
+        final picker = tester.widget<DraftTagPicker>(
+          find.byType(DraftTagPicker),
+        );
+        picker.onChanged({'chosen', 'supplement'});
+        await tester.pumpAndSettle();
         expect(
           find.byKey(const ValueKey('primary-report-tag-none')),
-          findsOneWidget,
+          findsNothing,
         );
-        await tester.tap(
-          find.byKey(ValueKey('primary-report-tag-${first.id.value}')),
+        await tester.enterText(
+          find.byKey(const ValueKey('quick-financial-amount')),
+          '100',
         );
+        final save = find.byKey(const ValueKey('quick-financial-save'));
+        await tester.ensureVisible(save);
+        await tester.tap(save);
         await tester.pumpAndSettle();
-        expect(primary, first.id);
-        await tester.tap(
-          find.byKey(ValueKey('primary-report-tag-${second.id.value}')),
+        expect(saved!.primaryReportTagId, isNull);
+        expect(saved!.tags, {'chosen', 'supplement'});
+        expect(
+          tester.widget<DraftTagPicker>(find.byType(DraftTagPicker)).selected,
+          {'chosen', 'supplement'},
         );
+        await tester.ensureVisible(save);
+        await tester.tap(save);
         await tester.pumpAndSettle();
-        expect(primary, second.id);
-        expect(selected, {'first', 'second', 'new draft'});
-        await tester.tap(find.byKey(const ValueKey('primary-report-tag-none')));
-        await tester.pumpAndSettle();
-        expect(primary, isNull);
-        await tester.tap(
-          find.byKey(ValueKey('primary-report-tag-${first.id.value}')),
-        );
-        await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const ValueKey('tag-selection-open')));
-        await tester.pumpAndSettle();
-        await tester.tap(find.widgetWithText(CheckboxListTile, '#first'));
-        await tester.pumpAndSettle();
-        expect(primary, isNull);
-        expect(selected, {'second', 'new draft'});
-        expect(await tags.list(), hasLength(2));
-        expect(tester.takeException(), isNull);
+        expect(attempts, 2);
+        expect(saved!.tags, {'chosen', 'supplement'});
+        expect(await tags.list(), hasLength(1));
       },
     );
   }
-
-  testWidgets(
-    'record editor reloads designation and clear preserves memberships',
-    (tester) async {
-      final db = AppDatabase.forTesting(NativeDatabase.memory());
-      addTearDown(db.close);
-      final tags = DriftTagRepository(db);
-      final chosen = await tags.getOrCreate('chosen');
-      final finance = DriftFinanceRepository(db);
-      final account = FinancialAccount(
-        id: StableId.generate(),
-        name: 'wallet',
-        currency: 'IRR',
-        type: FinancialAccountType.cash,
-      );
-      await finance.saveAccount(account);
-      final entry = await FinanceUseCases(finance).record(
-        account: account,
-        type: AccountEntryType.expense,
-        amount: const Money(minorUnits: 100, currency: 'IRR'),
-        occurredAt: DateTime.utc(2026, 12),
-        tags: {'chosen', 'supplement'},
-        primaryReportTagId: chosen.id,
-      );
-      var refreshes = 0;
-      await tester.pumpWidget(
-        host(
-          RecordTagEditor(
-            repository: tags,
-            recordId: entry.id.value,
-            type: TaggableType.accountEntry,
-            allowPrimaryReportTag: true,
-            onChanged: () async {
-              refreshes++;
-            },
-          ),
-        ),
-      );
-      await tester.runAsync(() async {
-        await Future<void>.delayed(const Duration(milliseconds: 100));
-      });
-      await tester.pumpAndSettle();
-      final none = find.byKey(const ValueKey('primary-report-tag-none'));
-      expect(none, findsOneWidget);
-      await tester.ensureVisible(none);
-      await tester.tap(none);
-      await tester.runAsync(() async {
-        await Future<void>.delayed(const Duration(milliseconds: 100));
-      });
-      await tester.pumpAndSettle();
-      expect(
-        (await tags.primaryReportTags.loadMany([
-          entry.id.value,
-        ]))[entry.id.value]!.tagId,
-        isNull,
-      );
-      expect(
-        await tags.tagsFor(entry.id.value, TaggableType.accountEntry),
-        hasLength(2),
-      );
-      expect(refreshes, 1);
-      expect(tester.takeException(), isNull);
-    },
-  );
-
-  testWidgets(
-    'quick creation forwards primary with final draft and retains it after failure',
-    (tester) async {
-      final tags = InMemoryTagRepository();
-      final chosen = await tags.getOrCreate('chosen');
-      final account = FinancialAccount(
-        id: StableId.generate(),
-        name: 'wallet',
-        currency: 'IRR',
-        type: FinancialAccountType.cash,
-      );
-      QuickFinancialEntry? saved;
-      await tester.pumpWidget(
-        host(
-          QuickFinancialEntrySheet(
-            accounts: [account],
-            income: true,
-            tagRepository: tags,
-            onSave: (entry) async {
-              saved = entry;
-              throw StateError('injected');
-            },
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      // Select a direct membership through the same shared draft control used by the route.
-      final picker = tester.widget<DraftTagPicker>(find.byType(DraftTagPicker));
-      picker.onChanged({'chosen', 'supplement'});
-      await tester.pumpAndSettle();
-      final primary = find.byKey(
-        ValueKey('primary-report-tag-${chosen.id.value}'),
-      );
-      await tester.ensureVisible(primary);
-      await tester.tap(primary);
-      await tester.pumpAndSettle();
-      await tester.enterText(
-        find.byKey(const ValueKey('quick-financial-amount')),
-        '100',
-      );
-      final save = find.byKey(const ValueKey('quick-financial-save'));
-      await tester.ensureVisible(save);
-      await tester.tap(save);
-      await tester.pumpAndSettle();
-      expect(saved!.primaryReportTagId, chosen.id);
-      expect(saved!.tags, {'chosen', 'supplement'});
-      expect(
-        tester
-            .widget<DraftTagPicker>(find.byType(DraftTagPicker))
-            .primaryReportTagId,
-        chosen.id,
-      );
-      expect(await tags.list(), hasLength(1));
-    },
-  );
 }

@@ -10182,5 +10182,25 @@
   "primaryReportTagHelp": "فقط یکی از برچسب‌های موجودِ انتخاب‌شده را برای گزارش اصلی تعیین کنید؛ برچسب‌های دیگر حفظ می‌شوند.",
   "@primaryReportTagHelp": {"description": "Explains explicit selection from existing direct tags without removing supplementary memberships."},
   "primaryReportTagNone": "بدون برچسب اصلی",
-  "@primaryReportTagNone": {"description": "Explicit empty or clear choice for the optional primary report tag."}
+  "@primaryReportTagNone": {"description": "Explicit empty or clear choice for the optional primary report tag."},
+  "reportsDirectTagExpense": "هزینه‌ها به تفکیک برچسب",
+  "@reportsDirectTagExpense": {
+    "description": "Direct transaction tag amount report; groups can overlap."
+  },
+  "reportsDirectTagIncome": "درآمدها به تفکیک برچسب",
+  "@reportsDirectTagIncome": {
+    "description": "Direct transaction tag amount report; groups can overlap."
+  },
+  "reportsDirectTagOverlap": "تراکنش‌های چندبرچسبی در چند ردیف دیده می‌شوند؛ مبلغ ردیف‌ها قابل جمع‌زدن نیست.",
+  "@reportsDirectTagOverlap": {
+    "description": "Direct transaction tag amount report; groups can overlap."
+  },
+  "reportsDirectTagTotal": "جمع کل بدون دوباره‌شماری",
+  "@reportsDirectTagTotal": {
+    "description": "Direct transaction tag amount report; groups can overlap."
+  },
+  "reportsDirectTagRemaining": "نمایش بقیهٔ برچسب‌ها",
+  "@reportsDirectTagRemaining": {
+    "description": "Direct transaction tag amount report; groups can overlap."
+  }
 }

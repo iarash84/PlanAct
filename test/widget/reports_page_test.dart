@@ -1,3 +1,4 @@
+import 'package:planact/features/reports/presentation/report_bar_chart.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -150,7 +151,7 @@ void main() {
     },
   );
   testWidgets(
-    'primary donut caps named positives but details retain Other members',
+    'direct bars show five and expandable remaining individual tags',
     (tester) async {
       final day = DateTime(2026, 10, 13);
       final account = StableId.generate();
@@ -173,8 +174,8 @@ void main() {
         ..snapshot = ReportSnapshot(
           entries: entries,
           tags: tags,
-          primaryReportTagIds: {
-            for (var i = 0; i < 12; i++) entries[i].id: tags[i].id,
+          entryTags: {
+            for (var i = 0; i < 12; i++) entries[i].id: {tags[i].id},
           },
         );
       await tester.pumpWidget(
@@ -195,48 +196,50 @@ void main() {
           )
           .first;
       final chartFinder = find.byKey(
-        const ValueKey('report-primary-tags:expense:IRR'),
+        const ValueKey('report-direct-tags:expense:IRR'),
       );
       await tester.scrollUntilVisible(chartFinder, 250, scrollable: scroll);
-      final chart = tester.widget<FinancialReportChart>(chartFinder);
-      expect(chart.labels.length, 12);
-      expect(chart.labels[10], 'سایر');
-      expect(chart.series.single.values[10], 200);
-      expect(chart.labels.last, 'بدون تگ اصلی');
-      expect(chart.series.single.values.last, 500);
+      final bars = tester
+          .widgetList<ReportBarChart>(
+            find.descendant(
+              of: chartFinder,
+              matching: find.byType(ReportBarChart),
+            ),
+          )
+          .toList();
+      expect(bars.first.data.length, 5);
+      expect(bars[1].data.single.value, 500);
+      expect(bars[1].data.single.label, 'بدون برچسب');
       final details = find.byKey(
-        const PageStorageKey('report-primary-tag-details:expense:IRR'),
+        const PageStorageKey('report-direct-tag-details:expense:IRR'),
       );
       await tester.scrollUntilVisible(details, 250, scrollable: scroll);
-      await tester.ensureVisible(details);
+      await tester.ensureVisible(find.text('نمایش بقیهٔ برچسب‌ها (۷)'));
+      await tester.pumpAndSettle();
       await tester.tap(
         find.descendant(
           of: details,
-          matching: find.text('جزئیات همهٔ تگ‌های اصلی'),
+          matching: find.text('نمایش بقیهٔ برچسب‌ها (۷)'),
         ),
       );
       await tester.pumpAndSettle();
       final sorted = [...tags]
         ..sort((a, b) => a.id.value.compareTo(b.id.value));
-      for (final tag in sorted.skip(10)) {
-        final text = find.descendant(
-          of: details,
-          matching: find.byWidgetPredicate(
-            (widget) =>
-                widget is Text &&
-                (widget.data ?? '').contains(tag.displayLabel) &&
-                (widget.data ?? '').contains('۱۰۰ ریال'),
-          ),
-        );
-        expect(text, findsOneWidget);
-      }
+      final remaining = tester.widget<ReportBarChart>(
+        find.descendant(of: details, matching: find.byType(ReportBarChart)),
+      );
+      expect(
+        remaining.data.map((d) => d.label),
+        sorted.skip(5).map((t) => t.displayLabel),
+      );
+      expect(remaining.maximumMagnitude, bars.first.maximumMagnitude);
       expect(reader.reads, 2);
       expect(tester.takeException(), isNull);
     },
   );
   for (final dark in [false, true]) {
     testWidgets(
-      'both cash donuts use explicit primary tags in overview and cash flow ($dark)',
+      'both cash bar reports use overlapping direct tags in overview and cash flow ($dark)',
       (tester) async {
         tester.view.physicalSize = const Size(360, 800);
         tester.view.devicePixelRatio = 1;
@@ -310,17 +313,18 @@ void main() {
             AccountEntryType.income,
           ]) {
             final finder = find.byKey(
-              ValueKey('report-primary-tags:${type.name}:IRR'),
+              ValueKey('report-direct-tags:${type.name}:IRR'),
             );
             await tester.scrollUntilVisible(finder, 250, scrollable: scroll);
-            final chart = tester.widget<FinancialReportChart>(finder);
-            expect(chart.style, FinancialChartStyle.donut);
-            expect(chart.labels, contains('بدون تگ اصلی'));
-            expect(chart.labels, contains('#خوراک'));
-            expect(chart.labels, isNot(contains('#سفر')));
-            expect(chart.labels, isNot(contains('دستهٔ قدیمی')));
-            expect(chart.series.single.values.toSet(), {100, 30});
-            expect(chart.series.single.values.reduce((a, b) => a + b), 130);
+            final chart = tester.widget<ReportBarChart>(
+              find.descendant(
+                of: finder,
+                matching: find.byType(ReportBarChart),
+              ),
+            );
+            expect(chart.vertical, isFalse);
+            expect(chart.data.map((d) => d.label).toSet(), {'#خوراک', '#سفر'});
+            expect(chart.data.map((d) => d.value), [130, 100]);
           }
         }
         expect(reader.reads, 2); // Existing read on report-kind change only.
@@ -880,27 +884,24 @@ void main() {
           scrollable: scroll,
         );
         expect(find.text('خروجی: ۱,۰۰۰ ریال'), findsOneWidget);
-        FinancialReportChart sharesChart() => tester
-            .widgetList<FinancialReportChart>(find.byType(FinancialReportChart))
-            .firstWhere((chart) => chart.style == FinancialChartStyle.donut);
         Future<void> expectShares(int amount, {bool cleared = false}) async {
-          await tester.scrollUntilVisible(
-            find.byKey(const ValueKey('report-primary-tags:expense:IRR')),
-            -180,
-            scrollable: scroll,
+          final finder = find.byKey(
+            const ValueKey('report-direct-tags:expense:IRR'),
           );
-          final chart = sharesChart();
+          await tester.scrollUntilVisible(finder, -180, scrollable: scroll);
+          final rows = tester
+              .widgetList<ReportBarChart>(
+                find.descendant(
+                  of: finder,
+                  matching: find.byType(ReportBarChart),
+                ),
+              )
+              .expand((chart) => chart.data);
           expect(
-            Map.fromIterables(chart.labels, chart.series.single.values),
-            cleared
-                ? {'بدون تگ اصلی': amount}
-                : amount == 1000
-                ? {'#ورزش': 100, 'بدون تگ اصلی': 900}
+            {for (final row in rows) row.label: row.value},
+            amount == 1000
+                ? {'#ورزش': 100, 'بدون برچسب': 900}
                 : {'#ورزش': amount},
-          );
-          expect(
-            chart.series.single.values.fold<int>(0, (a, b) => a + b),
-            amount,
           );
           await tester.scrollUntilVisible(
             find.text('درآمد و هزینهٔ ماهانه — IRR'),

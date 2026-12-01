@@ -5,6 +5,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:planact/core/database/app_database.dart' show AppDatabase;
 import 'package:planact/core/ids/stable_id.dart';
+import 'package:planact/core/errors/app_error.dart';
 import 'package:planact/core/money/money.dart';
 import 'package:planact/features/backup/data/sqlite_backup_storage.dart';
 import 'package:planact/features/classification/application/primary_report_tag_repository.dart';
@@ -189,40 +190,95 @@ void main() {
     expect((await finance.listEntries()).single.category, 'legacy');
   });
 
-  test('detach/delete clear primary atomically, keep history and reject stale edits', () async {
+  test('ordinary membership edits cannot erase primary designation', () async {
     final entry = await record();
     final all = await tags.list();
     final selected = await primary.setPrimary(
       expected: await state(entry),
       tagId: all.first.id,
     );
-    await tags.detach(
+    await expectLater(
+      tags.detach(
+        recordId: entry.id.value,
+        tag: all.first,
+        type: TaggableType.accountEntry,
+      ),
+      throwsA(isA<ValidationError>()),
+    );
+    await expectLater(
+      tags.remove(all.first.id),
+      throwsA(isA<ValidationError>()),
+    );
+    expect((await state(entry)).tagId, selected.tagId);
+    expect((await state(entry)).revision, selected.revision);
+    expect(
+      await tags.tagsFor(entry.id.value, TaggableType.accountEntry),
+      all.map((tag) => tag.id).toSet(),
+    );
+    final extra = await tags.getOrCreate('extra');
+    await tags.attach(
       recordId: entry.id.value,
-      tag: all.first,
+      tag: extra,
       type: TaggableType.accountEntry,
     );
-    expect((await state(entry)).tagId, isNull);
-    expect((await state(entry)).revision, 2);
-    await expectLater(
-      primary.setPrimary(expected: selected, tagId: null),
-      throwsA(isA<PrimaryReportTagConflict>()),
+    await tags.detach(
+      recordId: entry.id.value,
+      tag: all.last,
+      type: TaggableType.accountEntry,
     );
-    await primary.setPrimary(expected: await state(entry), tagId: all.last.id);
-    await tags.remove(all.last.id);
-    expect((await state(entry)).revision, 4);
-    expect((await state(entry)).tagId, isNull);
-    expect(
-      (await database
-              .customSelect('SELECT * FROM primary_report_tag_history')
-              .get())
-          .length,
-      4,
-    );
-    await expectLater(
-      database.customStatement('DELETE FROM primary_report_tag_history'),
-      throwsA(anything),
-    );
+    await database.close();
+    await open();
+    expect((await state(entry)).tagId, selected.tagId);
+    expect((await state(entry)).revision, selected.revision);
+    expect(await tags.tagsFor(entry.id.value, TaggableType.accountEntry), {
+      all.first.id,
+      extra.id,
+    });
   });
+
+  test(
+    'schema membership trigger retains history and rejects stale edits',
+    () async {
+      final entry = await record();
+      final all = await tags.list();
+      final selected = await primary.setPrimary(
+        expected: await state(entry),
+        tagId: all.first.id,
+      );
+      await database.customStatement(
+        'DELETE FROM account_entry_tags WHERE account_entry_id = ? AND tag_id = ?',
+        [entry.id.value, all.first.id.value],
+      );
+      expect((await state(entry)).tagId, isNull);
+      expect((await state(entry)).revision, 2);
+      await expectLater(
+        primary.setPrimary(expected: selected, tagId: null),
+        throwsA(isA<PrimaryReportTagConflict>()),
+      );
+      await primary.setPrimary(
+        expected: await state(entry),
+        tagId: all.last.id,
+      );
+      await database.customStatement(
+        'DELETE FROM account_entry_tags WHERE account_entry_id = ? AND tag_id = ?',
+        [entry.id.value, all.last.id.value],
+      );
+      await tags.remove(all.last.id);
+      expect((await state(entry)).revision, 4);
+      expect((await state(entry)).tagId, isNull);
+      expect(
+        (await database
+                .customSelect('SELECT * FROM primary_report_tag_history')
+                .get())
+            .length,
+        4,
+      );
+      await expectLater(
+        database.customStatement('DELETE FROM primary_report_tag_history'),
+        throwsA(anything),
+      );
+    },
+  );
 
   test('correction copies fresh primary and direct memberships atomically; failure rolls back', () async {
     final original = await record();
@@ -262,6 +318,7 @@ void main() {
     final entry = await record();
     final tag = (await tags.list()).first;
     await primary.setPrimary(expected: await state(entry), tagId: tag.id);
+    await primary.setPrimary(expected: await state(entry), tagId: null);
     await tags.remove(tag.id);
     await database.close();
     final raw = sqlite.sqlite3.open(file.path);

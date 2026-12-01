@@ -1313,67 +1313,57 @@ class _ReportsPageState extends State<ReportsPage> {
           format: (v) => _money(v, currency),
         ),
       );
-      result.add(Text(planActL10n(context).reportsPrimaryTagExplanation));
       for (final type in [AccountEntryType.expense, AccountEntryType.income]) {
-        final distribution = primaryReportTagShares(
+        final distribution = directReportTagAmounts(
           report.movements,
           data,
           currency,
           type,
         );
-        final shares = distribution.chartGroups;
-        result.add(
-          FinancialReportChart(
-            key: ValueKey('report-primary-tags:${type.name}:$currency'),
-            title: PersianCopy.reportsPageFiltersChildren7(
-              (type == AccountEntryType.expense
-                      ? PersianCopy.reportsPageCashChartsTitle4
-                      : PersianCopy.reportsPageCashChartsTitle3)
-                  .toString(),
-              (currency).toString(),
-            ),
-            style: FinancialChartStyle.donut,
-            labels: shares.map((share) => share.label).toList(),
-            series: [
-              FinancialChartSeries(
-                PersianCopy.reportsPageCashChartsSeries,
-                shares.map((share) => share.minorUnits).toList(),
-              ),
-            ],
-            format: (v) => _money(v, currency),
-          ),
-        );
-        if (distribution.groups.isNotEmpty) {
-          result.add(
-            ExpansionTile(
-              key: PageStorageKey(
-                'report-primary-tag-details:${type.name}:$currency',
-              ),
-              title: Text(planActL10n(context).reportsPrimaryTagDetails),
-              children: [
-                for (final group in distribution.groups)
-                  Padding(
-                    padding: const EdgeInsets.all(PlanActSpacing.sm),
-                    child: Text(
-                      planActL10n(context).financialReportChartBuildChildren9(
-                        group.label,
-                        _money(group.minorUnits, currency),
-                        group.minorUnits > 0
-                            ? planActL10n(
-                                context,
-                              ).financialReportChartBuildChildren7(
-                                PersianNumbers.format(
-                                  group.percentage(distribution.positiveTotal),
-                                ),
-                              )
-                            : '',
-                      ),
-                    ),
+        final l10n = planActL10n(context);
+        ReportBarChart bars(List<ReportDirectTagAmount> groups, String title) =>
+            ReportBarChart(
+              title: title,
+              maximumMagnitude: distribution.maximumMagnitude,
+              signedAxis: distribution.signedAxis,
+              data: [
+                for (final group in groups)
+                  ReportBarDatum(
+                    group.label,
+                    group.minorUnits,
+                    _money(group.minorUnits, currency),
                   ),
               ],
-            ),
-          );
-        }
+            );
+        result.add(
+          Column(
+            key: ValueKey('report-direct-tags:${type.name}:$currency'),
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                '${type == AccountEntryType.expense ? l10n.reportsDirectTagExpense : l10n.reportsDirectTagIncome} ($currency)',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              Text(
+                '${l10n.reportsDirectTagTotal}: ${_money(distribution.total, currency)}',
+              ),
+              Text(l10n.reportsDirectTagOverlap),
+              bars(distribution.leading, ''),
+              if (distribution.untagged != null)
+                bars([distribution.untagged!], ''),
+              if (distribution.remaining.isNotEmpty)
+                ExpansionTile(
+                  key: PageStorageKey(
+                    'report-direct-tag-details:${type.name}:$currency',
+                  ),
+                  title: Text(
+                    '${l10n.reportsDirectTagRemaining} (${PersianNumbers.format(distribution.remaining.length)})',
+                  ),
+                  children: [bars(distribution.remaining, '')],
+                ),
+            ],
+          ),
+        );
       }
     }
     final comparisonHeader = <Widget>[
