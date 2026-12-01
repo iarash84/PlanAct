@@ -45,7 +45,7 @@ void main() {
           raw.close();
           final storage = SqliteBackupStorage(
             live: file,
-            schemaVersion: 21,
+            schemaVersion: 22,
             expectedSchema: schema,
             snapshot: file.readAsBytes,
             closeLive: () async {},

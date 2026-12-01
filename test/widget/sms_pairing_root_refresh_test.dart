@@ -213,7 +213,22 @@ void main() {
       expect(find.text('تعیین ارتباط'), findsNothing);
       await _drawer(tester, 'reports');
       await chooseReport(tester, PersonalReportKind.accounts);
-      expect(find.textContaining('پایان دوره: ۰'), findsNWidgets(2));
+      for (final name in ['مبدأ', 'مقصد']) {
+        final closing = find.descendant(
+          of: find.byKey(PageStorageKey('report-section:$name')),
+          matching: find.textContaining('پایان دوره: ۰'),
+        );
+        await tester.scrollUntilVisible(
+          closing,
+          350,
+          scrollable: find.descendant(
+            of: find.byKey(const PageStorageKey('reports-list')),
+            matching: find.byType(Scrollable),
+          ),
+          maxScrolls: 50,
+        );
+        expect(closing, findsOneWidget);
+      }
       expect(await finance.listEntries(), hasLength(4));
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());

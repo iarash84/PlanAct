@@ -151,7 +151,7 @@ void main() {
         BackupRebuildHook rebuild,
       ) => BackupService(
         storage: storage,
-        validator: const BackupValidator(currentSchemaVersion: 21),
+        validator: const BackupValidator(currentSchemaVersion: 22),
         rebuildHook: rebuild,
         keyStorage: _NoKeys(),
         encryptor: AesGcmBackupEncryptor(),
@@ -178,7 +178,7 @@ void main() {
       );
       final package = BackupPackage.decode(await backupFile.readAsString());
       expect(package.formatVersion, 2);
-      expect(package.schemaVersion, 21);
+      expect(package.schemaVersion, 22);
       expect(package.encode(), isNot(contains(recoveryKey)));
       // Compare all logical rows against the actual privacy-redacted export.
       await File('${root.path}/export.sqlite').writeAsBytes(exportedPayload);
@@ -196,7 +196,7 @@ void main() {
         service: service(
           SqliteBackupStorage(
             live: targetFile,
-            schemaVersion: 21,
+            schemaVersion: 22,
             expectedSchema: _schema(targetFile),
             snapshot: targetFile.readAsBytes,
             closeLive: () async =>
@@ -231,7 +231,7 @@ void main() {
       var closed = false;
       final storage = SqliteBackupStorage(
         live: targetFile,
-        schemaVersion: 21,
+        schemaVersion: 22,
         expectedSchema: _schema(targetFile),
         snapshot: () => sqliteBackupSnapshot(
           database: target!,

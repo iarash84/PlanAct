@@ -27,11 +27,36 @@ void main() {
         } finally {
           await database.close();
         }
-        expect(version, '21');
+        expect(version, '22');
         final raw = sqlite.sqlite3.open(file.path);
         late List<String> schema;
         try {
-          schema = SqliteBackupStorage.schema(raw);
+          // Keep the committed v21 reference historical. Verify only the
+          // explicitly approved v22 additions before comparing its predecessor.
+          final current = SqliteBackupStorage.schema(raw);
+          expect(
+            current.where((row) => row.startsWith('table|primary_report_')),
+            hasLength(2),
+          );
+          expect(
+            current.where(
+              (row) => row.startsWith('trigger|primary_report_tag_'),
+            ),
+            hasLength(7),
+          );
+          schema = current
+              .where(
+                (row) =>
+                    !row.contains('|primary_report_tag_history|') &&
+                    !row.contains('|primary_report_tags|') &&
+                    !row.startsWith('trigger|primary_report_tag_'),
+              )
+              .map(
+                (row) => row.startsWith('trigger|writer_version_')
+                    ? row.replaceAll("'22'", "'21'")
+                    : row,
+              )
+              .toList();
         } finally {
           raw.close();
         }

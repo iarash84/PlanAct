@@ -272,6 +272,12 @@ void main() {
                     'occurrence-allocation-2026-11-28',
                     'relationship-targets-2026-11-28',
                     'financial-relationships-2026-11-28',
+                    'relationship-history-2026-11-29',
+                    'finance-period-2026-11-29',
+                    'reports-2026-12-01',
+                    'bank-history-2026-11-29',
+                    'calendar-progress-2026-11-29',
+                    'sms-transfer-2026-11-29',
                   }.contains(
                     (catalog['@${entry.key}']
                         as Map<String, dynamic>)['x-planact-introduced'],
@@ -281,9 +287,15 @@ void main() {
             // replacement is asserted explicitly above, not folded into its hash.
             .map(
               (entry) =>
-                  entry.key == 'transactionRelationshipPageBuildLabelText2'
-                  ? 'مبلغ ارتباط به {value1}'
-                  : entry.value as String,
+                  const <String, String>{
+                    'bankBalanceAmbiguous': 'زمان نامعلوم یا برابر است؛ تعیین آخرین مانده و تطبیق امن ممکن نیست.',
+                    'reportsPageCashChartsTitle3':
+                        'سهم منابع درآمد بر اساس دسته',
+                    'reportsPageCashChartsTitle4': 'سهم دسته‌های هزینه',
+                    'transactionRelationshipPageBuildLabelText2':
+                        'مبلغ ارتباط به {value1}',
+                  }[entry.key] ??
+                  entry.value as String,
             )
             .toSet()
             .toList()
@@ -306,8 +318,122 @@ void main() {
     }
   });
 
+  test('approved bank and report copy replacements remain explicit', () {
+    expect(
+      catalog['bankBalanceAmbiguous'],
+      'گزارش ناقص یا مانده‌های هم‌زمان ناسازگارند؛ تطبیق امن ممکن نیست.',
+    );
+    expect(
+      catalog['reportsPageCashChartsTitle3'],
+      'سهم منابع درآمد بر اساس تگ اصلی',
+    );
+    expect(catalog['reportsPageCashChartsTitle4'], 'سهم هزینه بر اساس تگ اصلی');
+  });
+
   test('new feature copy has explicit introduction metadata', () {
     final groups = {
+      'relationship-history-2026-11-29': {
+        'relatedTransactionsTitle',
+        'relatedCommitmentsTitle',
+        'relatedFinanceHistoricalAssociation',
+      },
+      'finance-period-2026-11-29': {
+        'financePeriodYearLabel',
+        'financePeriodAllYears',
+        'financePeriodMonthLabel',
+        'financePeriodAllMonths',
+        'financePeriodEmptyMessage',
+        'financeClearFilters',
+      },
+      'reports-2026-12-01': {
+        'reportsPrimaryTagMissing',
+        'reportsPrimaryTagOther',
+        'reportsPrimaryTagDetails',
+        'reportsPrimaryTagExplanation',
+        'reportsTagCombinationUntagged',
+        'reportsTagCombinationExplanation',
+        'temporalTitle',
+        'temporalWeekday',
+        'temporalWeekOfMonth',
+        'temporalDayOfMonth',
+        'temporalMonth',
+        'temporalSeason',
+        'temporalSpring',
+        'temporalSummer',
+        'temporalAutumn',
+        'temporalWinter',
+        'temporalRangeHelp',
+        'temporalTruncated',
+        'temporalZeroDays',
+        'temporalNoCurrency',
+        'temporalRangeError',
+        'temporalExactHelp',
+        'temporalTotal',
+        'temporalDaily',
+        'temporalPeriodAverage',
+        'temporalBaseline',
+        'temporalRatio',
+        'temporalRank',
+        'temporalDays',
+        'temporalPeriods',
+        'temporalPartial',
+        'temporalTransactions',
+        'temporalReversals',
+        'temporalUnavailable',
+        'temporalApply',
+        'temporalChart',
+        'temporalTable',
+        'temporalValue',
+        'temporalNumbered',
+        'reportsActivityTitle',
+        'reportsActivityBasis',
+        'reportsActivityEmpty',
+        'reportsActivityFuture',
+        'reportsActivityOutside',
+        'reportsActivityCount',
+        'reportsActivitySelect',
+        'reportsActivityPrevious',
+        'reportsActivityNext',
+        'reportsOutcomeBasis',
+        'reportsActivityLess',
+        'reportsActivityMore',
+        'reportsCurrentYear',
+        'temporalWeekHelp',
+        'temporalMonthPosition',
+        'temporalMonthEnd',
+        'primaryReportTagTitle',
+        'primaryReportTagHelp',
+        'primaryReportTagNone',
+        'reportsDirectTagExpense',
+        'reportsDirectTagIncome',
+        'reportsDirectTagOverlap',
+        'reportsDirectTagTotal',
+        'reportsDirectTagRemaining',
+      },
+      'bank-history-2026-11-29': {'bankBalanceHistory'},
+      'calendar-progress-2026-11-29': {
+        'calendarCycleProgressTitle',
+        'calendarCycleProgressStart',
+      },
+      'sms-transfer-2026-11-29': {
+        'smsTransferInvalid',
+        'smsTransferStale',
+        'smsTransferTitle',
+        'smsTransferReview',
+        'smsTransferConfirm',
+        'smsTransferDismiss',
+        'smsTransferManual',
+        'smsTransferFrom',
+        'smsTransferTo',
+        'smsTransferNoFee',
+        'smsTransferSaved',
+        'smsTransferRetry',
+        'smsTransferCounterpart',
+        'smsTransferNoCounterpart',
+        'smsTransferResolvedRequired',
+        'smsTransferRefresh',
+      },
+
       'actual-text-evidence-job06': {
         'actualTextConfirmTitle',
         'actualTextConfirmMessage',

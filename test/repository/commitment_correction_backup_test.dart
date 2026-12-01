@@ -92,14 +92,14 @@ void main() {
       sql.close();
       final storage = SqliteBackupStorage(
         live: live,
-        schemaVersion: 21,
+        schemaVersion: 22,
         expectedSchema: schema,
         snapshot: live.readAsBytes,
         closeLive: () async {},
       );
       final service = BackupService(
         storage: storage,
-        validator: BackupValidator(currentSchemaVersion: 21),
+        validator: BackupValidator(currentSchemaVersion: 22),
         rebuildHook: Rebuild(),
         keyStorage: Keys(),
         encryptor: AesGcmBackupEncryptor(),

@@ -18,6 +18,16 @@ import 'package:planact/features/search/application/search_reader.dart';
 import 'package:planact/features/search/domain/search.dart';
 import 'package:planact/features/search/presentation/search_page.dart';
 
+Future<void> _scrollTo(WidgetTester tester, Finder target) async {
+  for (var attempt = 0; target.evaluate().isEmpty && attempt < 30; attempt++) {
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -250));
+    await tester.pumpAndSettle();
+  }
+  expect(target, findsWidgets);
+  await tester.ensureVisible(target.first);
+  await tester.pumpAndSettle();
+}
+
 class _SummaryRequest {
   _SummaryRequest(
     Iterable<StableId> commitments,
@@ -280,7 +290,7 @@ void main() {
       expect(summaries.requests.single.commitments, isEmpty);
       summaries.requests.single.complete(FinancialRelationshipKind.allocation);
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(find.byType(TransactionCard).first, 300);
+      await _scrollTo(tester, find.byType(TransactionCard));
       expect(
         tester
             .widget<TransactionCard>(find.byType(TransactionCard).first)
@@ -373,7 +383,8 @@ void main() {
         entries.take(20).map((entry) => entry.id).toSet(),
       );
 
-      void page(String label) {
+      Future<void> page(String label) async {
+        await _scrollTo(tester, find.widgetWithText(OutlinedButton, label));
         tester
             .widget<OutlinedButton>(
               find.widgetWithText(OutlinedButton, label).first,
@@ -381,21 +392,21 @@ void main() {
             .onPressed!();
       }
 
-      page(PersianCopy.commonNextPage);
+      await page(PersianCopy.commonNextPage);
       await tester.pumpAndSettle();
       expect(summaries.requests, hasLength(2));
       expect(
         summaries.requests.last.transactions,
         entries.skip(20).take(20).map((entry) => entry.id).toSet(),
       );
-      page(PersianCopy.commonNextPage);
+      await page(PersianCopy.commonNextPage);
       await tester.pumpAndSettle();
       expect(summaries.requests, hasLength(3));
       expect(summaries.requests.last.transactions, {
         ...entries.skip(40).map((entry) => entry.id),
         income.id,
       });
-      page(PersianCopy.commonPreviousPage);
+      await page(PersianCopy.commonPreviousPage);
       await tester.pumpAndSettle();
       expect(summaries.requests, hasLength(4));
       expect(
@@ -422,7 +433,7 @@ void main() {
         request.complete(FinancialRelationshipKind.both);
       }
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(find.byType(TransactionCard).first, 300);
+      await _scrollTo(tester, find.byType(TransactionCard));
       expect(
         tester
             .widget<TransactionCard>(find.byType(TransactionCard))
@@ -458,6 +469,7 @@ void main() {
       summaries.requests.last.complete(FinancialRelationshipKind.descriptive);
       summaries.requests[5].complete(FinancialRelationshipKind.allocation);
       await tester.pumpAndSettle();
+      await _scrollTo(tester, find.byType(TransactionCard));
       expect(
         tester
             .widget<TransactionCard>(find.byType(TransactionCard))
