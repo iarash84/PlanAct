@@ -203,6 +203,14 @@ BankBalanceSnapshot projectBankBalance({
   );
 }
 
+/// Optional coherent batch read using an already loaded complete ledger.
+abstract interface class BatchBankBalanceRepository {
+  Future<Map<String, BankBalanceSnapshot>> bankBalances(
+    Set<String> accountIds, {
+    required List<AccountEntry> entries,
+  });
+}
+
 abstract interface class BankBalanceRepository {
   Future<BankBalanceSnapshot> bankBalance(String accountId);
   Future<AccountEntry> reconcileBankBalance(

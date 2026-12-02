@@ -1,7 +1,7 @@
+import 'package:planact/features/finance/application/finance_page_reader.dart';
 import 'package:planact/features/finance/domain/finance_transfer_grouping.dart';
 import 'package:planact/core/presentation/planact_state_message.dart';
 import 'package:planact/features/reconciliation/application/financial_relationship_summary.dart';
-import 'package:planact/features/finance/domain/transaction_history.dart';
 import 'package:planact/core/localization/planact_localizations.dart';
 import 'package:planact/features/finance/presentation/accounts_management_view.dart';
 import 'package:planact/features/finance/domain/bank_balance.dart';
@@ -135,6 +135,7 @@ class FinancePageState extends State<FinancePage> {
   late final FinanceUseCases _finance = FinanceUseCases(widget.repository);
   List<FinancialAccount> _accounts = const [];
   List<AccountEntry> _entries = const [];
+  FinancePageSnapshot? _pageData;
   Map<StableId, TransactionFinancialRelationshipSummary>
   _relationshipSummaries = {};
   int _readRevision = 0;
@@ -145,13 +146,13 @@ class FinancePageState extends State<FinancePage> {
   int _entryPage = 0;
   final _transactionsKey = GlobalKey();
   bool _loading = true;
+  bool _reading = false;
   String? _loadError;
   bool _hasLoaded = false;
   List<Tag> _tags = [];
   Map<String, Set<StableId>> _entryTags = {};
   StableId? _tagFilter;
   late StableId? _accountFilter = widget.initialAccountFilter;
-  Set<String>? _tagMatches;
   bool _filterBusy = false;
   AccountEntryType? _typeFilter;
   int? _periodYear;
@@ -179,7 +180,7 @@ class FinancePageState extends State<FinancePage> {
         oldWidget.focusedRecordId != widget.focusedRecordId ||
         oldWidget.focusedKind != widget.focusedKind ||
         oldWidget.manageAccounts != widget.manageAccounts) {
-      _refreshRelationshipSummaries();
+      _refresh();
     }
   }
 
@@ -189,65 +190,83 @@ class FinancePageState extends State<FinancePage> {
     setState(() {
       _relationshipSummaries = {};
       _summaryFailed = false;
+      _reading = true;
       if (!_hasLoaded) _loading = true;
     });
     try {
-      final accounts = await widget.repository.listAccounts();
-      final entries = await widget.repository.listEntries();
-      final bankBalances = <String, BankBalanceSnapshot>{};
-      if (widget.repository case final BankBalanceRepository repository) {
-        for (final account in accounts.where((a) => a.currency == 'IRR')) {
-          bankBalances[account.id.value] = await repository.bankBalance(
-            account.id.value,
-          );
-        }
-      }
       final tags = await widget.tagRepository?.list() ?? <Tag>[];
-      final memberships = <String, Set<StableId>>{};
-      if (widget.tagRepository case final TagRepository repository) {
-        // Keep the full ledger for balance/reversal rules; only memberships
-        // depend on which records this route actually presents.
-        final entriesWithTags = widget.focusedRecordId == null
-            ? entries
-            : widget.focusedKind == FinanceRecordKind.entry
-            ? entries.where((entry) => entry.id.value == widget.focusedRecordId)
-            : const <AccountEntry>[];
-        for (final entry in entriesWithTags) {
-          memberships[entry.id.value] = await repository.tagsFor(
-            entry.id.value,
-            TaggableType.accountEntry,
-          );
-        }
-      }
+      if (!mounted || revision != _readRevision) return;
       final selected = tags.any((tag) => tag.id == _tagFilter)
           ? _tagFilter
           : null;
-      final matches = selected == null
-          ? null
-          : await widget.tagRepository!.recordsWithTag(
-              selected,
-              TaggableType.accountEntry,
-            );
+      final request = FinancePageRequest(
+        page: _entryPage,
+        pageSize: _entriesPerPage,
+        accountId: _accountFilter,
+        type: _typeFilter,
+        tagId: selected,
+        period: _periodYear == null
+            ? null
+            : FinancePeriod(year: _periodYear!, month: _periodMonth),
+        showCorrectionHistory: widget.showTransactionCorrectionHistory,
+        focused: widget.focusedRecordId != null,
+        focusedEntryId: widget.focusedKind == FinanceRecordKind.entry
+            ? widget.focusedRecordId
+            : null,
+        accountsOnly:
+            widget.manageAccounts ||
+            (widget.focusedRecordId != null &&
+                widget.focusedKind == FinanceRecordKind.account),
+      );
+      final FinancePageSnapshot snapshot;
+      if (widget.repository case final FinancePageReader reader) {
+        snapshot = await reader.readFinancePage(request);
+      } else {
+        final accounts = await widget.repository.listAccounts();
+        final entries = await widget.repository.listEntries();
+        final banks = widget.repository is BatchBankBalanceRepository
+            ? await (widget.repository as BatchBankBalanceRepository)
+                  .bankBalances(
+                    accounts
+                        .where((a) => a.currency == 'IRR')
+                        .map((a) => a.id.value)
+                        .toSet(),
+                    entries: entries,
+                  )
+            : <String, BankBalanceSnapshot>{};
+        final matches = selected == null
+            ? null
+            : await widget.tagRepository!.recordsWithTag(
+                selected,
+                TaggableType.accountEntry,
+              );
+        snapshot = projectFinancePage(
+          request: request,
+          accounts: accounts,
+          entries: entries,
+          tagMatches: matches,
+          bankBalances: banks,
+        );
+      }
+      if (!mounted || revision != _readRevision) return;
+      final memberships = await _readPageTags(snapshot.entries);
       if (!mounted || revision != _readRevision) return;
       setState(() {
         _tags = tags;
         _entryTags = memberships;
         _tagFilter = selected;
-        _tagMatches = matches;
-        _accounts = accounts;
-        if (!accounts.any((account) => account.id == _accountFilter)) {
+        _accounts = snapshot.accounts;
+        if (!_accounts.any((account) => account.id == _accountFilter)) {
           _accountFilter = null;
         }
-        _bankBalances = bankBalances;
-        _entries = entries;
-        final count = _filteredEntries.length;
-        _entryPage = _entryPage.clamp(
-          0,
-          count == 0 ? 0 : (count - 1) ~/ _entriesPerPage,
-        );
+        _pageData = snapshot;
+        _bankBalances = snapshot.bankBalances;
+        _entries = snapshot.cardDependencies;
+        _entryPage = snapshot.page;
         _hasLoaded = true;
         _loadError = null;
         _loading = false;
+        _reading = false;
       });
       await _refreshRelationshipSummaries();
     } catch (error) {
@@ -259,6 +278,8 @@ class FinancePageState extends State<FinancePage> {
         setState(() {
           _relationshipSummaries = {};
           _loading = false;
+          _reading = false;
+          _entryPage = _pageData?.page ?? 0;
           _loadError = PersianCopy.financePageRefreshMessage;
         });
       }
@@ -288,26 +309,34 @@ class FinancePageState extends State<FinancePage> {
     }
   }
 
+  Future<Map<String, Set<StableId>>> _readPageTags(
+    Iterable<AccountEntry> entries,
+  ) async {
+    final repository = widget.tagRepository;
+    if (repository == null) return {};
+    final ids = entries.map((entry) => entry.id.value).toSet();
+    if (ids.isEmpty) return {};
+    if (repository is BatchTagRepository) {
+      return (repository as BatchTagRepository).tagsForMany(
+        ids,
+        TaggableType.accountEntry,
+      );
+    }
+    return {
+      for (final id in ids)
+        id: await repository.tagsFor(id, TaggableType.accountEntry),
+    };
+  }
+
   Future<void> _filterTag(StableId? id) async {
     if (_filterBusy) return;
-    setState(() => _filterBusy = true);
+    setState(() {
+      _filterBusy = true;
+      _tagFilter = id;
+      _entryPage = 0;
+    });
     try {
-      final matches = id == null
-          ? null
-          : await widget.tagRepository!.recordsWithTag(
-              id,
-              TaggableType.accountEntry,
-            );
-      if (mounted) {
-        setState(() {
-          _tagFilter = id;
-          _tagMatches = matches;
-          _entryPage = 0;
-        });
-        _refreshRelationshipSummaries();
-      }
-    } catch (_) {
-      if (mounted) _showMessage(PersianCopy.financePageFilterTagMessage);
+      await _refresh();
     } finally {
       if (mounted) setState(() => _filterBusy = false);
     }
@@ -421,7 +450,7 @@ class FinancePageState extends State<FinancePage> {
           _accountFilter = id;
           _entryPage = 0;
         });
-        _refreshRelationshipSummaries();
+        _refresh();
       },
     );
   }
@@ -849,71 +878,12 @@ class FinancePageState extends State<FinancePage> {
     }
   }
 
-  List<AccountEntry> get _filteredEntries {
-    final byId = {for (final e in _entries) e.id.value: e};
-    AccountEntry classification(AccountEntry e) =>
-        e.type == AccountEntryType.reversal ? byId[e.referenceId] ?? e : e;
-    final period = _periodYear == null
-        ? null
-        : FinancePeriod(year: _periodYear!, month: _periodMonth);
-    final entries =
-        _entries
-            .where(
-              (entry) =>
-                  widget.focusedRecordId != null ||
-                  showInFinanceTransactionList(
-                    entry,
-                    showCorrectionHistory:
-                        widget.showTransactionCorrectionHistory,
-                  ),
-            )
-            .where(
-              (entry) => period == null || period.contains(entry.occurredAt),
-            )
-            .where(
-              (entry) =>
-                  _accountFilter == null || entry.accountId == _accountFilter,
-            )
-            .where(
-              (entry) =>
-                  _tagMatches == null || _tagMatches!.contains(entry.id.value),
-            )
-            .where(
-              (entry) =>
-                  _typeFilter == null ||
-                  classification(entry).type == _typeFilter,
-            )
-            .toList()
-          ..sort((a, b) {
-            final byTime = b.occurredAt.compareTo(a.occurredAt);
-            return byTime != 0 ? byTime : b.id.value.compareTo(a.id.value);
-          });
-    return groupFinanceTransfers(
-      entries,
-      _entries,
-      focused: widget.focusedRecordId != null,
-    );
-  }
-
-  Iterable<AccountEntry> get _visibleEntries {
-    final filteredEntries = _filteredEntries;
-    if (widget.focusedRecordId != null) {
-      return filteredEntries.where(
-        (entry) =>
-            widget.focusedKind == FinanceRecordKind.entry &&
-            entry.id.value == widget.focusedRecordId,
-      );
-    }
-    final lastPage = filteredEntries.isEmpty
-        ? 0
-        : (filteredEntries.length - 1) ~/ _entriesPerPage;
-    final page = _entryPage.clamp(0, lastPage);
-    return filteredEntries.skip(page * _entriesPerPage).take(_entriesPerPage);
-  }
+  Iterable<AccountEntry> get _visibleEntries =>
+      _pageData?.entries ?? const <AccountEntry>[];
 
   void _changeEntryPage(int page) {
     setState(() => _entryPage = page);
-    _refreshRelationshipSummaries();
+    _refresh();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final target = _transactionsKey.currentContext;
       if (mounted && target != null) {
@@ -948,12 +918,14 @@ class FinancePageState extends State<FinancePage> {
             spacing: PlanActSpacing.sm,
             children: [
               OutlinedButton.icon(
-                onPressed: page == 0 ? null : () => _changeEntryPage(page - 1),
+                onPressed: _reading || page == 0
+                    ? null
+                    : () => _changeEntryPage(page - 1),
                 icon: const Icon(Icons.arrow_back),
                 label: Text(l10n.commonPreviousPage),
               ),
               OutlinedButton.icon(
-                onPressed: page + 1 >= pages
+                onPressed: _reading || page + 1 >= pages
                     ? null
                     : () => _changeEntryPage(page + 1),
                 icon: const Icon(Icons.arrow_forward),
@@ -966,18 +938,16 @@ class FinancePageState extends State<FinancePage> {
     );
   }
 
-  Widget _buildSummary(List<AccountEntry> filteredEntries) {
+  Widget _buildSummary() {
     final selectedAccount = _accounts
         .where((account) => account.id == _accountFilter)
         .firstOrNull;
     final currency =
         selectedAccount?.currency ??
         (_accounts.isEmpty ? CurrencyCodes.irr : _accounts.first.currency);
-    final summary = cashFlowSummary(
-      filteredEntries.where((entry) => entry.amount.currency == currency),
-      currency,
-      sourceEntries: _entries,
-    );
+    final summary =
+        _pageData?.summaries[currency] ??
+        CashFlowSummary(incoming: 0, outgoing: 0, currency: currency);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -1054,7 +1024,7 @@ class FinancePageState extends State<FinancePage> {
               _typeFilter = value;
               _entryPage = 0;
             });
-            _refreshRelationshipSummaries();
+            _refresh();
           },
         ),
       ],
@@ -1063,10 +1033,7 @@ class FinancePageState extends State<FinancePage> {
 
   Widget _buildPeriodFilter() {
     final l10n = planActL10n(context);
-    final years = financePeriodYears(
-      _entries.map((entry) => entry.occurredAt),
-      selectedYear: _periodYear,
-    );
+    final years = _pageData?.years ?? const <int>[];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1093,7 +1060,7 @@ class FinancePageState extends State<FinancePage> {
               if (year == null) _periodMonth = null;
               _entryPage = 0;
             });
-            _refreshRelationshipSummaries();
+            _refresh();
           },
         ),
         const SizedBox(height: PlanActSpacing.md),
@@ -1121,7 +1088,7 @@ class FinancePageState extends State<FinancePage> {
                     _periodMonth = month;
                     _entryPage = 0;
                   });
-                  _refreshRelationshipSummaries();
+                  _refresh();
                 },
         ),
       ],
@@ -1139,22 +1106,19 @@ class FinancePageState extends State<FinancePage> {
       _accountFilter = null;
       _typeFilter = null;
       _tagFilter = null;
-      _tagMatches = null;
       _periodYear = null;
       _periodMonth = null;
       _entryPage = 0;
     });
-    _refreshRelationshipSummaries();
+    _refresh();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = planActL10n(context);
-    final filteredEntries = _filteredEntries;
-    final lastPage = filteredEntries.isEmpty
-        ? 0
-        : (filteredEntries.length - 1) ~/ _entriesPerPage;
-    final page = _entryPage.clamp(0, lastPage);
+    final count = _pageData?.totalCount ?? 0;
+    final lastPage = count == 0 ? 0 : (count - 1) ~/ _entriesPerPage;
+    final page = (_pageData?.page ?? 0).clamp(0, lastPage);
     final visibleEntries = _visibleEntries;
     return PopScope(
       canPop:
@@ -1212,6 +1176,7 @@ class FinancePageState extends State<FinancePage> {
                           PlanActSpacing.lg + widget.bottomContentPadding,
                         ),
                         children: [
+                          if (_reading) const LinearProgressIndicator(),
                           if (_loadError != null)
                             Card(
                               child: ListTile(
@@ -1231,7 +1196,7 @@ class FinancePageState extends State<FinancePage> {
                           if (widget.focusedRecordId == null) ...[
                             _buildAccountsEntry(),
                             const SizedBox(height: PlanActSpacing.lg),
-                            _buildSummary(filteredEntries),
+                            _buildSummary(),
                             const SizedBox(height: PlanActSpacing.lg),
                             _buildAccountFilter(),
                             const SizedBox(height: PlanActSpacing.lg),
@@ -1326,11 +1291,10 @@ class FinancePageState extends State<FinancePage> {
                                       .financePageBuildChildren3,
                                   style: Theme.of(context).textTheme.titleLarge,
                                 ),
-                              if (widget.focusedRecordId == null &&
-                                  filteredEntries.isNotEmpty)
-                                _buildPagination(filteredEntries.length, page),
+                              if (widget.focusedRecordId == null && count > 0)
+                                _buildPagination(count, page),
                               if ((widget.focusedRecordId == null &&
-                                      filteredEntries.isEmpty) ||
+                                      count == 0) ||
                                   (widget.focusedRecordId != null &&
                                       (widget.focusedKind ==
                                               FinanceRecordKind.account
@@ -1450,8 +1414,8 @@ class FinancePageState extends State<FinancePage> {
                                   ),
                                 ),
                               if (widget.focusedRecordId == null &&
-                                  filteredEntries.length > _entriesPerPage)
-                                _buildPagination(filteredEntries.length, page),
+                                  count > _entriesPerPage)
+                                _buildPagination(count, page),
                             ],
                           ),
                         ],
@@ -1464,7 +1428,7 @@ class FinancePageState extends State<FinancePage> {
   Widget _buildAccountCard(FinancialAccount account) => AccountInformationCard(
     key: ValueKey(account.id),
     account: account,
-    balance: rebuildBalance(account, _entries),
+    balance: _pageData!.balances[account.id.value]!,
     bankBalance: _bankBalances[account.id.value] == null
         ? null
         : BankBalancePanel(

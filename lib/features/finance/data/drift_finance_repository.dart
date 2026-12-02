@@ -1,5 +1,11 @@
 import 'dart:convert';
 
+import 'package:planact/features/finance/data/drift_finance_page_selection.dart';
+import 'package:planact/features/finance/domain/finance_period.dart';
+import 'package:planact/features/finance/domain/finance_reports.dart';
+
+import 'package:planact/features/finance/application/finance_page_reader.dart';
+
 import 'package:planact/features/classification/data/drift_primary_report_tag_repository.dart';
 import 'package:planact/features/classification/application/primary_report_tag_repository.dart';
 
@@ -26,7 +32,9 @@ class DriftFinanceRepository
     implements
         CommandGateProvider,
         FinanceRepository,
+        FinancePageReader,
         BankBalanceRepository,
+        BatchBankBalanceRepository,
         BankRecoveryRepository,
         BankObservationReviewRepository,
         AtomicAccountEditing,
@@ -386,10 +394,200 @@ class DriftFinanceRepository
   );
 
   @override
-  Future<List<AccountEntry>> listEntries() => CommandGate.runFor(
+  Future<Map<String, BankBalanceSnapshot>> bankBalances(
+    Set<String> accountIds, {
+    required List<AccountEntry> entries,
+  }) => CommandGate.runFor(
     this,
     () => database.transaction(() async {
-      final rows = await database.select(database.accountEntries).get();
+      if (accountIds.isEmpty) return const <String, BankBalanceSnapshot>{};
+      final rows = await (database.select(
+        database.financialAccounts,
+      )..where((t) => t.id.isIn(accountIds))).get();
+      if (rows.length != accountIds.length) {
+        throw const ValidationError('Bank balance accounts changed');
+      }
+      final store = BankBalanceStore(database);
+      final observations = await store.observations();
+      final decisions = await store.reconciliationDecisions();
+      return Map.unmodifiable({
+        for (final row in rows)
+          row.id: await store.snapshot(
+            row.id,
+            entries,
+            reusedObservations: observations,
+            reusedDecisions: decisions,
+            accountRow: row,
+          ),
+      });
+    }),
+  );
+
+  @override
+  Future<FinancePageSnapshot> readFinancePage(
+    FinancePageRequest request,
+  ) => CommandGate.runFor(
+    this,
+    () => database.transaction(() async {
+      final accounts = await listAccounts();
+      final selection = await DriftFinancePageSelection(database).read(
+        request,
+        readEvidence: (ids) =>
+            _listEntries(includeHistoryTags: false, entryIds: ids),
+      );
+      // Deliberately separate remaining full-ledger summary/balance work. None
+      // of these domain rows participate in page selection, count or clamping.
+      final entries = await _listEntries(includeHistoryTags: false);
+      final matches = request.tagId == null
+          ? null
+          : await DriftTagRepository(database)
+                .recordsWithTag(request.tagId!, TaggableType.accountEntry);
+      final banks = await bankBalances(
+        accounts
+            .where((a) => a.currency == 'IRR')
+            .map((a) => a.id.value)
+            .toSet(),
+        entries: entries,
+      );
+      final byId = {for (final entry in entries) entry.id.value: entry};
+      final selectedRows = selection.ids.isEmpty
+          ? <AccountEntry>[]
+          : await _listEntries(
+              includeHistoryTags: false,
+              entryIds: selection.ids.toSet(),
+            );
+      final selectedById = {
+        for (final entry in selectedRows) entry.id.value: entry,
+      };
+      final visible = [
+        for (final id in selection.ids)
+          selectedById[id]!.withHistory(byId[id]!.history!),
+      ];
+      final references = visible.map((entry) => entry.referenceId).toSet();
+      final groups = visible
+          .map((entry) => entry.transferGroupId)
+          .whereType<StableId>()
+          .toSet();
+      final visibleIds = selection.ids.toSet();
+      final summaryEntries = financePageSummaryEntries(
+        request: request,
+        entries: entries,
+        tagMatches: matches,
+      );
+      final page = FinancePageSnapshot(
+        accounts: List.unmodifiable(accounts),
+        entries: List.unmodifiable(visible),
+        cardDependencies: List.unmodifiable(
+          entries.where(
+            (entry) =>
+                visibleIds.contains(entry.id.value) ||
+                references.contains(entry.id.value) ||
+                (entry.type == AccountEntryType.reversal &&
+                    visibleIds.contains(entry.referenceId)) ||
+                (entry.transferGroupId != null &&
+                    groups.contains(entry.transferGroupId)),
+          ),
+        ),
+        totalCount: selection.count,
+        page: selection.page,
+        years: List.unmodifiable(
+          financePeriodYears(
+            entries.map((entry) => entry.occurredAt),
+            selectedYear: request.period?.year,
+          ),
+        ),
+        summaries: Map.unmodifiable({
+          for (final currency in accounts.map((a) => a.currency).toSet())
+            currency: cashFlowSummary(
+              summaryEntries,
+              currency,
+              sourceEntries: entries,
+            ),
+        }),
+        balances: Map.unmodifiable({
+          for (final account in accounts)
+            account.id.value: rebuildBalance(account, entries),
+        }),
+        bankBalances: Map.unmodifiable(banks),
+      );
+      final historyIds = {
+        for (final entry in page.cardDependencies)
+          for (final item in entry.history?.chain ?? <TransactionHistoryItem>[])
+            item.entry.id.value,
+      };
+      if (historyIds.isEmpty) return page;
+      final labels = <String, List<String>>{};
+      // Bound SQLite parameters even for a long explicitly retained chain.
+      final ids = historyIds.toList();
+      for (var start = 0; start < ids.length; start += 400) {
+        final batch = ids.skip(start).take(400);
+        final links = await (database.select(database.accountEntryTags).join([
+          innerJoin(
+            database.tags,
+            database.tags.id.equalsExp(database.accountEntryTags.tagId),
+          ),
+        ])..where(database.accountEntryTags.accountEntryId.isIn(batch))).get();
+        for (final link in links) {
+          (labels[link.readTable(database.accountEntryTags).accountEntryId] ??=
+                  [])
+              .add(link.readTable(database.tags).label);
+        }
+      }
+      for (final names in labels.values) {
+        names.sort();
+      }
+      AccountEntry hydrate(AccountEntry entry) {
+        final history = entry.history;
+        if (history == null || history.chain.isEmpty) return entry;
+        return entry.withHistory(
+          TransactionHistory(
+            role: history.role,
+            chain: List.unmodifiable([
+              for (final item in history.chain)
+                TransactionHistoryItem(
+                  item.entry,
+                  item.role,
+                  tags: List.unmodifiable(labels[item.entry.id.value] ?? []),
+                ),
+            ]),
+          ),
+        );
+      }
+
+      return FinancePageSnapshot(
+        accounts: page.accounts,
+        entries: List.unmodifiable(page.entries.map(hydrate)),
+        cardDependencies: List.unmodifiable(page.cardDependencies.map(hydrate)),
+        totalCount: page.totalCount,
+        page: page.page,
+        years: page.years,
+        summaries: page.summaries,
+        balances: page.balances,
+        bankBalances: page.bankBalances,
+      );
+    }),
+  );
+
+  @override
+  Future<List<AccountEntry>> listEntries() => _listEntries();
+
+  Future<List<AccountEntry>> _listEntries({
+    bool includeHistoryTags = true,
+    Set<String>? entryIds,
+  }) => CommandGate.runFor(
+    this,
+    () => database.transaction(() async {
+      final rows = entryIds == null
+          ? await database.select(database.accountEntries).get()
+          : await database
+                .customSelect(
+                  'SELECT * FROM account_entries WHERE id IN '
+                  '(SELECT value FROM json_each(?))',
+                  variables: [Variable(jsonEncode(entryIds.toList()))],
+                  readsFrom: {database.accountEntries},
+                )
+                .map((row) => database.accountEntries.map(row.data))
+                .get();
       final revisionRows = await database
           .customSelect(
             "SELECT h.key AS owner_key, e.value AS event_value FROM schema_metadata h "
@@ -464,7 +662,7 @@ class DriftFinanceRepository
         }
       }
       final tagsByEntry = <String, List<String>>{};
-      if (operations.isNotEmpty) {
+      if (includeHistoryTags && operations.isNotEmpty) {
         final links = await database.select(database.accountEntryTags).join([
           innerJoin(
             database.tags,
