@@ -16,10 +16,21 @@ import 'global_search_test.dart' show settleIo;
 class _CountingTags extends DriftTagRepository {
   _CountingTags(super.database);
   final reads = <String>[];
+  final singleReads = <String>[];
   @override
   Future<Set<StableId>> tagsFor(String recordId, TaggableType type) {
-    reads.add(recordId);
+    singleReads.add(recordId);
     return super.tagsFor(recordId, type);
+  }
+
+  @override
+  Future<Map<String, Set<StableId>>> tagsForMany(
+    Iterable<String> recordIds,
+    TaggableType type,
+  ) {
+    final ids = recordIds.toList();
+    reads.addAll(ids);
+    return super.tagsForMany(ids, type);
   }
 }
 
@@ -105,6 +116,7 @@ void main() {
             ? <String>[]
             : [original.id.value];
         expect(tags.reads, expectedReads);
+        expect(tags.singleReads, isEmpty);
         if (kind == FinanceRecordKind.account) {
           expect(
             // Match the numeric bidi isolation used by account balances; the

@@ -7,6 +7,7 @@ import 'package:planact/core/ids/stable_id.dart';
 import 'package:planact/features/reminders/domain/reminder.dart';
 import 'package:planact/features/reminders/domain/morning_reminder.dart';
 import 'package:planact/features/scheduling/domain/occurrence.dart';
+import 'package:planact/features/scheduling/domain/scheduled_value_codec.dart';
 import 'package:planact/features/commitments/domain/commitment.dart';
 import 'package:planact/features/commitments/domain/commitment_cycle.dart';
 
@@ -73,24 +74,7 @@ class DriftReminderRepository
           database.occurrences,
         )..where((row) => row.id.equals(occurrenceId.value))).getSingleOrNull();
         if (row == null) return null;
-        final value = row.currentScheduledValue;
-        if (value.startsWith('date:')) return null;
-        if (value.startsWith('instant:')) {
-          return DateTime.parse(value.substring(8)).toUtc();
-        }
-        final parts = value.substring(6).split('T');
-        final date = parts[0].split('-').map(int.parse).toList();
-        final time = parts[1].split(':');
-        final seconds = time[2].split('.');
-        return DateTime(
-          date[0],
-          date[1],
-          date[2],
-          int.parse(time[0]),
-          int.parse(time[1]),
-          int.parse(seconds[0]),
-          int.parse(seconds[1]),
-        );
+        return ScheduledValueCodec.parseDateTime(row.currentScheduledValue);
       });
 
   @override

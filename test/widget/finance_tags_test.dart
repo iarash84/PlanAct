@@ -1,5 +1,6 @@
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:planact/features/classification/presentation/tag_selection.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:planact/app/theme/planact_theme.dart';
 import 'package:planact/core/database/app_database.dart' show AppDatabase;
@@ -101,7 +102,10 @@ void main() {
         expect(
           find.descendant(
             of: find.byType(RecordTagEditor),
-            matching: find.text('#خانواده'),
+            matching: find.descendant(
+              of: find.byType(CompactTagSelection),
+              matching: find.text('#خانواده'),
+            ),
           ),
           findsOneWidget,
         );

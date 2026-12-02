@@ -1,4 +1,11 @@
 import 'dart:convert';
+
+import 'package:planact/features/inbox/data/sms_transfer_metadata.dart';
+
+import 'package:planact/core/ids/stable_id.dart';
+import 'package:planact/features/actuals/domain/actual.dart';
+import 'package:planact/features/actuals/data/actual_evidence_metadata.dart';
+
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -79,6 +86,35 @@ class SqliteBackupStorage implements BackupStorage, BackupPayloadValidation {
   bool _matchesSchema(Database db) {
     final declarations = schema(db).join('\n');
     if (declarations == expectedSchema.join('\n')) return true;
+    // Only exact writer guards plus a previously trusted whole v20 layout
+    // qualify. Missing guards or unrelated schema changes remain rejected.
+    if (schemaVersion == 21 || schemaVersion == 22) {
+      final guards = expectedSchema
+          .where((s) => s.startsWith('trigger|writer_version_'))
+          .toSet();
+      final actual = schema(db);
+      if (guards.length != 3 || !actual.toSet().containsAll(guards)) {
+        return false;
+      }
+      final extensions = expectedSchema
+          .where(
+            (s) =>
+                s.contains('|primary_report_tag_history|') ||
+                s.contains('|primary_report_tags|') ||
+                s.startsWith('trigger|primary_report_tag_'),
+          )
+          .toSet();
+      if (schemaVersion == 22 &&
+          (extensions.isEmpty || !actual.toSet().containsAll(extensions))) {
+        return false;
+      }
+      final prior = actual
+          .where((s) => !guards.contains(s) && !extensions.contains(s))
+          .join('\n');
+      return _trustedMigratedV20.contains(
+        sha256.convert(utf8.encode(prior)).toString(),
+      );
+    }
     final fingerprint = sha256.convert(utf8.encode(declarations)).toString();
     return switch (schemaVersion) {
       18 => _trustedMigratedV18.contains(fingerprint),
@@ -152,6 +188,46 @@ class SqliteBackupStorage implements BackupStorage, BackupPayloadValidation {
       if (schema(db).join('\n') != expectedSchema.join('\n')) {
         _validateLegacyRows(db);
       }
+      if (schemaVersion >= 22) _validatePrimaryReportTags(db);
+      final hasActualMetadata = db.select(
+        'SELECT key FROM schema_metadata WHERE key = ? OR key LIKE ? OR key LIKE ?',
+        [
+          ActualEvidenceMetadata.orderKey,
+          '${ActualEvidenceMetadata.historyPrefix}%',
+          '${ActualEvidenceMetadata.headPrefix}%',
+        ],
+      ).isNotEmpty;
+      if (hasActualMetadata) {
+        ActualEvidenceMetadata.validate(
+          metadata: {
+            for (final row in db.select(
+              'SELECT key, value FROM schema_metadata',
+            ))
+              row['key'] as String: row['value'] as String,
+          },
+          actualIds: [
+            for (final row in db.select(
+              'SELECT id FROM actuals ORDER BY rowid',
+            ))
+              row['id'] as String,
+          ],
+          originals: [
+            for (final row in db.select(
+              'SELECT * FROM evidences ORDER BY rowid',
+            ))
+              Evidence(
+                id: StableId.parse(row['id'] as String),
+                actualId: StableId.parse(row['actual_id'] as String),
+                type: EvidenceType.values[row['type'] as int],
+                value: row['value'] as String,
+                createdAt: DateTime.fromMillisecondsSinceEpoch(
+                  (row['created_at'] as int) * 1000,
+                  isUtc: true,
+                ),
+              ),
+          ],
+        );
+      }
       CommitmentAssociationMetadata.validate(
         metadata: {
           for (final row in db.select('SELECT key, value FROM schema_metadata'))
@@ -169,6 +245,24 @@ class SqliteBackupStorage implements BackupStorage, BackupPayloadValidation {
             row['id'] as String,
         },
       );
+      SmsTransferMetadata.validate(
+        metadata: {
+          for (final row in db.select('SELECT key, value FROM schema_metadata'))
+            row['key'] as String: row['value'] as String,
+        },
+        suggestions: {
+          for (final row in db.select('SELECT * FROM inbox_suggestions'))
+            row['id'] as String: Map<String, Object?>.from(row),
+        },
+        entries: {
+          for (final row in db.select('SELECT * FROM account_entries'))
+            row['id'] as String: Map<String, Object?>.from(row),
+        },
+        imports: {
+          for (final row in db.select('SELECT * FROM staged_imports'))
+            row['id'] as String: Map<String, Object?>.from(row),
+        },
+      );
       final metadata = db.select(
         "SELECT value FROM schema_metadata WHERE key = 'schema_version'",
       );
@@ -180,6 +274,63 @@ class SqliteBackupStorage implements BackupStorage, BackupPayloadValidation {
       }
     } finally {
       db.close();
+    }
+  }
+
+  void _validatePrimaryReportTags(Database db) {
+    Never invalid() =>
+        throw const ValidationError('Invalid primary report tag history');
+    final heads = {
+      for (final row in db.select('SELECT * FROM primary_report_tags'))
+        row['transaction_id'] as String: row,
+    };
+    final previous = <String, (int, String?)>{};
+    for (final row in db.select(
+      'SELECT * FROM primary_report_tag_history ORDER BY transaction_id, revision',
+    )) {
+      final id = row['transaction_id'] as String;
+      final revision = row['revision'] as int;
+      final prior = previous[id];
+      if (revision != (prior?.$1 ?? 0) + 1 ||
+          row['before_tag_id'] != prior?.$2 ||
+          !{
+            'selection',
+            'membership_removed',
+            'correction',
+          }.contains(row['reason'])) {
+        invalid();
+      }
+      for (final tag in [row['before_tag_id'], row['after_tag_id']]) {
+        if (tag != null) StableId.parse(tag as String);
+      }
+      final owner = db.select('SELECT type FROM account_entries WHERE id = ?', [
+        id,
+      ]);
+      if (owner.length != 1 ||
+          ![
+            AccountEntryType.income.index,
+            AccountEntryType.expense.index,
+          ].contains(owner.single['type'])) {
+        invalid();
+      }
+      previous[id] = (revision, row['after_tag_id'] as String?);
+    }
+    if (heads.length != previous.length) invalid();
+    for (final entry in previous.entries) {
+      final head = heads[entry.key];
+      if (head == null ||
+          head['revision'] != entry.value.$1 ||
+          head['tag_id'] != entry.value.$2) {
+        invalid();
+      }
+      if (head['tag_id'] != null &&
+          db.select(
+                'SELECT 1 FROM account_entry_tags WHERE account_entry_id = ? AND tag_id = ?',
+                [entry.key, head['tag_id']],
+              ).length !=
+              1) {
+        invalid();
+      }
     }
   }
 

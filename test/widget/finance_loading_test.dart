@@ -30,6 +30,11 @@ void main() {
     repository.fail = false;
     await tester.tap(find.text('تلاش دوباره'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('هنوز حسابی ثبت نشده است.'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('هنوز حسابی ثبت نشده است.'), findsOneWidget);
   });
 
@@ -41,9 +46,19 @@ void main() {
       MaterialApp(home: FinancePage(repository: repository)),
     );
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('هنوز حسابی ثبت نشده است.'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('هنوز حسابی ثبت نشده است.'), findsOneWidget);
 
     repository.fail = true;
+    tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position
+        .jumpTo(0);
+    await tester.pumpAndSettle();
     await tester.drag(find.byType(Scrollable).first, const Offset(0, 400));
     await tester.pumpAndSettle();
     expect(

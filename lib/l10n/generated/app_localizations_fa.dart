@@ -10,6 +10,39 @@ class AppLocalizationsFa extends AppLocalizations {
   AppLocalizationsFa([String locale = 'fa']) : super(locale);
 
   @override
+  String get relatedFinanceHistoricalContext => 'زمینهٔ تاریخی · فقط‌خواندنی';
+
+  @override
+  String get relatedTransactionsTitle => 'تراکنش‌های مرتبط';
+
+  @override
+  String get relatedCommitmentsTitle => 'تعهدهای مرتبط';
+
+  @override
+  String relatedFinanceHistoricalAssociation(String title) {
+    return 'سابقهٔ ارتباط توصیفی: $title';
+  }
+
+  @override
+  String get occurrenceAllocationSuggestion =>
+      'پیشنهاد قابل ویرایش: ماندهٔ قابل تخصیص این تراکنش؛ با ذخیره تأیید می‌شود.';
+
+  @override
+  String get occurrenceAllocationOriginalShortcut =>
+      'مبلغ کل این نوبت برابر مبلغ این تراکنش است';
+
+  @override
+  String get occurrenceAllocationChooseOutstanding =>
+      'استفاده از ماندهٔ این نوبت';
+
+  @override
+  String get occurrenceAllocationCapacityDifference =>
+      'ماندهٔ این نوبت کمتر از ماندهٔ تراکنش است؛ مبلغ پیشنهادی کاهش داده نشده است.';
+
+  @override
+  String get occurrenceAllocationSheetTitle => 'تخصیص به نوبت انتخاب‌شده';
+
+  @override
   String get commitmentAssociationTitle => 'ارتباط توصیفی با تعهد';
 
   @override
@@ -151,7 +184,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get bankBalanceAmbiguous =>
-      'زمان نامعلوم یا برابر است؛ تعیین آخرین مانده و تطبیق امن ممکن نیست.';
+      'گزارش ناقص یا مانده‌های هم‌زمان ناسازگارند؛ تطبیق امن ممکن نیست.';
 
   @override
   String get bankBalanceReconcile => 'مقایسه با موجودی بانک';
@@ -2242,6 +2275,24 @@ class AppLocalizationsFa extends AppLocalizations {
   String get financePageBuildFiltersItems3 => 'خروجی';
 
   @override
+  String get financePeriodYearLabel => 'سال شمسی';
+
+  @override
+  String get financePeriodAllYears => 'همهٔ سال‌ها';
+
+  @override
+  String get financePeriodMonthLabel => 'ماه شمسی';
+
+  @override
+  String get financePeriodAllMonths => 'همهٔ ماه‌ها';
+
+  @override
+  String get financePeriodEmptyMessage => 'در این بازه تراکنشی پیدا نشد.';
+
+  @override
+  String get financeClearFilters => 'پاک‌کردن فیلترها';
+
+  @override
   String get financePageBuildFiltersHint2 => 'دسته‌بندی';
 
   @override
@@ -3450,7 +3501,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String transactionRelationshipPageBuildLabelText2(String value1) {
-    return 'مبلغ ارتباط به $value1';
+    return 'مبلغ تخصیص از این تراکنش ($value1)';
   }
 
   @override
@@ -4179,10 +4230,30 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get reportsPageCashChartsTitle3 => 'سهم منابع درآمد بر اساس دسته';
+  String get reportsPrimaryTagMissing => 'بدون تگ اصلی';
 
   @override
-  String get reportsPageCashChartsTitle4 => 'سهم دسته‌های هزینه';
+  String get reportsPrimaryTagOther => 'سایر';
+
+  @override
+  String get reportsPrimaryTagDetails => 'جزئیات همهٔ تگ‌های اصلی';
+
+  @override
+  String get reportsPrimaryTagExplanation =>
+      'گروه‌بندی فقط بر اساس تگ اصلیِ انتخاب‌شده است؛ تگ‌های مکمل گروه را تغییر نمی‌دهند. ده گروه مثبت بزرگ‌تر نمایش داده می‌شوند و سایر، جمع گروه‌های مثبت باقی‌مانده است. بدون تگ اصلی همیشه جداست. درصدها سهم مجموع گروه‌های مثبت‌اند، نه جمع خالص؛ صفر و منفی در جزئیات حفظ می‌شوند. در حالت تخصیص فقط سهم واقعی محاسبه می‌شود.';
+
+  @override
+  String get reportsTagCombinationUntagged => 'بدون برچسب';
+
+  @override
+  String get reportsTagCombinationExplanation =>
+      'هر ترکیب برچسب یک گروه مستقل است؛ هر تراکنش فقط یک‌بار شمرده می‌شود. درصدها سهم از مجموع گروه‌های مثبت‌اند، نه جمع خالص درآمد یا هزینه. برچسب‌ها متعلق به خود تراکنش‌اند، حتی در حالت سهم تخصیص.';
+
+  @override
+  String get reportsPageCashChartsTitle3 => 'سهم منابع درآمد بر اساس تگ اصلی';
+
+  @override
+  String get reportsPageCashChartsTitle4 => 'سهم هزینه بر اساس تگ اصلی';
 
   @override
   String get reportsPageCashChartsSeries => 'مبلغ';
@@ -5881,4 +5952,552 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get cycleNoTransfer =>
       'برنامهٔ تازه برای همین تعهد؛ بدون انتقال اعتبار یا بدهی و بدون تغییر مشخصات مشترک.';
+
+  @override
+  String get actualTextConfirmTitle => 'تأیید ثبت';
+
+  @override
+  String get actualTextConfirmMessage =>
+      'این تغییر ثبت شود؟ نتیجه و سوابق قبلی حفظ می‌شوند.';
+
+  @override
+  String get actualTextDiscardMessage =>
+      'این متن کنار گذاشته شود؟ متن اصلی و همهٔ نسخه‌ها در سوابق باقی می‌مانند.';
+
+  @override
+  String get actualOptionalNote => 'یادداشت نتیجه (اختیاری)';
+
+  @override
+  String get actualTextLabel => 'شاهد متنی نتیجه';
+
+  @override
+  String get actualTextLatest => 'آخرین متن ثبت‌شده؛ پیش‌نویس شما حفظ شده است';
+
+  @override
+  String get actualTextSaveError =>
+      'ذخیره نشد. پیش‌نویس حفظ شده است؛ اگر سابقه تغییر کرده، آخرین نسخه را بخوانید و دوباره ذخیره کنید.';
+
+  @override
+  String get actualTextReload => 'خواندن آخرین نسخه';
+
+  @override
+  String get actualTextDiscard => 'کنار گذاشتن متن';
+
+  @override
+  String get actualTextAdd => 'افزودن شاهد متنی';
+
+  @override
+  String get actualTextEdit => 'ویرایش شاهد متنی';
+
+  @override
+  String get actualTextRefreshError =>
+      'متن ثبت شد؛ تازه‌سازی صفحه انجام نشد. دوباره صفحه را باز کنید.';
+
+  @override
+  String get actualTextHistoryRetry => 'تلاش دوباره برای خواندن سوابق';
+
+  @override
+  String get actualTextDiscarded => 'متن کنارگذاشته‌شده';
+
+  @override
+  String get actualTextRevisions => 'نسخه‌های ثبت‌شده';
+
+  @override
+  String get actualTextOriginal => 'متن اولیه';
+
+  @override
+  String get relationshipFilters => 'فیلترهای هدف';
+
+  @override
+  String get relationshipSearch => 'جستجوی عنوان، شرح یا برچسب';
+
+  @override
+  String get relationshipFrom => 'از تاریخ';
+
+  @override
+  String get relationshipTo => 'تا تاریخ';
+
+  @override
+  String get relationshipMinimum => 'حداقل مانده';
+
+  @override
+  String get relationshipMaximum => 'حداکثر مانده';
+
+  @override
+  String get relationshipOccurrenceStatus => 'وضعیت رخداد';
+
+  @override
+  String get relationshipCommitmentStatus => 'وضعیت تعهد';
+
+  @override
+  String get relationshipCycle => 'دوره';
+
+  @override
+  String get relationshipAll => 'همه';
+
+  @override
+  String get relationshipSort => 'مرتب‌سازی';
+
+  @override
+  String get relationshipDateAscending => 'تاریخ: قدیمی‌تر';
+
+  @override
+  String get relationshipDateDescending => 'تاریخ: جدیدتر';
+
+  @override
+  String get relationshipAmountAscending => 'مانده: کمتر';
+
+  @override
+  String get relationshipAmountDescending => 'مانده: بیشتر';
+
+  @override
+  String get relationshipSelected => 'هدف انتخاب‌شده';
+
+  @override
+  String get relationshipExpected => 'مبلغ مورد انتظار';
+
+  @override
+  String get relationshipAllocated => 'تخصیص‌یافته';
+
+  @override
+  String get relationshipOutstanding => 'ماندهٔ مورد انتظار';
+
+  @override
+  String get relationshipTargetError =>
+      'هدف‌ها بارگذاری نشدند. دوباره تلاش کنید.';
+
+  @override
+  String get relationshipInvalidRange => 'بازهٔ تاریخ یا مبلغ معتبر نیست.';
+
+  @override
+  String get relationshipClearFilters => 'پاک‌کردن فیلترها';
+
+  @override
+  String get relationshipApplyFilters => 'اعمال فیلترها';
+
+  @override
+  String relationshipPageSummary(String page, String pages, String total) {
+    return 'صفحهٔ $page از $pages · $total هدف';
+  }
+
+  @override
+  String get occurrenceAllocationMissingTitle =>
+      'اطلاعات مالی این رخداد ثبت نشده است';
+
+  @override
+  String get occurrenceAllocationSuggestedIncome =>
+      'جهت پیشنهادی بر اساس تراکنش: درآمد';
+
+  @override
+  String get occurrenceAllocationSuggestedExpense =>
+      'جهت پیشنهادی بر اساس تراکنش: هزینه';
+
+  @override
+  String get occurrenceAllocationScope =>
+      'مبلغ کل فقط برای همین رخداد ثبت می‌شود؛ مبلغ تخصیص بخشی از آن است و جداگانه وارد می‌شود.';
+
+  @override
+  String occurrenceAllocationTotal(String unit) {
+    return 'مبلغ کل این رخداد ($unit)';
+  }
+
+  @override
+  String get occurrenceAllocationTotalConfirmation =>
+      'مبلغ کل مورد انتظار این رخداد را، جدا از مبلغ تخصیص، تأیید می‌کنم.';
+
+  @override
+  String get occurrenceAllocationConfirm => 'ثبت اطلاعات مالی و ارتباط';
+
+  @override
+  String get occurrenceAllocationTotalHelper =>
+      'پیشنهاد اولیه، مبلغ اصلی تراکنش است، نه ماندهٔ آن؛ می‌توانید آن را ویرایش کنید. این کل می‌تواند بیشتر از مبلغ تراکنش باشد و با چند تراکنش تسویه شود؛ با مبلغ تخصیص یکی نیست و به تأیید شما نیاز دارد.';
+
+  @override
+  String get occurrenceAllocationAmountHelper =>
+      'بخشی از مبلغ همین تراکنش را که می‌خواهید به این رخداد اختصاص دهید، جداگانه وارد کنید؛ تأیید مبلغ کل جای این ورودی را نمی‌گیرد.';
+
+  @override
+  String get occurrenceAllocationAmountRequired =>
+      'مبلغ تخصیص از این تراکنش را وارد کنید.';
+
+  @override
+  String get occurrenceAllocationAmountInvalid =>
+      'برای مبلغ تخصیص، عدد معتبر و بزرگ‌تر از صفر وارد کنید.';
+
+  @override
+  String get occurrenceAllocationAmountOverCapacity =>
+      'مبلغ تخصیص از ماندهٔ تراکنش یا رخداد بیشتر است؛ مبلغ تخصیص را کاهش دهید.';
+
+  @override
+  String get occurrenceAllocationTotalRequired =>
+      'مبلغ کل مثبت را جداگانه وارد و تأیید کنید.';
+
+  @override
+  String get occurrenceAllocationErrorStale =>
+      'اطلاعات تغییر کرده است. پیش‌نویس حفظ شد؛ بازخوانی کنید و دوباره تأیید کنید.';
+
+  @override
+  String get occurrenceAllocationErrorMissing =>
+      'تراکنش یا رخداد در دسترس نیست. پیش‌نویس حفظ شد؛ بازخوانی کنید.';
+
+  @override
+  String get occurrenceAllocationErrorAmbiguous =>
+      'اطلاعات مالی این رخداد مبهم است؛ امکان ثبت ارتباط وجود ندارد.';
+
+  @override
+  String get occurrenceAllocationErrorCurrency =>
+      'واحد پول تراکنش و اطلاعات مالی رخداد سازگار نیست.';
+
+  @override
+  String get occurrenceAllocationErrorCapacity =>
+      'مبلغ تخصیص از ماندهٔ تراکنش یا رخداد بیشتر است. پیش‌نویس حفظ شد؛ بازخوانی کنید.';
+
+  @override
+  String get occurrenceAllocationErrorInactive =>
+      'رخداد، دوره، تعهد یا حساب دیگر برای این ثبت فعال نیست.';
+
+  @override
+  String get occurrenceAllocationErrorStorage =>
+      'ذخیره نشد. پیش‌نویس حفظ شد؛ بازخوانی کنید و دوباره تأیید کنید.';
+
+  @override
+  String get relatedFinanceTitle => 'ارتباط‌های مالی موجود';
+
+  @override
+  String get relatedFinanceLoadError =>
+      'ارتباط‌های مالی خوانده نشد؛ دوباره تلاش کنید.';
+
+  @override
+  String get relatedFinanceEmpty => 'هنوز ارتباط مالی ثبت نشده است.';
+
+  @override
+  String relatedFinanceTotal(String value) {
+    return 'مبلغ کل تراکنش: $value';
+  }
+
+  @override
+  String get relatedFinanceIncome => 'جهت تراکنش: درآمد';
+
+  @override
+  String get relatedFinanceExpense => 'جهت تراکنش: هزینه';
+
+  @override
+  String get relatedFinanceUnknownAccount => 'حساب این سابقه مشخص نیست';
+
+  @override
+  String get relatedFinanceReversed =>
+      'تراکنش برگشت خورده؛ این ارتباط تسویهٔ فعال نیست';
+
+  @override
+  String relatedFinanceArchived(String value) {
+    return '$value (تعهد بایگانی‌شده)';
+  }
+
+  @override
+  String relatedFinanceDescriptive(String value) {
+    return 'ارتباط توصیفی، بدون سهم تسویه: $value';
+  }
+
+  @override
+  String get relatedFinanceUnknownDestination => 'مقصد این سابقه مشخص نیست';
+
+  @override
+  String relatedFinanceShare(String value) {
+    return 'سهم تخصیص این رخداد: $value';
+  }
+
+  @override
+  String relatedFinanceOccurrence(String value) {
+    return 'شناسهٔ رخداد: $value';
+  }
+
+  @override
+  String get relatedFinanceActive => 'تخصیص فعال';
+
+  @override
+  String get relatedFinanceCorrected => 'سابقهٔ تخصیص اصلاح‌شده';
+
+  @override
+  String get relatedFinanceCancelled => 'سابقهٔ تخصیص لغوشده';
+
+  @override
+  String get relatedFinanceOpenTransaction => 'بازکردن جزئیات تراکنش';
+
+  @override
+  String get relatedFinanceReadOnly =>
+      'ارتباط‌های این تراکنش برگشت‌خورده فقط خواندنی هستند.';
+
+  @override
+  String get relationshipBadgeDescriptive => 'تعهد مرتبط';
+
+  @override
+  String get relationshipBadgeAllocation => 'تخصیص به نوبت';
+
+  @override
+  String get relationshipBadgeBoth => 'ارتباط‌ها';
+
+  @override
+  String get relationshipBadgeHistory => 'سابقهٔ ارتباط';
+
+  @override
+  String get relationshipBadgeTransaction => 'تراکنش مرتبط';
+
+  @override
+  String relationshipBadgeTransactionCount(String count) {
+    return '$count تراکنش مرتبط';
+  }
+
+  @override
+  String get bankBalanceHistory => 'تاریخچهٔ گزارش‌های موجودی';
+
+  @override
+  String get calendarCycleProgressTitle => 'پیشرفت فعلی دوره';
+
+  @override
+  String calendarCycleProgressStart(String date) {
+    return 'دوره با شروع $date';
+  }
+
+  @override
+  String get smsTransferInvalid =>
+      'برای انتقال، دو پیامک با جهت مخالف، مبلغ و واحد دقیق برابر، زمان مشخص و دو حساب متفاوت لازم است.';
+
+  @override
+  String get smsTransferStale =>
+      'اطلاعات پیامک یا حساب تغییر کرده است؛ تازه‌سازی کنید و دوباره بررسی کنید.';
+
+  @override
+  String get smsTransferTitle => 'انتقال بین حساب‌های خود';
+
+  @override
+  String get smsTransferReview => 'بررسی انتقال';
+
+  @override
+  String get smsTransferConfirm => 'تأیید و ثبت انتقال';
+
+  @override
+  String get smsTransferDismiss => 'این دو مربوط نیستند';
+
+  @override
+  String get smsTransferManual => 'انتخاب پیامک مقابل برای انتقال';
+
+  @override
+  String get smsTransferFrom => 'از حساب';
+
+  @override
+  String get smsTransferTo => 'به حساب';
+
+  @override
+  String get smsTransferNoFee =>
+      'مبلغ دو پیامک باید دقیقاً برابر باشد. کارمزد مستقل است و در این انتقال ثبت نمی‌شود.';
+
+  @override
+  String get smsTransferSaved => 'انتقال ثبت شد.';
+
+  @override
+  String get smsTransferRetry =>
+      'ثبت انجام نشد؛ پیش‌نویس حفظ شد. اطلاعات را تازه‌سازی و دوباره بررسی کنید.';
+
+  @override
+  String get smsTransferCounterpart => 'پیامک مقابل';
+
+  @override
+  String get smsTransferNoCounterpart =>
+      'پیامک مقابلِ تأییدنشده‌ای با جهت مخالف وجود ندارد.';
+
+  @override
+  String get smsTransferResolvedRequired =>
+      'ابتدا واحد و زمان واقعی هر دو پیامک را در ویرایش بررسی و ذخیره کنید. زمان دریافت جای زمان منبع نیست.';
+
+  @override
+  String get smsTransferRefresh => 'تازه‌سازی اطلاعات برای بررسی دوباره';
+
+  @override
+  String get temporalTitle => 'الگوی زمانی درآمد و هزینه';
+
+  @override
+  String get temporalWeekday => 'روز هفته';
+
+  @override
+  String get temporalWeekOfMonth => 'بازهٔ ماه';
+
+  @override
+  String get temporalDayOfMonth => 'روز ماه';
+
+  @override
+  String get temporalMonth => 'ماه سال';
+
+  @override
+  String get temporalSeason => 'فصل';
+
+  @override
+  String get temporalSpring => 'بهار';
+
+  @override
+  String get temporalSummer => 'تابستان';
+
+  @override
+  String get temporalAutumn => 'پاییز';
+
+  @override
+  String get temporalWinter => 'زمستان';
+
+  @override
+  String get temporalRangeHelp =>
+      'بازه حداکثر پنج سال شمسی است. فقط روزهای پایان‌یافته تا دیروز محاسبه می‌شوند؛ این محدودیت به معنی کامل بودن ثبت‌ها نیست.';
+
+  @override
+  String get temporalTruncated =>
+      'پایان بازه برای محاسبه به دیروز محدود شده است.';
+
+  @override
+  String get temporalZeroDays =>
+      'این بازه هنوز روز پایان‌یافته‌ای ندارد؛ میانگین و رتبه قابل محاسبه نیست.';
+
+  @override
+  String get temporalNoCurrency => 'حساب یا ارز قابل گزارش یافت نشد.';
+
+  @override
+  String get temporalRangeError =>
+      'بازه باید مرتب و کوتاه‌تر از پنج سال شمسی باشد.';
+
+  @override
+  String get temporalExactHelp =>
+      'کسرها دقیق‌اند و گرد نمی‌شوند. رتبه بر پایهٔ میانگین روزانه است؛ مبنا میانگین سایر روزهای همین بازه است. روز بدون ثبت نیز در مخرج حساب می‌شود؛ صفر به معنی کامل بودن داده نیست.';
+
+  @override
+  String get temporalTotal => 'مجموع';
+
+  @override
+  String get temporalDaily => 'میانگین روزانه';
+
+  @override
+  String get temporalPeriodAverage => 'میانگین هر دوره';
+
+  @override
+  String get temporalBaseline => 'میانگین سایر روزها';
+
+  @override
+  String get temporalRatio => 'نسبت به مبنا';
+
+  @override
+  String get temporalRank => 'رتبه';
+
+  @override
+  String get temporalDays => 'روزهای نمونه';
+
+  @override
+  String get temporalPeriods => 'دوره‌های نمونه';
+
+  @override
+  String get temporalPartial => 'دوره‌های ناقص';
+
+  @override
+  String get temporalTransactions => 'تعداد ثبت‌های مؤثر';
+
+  @override
+  String get temporalReversals => 'ثبت‌های برگشت';
+
+  @override
+  String get temporalUnavailable => 'قابل محاسبه نیست';
+
+  @override
+  String get temporalApply => 'محاسبه با این فیلترها';
+
+  @override
+  String get temporalChart => 'نمودار میانگین روزانه';
+
+  @override
+  String get temporalTable => 'جدول دقیق و نمونه‌ها';
+
+  @override
+  String temporalValue(String label, String value) {
+    return '$label: $value';
+  }
+
+  @override
+  String temporalNumbered(String label, String number) {
+    return '$label $number';
+  }
+
+  @override
+  String get reportsActivityTitle => 'تعداد رکوردهای مالی بر اساس تاریخ تراکنش';
+
+  @override
+  String get reportsActivityBasis =>
+      'درآمد، هزینه و برگشت هرکدام یک رکورد؛ انتقال‌ها شمرده نمی‌شوند. تاریخ تراکنش، زمان استفاده از برنامه نیست. صفر فقط یعنی در دادهٔ فیلترشده رکوردی نیست؛ کامل‌بودن منبع معلوم نیست.';
+
+  @override
+  String get reportsActivityEmpty => 'بدون رکورد در دادهٔ فیلترشده';
+
+  @override
+  String get reportsActivityFuture => 'روز آینده';
+
+  @override
+  String get reportsActivityOutside => 'بیرون بازهٔ گزارش؛ داده بررسی نشده';
+
+  @override
+  String reportsActivityCount(String count) {
+    return '$count رکورد مالی';
+  }
+
+  @override
+  String get reportsActivitySelect => 'جزئیات روزانهٔ رکوردهای مالی';
+
+  @override
+  String get reportsActivityPrevious => 'سال پیشین';
+
+  @override
+  String get reportsActivityNext => 'سال بعدی';
+
+  @override
+  String get reportsOutcomeBasis =>
+      'سهم وضعیت‌ها از نوبت‌های ثبت‌شدهٔ همین گزارش؛ نه پیشرفت کل دوره یا اعتبار جلسات. درصدها به پایین گرد شده‌اند.';
+
+  @override
+  String get reportsActivityLess => 'رکورد کمتر';
+
+  @override
+  String get reportsActivityMore => 'رکورد بیشتر';
+
+  @override
+  String get reportsCurrentYear => 'امسال';
+
+  @override
+  String get temporalWeekHelp =>
+      'بازه‌های ماه: روزهای ۱ تا ۷، ۸ تا ۱۴، ۱۵ تا ۲۱ و ۲۲ تا پایان ماه. همهٔ روزهای بازه تا دیروز، حتی بدون تراکنش، محاسبه می‌شوند. دورهٔ جاری یا بریده‌شده ناقص است؛ مقایسه بر میانگین روزانهٔ دقیق است.';
+
+  @override
+  String temporalMonthPosition(String from, String to) {
+    return 'روزهای $from تا $to';
+  }
+
+  @override
+  String get temporalMonthEnd => 'پایان ماه';
+
+  @override
+  String get primaryReportTagTitle => 'برچسب اصلی گزارش (اختیاری)';
+
+  @override
+  String get primaryReportTagHelp =>
+      'فقط یکی از برچسب‌های موجودِ انتخاب‌شده را برای گزارش اصلی تعیین کنید؛ برچسب‌های دیگر حفظ می‌شوند.';
+
+  @override
+  String get primaryReportTagNone => 'بدون برچسب اصلی';
+
+  @override
+  String get reportsDirectTagExpense => 'هزینه‌ها به تفکیک برچسب';
+
+  @override
+  String get reportsDirectTagIncome => 'درآمدها به تفکیک برچسب';
+
+  @override
+  String get reportsDirectTagOverlap =>
+      'تراکنش‌های چندبرچسبی در چند ردیف دیده می‌شوند؛ مبلغ ردیف‌ها قابل جمع‌زدن نیست.';
+
+  @override
+  String get reportsDirectTagTotal => 'جمع کل بدون دوباره‌شماری';
+
+  @override
+  String get reportsDirectTagRemaining => 'نمایش بقیهٔ برچسب‌ها';
 }

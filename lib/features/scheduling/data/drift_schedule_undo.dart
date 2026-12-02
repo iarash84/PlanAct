@@ -16,6 +16,7 @@ import 'package:planact/features/commitments/domain/commitment.dart';
 import 'package:planact/features/scheduling/application/schedule_undo.dart';
 import 'package:planact/features/scheduling/domain/occurrence.dart';
 import 'package:planact/features/scheduling/domain/schedule_definition.dart';
+import 'package:planact/features/scheduling/domain/scheduled_value_codec.dart';
 
 mixin ScheduleUndoPersistence
     implements
@@ -274,30 +275,15 @@ mixin ScheduleUndoPersistence
     );
   }
 
-  LocalDate _date(String value) => value.startsWith('date:')
-      ? _dateOnly(value.substring(5))
-      : value.startsWith('local:')
-      ? _dateOnly(value.substring(6).split('T').first)
-      : LocalDate.fromDateTime(DateTime.parse(value.substring(8)).toLocal());
   bool _isPast(String value, DateTime now) {
-    if (value.startsWith('date:')) {
-      return _date(value).compareTo(LocalDate.fromDateTime(now)) < 0;
+    final parsed = ScheduledValueCodec.parse(value);
+    if (parsed is LocalDate) {
+      return parsed.compareTo(LocalDate.fromDateTime(now)) < 0;
     }
-    if (value.startsWith('instant:')) {
-      return DateTime.parse(value.substring(8)).isBefore(now);
+    if (parsed is! DateTime) {
+      throw const FormatException('Unknown schedule date semantics');
     }
-    final parts = value.substring(6).split('T');
-    final date = _dateOnly(parts[0]);
-    final clock = parts[1].split(RegExp(r'[:.]')).map(int.parse).toList();
-    final scheduled = DateTime(
-      date.year,
-      date.month,
-      date.day,
-      clock[0],
-      clock[1],
-      clock[2],
-      clock[3],
-    );
+    if (parsed.isUtc) return parsed.isBefore(now);
     final wallNow = DateTime(
       now.year,
       now.month,
@@ -307,7 +293,7 @@ mixin ScheduleUndoPersistence
       now.second,
       now.millisecond,
     );
-    return scheduled.isBefore(wallNow);
+    return parsed.isBefore(wallNow);
   }
 
   LocalDate _dateOnly(String value) {

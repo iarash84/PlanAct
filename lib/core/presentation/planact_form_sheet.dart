@@ -1,6 +1,8 @@
+import 'package:planact/core/presentation/planact_sheet_drag_handle.dart';
 import 'package:planact/core/localization/persian_copy.g.dart';
 import 'package:flutter/material.dart';
 import 'package:planact/app/theme/planact_spacing.dart';
+import 'package:planact/core/presentation/planact_sheet_dismiss_guard.dart';
 
 /// Shared shell for small create/edit forms presented as bottom sheets.
 class PlanActFormSheet extends StatelessWidget {
@@ -15,7 +17,7 @@ class PlanActFormSheet extends StatelessWidget {
     this.onSecondary,
     this.isLoading = false,
     this.error,
-    this.showDragHandle = false,
+    this.showDragHandle = true,
     this.primaryKey,
   });
 
@@ -34,137 +36,131 @@ class PlanActFormSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            PlanActSpacing.lg,
-            PlanActSpacing.sm,
-            PlanActSpacing.lg,
-            bottomInset + PlanActSpacing.lg,
-          ),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: 720),
-            child: Form(
-              key: formKey,
-              child: LayoutBuilder(
-                builder: (context, constraints) => Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Flexible(
-                      child: SingleChildScrollView(
-                        keyboardDismissBehavior:
-                            ScrollViewKeyboardDismissBehavior.onDrag,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            if (showDragHandle)
-                              Center(
-                                child: Container(
-                                  width: 36,
-                                  height: 4,
-                                  margin: const EdgeInsets.only(
-                                    bottom: PlanActSpacing.md,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .outlineVariant,
-                                    borderRadius: BorderRadius.circular(99),
+    return PlanActSheetDismissGuard(
+      busy: isLoading,
+      child: Directionality(
+        textDirection: TextDirection.rtl,
+        child: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              PlanActSpacing.lg,
+              PlanActSpacing.sm,
+              PlanActSpacing.lg,
+              bottomInset + PlanActSpacing.lg,
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 720),
+              child: Form(
+                key: formKey,
+                child: LayoutBuilder(
+                  builder: (context, constraints) => Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (showDragHandle &&
+                          constraints.maxHeight >=
+                              PlanActSpacing.touchTarget * 4)
+                        const PlanActSheetDragHandle(),
+                      Flexible(
+                        child: SingleChildScrollView(
+                          keyboardDismissBehavior:
+                              ScrollViewKeyboardDismissBehavior.onDrag,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(
+                                title,
+                                style: Theme.of(context).textTheme.titleLarge,
+                              ),
+                              if (error != null) ...[
+                                const SizedBox(height: PlanActSpacing.sm),
+                                Semantics(
+                                  liveRegion: true,
+                                  child: Text(
+                                    error!,
+                                    key: const ValueKey('planact-form-error'),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium
+                                        ?.copyWith(
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .error,
+                                        ),
                                   ),
                                 ),
+                              ],
+                              const SizedBox(height: PlanActSpacing.md),
+                              child,
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: PlanActSpacing.md),
+                      // Keep actions pinned normally, but scroll them when the
+                      // keyboard or large labels leave too little vertical room.
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxHeight:
+                              constraints.maxHeight -
+                              (constraints.maxHeight / 2).clamp(
+                                0.0,
+                                kMinInteractiveDimension,
                               ),
-                            Text(
-                              title,
-                              style: Theme.of(context).textTheme.titleLarge,
-                            ),
-                            if (error != null) ...[
-                              const SizedBox(height: PlanActSpacing.sm),
-                              Semantics(
-                                liveRegion: true,
-                                child: Text(
-                                  error!,
-                                  key: const ValueKey('planact-form-error'),
-                                  style: Theme.of(context).textTheme.bodyMedium
-                                      ?.copyWith(
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .error,
-                                      ),
+                        ),
+                        child: SingleChildScrollView(
+                          child: OverflowBar(
+                            spacing: PlanActSpacing.sm,
+                            overflowSpacing: PlanActSpacing.sm,
+                            alignment: MainAxisAlignment.end,
+                            children: [
+                              SizedBox(
+                                child: OutlinedButton(
+                                  onPressed: isLoading
+                                      ? null
+                                      : (onSecondary ??
+                                            () => Navigator.of(context).pop()),
+                                  child: Text(secondaryLabel),
+                                ),
+                              ),
+                              SizedBox(
+                                child: FilledButton(
+                                  key: primaryKey,
+                                  onPressed: isLoading ? null : onPrimary,
+                                  child: AnimatedSize(
+                                    duration: PlanActMotion.duration(
+                                      context,
+                                      PlanActMotion.short,
+                                    ),
+                                    curve: PlanActMotion.curve,
+                                    child: isLoading
+                                        ? SizedBox(
+                                            height: 24,
+                                            width: 48,
+                                            child: Center(
+                                              child: SizedBox(
+                                                width: 20,
+                                                height: 20,
+                                                child:
+                                                    CircularProgressIndicator(
+                                                      strokeWidth: 2,
+                                                      color: Theme.of(context)
+                                                          .colorScheme
+                                                          .onSurfaceVariant,
+                                                    ),
+                                              ),
+                                            ),
+                                          )
+                                        : Text(primaryLabel),
+                                  ),
                                 ),
                               ),
                             ],
-                            const SizedBox(height: PlanActSpacing.md),
-                            child,
-                          ],
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: PlanActSpacing.md),
-                    // Keep actions pinned normally, but scroll them when the
-                    // keyboard or large labels leave too little vertical room.
-                    ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxHeight:
-                            constraints.maxHeight -
-                            (constraints.maxHeight / 2).clamp(
-                              0.0,
-                              kMinInteractiveDimension,
-                            ),
-                      ),
-                      child: SingleChildScrollView(
-                        child: OverflowBar(
-                          spacing: PlanActSpacing.sm,
-                          overflowSpacing: PlanActSpacing.sm,
-                          alignment: MainAxisAlignment.end,
-                          children: [
-                            SizedBox(
-                              child: OutlinedButton(
-                                onPressed: isLoading
-                                    ? null
-                                    : (onSecondary ??
-                                          () => Navigator.of(context).pop()),
-                                child: Text(secondaryLabel),
-                              ),
-                            ),
-                            SizedBox(
-                              child: FilledButton(
-                                key: primaryKey,
-                                onPressed: isLoading ? null : onPrimary,
-                                child: AnimatedSize(
-                                  duration: PlanActMotion.duration(
-                                    context,
-                                    PlanActMotion.short,
-                                  ),
-                                  curve: PlanActMotion.curve,
-                                  child: isLoading
-                                      ? SizedBox(
-                                          height: 24,
-                                          width: 48,
-                                          child: Center(
-                                            child: SizedBox(
-                                              width: 20,
-                                              height: 20,
-                                              child: CircularProgressIndicator(
-                                                strokeWidth: 2,
-                                                color: Theme.of(context)
-                                                    .colorScheme
-                                                    .onSurfaceVariant,
-                                              ),
-                                            ),
-                                          ),
-                                        )
-                                      : Text(primaryLabel),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

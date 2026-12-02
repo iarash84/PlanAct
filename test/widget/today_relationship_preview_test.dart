@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:planact/features/reconciliation/application/financial_relationship_summary.dart';
+import 'package:planact/features/today/presentation/today_transaction_preview.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:planact/app/theme/planact_theme.dart';
 import 'package:planact/core/ids/stable_id.dart';
@@ -62,6 +66,70 @@ void main() {
     );
   });
 
+  testWidgets('summary batches are deduplicated and obsolete results ignored', (
+    tester,
+  ) async {
+    final reader = _DeferredSummaryReader();
+    Widget host(TodayActionCenter center) => MaterialApp(
+      theme: PlanActTheme.light(),
+      home: Directionality(
+        textDirection: TextDirection.rtl,
+        child: Scaffold(
+          body: TodayPage(
+            commitments: const [],
+            scheduledDates: const {},
+            actionCenter: center,
+            summaryReader: reader,
+            onReview: (_) {},
+            onAdd: () {},
+            onCommitmentTap: (_) {},
+            onCommitmentArchive: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpWidget(host(project()));
+    expect(reader.requests, hasLength(1));
+    expect(reader.requests.first, entries.map((entry) => entry.id).toSet());
+    await tester.pumpWidget(host(project(count: 1)));
+    expect(reader.requests, hasLength(2));
+    reader.pending.last.complete(
+      FinancialRelationshipSummaries(
+        commitments: const {},
+        transactions: {
+          entries.first.id: const TransactionFinancialRelationshipSummary(
+            FinancialRelationshipKind.descriptive,
+          ),
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+    reader.pending.first.complete(
+      FinancialRelationshipSummaries(
+        commitments: const {},
+        transactions: {
+          entries.first.id: const TransactionFinancialRelationshipSummary(
+            FinancialRelationshipKind.history,
+          ),
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+    final expansion = find.byType(ExpansionTile);
+    await tester.ensureVisible(expansion);
+    await tester.tap(expansion);
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<TodayTransactionPreview>(find.byType(TodayTransactionPreview))
+          .summary
+          ?.kind,
+      FinancialRelationshipKind.descriptive,
+    );
+    expect(reader.requests, hasLength(2));
+    expect(tester.takeException(), isNull);
+  });
+
   for (final brightness in Brightness.values) {
     for (final scale in [1.0, 2.0]) {
       testWidgets(
@@ -73,6 +141,7 @@ void main() {
           addTearDown(tester.view.resetDevicePixelRatio);
           var queueOpened = 0;
           TodayActionItem? reviewed;
+          final reader = _DeferredSummaryReader();
           await tester.pumpWidget(
             MaterialApp(
               theme: brightness == Brightness.dark
@@ -87,6 +156,7 @@ void main() {
                       commitments: const [],
                       scheduledDates: const {},
                       actionCenter: project(),
+                      summaryReader: reader,
                       onAdd: () {},
                       onCommitmentTap: (_) {},
                       onCommitmentArchive: (_) {},
@@ -98,6 +168,19 @@ void main() {
               ),
             ),
           );
+          expect(reader.requests, hasLength(1));
+          reader.pending.single.complete(
+            FinancialRelationshipSummaries(
+              commitments: const {},
+              transactions: {
+                for (final entry in entries)
+                  entry.id: const TransactionFinancialRelationshipSummary(
+                    FinancialRelationshipKind.descriptive,
+                  ),
+              },
+            ),
+          );
+          await tester.pumpAndSettle();
           expect(find.text('#خرید'), findsNothing);
           final tile = tester.widget<ExpansionTile>(find.byType(ExpansionTile));
           expect(tile.initiallyExpanded, isFalse);
@@ -204,4 +287,20 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+}
+
+class _DeferredSummaryReader implements FinancialRelationshipSummaryReader {
+  final requests = <Set<StableId>>[];
+  final pending = <Completer<FinancialRelationshipSummaries>>[];
+
+  @override
+  Future<FinancialRelationshipSummaries> readSummaries({
+    Iterable<StableId> commitmentIds = const [],
+    Iterable<StableId> transactionIds = const [],
+  }) {
+    requests.add(transactionIds.toSet());
+    final result = Completer<FinancialRelationshipSummaries>();
+    pending.add(result);
+    return result.future;
+  }
 }

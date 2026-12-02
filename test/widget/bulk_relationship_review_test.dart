@@ -274,6 +274,11 @@ void main() {
       pause.complete();
       await tester.pumpAndSettle();
       expect(reviews.calls, 1);
+      await tester.scrollUntilVisible(
+        find.textContaining('موفق: ۱'),
+        -200,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.textContaining('موفق: ۱'), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
       await show(tester);

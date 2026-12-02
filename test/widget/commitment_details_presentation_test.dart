@@ -2,12 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:planact/app/planact_app.dart';
+import 'package:planact/app/home_shell.dart' as shell;
+import 'package:planact/app/planact_app.dart' as legacy;
 import 'package:planact/app/theme/planact_spacing.dart';
 import 'package:planact/app/theme/planact_theme.dart';
 import 'package:planact/features/commitments/application/commitment_plan_use_case.dart';
 import 'package:planact/features/commitments/application/commitment_repository.dart';
 import 'package:planact/features/commitments/domain/commitment.dart';
+import 'package:planact/features/commitments/presentation/commitment_details_page.dart';
 import 'package:planact/features/finance/application/financial_expectation_use_cases.dart';
 import 'package:planact/features/scheduling/application/occurrence_actions.dart';
 
@@ -98,6 +100,12 @@ Future<void> _show(WidgetTester tester, Finder target) async {
 }
 
 void main() {
+  test('legacy exports preserve standalone presentation type identities', () {
+    expect(legacy.HomeShell, shell.HomeShell);
+    expect(legacy.CommitmentDetailsPage, CommitmentDetailsPage);
+    expect(const legacy.HomeShell(), isA<shell.HomeShell>());
+  });
+
   testWidgets(
     'metadata is read-only until explicit edit; cancel retains or discards',
     (tester) async {

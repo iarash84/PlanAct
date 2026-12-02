@@ -1,3 +1,4 @@
+import 'package:planact/features/classification/application/primary_report_tag_repository.dart';
 import 'package:planact/features/finance/domain/transaction_history.dart';
 import 'package:planact/core/application/command_gate.dart';
 import 'package:planact/core/application/undo_token.dart';
@@ -299,6 +300,7 @@ class FinanceUseCases {
     String? category,
     AccountEntrySource source = AccountEntrySource.manual,
     Set<String> tags = const {},
+    StableId? primaryReportTagId,
   }) => CommandGate.runFor(repository, () async {
     _assertActive(account);
     _assertCurrency(account, amount);
@@ -313,7 +315,17 @@ class FinanceUseCases {
       category: category,
       source: source,
     );
-    if (tags.isEmpty) {
+    if (primaryReportTagId != null) {
+      if (repository case final PrimaryTaggedFinanceCreation tagged) {
+        await tagged.createTaggedEntryWithPrimary(
+          entry,
+          tags,
+          primaryReportTagId: primaryReportTagId,
+        );
+      } else {
+        throw StateError('Atomic primary tag creation is not supported.');
+      }
+    } else if (tags.isEmpty) {
       await repository.saveEntry(entry);
     } else if (repository case final TaggedFinanceCreation tagged) {
       await tagged.createTaggedEntry(entry, tags);

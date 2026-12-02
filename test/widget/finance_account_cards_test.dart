@@ -100,11 +100,27 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        for (final entry in entries) {
+        final groupedTransfer = find.text(
+          'از حساب: ${accounts.first.name} · به حساب: ${accounts[1].name}',
+        );
+        await tester.scrollUntilVisible(
+          groupedTransfer,
+          250,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(groupedTransfer, findsOneWidget);
+        for (final entry in entries.where(
+          (entry) => entry.transferGroupId == null,
+        )) {
           final account = accounts.singleWhere((a) => a.id == entry.accountId);
           final identity = find.byKey(
             ValueKey('transaction-account:${entry.id.value}'),
           );
+          tester
+              .state<ScrollableState>(find.byType(Scrollable).first)
+              .position
+              .jumpTo(0);
+          await tester.pumpAndSettle();
           await tester.scrollUntilVisible(
             identity,
             250,

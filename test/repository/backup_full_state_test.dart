@@ -68,6 +68,7 @@ const _rows = <String, List<String>>{
   ],
   'account_entries': [
     "('payment','bank',0,1500000,'IRR',1700000000,NULL,'پرداخت','آموزش',0,NULL)",
+    "('report-income','bank',1,2500000,'IRR',1700000000,NULL,NULL,NULL,0,NULL)",
     "('transfer-out','bank',0,200000,'IRR',1700000001,NULL,NULL,NULL,0,'transfer')",
     "('transfer-in','wallet',1,200000,'IRR',1700000001,NULL,NULL,NULL,0,'transfer')",
     "('reversal','bank',1,1500000,'IRR',1700000002,'payment','اصلاح',NULL,0,NULL)",
@@ -87,9 +88,21 @@ const _rows = <String, List<String>>{
   'financial_expectations': [
     "('expectation','done',0,1500000,'IRR','bank',0,1700000000,1700000001)",
   ],
-  'tags': ["('tag','آموزش','آموزش',1700000000)"],
-  'commitment_tags': ["('c','tag',1700000100)"],
-  'account_entry_tags': ["('payment','tag',1700000200)"],
+  'tags': [
+    "('0199a600-0000-7000-8000-000000000001','آموزش','آموزش',1700000000)",
+  ],
+  'commitment_tags': [
+    "('c','0199a600-0000-7000-8000-000000000001',1700000100)",
+  ],
+  'account_entry_tags': [
+    "('payment','0199a600-0000-7000-8000-000000000001',1700000200)",
+    "('report-income','0199a600-0000-7000-8000-000000000001',1700000200)",
+  ],
+  'primary_report_tag_history': [
+    "('report-income',1,NULL,'0199a600-0000-7000-8000-000000000001','selection')",
+    "('report-income',2,'0199a600-0000-7000-8000-000000000001',NULL,'selection')",
+  ],
+  'primary_report_tags': ["('report-income',NULL,2)"],
   'staged_imports': [
     "('sms','PRIVATE_RAW_SMS','fingerprint',0,NULL,NULL,0,'source-key',1700000000,'test',0)",
   ],
@@ -165,7 +178,7 @@ void main() {
           sql.close();
           final storage = SqliteBackupStorage(
             live: live,
-            schemaVersion: 20,
+            schemaVersion: 22,
             expectedSchema: schema,
             snapshot: live.readAsBytes,
             closeLive: () async {},
@@ -173,7 +186,7 @@ void main() {
           final rebuild = _Rebuild()..failOnce = rollback;
           final service = BackupService(
             storage: storage,
-            validator: const BackupValidator(currentSchemaVersion: 20),
+            validator: const BackupValidator(currentSchemaVersion: 22),
             rebuildHook: rebuild,
             keyStorage: _Keys(),
             encryptor: AesGcmBackupEncryptor(),

@@ -117,6 +117,37 @@ class _CommitmentProgressSectionState extends State<CommitmentProgressSection> {
   }
 }
 
+/// Shared read-only outcome chart, without financial settlement presentation.
+class CommitmentOutcomeProgress extends StatelessWidget {
+  const CommitmentOutcomeProgress({super.key, required this.progress});
+  final CountedCommitmentProgress progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = planActL10n(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (!progress.consistent)
+          Text(l10n.progressAmbiguous)
+        else
+          _CountChart(progress: progress.outcomes, payment: false),
+        if (progress.excludedCancellations > 0)
+          Text(
+            l10n.progressExcludedCancellations(
+              PersianNumbers.format(progress.excludedCancellations),
+            ),
+          ),
+        if (progress.consistent)
+          Text(
+            l10n.progressCountBasis,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+      ],
+    );
+  }
+}
+
 class _CountChart extends StatelessWidget {
   const _CountChart({required this.progress, required this.payment});
   final CountedProgress progress;

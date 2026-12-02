@@ -1,35 +1,25 @@
+import 'package:planact/features/reports/presentation/reports_content.dart';
 import 'package:planact/features/classification/presentation/tag_badge.dart';
 import 'package:planact/core/localization/planact_localizations.dart';
 import 'package:planact/features/classification/presentation/tag_selection.dart';
-import 'package:planact/features/classification/presentation/tag_controls.dart';
-import 'package:planact/features/finance/presentation/transaction_direction.dart';
-import 'package:planact/features/finance/presentation/transaction_card.dart';
-import 'package:planact/features/reports/presentation/report_movement_list.dart';
+import 'package:planact/features/reports/domain/report_activity.dart';
+import 'package:planact/features/reports/presentation/report_activity_heatmap.dart';
 import 'package:planact/core/localization/persian_copy.g.dart';
-import 'package:planact/core/money/money_input_formatter.dart';
 import 'package:flutter/material.dart';
-import 'package:planact/app/money_unit_scope.dart';
 import 'package:planact/app/theme/planact_spacing.dart';
 import 'package:planact/core/ids/stable_id.dart';
 import 'package:planact/core/localization/persian_date_formatter.dart';
 import 'package:planact/core/localization/persian_numbers.dart';
-import 'package:planact/core/presentation/persian_money_text.dart';
 import 'package:planact/core/presentation/planact_state_message.dart';
 import 'package:planact/core/presentation/planact_jalali_date_picker.dart';
 import 'package:planact/core/time/jalali_date.dart';
-import 'package:planact/features/actuals/domain/actual.dart';
 import 'package:planact/features/commitments/domain/commitment.dart';
 import 'package:planact/features/finance/domain/finance.dart';
-import 'package:planact/features/finance/domain/financial_expectation.dart';
 import 'package:planact/features/reports/application/reports_reader.dart';
 import 'package:planact/features/reports/domain/personal_reports.dart';
-import 'package:planact/features/reports/presentation/report_bar_chart.dart';
-import 'package:planact/features/reports/presentation/report_commitment_association_list.dart';
-import 'package:planact/features/reports/presentation/financial_report_chart.dart';
-import 'package:planact/features/reports/domain/financial_chart_projections.dart';
+import 'package:planact/features/reports/presentation/temporal_financial_page.dart';
 import 'package:planact/features/scheduling/domain/occurrence.dart';
 import 'package:planact/features/scheduling/presentation/occurrence_status_label.dart';
-import 'package:planact/features/sessions/domain/entitlement.dart';
 
 String personalReportLabel(PersonalReportKind kind) => switch (kind) {
   PersonalReportKind.overview =>
@@ -97,11 +87,6 @@ class _ReportsPageState extends State<ReportsPage> {
     PersonalReportKind.cashFlow,
     PersonalReportKind.accounts,
   ].contains(_kind);
-  bool get _combined => [
-    PersonalReportKind.overview,
-    PersonalReportKind.topic,
-    PersonalReportKind.attention,
-  ].contains(_kind);
   ReportFilter get _filter => ReportFilter(
     from: _from,
     to: _to,
@@ -127,9 +112,9 @@ class _ReportsPageState extends State<ReportsPage> {
   void initState() {
     super.initState();
     final today = JalaliDate.fromDateTime(_now);
-    final first = JalaliDate(today.year, today.month, 1);
+    final first = JalaliDate(today.year, 1, 1);
     _from = first.toDateTime();
-    _to = first.addMonths(1).addDays(-1).toDateTime();
+    _to = first.addMonths(12).addDays(-1).toDateTime();
     _load();
   }
 
@@ -206,6 +191,9 @@ class _ReportsPageState extends State<ReportsPage> {
     final month = JalaliDate(today.year, today.month, 1);
     late JalaliDate start, end;
     switch (preset) {
+      case 'current-year':
+        start = JalaliDate(today.year, 1, 1);
+        end = JalaliDate(today.year + 1, 1, 1).addDays(-1);
       case PersianCopy.commonToday:
         start = today;
         end = today;
@@ -234,17 +222,6 @@ class _ReportsPageState extends State<ReportsPage> {
     return '${PersianDateFormatter.shortDate(date)} ${PersianNumbers.format(date.year)}';
   }
 
-  String _money(int amount, String? currency) => currency == null
-      ? PersianCopy.inboxPageAmountMessage(
-          (PersianNumbers.format(
-            MoneyInputFormatter.groupText(amount.toString()),
-          )).toString(),
-        )
-      : PersianMoneyText.amount(
-          amount,
-          currency,
-          unit: MoneyUnitScope.of(context),
-        );
   Future<void> _open(Future<void> Function()? action) async {
     if (action == null) return;
     await action();
@@ -311,6 +288,7 @@ class _ReportsPageState extends State<ReportsPage> {
 
   Widget _filters(ReportSnapshot data) => ExpansionTile(
     key: const PageStorageKey('report-filters'),
+    leading: const Icon(Icons.tune),
     title: const Text(PersianCopy.reportsPageFiltersTitle),
     subtitle: Text(
       PersianCopy.reportsPageFiltersSubtitle2(
@@ -536,78 +514,138 @@ class _ReportsPageState extends State<ReportsPage> {
               key: const PageStorageKey('reports-list'),
               padding: const EdgeInsets.all(PlanActSpacing.page),
               children: [
-                DropdownButtonFormField<PersonalReportKind>(
-                  initialValue: _kind,
-                  isExpanded: true,
-                  itemHeight: null,
-                  decoration: InputDecoration(
-                    labelText: planActL10n(context).reportsPageBuildLabelText,
+                if (!_loading && _error == null && report != null) ...[
+                  ReportActivityHeatmap(
+                    counts: financialRecordCounts(report.movements, _filter),
+                    filter: _filter,
+                    now: _now,
                   ),
-                  items: [
-                    for (final k in PersonalReportKind.values)
-                      DropdownMenuItem(
-                        value: k,
-                        child: Text(personalReportLabel(k)),
+                  const SizedBox(height: PlanActSpacing.xl),
+                ],
+                if (widget.reader is TemporalReportsReader) ...[
+                  Card.filled(
+                    margin: EdgeInsets.zero,
+                    child: ListTile(
+                      key: const ValueKey('open-temporal-report'),
+                      contentPadding: const EdgeInsets.all(PlanActSpacing.lg),
+                      leading: Icon(
+                        Icons.insights_outlined,
+                        color: Theme.of(context).colorScheme.primary,
                       ),
-                  ],
-                  onChanged: _loading
-                      ? null
-                      : (v) {
-                          setState(() {
-                            _kind = v ?? _kind;
-                            _clearDimensions();
-                          });
-                          _load();
-                        },
-                ),
-                const SizedBox(height: PlanActSpacing.md),
-                Wrap(
-                  spacing: PlanActSpacing.sm,
-                  runSpacing: PlanActSpacing.xs,
-                  children: [
-                    for (final p in [
-                      planActL10n(context).commonToday,
-                      planActL10n(context).reportsPagePresetMessage,
-                      planActL10n(context).reportsPageBuildChildren,
-                      planActL10n(context).reportsPagePresetMessage2,
-                      planActL10n(context).reportsPagePresetMessage3,
-                    ])
-                      ActionChip(
-                        label: Text(p),
-                        onPressed: _loading ? null : () => _preset(p),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: PlanActSpacing.sm),
-                Wrap(
-                  spacing: PlanActSpacing.sm,
-                  runSpacing: PlanActSpacing.sm,
-                  children: [
-                    OutlinedButton(
-                      onPressed: _loading ? null : () => _pickDate(true),
-                      child: Text(
-                        planActL10n(
-                          context,
-                        ).reportsPageBuildChildren2((_date(_from)).toString()),
+                      title: Text(planActL10n(context).temporalTitle),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.of(context).push<void>(
+                        MaterialPageRoute(
+                          builder: (_) => TemporalFinancialPage(
+                            reader: widget.reader as TemporalReportsReader,
+                            now: widget.now,
+                          ),
+                        ),
                       ),
                     ),
-                    OutlinedButton(
-                      onPressed: _loading ? null : () => _pickDate(false),
-                      child: Text(
-                        planActL10n(context)
-                            .reportsPageBuildChildren3((_date(_to)).toString()),
-                      ),
+                  ),
+                  const SizedBox(height: PlanActSpacing.xl),
+                ],
+                Card(
+                  margin: EdgeInsets.zero,
+                  child: Padding(
+                    padding: const EdgeInsets.all(PlanActSpacing.lg),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        DropdownButtonFormField<PersonalReportKind>(
+                          initialValue: _kind,
+                          isExpanded: true,
+                          itemHeight: null,
+                          decoration: InputDecoration(
+                            labelText: planActL10n(context)
+                                .reportsPageBuildLabelText,
+                          ),
+                          items: [
+                            for (final k in PersonalReportKind.values)
+                              DropdownMenuItem(
+                                value: k,
+                                child: Text(personalReportLabel(k)),
+                              ),
+                          ],
+                          onChanged: _loading
+                              ? null
+                              : (v) {
+                                  setState(() {
+                                    _kind = v ?? _kind;
+                                    _clearDimensions();
+                                  });
+                                  _load();
+                                },
+                        ),
+                        const SizedBox(height: PlanActSpacing.lg),
+                        Wrap(
+                          spacing: PlanActSpacing.sm,
+                          runSpacing: PlanActSpacing.xs,
+                          children: [
+                            ActionChip(
+                              label: Text(
+                                planActL10n(context).reportsCurrentYear,
+                              ),
+                              onPressed: _loading
+                                  ? null
+                                  : () => _preset('current-year'),
+                            ),
+                            for (final p in [
+                              planActL10n(context).commonToday,
+                              planActL10n(context).reportsPagePresetMessage,
+                              planActL10n(context).reportsPageBuildChildren,
+                              planActL10n(context).reportsPagePresetMessage2,
+                              planActL10n(context).reportsPagePresetMessage3,
+                            ])
+                              ActionChip(
+                                label: Text(p),
+                                onPressed: _loading ? null : () => _preset(p),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: PlanActSpacing.sm),
+                        Wrap(
+                          spacing: PlanActSpacing.sm,
+                          runSpacing: PlanActSpacing.sm,
+                          children: [
+                            OutlinedButton(
+                              onPressed: _loading
+                                  ? null
+                                  : () => _pickDate(true),
+                              child: Text(
+                                planActL10n(context).reportsPageBuildChildren2(
+                                  (_date(_from)).toString(),
+                                ),
+                              ),
+                            ),
+                            OutlinedButton(
+                              onPressed: _loading
+                                  ? null
+                                  : () => _pickDate(false),
+                              child: Text(
+                                planActL10n(context).reportsPageBuildChildren3(
+                                  (_date(_to)).toString(),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: PlanActSpacing.sm),
+                        Text(
+                          planActL10n(context).reportsPageBuildChildren4,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
+                              ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-                const SizedBox(height: PlanActSpacing.sm),
-                Text(
-                  planActL10n(context).reportsPageBuildChildren4,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
-                const SizedBox(height: PlanActSpacing.md),
+                const SizedBox(height: PlanActSpacing.lg),
                 SizedBox(
                   height: PlanActSpacing.xs,
                   child: _loading ? const LinearProgressIndicator() : null,
@@ -641,886 +679,39 @@ class _ReportsPageState extends State<ReportsPage> {
                       ),
                     ),
                   if (!_loading && report != null)
-                    ..._content(report, data).expand(
-                      (widget) => [
-                        const SizedBox(height: PlanActSpacing.lg),
-                        widget,
-                      ],
-                    ),
+                    ...ReportsContent(
+                          report: report,
+                          data: data,
+                          kind: _kind,
+                          filter: _filter,
+                          grouping: _grouping,
+                          now: _now,
+                          generation: _generation,
+                          onGroupingChanged: (value) =>
+                              setState(() => _grouping = value),
+                          onOpenCommitment: widget.onOpenCommitment == null
+                              ? null
+                              : (owner) => _open(
+                                  () => widget.onOpenCommitment!(owner),
+                                ),
+                          onOpenTransaction: widget.onOpenTransaction == null
+                              ? null
+                              : (id) =>
+                                    _open(() => widget.onOpenTransaction!(id)),
+                        )
+                        .build(context)
+                        .expand(
+                          (widget) => [
+                            const SizedBox(height: PlanActSpacing.lg),
+                            widget,
+                          ],
+                        ),
                 ],
               ],
             ),
           ),
         ),
       ),
-    );
-  }
-
-  List<Widget> _content(PersonalReport report, ReportSnapshot data) {
-    final widgets = <Widget>[];
-    if (_combined || _financial || _kind == PersonalReportKind.settlement) {
-      widgets.add(
-        ReportCommitmentAssociationList(
-          associations: report.associations,
-          title: planActL10n(context).commitmentAssociationTitle,
-          descriptiveNotSettlementLabel: planActL10n(context)
-              .commitmentAssociationDisclaimer,
-        ),
-      );
-    }
-    if (_combined ||
-        [
-          PersonalReportKind.performance,
-          PersonalReportKind.upcoming,
-          PersonalReportKind.changes,
-        ].contains(_kind)) {
-      widgets.add(const Text(PersianCopy.reportsPageContentMessage));
-      final resolved = report.occurrences.where((r) => r.resolved).length;
-      widgets.add(
-        ReportBarChart(
-          title: PersianCopy.reportsPageContentTitle,
-          data: [
-            for (final status in OccurrenceStatus.values)
-              if (report.occurrences.any((r) => r.occurrence.status == status))
-                ReportBarDatum(
-                  occurrenceStatusLabel(status),
-                  report.occurrences
-                      .where((r) => r.occurrence.status == status)
-                      .length,
-                  PersianNumbers.format(
-                    report.occurrences
-                        .where((r) => r.occurrence.status == status)
-                        .length,
-                  ),
-                ),
-          ],
-        ),
-      );
-      widgets.add(
-        Text(
-          PersianCopy.reportsPageContentMessage2(
-            (PersianNumbers.format(report.occurrences.length)).toString(),
-            (PersianNumbers.format(resolved)).toString(),
-          ),
-        ),
-      );
-      for (final status in OccurrenceStatus.values) {
-        final rows = report.occurrences
-            .where((r) => r.occurrence.status == status)
-            .toList();
-        if (rows.isNotEmpty) {
-          widgets.add(
-            _section(
-              '${occurrenceStatusLabel(status)}: ${PersianNumbers.format(rows.length)}',
-              rows.map(_occurrenceTile).toList(),
-            ),
-          );
-        }
-      }
-      if (report.occurrences.isEmpty) {
-        widgets.add(const Text(PersianCopy.reportsPageContentMessage3));
-      }
-    }
-    if (_combined || _kind == PersonalReportKind.cashFlow) {
-      if (_kind == PersonalReportKind.cashFlow) {
-        widgets.addAll(_cashCharts(report, data));
-      }
-      widgets.add(const Text(PersianCopy.reportsPageContentMessage4));
-      if (_tagSource == ReportTagSource.relatedAllocation ||
-          _commitment != null ||
-          _cycle != null) {
-        widgets.add(const Text(PersianCopy.reportsPageContentMessage5));
-      }
-      for (final total in report.cashTotals.entries) {
-        final rows = report.movements
-            .where(
-              (m) =>
-                  m.entry.amount.currency == total.key &&
-                  [
-                    AccountEntryType.income,
-                    AccountEntryType.expense,
-                    AccountEntryType.refund,
-                  ].contains(m.cashType),
-            )
-            .toList();
-        widgets.add(
-          _section(
-            PersianCopy.reportsPageContentMessage6((total.key).toString()),
-            [
-              _moneyChart(PersianCopy.reportsPageContentMessage7, total.key, {
-                PersianCopy.financePageBuildFiltersItems2: total.value.incoming,
-                PersianCopy.financePageBuildFiltersItems3: total.value.outgoing,
-                PersianCopy.reportsPageContentMessage8: total.value.net,
-              }),
-              Text(
-                PersianCopy.financePageBuildSummaryChildren2(
-                  (_money(total.value.incoming, total.key)).toString(),
-                ),
-              ),
-              Text(
-                PersianCopy.financePageBuildSummaryChildren3(
-                  (_money(total.value.outgoing, total.key)).toString(),
-                ),
-              ),
-              Text(
-                PersianCopy.financePageBuildSummaryChildren4(
-                  (_money(total.value.net, total.key)).toString(),
-                ),
-              ),
-              _movementList('cash:${total.key}', rows, data),
-            ],
-            expanded: true,
-          ),
-        );
-      }
-      if (report.cashTotals.isEmpty) {
-        widgets.add(const Text(PersianCopy.reportsPageContentMessage9));
-      }
-      widgets.add(
-        _select<ReportGrouping>(
-          PersianCopy.reportsPageContentMessage10,
-          _grouping,
-          const {
-            ReportGrouping.day: PersianCopy.reportsPageContentMessage11,
-            ReportGrouping.month: PersianCopy.reportsPageContentMessage12,
-            ReportGrouping.category: PersianCopy.financePageBuildFiltersHint2,
-            ReportGrouping.account: PersianCopy.quickAddSheetBuildLabelText,
-          },
-          (v) => _grouping = v ?? ReportGrouping.month,
-        ),
-      );
-      final groups = <String, List<ReportMovement>>{};
-      for (final m in report.movements) {
-        if (![
-          AccountEntryType.income,
-          AccountEntryType.expense,
-          AccountEntryType.refund,
-        ].contains(m.cashType)) {
-          continue;
-        }
-        final jalali = JalaliDate.fromDateTime(m.entry.occurredAt.toLocal());
-        final label = switch (_grouping) {
-          ReportGrouping.day => _date(m.entry.occurredAt),
-          ReportGrouping.month => PersianDateFormatter.month(jalali),
-          ReportGrouping.category =>
-            m.category ?? PersianCopy.financeReportsKeyMessage,
-          ReportGrouping.account =>
-            data.accounts
-                    .where((a) => a.id == m.entry.accountId)
-                    .firstOrNull
-                    ?.name ??
-                PersianCopy.quickAddSheetBuildLabelText,
-        };
-        (groups['$label — ${m.entry.amount.currency}'] ??= []).add(m);
-      }
-      for (final currency in report.cashTotals.keys) {
-        final values = <String, int>{};
-        for (final group in groups.entries) {
-          if (group.value.first.entry.amount.currency != currency) continue;
-          final total = ReportCashTotal();
-          for (final movement in group.value) {
-            total.add(movement);
-          }
-          values[group.key] = total.net;
-        }
-        widgets.add(
-          _moneyChart(
-            PersianCopy.reportsPageContentMessage13((currency).toString()),
-            currency,
-            values,
-          ),
-        );
-      }
-      for (final group in groups.entries) {
-        final total = ReportCashTotal();
-        for (final m in group.value) {
-          total.add(m);
-        }
-        widgets.add(
-          _section(
-            PersianCopy.reportsPageContentMessage14(
-              (group.key).toString(),
-              (_money(
-                total.net,
-                group.value.first.entry.amount.currency,
-              )).toString(),
-            ),
-            [
-              _moneyChart(
-                PersianCopy.reportsPageContentMessage15,
-                group.value.first.entry.amount.currency,
-                {
-                  PersianCopy.financePageBuildFiltersItems2: total.incoming,
-                  PersianCopy.financePageBuildFiltersItems3: total.outgoing,
-                  PersianCopy.reportsPageContentMessage8: total.net,
-                },
-              ),
-              _movementList('group:$_grouping:${group.key}', group.value, data),
-            ],
-          ),
-        );
-      }
-    }
-    if (_combined ||
-        [
-          PersonalReportKind.settlement,
-          PersonalReportKind.recurringFinance,
-          PersonalReportKind.upcoming,
-        ].contains(_kind)) {
-      widgets.add(const Text(PersianCopy.reportsPageContentMessage16));
-      final groups = <String, List<ReportSettlement>>{};
-      for (final s in report.settlements) {
-        if (_kind == PersonalReportKind.recurringFinance &&
-            !isRecurringExpense(s)) {
-          continue;
-        }
-        final key = PersianCopy.reportsPageFiltersChildren7(
-          (s.expectation.direction == FinancialExpectationDirection.incoming
-                  ? PersianCopy.financePageResultCategory
-                  : PersianCopy.reportsPageFiltersChildren12)
-              .toString(),
-          (s.expectation.currency ?? PersianCopy.smsReviewEditorBuildChildren3)
-              .toString(),
-        );
-        (groups[key] ??= []).add(s);
-      }
-      for (final group in groups.entries) {
-        final expected = group.value.fold(
-          0,
-          (sum, s) => sum + s.expectation.amount,
-        );
-        final remaining = group.value.fold(0, (sum, s) => sum + s.remaining);
-        final allocated = group.value.fold(0, (sum, s) => sum + s.allocated);
-        final currency = group.value.first.expectation.currency;
-        widgets.add(
-          _section(group.key, [
-            FinancialReportChart(
-              title: PersianCopy.reportsPageContentTitle2,
-              labels: const [PersianCopy.reportsPageContentLabels],
-              style: FinancialChartStyle.stacked,
-              format: (v) => _money(v, currency),
-              series: [
-                for (final state in FinancialDueState.values)
-                  FinancialChartSeries(
-                    switch (state) {
-                      FinancialDueState.settled =>
-                        PersianCopy.reportsPageFinancialDueStateSettled,
-                      FinancialDueState.partial =>
-                        PersianCopy.reportsPageFinancialDueStatePartial,
-                      FinancialDueState.pending =>
-                        PersianCopy.reportsPageFinancialDueStatePending,
-                      FinancialDueState.overdue =>
-                        PersianCopy.reportsPageFinancialDueStateOverdue,
-                    },
-                    [
-                      group.value
-                          .where((s) => financialDueState(s, _now) == state)
-                          .fold<int>(
-                            0,
-                            (sum, s) =>
-                                sum +
-                                (state == FinancialDueState.settled
-                                    ? s.expectation.amount
-                                    : s.remaining),
-                          ),
-                    ],
-                  ),
-              ],
-            ),
-            if (_kind == PersonalReportKind.recurringFinance)
-              ..._recurringCharts(group.value, currency),
-            for (final state in FinancialDueState.values)
-              Text(
-                PersianCopy.reportsPageContentMessage17(
-                  (switch (state) {
-                    FinancialDueState.settled =>
-                      PersianCopy.reportsPageFinancialDueStateSettled,
-                    FinancialDueState.partial =>
-                      PersianCopy.reportsPageFinancialDueStatePartial2,
-                    FinancialDueState.pending =>
-                      PersianCopy.reportsPageFinancialDueStatePending,
-                    FinancialDueState.overdue =>
-                      PersianCopy.reportsPageFinancialDueStateOverdue,
-                  }).toString(),
-                  (PersianNumbers.format(
-                    group.value
-                        .where((s) => financialDueState(s, _now) == state)
-                        .length,
-                  )).toString(),
-                ),
-              ),
-            _moneyChart(PersianCopy.reportsPageContentMessage18, currency, {
-              PersianCopy.reportsPageContentMessage19: expected,
-              PersianCopy.reportsPageContentMessage20: allocated,
-              PersianCopy.reportsPageContentMessage21: remaining,
-            }),
-            Text(
-              PersianCopy.reportsPageContentMessage22(
-                (_money(expected, currency)).toString(),
-                (_money(allocated, currency)).toString(),
-                (_money(remaining, currency)).toString(),
-              ),
-            ),
-            for (final s in group.value)
-              ListTile(
-                title: Text(s.row.commitment.title),
-                subtitle: Text(
-                  PersianCopy.reportsPageContentSubtitle2(
-                    (_date(s.row.occurrence.currentScheduledAt)).toString(),
-                    (_settlementLabel(s.state)).toString(),
-                    (_money(s.expectation.amount, currency)).toString(),
-                    (_money(s.remaining, currency)).toString(),
-                    (s.excess > 0
-                            ? PersianCopy.reportsPageContentSubtitle(
-                                (_money(s.excess, currency)).toString(),
-                              )
-                            : '')
-                        .toString(),
-                  ),
-                ),
-                onTap: widget.onOpenCommitment == null
-                    ? null
-                    : () => _open(
-                        () => widget.onOpenCommitment!(s.row.commitment),
-                      ),
-              ),
-          ], expanded: true),
-        );
-      }
-      if (groups.isEmpty) {
-        widgets.add(const Text(PersianCopy.reportsPageContentMessage23));
-      }
-    }
-    if (_kind == PersonalReportKind.packages ||
-        _kind == PersonalReportKind.topic) {
-      widgets.add(
-        Text(PersianCopy.reportsPageContentMessage24((_date(_to)).toString())),
-      );
-      for (final p in report.packages) {
-        widgets.add(
-          _section(
-            PersianCopy.reportsPageContentMessage25(
-              (p.commitment.title).toString(),
-              (_date(p.plan.validFrom)).toString(),
-            ),
-            [
-              if (p.hasRecordedGrant)
-                ReportBarChart(
-                  title: PersianCopy.reportsPageContentTitle3,
-                  data: [
-                    for (final e in {
-                      PersianCopy.reportsPageContentData: p.balance.granted,
-                      PersianCopy.reportsPageContentData2: p.balance.consumed,
-                      PersianCopy.reportsPageContentMessage21:
-                          p.balance.remaining,
-                    }.entries)
-                      ReportBarDatum(
-                        e.key,
-                        e.value,
-                        '${PersianNumbers.format(e.value)} ${_unit(p.plan.unitType)}',
-                      ),
-                  ],
-                ),
-              Text(
-                PersianCopy.reportsPageContentMessage26(
-                  (PersianNumbers.format(p.plan.totalUnits)).toString(),
-                  (_unit(p.plan.unitType)).toString(),
-                ),
-              ),
-              if (p.hasRecordedGrant)
-                Text(
-                  PersianCopy.reportsPageContentMessage27(
-                    (PersianNumbers.format(p.balance.granted)).toString(),
-                    (PersianNumbers.format(p.balance.consumed)).toString(),
-                    (PersianNumbers.format(p.balance.remaining)).toString(),
-                    (_unit(p.plan.unitType)).toString(),
-                  ),
-                ),
-              if (!p.hasRecordedGrant)
-                const Text(PersianCopy.reportsPageContentMessage28),
-              Text(
-                PersianCopy.reportsPageContentMessage30(
-                  (p.plan.plannedExpiry == null
-                          ? PersianCopy.reportsPageContentMessage29
-                          : _date(p.plan.plannedExpiry!))
-                      .toString(),
-                ),
-              ),
-              if (p.plan.plannedExpiry != null &&
-                  reportDate(p.plan.plannedExpiry!).isBefore(_to))
-                const Text(PersianCopy.reportsPageContentMessage31),
-              Text(
-                PersianCopy.reportsPageContentMessage34(
-                  (p.cycle.plannedEndDate == null
-                          ? PersianCopy.reportsPageContentMessage32
-                          : _date(p.cycle.plannedEndDate!))
-                      .toString(),
-                  (p.cycle.actualEndDate == null
-                          ? PersianCopy.reportsPageContentMessage33
-                          : _date(p.cycle.actualEndDate!))
-                      .toString(),
-                ),
-              ),
-              if (p.movements.isEmpty)
-                const Text(PersianCopy.reportsPageContentMessage35),
-              for (final e in p.movements)
-                ListTile(
-                  title: Text(
-                    '${_ledgerLabel(e.type)}: ${PersianNumbers.format(e.units)} ${_unit(p.plan.unitType)}',
-                  ),
-                  subtitle: Text(
-                    PersianCopy.weekTimelineViewAgendaDelegate2(
-                      (_date(e.occurredAt)).toString(),
-                      (e.note == null
-                              ? ''
-                              : PersianCopy.reportsPageContentSubtitle3(
-                                  (e.note).toString(),
-                                ))
-                          .toString(),
-                    ),
-                  ),
-                ),
-            ],
-            expanded: true,
-          ),
-        );
-      }
-      if (report.packages.isEmpty) {
-        widgets.add(const Text(PersianCopy.reportsPageContentMessage36));
-      }
-    }
-    if (_kind == PersonalReportKind.upcoming) {
-      widgets.add(
-        ReportBarChart(
-          title: PersianCopy.reportsPageContentTitle4,
-          data: [
-            ReportBarDatum(
-              PersianCopy.reportsPageContentData3,
-              report.occurrences.length,
-              PersianNumbers.format(report.occurrences.length),
-            ),
-            ReportBarDatum(
-              PersianCopy.reportsPageContentData4,
-              report.previews.length,
-              PersianNumbers.format(report.previews.length),
-            ),
-          ],
-        ),
-      );
-      widgets.add(
-        _section(
-          PersianCopy.reportsPageContentMessage37(
-            (PersianNumbers.format(report.previews.length)).toString(),
-          ),
-          [
-            const Text(PersianCopy.reportsPageContentMessage38),
-            for (final p in report.previews)
-              ListTile(
-                title: Text(
-                  data.commitments
-                      .where((c) => c.id == p.commitmentId)
-                      .first
-                      .title,
-                ),
-                subtitle: Text(
-                  PersianCopy.reportsPageContentSubtitle4(
-                    (_date(p.slot.date)).toString(),
-                  ),
-                ),
-              ),
-          ],
-          expanded: true,
-        ),
-      );
-      if (report.previews.isNotEmpty) {
-        widgets.add(const Text(PersianCopy.reportsPageContentMessage39));
-      }
-    }
-    if (_kind == PersonalReportKind.attention) {
-      widgets.add(
-        ReportBarChart(
-          title: PersianCopy.reportsPageContentTitle5,
-          data: [
-            ReportBarDatum(
-              PersianCopy.reportsPageContentData5,
-              report.occurrences.length,
-              PersianNumbers.format(report.occurrences.length),
-            ),
-            ReportBarDatum(
-              PersianCopy.reportsPageContentData6,
-              report.unreviewed.length,
-              PersianNumbers.format(report.unreviewed.length),
-            ),
-          ],
-        ),
-      );
-      widgets.add(
-        _section(
-          PersianCopy.reportsPageContentMessage40(
-            (PersianNumbers.format(report.unreviewed.length)).toString(),
-          ),
-          [
-            _movementList(
-              'unreviewed',
-              report.movements
-                  .where((m) => report.unreviewed.containsKey(m.entry.id))
-                  .toList(),
-              data,
-              detail: (m) => PersianCopy.reportsPageContentSubtitle5(
-                _money(
-                  report.unreviewed[m.entry.id]!.remainderMinorUnits,
-                  m.entry.amount.currency,
-                ),
-                _date(m.entry.occurredAt),
-              ),
-            ),
-          ],
-          expanded: true,
-        ),
-      );
-    }
-    if (_kind == PersonalReportKind.accounts) {
-      widgets.add(const Text(PersianCopy.reportsPageContentMessage41));
-      for (final a in report.accounts) {
-        widgets.add(
-          _section(a.account.name, [
-            _moneyChart(
-              PersianCopy.reportsPageContentMessage42,
-              a.account.currency,
-              {
-                PersianCopy.reportsPageContentMessage43: a.opening,
-                PersianCopy.reportsPageContentMessage44: a.movement,
-                PersianCopy.reportsPageContentMessage45: a.closing,
-              },
-            ),
-            FinancialReportChart(
-              title: PersianCopy.reportsPageContentTitle7,
-              style: FinancialChartStyle.line,
-              labels: accountBalanceSeries(
-                data,
-                a.account.id,
-                _filter,
-              ).map((p) => _date(p.date)).toList(),
-              series: [
-                FinancialChartSeries(
-                  PersianCopy.reportsPageContentSeries,
-                  accountBalanceSeries(
-                    data,
-                    a.account.id,
-                    _filter,
-                  ).map((p) => p.amount).toList(),
-                ),
-              ],
-              format: (v) => _money(v, a.account.currency),
-            ),
-            Text(
-              PersianCopy.reportsPageContentMessage46(
-                (_money(a.opening, a.account.currency)).toString(),
-              ),
-            ),
-            Text(
-              PersianCopy.reportsPageContentMessage47(
-                (_money(a.movement, a.account.currency)).toString(),
-              ),
-            ),
-            Text(
-              PersianCopy.reportsPageContentMessage48(
-                (_money(a.closing, a.account.currency)).toString(),
-              ),
-            ),
-            const Text(PersianCopy.reportsPageContentMessage49),
-            _movementList(
-              'account:${a.account.id}',
-              report.movements
-                  .where((m) => m.entry.accountId == a.account.id)
-                  .toList(),
-              data,
-            ),
-          ], expanded: true),
-        );
-      }
-      if (report.accounts.isEmpty) {
-        widgets.add(const Text(PersianCopy.reportsPageContentMessage50));
-      }
-    }
-    return widgets;
-  }
-
-  List<Widget> _cashCharts(PersonalReport report, ReportSnapshot data) {
-    final previousFilter = precedingPeriod(_filter);
-    final previous = buildPersonalReport(
-      data,
-      previousFilter,
-      kind: PersonalReportKind.cashFlow,
-      now: _now,
-    );
-    final result = <Widget>[
-      Text(
-        PersianCopy.reportsPageResultMessage(
-          (_date(previousFilter.from)).toString(),
-          (_date(previousFilter.to)).toString(),
-        ),
-      ),
-    ];
-    for (final currency in {
-      ...report.cashTotals.keys,
-      ...previous.cashTotals.keys,
-    }) {
-      final current = report.cashTotals[currency] ?? ReportCashTotal();
-      final old = previous.cashTotals[currency] ?? ReportCashTotal();
-      result.add(
-        FinancialReportChart(
-          title: PersianCopy.reportsPageCashChartsTitle((currency).toString()),
-          style: FinancialChartStyle.grouped,
-          labels: const [
-            PersianCopy.reportsPageCashChartsLabels,
-            PersianCopy.reportsPageCashChartsLabels2,
-          ],
-          series: [
-            FinancialChartSeries(PersianCopy.financePageBuildFiltersItems2, [
-              old.incoming,
-              current.incoming,
-            ]),
-            FinancialChartSeries(PersianCopy.financePageBuildFiltersItems3, [
-              old.outgoing,
-              current.outgoing,
-            ]),
-            FinancialChartSeries(PersianCopy.reportsPageContentMessage8, [
-              old.net,
-              current.net,
-            ]),
-          ],
-          format: (v) => _money(v, currency),
-        ),
-      );
-      final months = monthlyCashTotals(report.movements, currency, _filter);
-      final keys = months.keys.toList()..sort();
-      result.add(
-        FinancialReportChart(
-          title: PersianCopy.reportsPageCashChartsTitle2((currency).toString()),
-          style: FinancialChartStyle.grouped,
-          labels: keys.map(PersianNumbers.format).toList(),
-          series: [
-            FinancialChartSeries(
-              PersianCopy.financePageBuildFiltersItems2,
-              keys.map((k) => months[k]!.incoming).toList(),
-            ),
-            FinancialChartSeries(
-              PersianCopy.financePageBuildFiltersItems3,
-              keys.map((k) => months[k]!.outgoing).toList(),
-            ),
-          ],
-          format: (v) => _money(v, currency),
-        ),
-      );
-      for (final type in [AccountEntryType.expense, AccountEntryType.income]) {
-        final shares = categoryShares(report.movements, currency, type);
-        result.add(
-          FinancialReportChart(
-            title: PersianCopy.reportsPageFiltersChildren7(
-              (type == AccountEntryType.expense
-                      ? PersianCopy.reportsPageCashChartsTitle4
-                      : PersianCopy.reportsPageCashChartsTitle3)
-                  .toString(),
-              (currency).toString(),
-            ),
-            style: FinancialChartStyle.donut,
-            labels: shares.keys.toList(),
-            series: [
-              FinancialChartSeries(
-                PersianCopy.reportsPageCashChartsSeries,
-                shares.values.toList(),
-              ),
-            ],
-            format: (v) => _money(v, currency),
-          ),
-        );
-      }
-    }
-    return result;
-  }
-
-  List<Widget> _recurringCharts(List<ReportSettlement> rows, String? currency) {
-    final months = recurringSettlementMonths(rows);
-    final keys = months.keys.toList()..sort();
-    return [
-      const Text(PersianCopy.reportsPageRecurringChartsMessage),
-      FinancialReportChart(
-        title: PersianCopy.reportsPageRecurringChartsTitle,
-        style: FinancialChartStyle.line,
-        positions: keys.map((key) {
-          final parts = key.split('-').map(int.parse).toList();
-          return parts[0] * 12 + parts[1];
-        }).toList(),
-        labels: keys.map(PersianNumbers.format).toList(),
-        series: [
-          FinancialChartSeries(
-            PersianCopy.reportsPageContentMessage19,
-            keys
-                .map(
-                  (k) => months[k]!.fold<int>(
-                    0,
-                    (a, s) => a + s.expectation.amount,
-                  ),
-                )
-                .toList(),
-          ),
-          FinancialChartSeries(
-            PersianCopy.reportsPageRecurringChartsSeries,
-            keys
-                .map((k) => months[k]!.fold<int>(0, (a, s) => a + s.allocated))
-                .toList(),
-          ),
-        ],
-        format: (v) => _money(v, currency),
-      ),
-    ];
-  }
-
-  Widget _moneyChart(String title, String? currency, Map<String, int> values) =>
-      ReportBarChart(
-        title: title,
-        data: [
-          for (final entry in values.entries)
-            ReportBarDatum(
-              entry.key,
-              entry.value,
-              _money(entry.value, currency),
-            ),
-        ],
-      );
-
-  Widget _section(
-    String title,
-    List<Widget> children, {
-    bool expanded = false,
-  }) => ExpansionTile(
-    key: PageStorageKey('report-section:$title'),
-    title: Text(title),
-    initiallyExpanded: expanded,
-    childrenPadding: const EdgeInsets.all(PlanActSpacing.md),
-    children: [
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: PlanActSpacing.md,
-        children: children,
-      ),
-    ],
-  );
-  Widget _occurrenceTile(ReportOccurrence r) => ListTile(
-    title: Text(r.commitment.title),
-    subtitle: Text(
-      PersianCopy.reportsPageOccurrenceTileSubtitle4(
-        (_date(r.occurrence.currentScheduledAt)).toString(),
-        (occurrenceStatusLabel(r.occurrence.status)).toString(),
-        (r.actual == null || r.actual!.outcome == ActualOutcome.reopened
-                ? PersianCopy.reportsPageOccurrenceTileSubtitle
-                : '\n${_outcome(r.actual!.outcome)}')
-            .toString(),
-        (_kind == PersonalReportKind.changes
-                ? PersianCopy.reportsPageOccurrenceTileSubtitle2(
-                    (_date(r.occurrence.originalScheduledAt)).toString(),
-                  )
-                : '')
-            .toString(),
-        (r.commitment.status == CommitmentStatus.archived
-                ? PersianCopy.reportsPageOccurrenceTileSubtitle3
-                : '')
-            .toString(),
-      ),
-    ),
-    onTap: widget.onOpenCommitment == null
-        ? null
-        : () => _open(() => widget.onOpenCommitment!(r.commitment)),
-  );
-  Widget _movementList(
-    String section,
-    List<ReportMovement> movements,
-    ReportSnapshot data, {
-    String Function(ReportMovement)? detail,
-  }) => ReportMovementList(
-    key: ValueKey('$_generation:$_kind:$section'),
-    movements: movements,
-    itemBuilder: (m) => _movementTile(m, data, detail: detail?.call(m)),
-  );
-
-  Widget _movementTile(
-    ReportMovement m,
-    ReportSnapshot data, {
-    String? detail,
-  }) {
-    final labels = data.tags
-        .where(
-          (tag) => (data.entryTags[m.entry.id] ?? const <StableId>{}).contains(
-            tag.id,
-          ),
-        )
-        .map((tag) => tag.label)
-        .toList();
-    final onTap =
-        widget.onOpenTransaction == null ||
-            ![
-              AccountEntryType.income,
-              AccountEntryType.expense,
-            ].contains(m.entry.type)
-        ? null
-        : () => _open(() => widget.onOpenTransaction!(m.entry.id));
-    final theme = Theme.of(context);
-    final secondaryStyle = theme.textTheme.bodySmall?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
-    );
-    final description = m.entry.note ?? m.entry.category;
-    final accountName =
-        data.accounts
-            .where((a) => a.id == m.entry.accountId)
-            .firstOrNull
-            ?.name ??
-        PersianCopy.quickAddSheetBuildLabelText;
-    return TransactionCard(
-      key: ValueKey('report-transaction:${m.entry.id}'),
-      entry: m.entry,
-      label: transactionLabel(m.entry),
-      amount: _money(m.minorUnits, m.entry.amount.currency),
-      onTap: onTap,
-      children: [
-        if (description != null && description.trim().isNotEmpty)
-          Text(description, style: theme.textTheme.bodyLarge),
-        DefaultTextStyle.merge(
-          style: secondaryStyle,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: PlanActSpacing.sm,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    Icons.account_balance_wallet_outlined,
-                    size: theme.textTheme.bodyLarge?.fontSize,
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: PlanActSpacing.sm),
-                  Expanded(child: Text(accountName)),
-                ],
-              ),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    Icons.calendar_today_outlined,
-                    size: theme.textTheme.bodyLarge?.fontSize,
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: PlanActSpacing.sm),
-                  Expanded(child: Text(_date(m.entry.occurredAt))),
-                ],
-              ),
-            ],
-          ),
-        ),
-        if (detail != null) Text(detail, style: theme.textTheme.bodyMedium),
-        if (labels.isNotEmpty) TagLabels(labels: labels),
-      ],
     );
   }
 }
@@ -1534,34 +725,4 @@ String _settlementLabel(ReportSettlementState state) => switch (state) {
     PersianCopy.reportsPageReportSettlementStateSettled,
   ReportSettlementState.overpaid =>
     PersianCopy.reportsPageReportSettlementStateOverpaid,
-};
-String _unit(EntitlementUnitType unit) => switch (unit) {
-  EntitlementUnitType.session =>
-    PersianCopy.reportsPageEntitlementUnitTypeSession,
-  EntitlementUnitType.hour => PersianCopy.reportsPageEntitlementUnitTypeHour,
-  EntitlementUnitType.visit => PersianCopy.reportsPageEntitlementUnitTypeVisit,
-  EntitlementUnitType.credit =>
-    PersianCopy.reportsPageEntitlementUnitTypeCredit,
-};
-String _ledgerLabel(EntitlementEntryType type) => switch (type) {
-  EntitlementEntryType.grant =>
-    PersianCopy.reportsPageEntitlementEntryTypeGrant,
-  EntitlementEntryType.consume =>
-    PersianCopy.reportsPageEntitlementEntryTypeConsume,
-  EntitlementEntryType.restore => PersianCopy.inboxPageRejectLabel,
-  EntitlementEntryType.adjustment =>
-    PersianCopy.reportsPageEntitlementEntryTypeAdjustment,
-  EntitlementEntryType.expire =>
-    PersianCopy.reportsPageEntitlementEntryTypeExpire,
-  EntitlementEntryType.refund =>
-    PersianCopy.reportsPageEntitlementEntryTypeRefund,
-};
-String _outcome(ActualOutcome outcome) => switch (outcome) {
-  ActualOutcome.completed => PersianCopy.occurrenceCompleted,
-  ActualOutcome.attended => PersianCopy.reportsPageActualOutcomeAttended,
-  ActualOutcome.cancelled => PersianCopy.reportsPageActualOutcomeCancelled,
-  ActualOutcome.missed => PersianCopy.reportsPageActualOutcomeMissed,
-  ActualOutcome.noShow => PersianCopy.occurrenceSkipped,
-  ActualOutcome.partial => PersianCopy.reportsPageActualOutcomePartial,
-  ActualOutcome.reopened => PersianCopy.reportsPageActualOutcomeReopened,
 };

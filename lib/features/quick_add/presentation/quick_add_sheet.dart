@@ -1,3 +1,4 @@
+import 'package:planact/core/ids/stable_id.dart';
 import 'package:planact/core/presentation/planact_jalali_date_picker.dart';
 import 'package:planact/core/localization/persian_date_formatter.dart';
 import 'package:planact/core/localization/persian_numbers.dart';
@@ -358,6 +359,7 @@ class QuickFinancialEntry {
     required this.note,
     required this.income,
     this.tags = const {},
+    this.primaryReportTagId,
     this.selectedDate,
     this.selectedTime,
   });
@@ -366,6 +368,7 @@ class QuickFinancialEntry {
   final String? note;
   final bool income;
   final Set<String> tags;
+  final StableId? primaryReportTagId;
   final DateTime? selectedDate;
   final TimeOfDay? selectedTime;
 

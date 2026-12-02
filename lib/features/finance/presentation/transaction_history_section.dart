@@ -30,6 +30,7 @@ class TransactionHistorySection extends StatelessWidget {
             onPressed: () => showModalBottomSheet<void>(
               context: context,
               isScrollControlled: true,
+              showDragHandle: false,
               builder: (context) => PlanActFormSheet(
                 title: planActL10n(context).transactionHistoryTitle,
                 secondaryLabel: planActL10n(context).commonClose,

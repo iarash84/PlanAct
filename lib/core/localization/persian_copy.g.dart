@@ -366,6 +366,12 @@ abstract final class PersianCopy {
   static const financePageBuildFiltersItems = "همه تراکنش‌ها";
   static const financePageBuildFiltersItems2 = "ورودی";
   static const financePageBuildFiltersItems3 = "خروجی";
+  static const financePeriodYearLabel = "سال شمسی";
+  static const financePeriodAllYears = "همهٔ سال‌ها";
+  static const financePeriodMonthLabel = "ماه شمسی";
+  static const financePeriodAllMonths = "همهٔ ماه‌ها";
+  static const financePeriodEmptyMessage = "در این بازه تراکنشی پیدا نشد.";
+  static const financeClearFilters = "پاک‌کردن فیلترها";
   static const financePageBuildFiltersHint2 = "دسته‌بندی";
   static const financePageBuildFiltersItems4 = "همه دسته‌ها";
   static const financePageEntryOperationsTooltip = "عملیات تراکنش";
@@ -663,8 +669,11 @@ abstract final class PersianCopy {
   static const reportsPageCashChartsLabels = "دورهٔ قبلی";
   static const reportsPageCashChartsLabels2 = "دورهٔ انتخاب‌شده";
   static String reportsPageCashChartsTitle2(String value1) => "درآمد و هزینهٔ ماهانه — ${value1}";
-  static const reportsPageCashChartsTitle3 = "سهم منابع درآمد بر اساس دسته";
-  static const reportsPageCashChartsTitle4 = "سهم دسته‌های هزینه";
+  static const reportsPrimaryTagMissing = "بدون تگ اصلی";
+  static const reportsPrimaryTagOther = "سایر";
+  static const reportsTagCombinationUntagged = "بدون برچسب";
+  static const reportsPageCashChartsTitle3 = "سهم منابع درآمد بر اساس تگ اصلی";
+  static const reportsPageCashChartsTitle4 = "سهم هزینه بر اساس تگ اصلی";
   static const reportsPageCashChartsSeries = "مبلغ";
   static const reportsPageRecurringChartsMessage = "تعهدهای صریحاً تکرارشونده؛ مبنا سررسید و تطبیق فعلی است، نه اصل بدهی یا تاریخ پرداخت. آینده فقط شامل انتظارهای مالی ثبت‌شده است.";
   static const reportsPageRecurringChartsTitle = "روند هزینه‌های تکرارشونده و اقساط";
@@ -810,4 +819,20 @@ abstract final class PersianCopy {
   static const smsDetectionFailure = "اعلان به‌روز نشد. دوباره تلاش کنید؛ دریافت پیامک ادامه دارد.";
   static String smsDetectionAmountBody(String amount, String invitation) => "${amount} ریال — ${invitation}";
   static const bankEvidenceDependency = "این حساب تطبیق فعال دارد. ابتدا تطبیق وابسته را از مسیر مالی باطل کنید؛ سپس گزارش موجودی را دوباره بررسی کنید. بازیابی خودکار در این مرحله پشتیبانی نمی‌شود.";
+  static const smsTransferInvalid = "برای انتقال، دو پیامک با جهت مخالف، مبلغ و واحد دقیق برابر، زمان مشخص و دو حساب متفاوت لازم است.";
+  static const smsTransferStale = "اطلاعات پیامک یا حساب تغییر کرده است؛ تازه‌سازی کنید و دوباره بررسی کنید.";
+  static const smsTransferTitle = "انتقال بین حساب‌های خود";
+  static const smsTransferReview = "بررسی انتقال";
+  static const smsTransferConfirm = "تأیید و ثبت انتقال";
+  static const smsTransferDismiss = "این دو مربوط نیستند";
+  static const smsTransferManual = "انتخاب پیامک مقابل برای انتقال";
+  static const smsTransferFrom = "از حساب";
+  static const smsTransferTo = "به حساب";
+  static const smsTransferNoFee = "مبلغ دو پیامک باید دقیقاً برابر باشد. کارمزد مستقل است و در این انتقال ثبت نمی‌شود.";
+  static const smsTransferSaved = "انتقال ثبت شد.";
+  static const smsTransferRetry = "ثبت انجام نشد؛ پیش‌نویس حفظ شد. اطلاعات را تازه‌سازی و دوباره بررسی کنید.";
+  static const smsTransferCounterpart = "پیامک مقابل";
+  static const smsTransferNoCounterpart = "پیامک مقابلِ تأییدنشده‌ای با جهت مخالف وجود ندارد.";
+  static const smsTransferResolvedRequired = "ابتدا واحد و زمان واقعی هر دو پیامک را در ویرایش بررسی و ذخیره کنید. زمان دریافت جای زمان منبع نیست.";
+  static const smsTransferRefresh = "تازه‌سازی اطلاعات برای بررسی دوباره";
 }

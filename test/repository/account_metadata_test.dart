@@ -103,7 +103,7 @@ void main() {
     );
     expect(restored.identifiers, identifiers);
     expect((await repository.listEntries()).single.amount.minorUnits, -101);
-    expect(database.schemaVersion, 20);
+    expect(database.schemaVersion, 22);
   });
 
   test('fresh admission preserves concurrent status/currency and ledger; stale edit rejects', () async {

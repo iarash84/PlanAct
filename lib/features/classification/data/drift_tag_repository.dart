@@ -1,5 +1,10 @@
+import 'package:planact/features/classification/application/primary_report_tag_repository.dart';
+
+import 'drift_primary_report_tag_repository.dart';
+
 import 'package:planact/core/application/command_gate.dart';
 import 'package:drift/drift.dart';
+import 'package:planact/core/database/undo_journal.dart';
 import 'package:planact/core/database/app_database.dart' as db;
 import 'package:planact/core/errors/app_error.dart';
 import 'package:planact/core/ids/stable_id.dart';
@@ -7,7 +12,14 @@ import 'package:planact/features/classification/application/tag_repository.dart'
 import 'package:planact/features/classification/domain/tag.dart';
 
 class DriftTagRepository
-    implements CommandGateProvider, TagRepository, BatchTagRepository {
+    implements
+        CommandGateProvider,
+        TagRepository,
+        BatchTagRepository,
+        PrimaryReportTagProvider {
+  @override
+  PrimaryReportTagRepository get primaryReportTags =>
+      DriftPrimaryReportTagRepository(database);
   DriftTagRepository(this.database);
 
   @override
@@ -18,6 +30,7 @@ class DriftTagRepository
   Future<Tag> getOrCreate(String label) => CommandGate.runFor(
     this,
     () => database.transaction(() async {
+      await UndoJournal(database).admitWriter();
       final normalized = normalizeTagKey(label);
       final existing =
           await (database.select(database.tags)
@@ -60,6 +73,7 @@ class DriftTagRepository
   Future<Tag> rename(StableId id, String label) => CommandGate.runFor(
     this,
     () => database.transaction(() async {
+      await UndoJournal(database).admitWriter();
       final existing = await _requireTag(id);
       final renamed = Tag(
         id: id,
@@ -95,6 +109,18 @@ class DriftTagRepository
   Future<void> remove(StableId id) => CommandGate.runFor(
     this,
     () => database.transaction(() async {
+      await UndoJournal(database).admitWriter();
+      final designated = await database
+          .customSelect(
+            'SELECT 1 FROM primary_report_tags WHERE tag_id = ? LIMIT 1',
+            variables: [Variable.withString(id.value)],
+          )
+          .get();
+      if (designated.isNotEmpty) {
+        throw const ValidationError(
+          'Cannot remove a designated primary report tag',
+        );
+      }
       final records = await recordsWithTag(id, TaggableType.commitment);
       await (database.delete(
         database.commitmentTags,
@@ -269,6 +295,7 @@ class DriftTagRepository
   }) => CommandGate.runFor(
     this,
     () => database.transaction(() async {
+      await UndoJournal(database).admitWriter();
       await _requireTag(tag.id);
       if (type == TaggableType.commitment) {
         await database
@@ -305,6 +332,7 @@ class DriftTagRepository
   }) => CommandGate.runFor(
     this,
     () => database.transaction(() async {
+      await UndoJournal(database).admitWriter();
       if (type == TaggableType.commitment) {
         await (database.delete(database.commitmentTags)..where(
               (row) =>
@@ -313,6 +341,14 @@ class DriftTagRepository
             ))
             .go();
       } else {
+        final primary = (await primaryReportTags.loadMany([
+          recordId,
+        ]))[recordId];
+        if (primary?.tagId == tag.id) {
+          throw const ValidationError(
+            'Cannot detach a designated primary report tag',
+          );
+        }
         await (database.delete(database.accountEntryTags)..where(
               (row) =>
                   row.accountEntryId.equals(recordId) &

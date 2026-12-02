@@ -58,7 +58,8 @@ void main() {
             .first;
         await tester.pumpWidget(host(FinancePage(repository: repo), dark));
         await tap(tester, find.byKey(const ValueKey('finance-accounts-entry')));
-        await tap(tester, find.text('بررسی گزارش موجودی').first);
+        await tap(tester, find.text('تاریخچهٔ گزارش‌های موجودی'));
+        await tap(tester, find.byTooltip('بررسی گزارش موجودی').first);
         await tester.enterText(
           find.descendant(
             of: find.byType(BankObservationReview),

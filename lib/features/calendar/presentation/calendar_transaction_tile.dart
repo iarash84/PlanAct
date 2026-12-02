@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:planact/features/reconciliation/application/financial_relationship_summary.dart';
 import 'package:planact/app/money_unit_scope.dart';
 import 'package:planact/app/theme/planact_spacing.dart';
 import 'package:planact/core/localization/persian_numbers.dart';
@@ -25,7 +26,13 @@ String calendarTransactionLabel(
 
 /// The same wrapping card and item clearance in Month and both Week layouts.
 class CalendarTransactionTile extends StatelessWidget {
-  const CalendarTransactionTile({super.key, required this.item, this.onTap});
+  const CalendarTransactionTile({
+    super.key,
+    required this.item,
+    this.onTap,
+    this.summary,
+  });
+  final TransactionFinancialRelationshipSummary? summary;
   final CalendarTransaction item;
   final VoidCallback? onTap;
 
@@ -45,6 +52,7 @@ class CalendarTransactionTile extends StatelessWidget {
           unit: MoneyUnitScope.of(context),
         ),
         onTap: onTap,
+        relationshipSummary: summary,
         children: [
           Text(
             PersianNumbers.format(

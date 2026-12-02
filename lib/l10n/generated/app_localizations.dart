@@ -94,6 +94,60 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('fa')];
 
+  /// Secondary read-only disclosure for retired descriptive association evidence.
+  ///
+  /// In fa, this message translates to:
+  /// **'زمینهٔ تاریخی · فقط‌خواندنی'**
+  String get relatedFinanceHistoricalContext;
+
+  /// Read-only related transactions menu action and page title for a commitment.
+  ///
+  /// In fa, this message translates to:
+  /// **'تراکنش‌های مرتبط'**
+  String get relatedTransactionsTitle;
+
+  /// Read-only linked commitments menu action and page title, separate from relationship editing.
+  ///
+  /// In fa, this message translates to:
+  /// **'تعهدهای مرتبط'**
+  String get relatedCommitmentsTitle;
+
+  /// Retained former descriptive destination, not an active association or payment.
+  ///
+  /// In fa, this message translates to:
+  /// **'سابقهٔ ارتباط توصیفی: {title}'**
+  String relatedFinanceHistoricalAssociation(String title);
+
+  /// Visible editable suggestion from fresh durable transaction remainder, not a persisted default.
+  ///
+  /// In fa, this message translates to:
+  /// **'پیشنهاد قابل ویرایش: ماندهٔ قابل تخصیص این تراکنش؛ با ذخیره تأیید می‌شود.'**
+  String get occurrenceAllocationSuggestion;
+
+  /// Explicit shortcut filling total with ORIGINAL transaction amount, not remainder; does not confirm total.
+  ///
+  /// In fa, this message translates to:
+  /// **'مبلغ کل این نوبت برابر مبلغ این تراکنش است'**
+  String get occurrenceAllocationOriginalShortcut;
+
+  /// Explicit action replacing allocation draft with occurrence outstanding capacity.
+  ///
+  /// In fa, this message translates to:
+  /// **'استفاده از ماندهٔ این نوبت'**
+  String get occurrenceAllocationChooseOutstanding;
+
+  /// Warning about smaller occurrence capacity without silent clamping.
+  ///
+  /// In fa, this message translates to:
+  /// **'ماندهٔ این نوبت کمتر از ماندهٔ تراکنش است؛ مبلغ پیشنهادی کاهش داده نشده است.'**
+  String get occurrenceAllocationCapacityDifference;
+
+  /// Title of automatic occurrence allocation modal form sheet.
+  ///
+  /// In fa, this message translates to:
+  /// **'تخصیص به نوبت انتخاب‌شده'**
+  String get occurrenceAllocationSheetTitle;
+
   /// Heading for the amount-free commitment association editor and report section.
   ///
   /// In fa, this message translates to:
@@ -331,7 +385,7 @@ abstract class AppLocalizations {
   /// Warning that unknown or equal source transaction times prevent safely identifying the latest reported balance; receipt time must not substitute.
   ///
   /// In fa, this message translates to:
-  /// **'زمان نامعلوم یا برابر است؛ تعیین آخرین مانده و تطبیق امن ممکن نیست.'**
+  /// **'گزارش ناقص یا مانده‌های هم‌زمان ناسازگارند؛ تطبیق امن ممکن نیست.'**
   String get bankBalanceAmbiguous;
 
   /// Action opening a read-only account reconciliation preview; opening it does not write a financial entry.
@@ -3836,6 +3890,42 @@ abstract class AppLocalizations {
   /// **'خروجی'**
   String get financePageBuildFiltersItems3;
 
+  /// Label for the optional Jalali year filter in Finance.
+  ///
+  /// In fa, this message translates to:
+  /// **'سال شمسی'**
+  String get financePeriodYearLabel;
+
+  /// Unfiltered choice for the Finance Jalali year filter.
+  ///
+  /// In fa, this message translates to:
+  /// **'همهٔ سال‌ها'**
+  String get financePeriodAllYears;
+
+  /// Label for the optional Jalali month filter in Finance.
+  ///
+  /// In fa, this message translates to:
+  /// **'ماه شمسی'**
+  String get financePeriodMonthLabel;
+
+  /// Unfiltered choice for months within a selected Finance year.
+  ///
+  /// In fa, this message translates to:
+  /// **'همهٔ ماه‌ها'**
+  String get financePeriodAllMonths;
+
+  /// Empty state when a selected Finance period has no matching transactions.
+  ///
+  /// In fa, this message translates to:
+  /// **'در این بازه تراکنشی پیدا نشد.'**
+  String get financePeriodEmptyMessage;
+
+  /// Action that clears all Finance transaction filters.
+  ///
+  /// In fa, this message translates to:
+  /// **'پاک‌کردن فیلترها'**
+  String get financeClearFilters;
+
   /// Application copy. Original usage: lib/features/finance/presentation/finance_page.dart:594.
   ///
   /// In fa, this message translates to:
@@ -5826,7 +5916,7 @@ abstract class AppLocalizations {
   /// Application copy. Original usage: lib/features/reconciliation/presentation/transaction_relationship_page.dart:329.
   ///
   /// In fa, this message translates to:
-  /// **'مبلغ ارتباط به {value1}'**
+  /// **'مبلغ تخصیص از این تراکنش ({value1})'**
   String transactionRelationshipPageBuildLabelText2(String value1);
 
   /// Application copy. Original usage: lib/features/reconciliation/presentation/transaction_relationship_page.dart:337.
@@ -6972,16 +7062,52 @@ abstract class AppLocalizations {
   /// **'درآمد و هزینهٔ ماهانه — {value1}'**
   String reportsPageCashChartsTitle2(String value1);
 
+  /// Explicit report group for movements without a chosen primary tag, regardless of supplemental memberships.
+  ///
+  /// In fa, this message translates to:
+  /// **'بدون تگ اصلی'**
+  String get reportsPrimaryTagMissing;
+
+  /// Disjoint sum of positive named primary-tag groups ranked below the top ten; never includes missing-primary movements.
+  ///
+  /// In fa, this message translates to:
+  /// **'سایر'**
+  String get reportsPrimaryTagOther;
+
+  /// Expandable exact amounts and positive-total percentages for every primary-tag group, including members of Other and nonpositive groups.
+  ///
+  /// In fa, this message translates to:
+  /// **'جزئیات همهٔ تگ‌های اصلی'**
+  String get reportsPrimaryTagDetails;
+
+  /// Explains explicit primary-tag grouping, top ten and Other, separate missing-primary group, positive-only denominator and exact allocation-only amounts.
+  ///
+  /// In fa, this message translates to:
+  /// **'گروه‌بندی فقط بر اساس تگ اصلیِ انتخاب‌شده است؛ تگ‌های مکمل گروه را تغییر نمی‌دهند. ده گروه مثبت بزرگ‌تر نمایش داده می‌شوند و سایر، جمع گروه‌های مثبت باقی‌مانده است. بدون تگ اصلی همیشه جداست. درصدها سهم مجموع گروه‌های مثبت‌اند، نه جمع خالص؛ صفر و منفی در جزئیات حفظ می‌شوند. در حالت تخصیص فقط سهم واقعی محاسبه می‌شود.'**
+  String get reportsPrimaryTagExplanation;
+
+  /// Cash chart group for transactions with no direct tag memberships.
+  ///
+  /// In fa, this message translates to:
+  /// **'بدون برچسب'**
+  String get reportsTagCombinationUntagged;
+
+  /// Explains disjoint direct tag combinations, positive-only donut denominator, and allocation-filtered amounts without implying commitment tag inheritance.
+  ///
+  /// In fa, this message translates to:
+  /// **'هر ترکیب برچسب یک گروه مستقل است؛ هر تراکنش فقط یک‌بار شمرده می‌شود. درصدها سهم از مجموع گروه‌های مثبت‌اند، نه جمع خالص درآمد یا هزینه. برچسب‌ها متعلق به خود تراکنش‌اند، حتی در حالت سهم تخصیص.'**
+  String get reportsTagCombinationExplanation;
+
   /// Application copy. Original usage: lib/features/reports/presentation/reports_page.dart:1077.
   ///
   /// In fa, this message translates to:
-  /// **'سهم منابع درآمد بر اساس دسته'**
+  /// **'سهم منابع درآمد بر اساس تگ اصلی'**
   String get reportsPageCashChartsTitle3;
 
   /// Application copy. Original usage: lib/features/reports/presentation/reports_page.dart:1077.
   ///
   /// In fa, this message translates to:
-  /// **'سهم دسته‌های هزینه'**
+  /// **'سهم هزینه بر اساس تگ اصلی'**
   String get reportsPageCashChartsTitle4;
 
   /// Application copy. Original usage: lib/features/reports/presentation/reports_page.dart:1080.
@@ -9859,6 +9985,966 @@ abstract class AppLocalizations {
   /// In fa, this message translates to:
   /// **'برنامهٔ تازه برای همین تعهد؛ بدون انتقال اعتبار یا بدهی و بدون تغییر مشخصات مشترک.'**
   String get cycleNoTransfer;
+
+  /// Confirmation title for recording a result or text evidence revision.
+  ///
+  /// In fa, this message translates to:
+  /// **'تأیید ثبت'**
+  String get actualTextConfirmTitle;
+
+  /// Explicit confirmation before a result or evidence write.
+  ///
+  /// In fa, this message translates to:
+  /// **'این تغییر ثبت شود؟ نتیجه و سوابق قبلی حفظ می‌شوند.'**
+  String get actualTextConfirmMessage;
+
+  /// Disclosure before retaining a discarded text evidence head.
+  ///
+  /// In fa, this message translates to:
+  /// **'این متن کنار گذاشته شود؟ متن اصلی و همهٔ نسخه‌ها در سوابق باقی می‌مانند.'**
+  String get actualTextDiscardMessage;
+
+  /// Optional immutable note saved with a new actual result.
+  ///
+  /// In fa, this message translates to:
+  /// **'یادداشت نتیجه (اختیاری)'**
+  String get actualOptionalNote;
+
+  /// Text evidence owned by one recorded result.
+  ///
+  /// In fa, this message translates to:
+  /// **'شاهد متنی نتیجه'**
+  String get actualTextLabel;
+
+  /// Latest durable evidence shown after explicit reload without replacing the draft.
+  ///
+  /// In fa, this message translates to:
+  /// **'آخرین متن ثبت‌شده؛ پیش‌نویس شما حفظ شده است'**
+  String get actualTextLatest;
+
+  /// Save failure including stale evidence; draft remains available for explicit retry.
+  ///
+  /// In fa, this message translates to:
+  /// **'ذخیره نشد. پیش‌نویس حفظ شده است؛ اگر سابقه تغییر کرده، آخرین نسخه را بخوانید و دوباره ذخیره کنید.'**
+  String get actualTextSaveError;
+
+  /// Explicitly refresh the expected evidence revision while preserving typed text.
+  ///
+  /// In fa, this message translates to:
+  /// **'خواندن آخرین نسخه'**
+  String get actualTextReload;
+
+  /// Append a discard revision without deleting history.
+  ///
+  /// In fa, this message translates to:
+  /// **'کنار گذاشتن متن'**
+  String get actualTextDiscard;
+
+  /// Create independent text evidence on this actual result.
+  ///
+  /// In fa, this message translates to:
+  /// **'افزودن شاهد متنی'**
+  String get actualTextAdd;
+
+  /// Edit one result-owned evidence item.
+  ///
+  /// In fa, this message translates to:
+  /// **'ویرایش شاهد متنی'**
+  String get actualTextEdit;
+
+  /// Evidence commit succeeded but related route refresh failed.
+  ///
+  /// In fa, this message translates to:
+  /// **'متن ثبت شد؛ تازه‌سازی صفحه انجام نشد. دوباره صفحه را باز کنید.'**
+  String get actualTextRefreshError;
+
+  /// Retry loading actual history without any write.
+  ///
+  /// In fa, this message translates to:
+  /// **'تلاش دوباره برای خواندن سوابق'**
+  String get actualTextHistoryRetry;
+
+  /// Retained discarded evidence, not a deleted result.
+  ///
+  /// In fa, this message translates to:
+  /// **'متن کنارگذاشته‌شده'**
+  String get actualTextDiscarded;
+
+  /// Expandable additive evidence revision history.
+  ///
+  /// In fa, this message translates to:
+  /// **'نسخه‌های ثبت‌شده'**
+  String get actualTextRevisions;
+
+  /// Immutable original evidence text.
+  ///
+  /// In fa, this message translates to:
+  /// **'متن اولیه'**
+  String get actualTextOriginal;
+
+  /// Transaction relationship target browser: Filters.
+  ///
+  /// In fa, this message translates to:
+  /// **'فیلترهای هدف'**
+  String get relationshipFilters;
+
+  /// Transaction relationship target browser: Search.
+  ///
+  /// In fa, this message translates to:
+  /// **'جستجوی عنوان، شرح یا برچسب'**
+  String get relationshipSearch;
+
+  /// Transaction relationship target browser: From.
+  ///
+  /// In fa, this message translates to:
+  /// **'از تاریخ'**
+  String get relationshipFrom;
+
+  /// Transaction relationship target browser: To.
+  ///
+  /// In fa, this message translates to:
+  /// **'تا تاریخ'**
+  String get relationshipTo;
+
+  /// Transaction relationship target browser: Minimum.
+  ///
+  /// In fa, this message translates to:
+  /// **'حداقل مانده'**
+  String get relationshipMinimum;
+
+  /// Transaction relationship target browser: Maximum.
+  ///
+  /// In fa, this message translates to:
+  /// **'حداکثر مانده'**
+  String get relationshipMaximum;
+
+  /// Transaction relationship target browser: OccurrenceStatus.
+  ///
+  /// In fa, this message translates to:
+  /// **'وضعیت رخداد'**
+  String get relationshipOccurrenceStatus;
+
+  /// Transaction relationship target browser: CommitmentStatus.
+  ///
+  /// In fa, this message translates to:
+  /// **'وضعیت تعهد'**
+  String get relationshipCommitmentStatus;
+
+  /// Transaction relationship target browser: Cycle.
+  ///
+  /// In fa, this message translates to:
+  /// **'دوره'**
+  String get relationshipCycle;
+
+  /// Transaction relationship target browser: All.
+  ///
+  /// In fa, this message translates to:
+  /// **'همه'**
+  String get relationshipAll;
+
+  /// Transaction relationship target browser: Sort.
+  ///
+  /// In fa, this message translates to:
+  /// **'مرتب‌سازی'**
+  String get relationshipSort;
+
+  /// Transaction relationship target browser: DateAscending.
+  ///
+  /// In fa, this message translates to:
+  /// **'تاریخ: قدیمی‌تر'**
+  String get relationshipDateAscending;
+
+  /// Transaction relationship target browser: DateDescending.
+  ///
+  /// In fa, this message translates to:
+  /// **'تاریخ: جدیدتر'**
+  String get relationshipDateDescending;
+
+  /// Transaction relationship target browser: AmountAscending.
+  ///
+  /// In fa, this message translates to:
+  /// **'مانده: کمتر'**
+  String get relationshipAmountAscending;
+
+  /// Transaction relationship target browser: AmountDescending.
+  ///
+  /// In fa, this message translates to:
+  /// **'مانده: بیشتر'**
+  String get relationshipAmountDescending;
+
+  /// Transaction relationship target browser: Selected.
+  ///
+  /// In fa, this message translates to:
+  /// **'هدف انتخاب‌شده'**
+  String get relationshipSelected;
+
+  /// Transaction relationship target browser: Expected.
+  ///
+  /// In fa, this message translates to:
+  /// **'مبلغ مورد انتظار'**
+  String get relationshipExpected;
+
+  /// Transaction relationship target browser: Allocated.
+  ///
+  /// In fa, this message translates to:
+  /// **'تخصیص‌یافته'**
+  String get relationshipAllocated;
+
+  /// Transaction relationship target browser: Outstanding.
+  ///
+  /// In fa, this message translates to:
+  /// **'ماندهٔ مورد انتظار'**
+  String get relationshipOutstanding;
+
+  /// Transaction relationship target browser: TargetError.
+  ///
+  /// In fa, this message translates to:
+  /// **'هدف‌ها بارگذاری نشدند. دوباره تلاش کنید.'**
+  String get relationshipTargetError;
+
+  /// Transaction relationship target browser: InvalidRange.
+  ///
+  /// In fa, this message translates to:
+  /// **'بازهٔ تاریخ یا مبلغ معتبر نیست.'**
+  String get relationshipInvalidRange;
+
+  /// Transaction relationship target browser: ClearFilters.
+  ///
+  /// In fa, this message translates to:
+  /// **'پاک‌کردن فیلترها'**
+  String get relationshipClearFilters;
+
+  /// Transaction relationship target browser: ApplyFilters.
+  ///
+  /// In fa, this message translates to:
+  /// **'اعمال فیلترها'**
+  String get relationshipApplyFilters;
+
+  /// Filtered target page number, page count and total, supplied with localized digits.
+  ///
+  /// In fa, this message translates to:
+  /// **'صفحهٔ {page} از {pages} · {total} هدف'**
+  String relationshipPageSummary(String page, String pages, String total);
+
+  /// Heading for explicitly creating an expectation for only the selected occurrence.
+  ///
+  /// In fa, this message translates to:
+  /// **'اطلاعات مالی این رخداد ثبت نشده است'**
+  String get occurrenceAllocationMissingTitle;
+
+  /// Suggested expectation direction from the durable income transaction.
+  ///
+  /// In fa, this message translates to:
+  /// **'جهت پیشنهادی بر اساس تراکنش: درآمد'**
+  String get occurrenceAllocationSuggestedIncome;
+
+  /// Suggested expectation direction from the durable expense transaction.
+  ///
+  /// In fa, this message translates to:
+  /// **'جهت پیشنهادی بر اساس تراکنش: هزینه'**
+  String get occurrenceAllocationSuggestedExpense;
+
+  /// Explains occurrence-only scope and separation of total from allocation.
+  ///
+  /// In fa, this message translates to:
+  /// **'مبلغ کل فقط برای همین رخداد ثبت می‌شود؛ مبلغ تخصیص بخشی از آن است و جداگانه وارد می‌شود.'**
+  String get occurrenceAllocationScope;
+
+  /// Explicit expectation total input, never prefilled from allocation.
+  ///
+  /// In fa, this message translates to:
+  /// **'مبلغ کل این رخداد ({unit})'**
+  String occurrenceAllocationTotal(String unit);
+
+  /// Explicit acknowledgement that expectation total is distinct from allocation.
+  ///
+  /// In fa, this message translates to:
+  /// **'مبلغ کل مورد انتظار این رخداد را، جدا از مبلغ تخصیص، تأیید می‌کنم.'**
+  String get occurrenceAllocationTotalConfirmation;
+
+  /// Atomic action creating the selected occurrence expectation and allocating payment.
+  ///
+  /// In fa, this message translates to:
+  /// **'ثبت اطلاعات مالی و ارتباط'**
+  String get occurrenceAllocationConfirm;
+
+  /// Discloses the editable initial expectation-total suggestion from the original durable transaction amount, not its remainder. Total may exceed the transaction and requires explicit confirmation independently from allocation; retained drafts are not overwritten.
+  ///
+  /// In fa, this message translates to:
+  /// **'پیشنهاد اولیه، مبلغ اصلی تراکنش است، نه ماندهٔ آن؛ می‌توانید آن را ویرایش کنید. این کل می‌تواند بیشتر از مبلغ تراکنش باشد و با چند تراکنش تسویه شود؛ با مبلغ تخصیص یکی نیست و به تأیید شما نیاز دارد.'**
+  String get occurrenceAllocationTotalHelper;
+
+  /// Explains the separately required allocation: the portion of this transaction linked to the selected occurrence, never inferred from the total.
+  ///
+  /// In fa, this message translates to:
+  /// **'بخشی از مبلغ همین تراکنش را که می‌خواهید به این رخداد اختصاص دهید، جداگانه وارد کنید؛ تأیید مبلغ کل جای این ورودی را نمی‌گیرد.'**
+  String get occurrenceAllocationAmountHelper;
+
+  /// Actionable allocation field error when the user submits an empty allocation amount. No refresh is needed.
+  ///
+  /// In fa, this message translates to:
+  /// **'مبلغ تخصیص از این تراکنش را وارد کنید.'**
+  String get occurrenceAllocationAmountRequired;
+
+  /// Allocation field error for an unparseable, out-of-range or nonpositive amount. Correct the input without refreshing.
+  ///
+  /// In fa, this message translates to:
+  /// **'برای مبلغ تخصیص، عدد معتبر و بزرگ‌تر از صفر وارد کنید.'**
+  String get occurrenceAllocationAmountInvalid;
+
+  /// Local validation for an actual allocation capacity overflow in the unchanged form. Correct the allocation without a mandatory refresh.
+  ///
+  /// In fa, this message translates to:
+  /// **'مبلغ تخصیص از ماندهٔ تراکنش یا رخداد بیشتر است؛ مبلغ تخصیص را کاهش دهید.'**
+  String get occurrenceAllocationAmountOverCapacity;
+
+  /// Validation when an explicit positive total or acknowledgement is missing.
+  ///
+  /// In fa, this message translates to:
+  /// **'مبلغ کل مثبت را جداگانه وارد و تأیید کنید.'**
+  String get occurrenceAllocationTotalRequired;
+
+  /// Stale atomic snapshot; explicit refresh and reconfirmation required.
+  ///
+  /// In fa, this message translates to:
+  /// **'اطلاعات تغییر کرده است. پیش‌نویس حفظ شد؛ بازخوانی کنید و دوباره تأیید کنید.'**
+  String get occurrenceAllocationErrorStale;
+
+  /// Missing durable target or transaction.
+  ///
+  /// In fa, this message translates to:
+  /// **'تراکنش یا رخداد در دسترس نیست. پیش‌نویس حفظ شد؛ بازخوانی کنید.'**
+  String get occurrenceAllocationErrorMissing;
+
+  /// Ambiguous retained expectation set; never offer uncapped allocation.
+  ///
+  /// In fa, this message translates to:
+  /// **'اطلاعات مالی این رخداد مبهم است؛ امکان ثبت ارتباط وجود ندارد.'**
+  String get occurrenceAllocationErrorAmbiguous;
+
+  /// Currency mismatch or unknown expectation currency.
+  ///
+  /// In fa, this message translates to:
+  /// **'واحد پول تراکنش و اطلاعات مالی رخداد سازگار نیست.'**
+  String get occurrenceAllocationErrorCurrency;
+
+  /// Capacity conflict; no silent clamping.
+  ///
+  /// In fa, this message translates to:
+  /// **'مبلغ تخصیص از ماندهٔ تراکنش یا رخداد بیشتر است. پیش‌نویس حفظ شد؛ بازخوانی کنید.'**
+  String get occurrenceAllocationErrorCapacity;
+
+  /// Historical or inactive durable state blocks atomic allocation.
+  ///
+  /// In fa, this message translates to:
+  /// **'رخداد، دوره، تعهد یا حساب دیگر برای این ثبت فعال نیست.'**
+  String get occurrenceAllocationErrorInactive;
+
+  /// Atomic storage failure; retain draft without automatic retry.
+  ///
+  /// In fa, this message translates to:
+  /// **'ذخیره نشد. پیش‌نویس حفظ شد؛ بازخوانی کنید و دوباره تأیید کنید.'**
+  String get occurrenceAllocationErrorStorage;
+
+  /// Heading for existing financial relationships.
+  ///
+  /// In fa, this message translates to:
+  /// **'ارتباط‌های مالی موجود'**
+  String get relatedFinanceTitle;
+
+  /// Relationship read or navigation failure with retry guidance.
+  ///
+  /// In fa, this message translates to:
+  /// **'ارتباط‌های مالی خوانده نشد؛ دوباره تلاش کنید.'**
+  String get relatedFinanceLoadError;
+
+  /// Empty relationship projection; does not imply settlement.
+  ///
+  /// In fa, this message translates to:
+  /// **'هنوز ارتباط مالی ثبت نشده است.'**
+  String get relatedFinanceEmpty;
+
+  /// Total transaction amount, separate from each allocated share.
+  ///
+  /// In fa, this message translates to:
+  /// **'مبلغ کل تراکنش: {value}'**
+  String relatedFinanceTotal(String value);
+
+  /// Explicit incoming transaction direction.
+  ///
+  /// In fa, this message translates to:
+  /// **'جهت تراکنش: درآمد'**
+  String get relatedFinanceIncome;
+
+  /// Explicit outgoing transaction direction.
+  ///
+  /// In fa, this message translates to:
+  /// **'جهت تراکنش: هزینه'**
+  String get relatedFinanceExpense;
+
+  /// Missing historical account label.
+  ///
+  /// In fa, this message translates to:
+  /// **'حساب این سابقه مشخص نیست'**
+  String get relatedFinanceUnknownAccount;
+
+  /// Reversed transaction and inactive financial relationship disclosure.
+  ///
+  /// In fa, this message translates to:
+  /// **'تراکنش برگشت خورده؛ این ارتباط تسویهٔ فعال نیست'**
+  String get relatedFinanceReversed;
+
+  /// Archived relationship destination title.
+  ///
+  /// In fa, this message translates to:
+  /// **'{value} (تعهد بایگانی‌شده)'**
+  String relatedFinanceArchived(String value);
+
+  /// Descriptive association explicitly distinguished from settlement.
+  ///
+  /// In fa, this message translates to:
+  /// **'ارتباط توصیفی، بدون سهم تسویه: {value}'**
+  String relatedFinanceDescriptive(String value);
+
+  /// Unresolved legacy allocation destination; no owner is inferred.
+  ///
+  /// In fa, this message translates to:
+  /// **'مقصد این سابقه مشخص نیست'**
+  String get relatedFinanceUnknownDestination;
+
+  /// Individual allocation share, never the full transaction total.
+  ///
+  /// In fa, this message translates to:
+  /// **'سهم تخصیص این رخداد: {value}'**
+  String relatedFinanceShare(String value);
+
+  /// Retained occurrence identifier of a financial allocation.
+  ///
+  /// In fa, this message translates to:
+  /// **'شناسهٔ رخداد: {value}'**
+  String relatedFinanceOccurrence(String value);
+
+  /// Active allocation status, not occurrence completion.
+  ///
+  /// In fa, this message translates to:
+  /// **'تخصیص فعال'**
+  String get relatedFinanceActive;
+
+  /// Retained corrected allocation, not active settlement.
+  ///
+  /// In fa, this message translates to:
+  /// **'سابقهٔ تخصیص اصلاح‌شده'**
+  String get relatedFinanceCorrected;
+
+  /// Retained reversed allocation, not active settlement.
+  ///
+  /// In fa, this message translates to:
+  /// **'سابقهٔ تخصیص لغوشده'**
+  String get relatedFinanceCancelled;
+
+  /// Open existing focused finance route, not a new editor.
+  ///
+  /// In fa, this message translates to:
+  /// **'بازکردن جزئیات تراکنش'**
+  String get relatedFinanceOpenTransaction;
+
+  /// Read-only reversed transaction relationship page disclosure.
+  ///
+  /// In fa, this message translates to:
+  /// **'ارتباط‌های این تراکنش برگشت‌خورده فقط خواندنی هستند.'**
+  String get relatedFinanceReadOnly;
+
+  /// Neutral transaction badge for a descriptive commitment association, never payment.
+  ///
+  /// In fa, this message translates to:
+  /// **'تعهد مرتبط'**
+  String get relationshipBadgeDescriptive;
+
+  /// Neutral transaction badge for active occurrence allocation, not proof of full payment.
+  ///
+  /// In fa, this message translates to:
+  /// **'تخصیص به نوبت'**
+  String get relationshipBadgeAllocation;
+
+  /// Neutral transaction badge when descriptive association and active allocation coexist.
+  ///
+  /// In fa, this message translates to:
+  /// **'ارتباط‌ها'**
+  String get relationshipBadgeBoth;
+
+  /// Neutral badge for retained relationships with no active relationship.
+  ///
+  /// In fa, this message translates to:
+  /// **'سابقهٔ ارتباط'**
+  String get relationshipBadgeHistory;
+
+  /// Commitment badge for one unique active related transaction.
+  ///
+  /// In fa, this message translates to:
+  /// **'تراکنش مرتبط'**
+  String get relationshipBadgeTransaction;
+
+  /// Commitment badge counting unique active related transactions, not allocation rows.
+  ///
+  /// In fa, this message translates to:
+  /// **'{count} تراکنش مرتبط'**
+  String relationshipBadgeTransactionCount(String count);
+
+  /// Read-only bank-reported balance history action and page title; not an approval queue.
+  ///
+  /// In fa, this message translates to:
+  /// **'تاریخچهٔ گزارش‌های موجودی'**
+  String get bankBalanceHistory;
+
+  /// Heading for current cycle outcome progress in expanded calendar cards; not progress as of the selected day.
+  ///
+  /// In fa, this message translates to:
+  /// **'پیشرفت فعلی دوره'**
+  String get calendarCycleProgressTitle;
+
+  /// Identifies a calendar progress cycle by its Jalali start date.
+  ///
+  /// In fa, this message translates to:
+  /// **'دوره با شروع {date}'**
+  String calendarCycleProgressStart(String date);
+
+  /// Own-account SMS transfer pairing review and validation copy.
+  ///
+  /// In fa, this message translates to:
+  /// **'برای انتقال، دو پیامک با جهت مخالف، مبلغ و واحد دقیق برابر، زمان مشخص و دو حساب متفاوت لازم است.'**
+  String get smsTransferInvalid;
+
+  /// Own-account SMS transfer pairing review and validation copy.
+  ///
+  /// In fa, this message translates to:
+  /// **'اطلاعات پیامک یا حساب تغییر کرده است؛ تازه‌سازی کنید و دوباره بررسی کنید.'**
+  String get smsTransferStale;
+
+  /// Own-account SMS transfer pairing review and validation copy.
+  ///
+  /// In fa, this message translates to:
+  /// **'انتقال بین حساب‌های خود'**
+  String get smsTransferTitle;
+
+  /// Own-account SMS transfer pairing review and validation copy.
+  ///
+  /// In fa, this message translates to:
+  /// **'بررسی انتقال'**
+  String get smsTransferReview;
+
+  /// Own-account SMS transfer pairing review and validation copy.
+  ///
+  /// In fa, this message translates to:
+  /// **'تأیید و ثبت انتقال'**
+  String get smsTransferConfirm;
+
+  /// Own-account SMS transfer pairing review and validation copy.
+  ///
+  /// In fa, this message translates to:
+  /// **'این دو مربوط نیستند'**
+  String get smsTransferDismiss;
+
+  /// Own-account SMS transfer pairing review and validation copy.
+  ///
+  /// In fa, this message translates to:
+  /// **'انتخاب پیامک مقابل برای انتقال'**
+  String get smsTransferManual;
+
+  /// Own-account SMS transfer pairing review and validation copy.
+  ///
+  /// In fa, this message translates to:
+  /// **'از حساب'**
+  String get smsTransferFrom;
+
+  /// Own-account SMS transfer pairing review and validation copy.
+  ///
+  /// In fa, this message translates to:
+  /// **'به حساب'**
+  String get smsTransferTo;
+
+  /// Own-account SMS transfer pairing review and validation copy.
+  ///
+  /// In fa, this message translates to:
+  /// **'مبلغ دو پیامک باید دقیقاً برابر باشد. کارمزد مستقل است و در این انتقال ثبت نمی‌شود.'**
+  String get smsTransferNoFee;
+
+  /// Own-account SMS transfer pairing review and validation copy.
+  ///
+  /// In fa, this message translates to:
+  /// **'انتقال ثبت شد.'**
+  String get smsTransferSaved;
+
+  /// Own-account SMS transfer pairing review and validation copy.
+  ///
+  /// In fa, this message translates to:
+  /// **'ثبت انجام نشد؛ پیش‌نویس حفظ شد. اطلاعات را تازه‌سازی و دوباره بررسی کنید.'**
+  String get smsTransferRetry;
+
+  /// Own-account SMS transfer pairing review and validation copy.
+  ///
+  /// In fa, this message translates to:
+  /// **'پیامک مقابل'**
+  String get smsTransferCounterpart;
+
+  /// Own-account SMS transfer pairing review and validation copy.
+  ///
+  /// In fa, this message translates to:
+  /// **'پیامک مقابلِ تأییدنشده‌ای با جهت مخالف وجود ندارد.'**
+  String get smsTransferNoCounterpart;
+
+  /// Own-account SMS transfer pairing review and validation copy.
+  ///
+  /// In fa, this message translates to:
+  /// **'ابتدا واحد و زمان واقعی هر دو پیامک را در ویرایش بررسی و ذخیره کنید. زمان دریافت جای زمان منبع نیست.'**
+  String get smsTransferResolvedRequired;
+
+  /// Own-account SMS transfer pairing review and validation copy.
+  ///
+  /// In fa, this message translates to:
+  /// **'تازه‌سازی اطلاعات برای بررسی دوباره'**
+  String get smsTransferRefresh;
+
+  /// Temporal financial analysis: temporalTitle
+  ///
+  /// In fa, this message translates to:
+  /// **'الگوی زمانی درآمد و هزینه'**
+  String get temporalTitle;
+
+  /// Temporal financial analysis: temporalWeekday
+  ///
+  /// In fa, this message translates to:
+  /// **'روز هفته'**
+  String get temporalWeekday;
+
+  /// Temporal financial analysis: temporalWeekOfMonth
+  ///
+  /// In fa, this message translates to:
+  /// **'بازهٔ ماه'**
+  String get temporalWeekOfMonth;
+
+  /// Temporal financial analysis: temporalDayOfMonth
+  ///
+  /// In fa, this message translates to:
+  /// **'روز ماه'**
+  String get temporalDayOfMonth;
+
+  /// Temporal financial analysis: temporalMonth
+  ///
+  /// In fa, this message translates to:
+  /// **'ماه سال'**
+  String get temporalMonth;
+
+  /// Temporal financial analysis: temporalSeason
+  ///
+  /// In fa, this message translates to:
+  /// **'فصل'**
+  String get temporalSeason;
+
+  /// Temporal financial analysis: temporalSpring
+  ///
+  /// In fa, this message translates to:
+  /// **'بهار'**
+  String get temporalSpring;
+
+  /// Temporal financial analysis: temporalSummer
+  ///
+  /// In fa, this message translates to:
+  /// **'تابستان'**
+  String get temporalSummer;
+
+  /// Temporal financial analysis: temporalAutumn
+  ///
+  /// In fa, this message translates to:
+  /// **'پاییز'**
+  String get temporalAutumn;
+
+  /// Temporal financial analysis: temporalWinter
+  ///
+  /// In fa, this message translates to:
+  /// **'زمستان'**
+  String get temporalWinter;
+
+  /// Temporal financial analysis: temporalRangeHelp
+  ///
+  /// In fa, this message translates to:
+  /// **'بازه حداکثر پنج سال شمسی است. فقط روزهای پایان‌یافته تا دیروز محاسبه می‌شوند؛ این محدودیت به معنی کامل بودن ثبت‌ها نیست.'**
+  String get temporalRangeHelp;
+
+  /// Temporal financial analysis: temporalTruncated
+  ///
+  /// In fa, this message translates to:
+  /// **'پایان بازه برای محاسبه به دیروز محدود شده است.'**
+  String get temporalTruncated;
+
+  /// Temporal financial analysis: temporalZeroDays
+  ///
+  /// In fa, this message translates to:
+  /// **'این بازه هنوز روز پایان‌یافته‌ای ندارد؛ میانگین و رتبه قابل محاسبه نیست.'**
+  String get temporalZeroDays;
+
+  /// Temporal financial analysis: temporalNoCurrency
+  ///
+  /// In fa, this message translates to:
+  /// **'حساب یا ارز قابل گزارش یافت نشد.'**
+  String get temporalNoCurrency;
+
+  /// Temporal financial analysis: temporalRangeError
+  ///
+  /// In fa, this message translates to:
+  /// **'بازه باید مرتب و کوتاه‌تر از پنج سال شمسی باشد.'**
+  String get temporalRangeError;
+
+  /// Temporal financial analysis: temporalExactHelp
+  ///
+  /// In fa, this message translates to:
+  /// **'کسرها دقیق‌اند و گرد نمی‌شوند. رتبه بر پایهٔ میانگین روزانه است؛ مبنا میانگین سایر روزهای همین بازه است. روز بدون ثبت نیز در مخرج حساب می‌شود؛ صفر به معنی کامل بودن داده نیست.'**
+  String get temporalExactHelp;
+
+  /// Temporal financial analysis: temporalTotal
+  ///
+  /// In fa, this message translates to:
+  /// **'مجموع'**
+  String get temporalTotal;
+
+  /// Temporal financial analysis: temporalDaily
+  ///
+  /// In fa, this message translates to:
+  /// **'میانگین روزانه'**
+  String get temporalDaily;
+
+  /// Temporal financial analysis: temporalPeriodAverage
+  ///
+  /// In fa, this message translates to:
+  /// **'میانگین هر دوره'**
+  String get temporalPeriodAverage;
+
+  /// Temporal financial analysis: temporalBaseline
+  ///
+  /// In fa, this message translates to:
+  /// **'میانگین سایر روزها'**
+  String get temporalBaseline;
+
+  /// Temporal financial analysis: temporalRatio
+  ///
+  /// In fa, this message translates to:
+  /// **'نسبت به مبنا'**
+  String get temporalRatio;
+
+  /// Temporal financial analysis: temporalRank
+  ///
+  /// In fa, this message translates to:
+  /// **'رتبه'**
+  String get temporalRank;
+
+  /// Temporal financial analysis: temporalDays
+  ///
+  /// In fa, this message translates to:
+  /// **'روزهای نمونه'**
+  String get temporalDays;
+
+  /// Temporal financial analysis: temporalPeriods
+  ///
+  /// In fa, this message translates to:
+  /// **'دوره‌های نمونه'**
+  String get temporalPeriods;
+
+  /// Temporal financial analysis: temporalPartial
+  ///
+  /// In fa, this message translates to:
+  /// **'دوره‌های ناقص'**
+  String get temporalPartial;
+
+  /// Temporal financial analysis: temporalTransactions
+  ///
+  /// In fa, this message translates to:
+  /// **'تعداد ثبت‌های مؤثر'**
+  String get temporalTransactions;
+
+  /// Temporal financial analysis: temporalReversals
+  ///
+  /// In fa, this message translates to:
+  /// **'ثبت‌های برگشت'**
+  String get temporalReversals;
+
+  /// Temporal financial analysis: temporalUnavailable
+  ///
+  /// In fa, this message translates to:
+  /// **'قابل محاسبه نیست'**
+  String get temporalUnavailable;
+
+  /// Temporal financial analysis: temporalApply
+  ///
+  /// In fa, this message translates to:
+  /// **'محاسبه با این فیلترها'**
+  String get temporalApply;
+
+  /// Temporal financial analysis: temporalChart
+  ///
+  /// In fa, this message translates to:
+  /// **'نمودار میانگین روزانه'**
+  String get temporalChart;
+
+  /// Temporal financial analysis: temporalTable
+  ///
+  /// In fa, this message translates to:
+  /// **'جدول دقیق و نمونه‌ها'**
+  String get temporalTable;
+
+  /// Temporal financial analysis: temporalValue
+  ///
+  /// In fa, this message translates to:
+  /// **'{label}: {value}'**
+  String temporalValue(String label, String value);
+
+  /// Temporal financial analysis: temporalNumbered
+  ///
+  /// In fa, this message translates to:
+  /// **'{label} {number}'**
+  String temporalNumbered(String label, String number);
+
+  /// Title of transaction-date record count heatmap, not app usage.
+  ///
+  /// In fa, this message translates to:
+  /// **'تعداد رکوردهای مالی بر اساس تاریخ تراکنش'**
+  String get reportsActivityTitle;
+
+  /// Explains record counting, exclusions and unknown source completeness.
+  ///
+  /// In fa, this message translates to:
+  /// **'درآمد، هزینه و برگشت هرکدام یک رکورد؛ انتقال‌ها شمرده نمی‌شوند. تاریخ تراکنش، زمان استفاده از برنامه نیست. صفر فقط یعنی در دادهٔ فیلترشده رکوردی نیست؛ کامل‌بودن منبع معلوم نیست.'**
+  String get reportsActivityBasis;
+
+  /// No matching records, without claiming source completeness.
+  ///
+  /// In fa, this message translates to:
+  /// **'بدون رکورد در دادهٔ فیلترشده'**
+  String get reportsActivityEmpty;
+
+  /// Future civil date label, including future records.
+  ///
+  /// In fa, this message translates to:
+  /// **'روز آینده'**
+  String get reportsActivityFuture;
+
+  /// Unavailable date outside selected report range.
+  ///
+  /// In fa, this message translates to:
+  /// **'بیرون بازهٔ گزارش؛ داده بررسی نشده'**
+  String get reportsActivityOutside;
+
+  /// Count of filtered financial records on a transaction date.
+  ///
+  /// In fa, this message translates to:
+  /// **'{count} رکورد مالی'**
+  String reportsActivityCount(String count);
+
+  /// Read-only heatmap day selection hint.
+  ///
+  /// In fa, this message translates to:
+  /// **'جزئیات روزانهٔ رکوردهای مالی'**
+  String get reportsActivitySelect;
+
+  /// Previous heatmap year navigation tooltip.
+  ///
+  /// In fa, this message translates to:
+  /// **'سال پیشین'**
+  String get reportsActivityPrevious;
+
+  /// Next heatmap year navigation tooltip.
+  ///
+  /// In fa, this message translates to:
+  /// **'سال بعدی'**
+  String get reportsActivityNext;
+
+  /// Explains denominator and integer percentage rounding for filtered occurrence statuses.
+  ///
+  /// In fa, this message translates to:
+  /// **'سهم وضعیت‌ها از نوبت‌های ثبت‌شدهٔ همین گزارش؛ نه پیشرفت کل دوره یا اعتبار جلسات. درصدها به پایین گرد شده‌اند.'**
+  String get reportsOutcomeBasis;
+
+  /// Low end of annual record count legend.
+  ///
+  /// In fa, this message translates to:
+  /// **'رکورد کمتر'**
+  String get reportsActivityLess;
+
+  /// High end of annual record count legend.
+  ///
+  /// In fa, this message translates to:
+  /// **'رکورد بیشتر'**
+  String get reportsActivityMore;
+
+  /// Select the complete current Jalali year.
+  ///
+  /// In fa, this message translates to:
+  /// **'امسال'**
+  String get reportsCurrentYear;
+
+  /// Explains four fixed month-position periods, all observed past days and partial-period disclosure.
+  ///
+  /// In fa, this message translates to:
+  /// **'بازه‌های ماه: روزهای ۱ تا ۷، ۸ تا ۱۴، ۱۵ تا ۲۱ و ۲۲ تا پایان ماه. همهٔ روزهای بازه تا دیروز، حتی بدون تراکنش، محاسبه می‌شوند. دورهٔ جاری یا بریده‌شده ناقص است؛ مقایسه بر میانگین روزانهٔ دقیق است.'**
+  String get temporalWeekHelp;
+
+  /// Calendar day bounds of a month-position period, not a natural week.
+  ///
+  /// In fa, this message translates to:
+  /// **'روزهای {from} تا {to}'**
+  String temporalMonthPosition(String from, String to);
+
+  /// End of the actual Jalali month in the fourth month-position period.
+  ///
+  /// In fa, this message translates to:
+  /// **'پایان ماه'**
+  String get temporalMonthEnd;
+
+  /// Optional single primary report tag field title for income and expense authoring.
+  ///
+  /// In fa, this message translates to:
+  /// **'برچسب اصلی گزارش (اختیاری)'**
+  String get primaryReportTagTitle;
+
+  /// Explains explicit selection from existing direct tags without removing supplementary memberships.
+  ///
+  /// In fa, this message translates to:
+  /// **'فقط یکی از برچسب‌های موجودِ انتخاب‌شده را برای گزارش اصلی تعیین کنید؛ برچسب‌های دیگر حفظ می‌شوند.'**
+  String get primaryReportTagHelp;
+
+  /// Explicit empty or clear choice for the optional primary report tag.
+  ///
+  /// In fa, this message translates to:
+  /// **'بدون برچسب اصلی'**
+  String get primaryReportTagNone;
+
+  /// Direct transaction tag amount report; groups can overlap.
+  ///
+  /// In fa, this message translates to:
+  /// **'هزینه‌ها به تفکیک برچسب'**
+  String get reportsDirectTagExpense;
+
+  /// Direct transaction tag amount report; groups can overlap.
+  ///
+  /// In fa, this message translates to:
+  /// **'درآمدها به تفکیک برچسب'**
+  String get reportsDirectTagIncome;
+
+  /// Direct transaction tag amount report; groups can overlap.
+  ///
+  /// In fa, this message translates to:
+  /// **'تراکنش‌های چندبرچسبی در چند ردیف دیده می‌شوند؛ مبلغ ردیف‌ها قابل جمع‌زدن نیست.'**
+  String get reportsDirectTagOverlap;
+
+  /// Direct transaction tag amount report; groups can overlap.
+  ///
+  /// In fa, this message translates to:
+  /// **'جمع کل بدون دوباره‌شماری'**
+  String get reportsDirectTagTotal;
+
+  /// Direct transaction tag amount report; groups can overlap.
+  ///
+  /// In fa, this message translates to:
+  /// **'نمایش بقیهٔ برچسب‌ها'**
+  String get reportsDirectTagRemaining;
 }
 
 class _AppLocalizationsDelegate

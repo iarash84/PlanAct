@@ -24,6 +24,22 @@ import 'package:planact/features/scheduling/domain/occurrence.dart';
 import '../fixtures/counted_commitment.dart';
 
 void main() {
+  test(
+    'calendar never derives a target from materialized rows or cycle units',
+    () async {
+      final database = AppDatabase.forTesting(NativeDatabase.memory());
+      addTearDown(database.close);
+      final plan = countedPlan(target: 50);
+      await DriftCommitmentRepository(database).save(plan.commitment);
+      final plans = DriftCommitmentPlanRepository(database);
+      await plans.save(plan);
+      await database.customStatement(
+        'UPDATE schedule_definitions SET occurrence_count = NULL WHERE cycle_id = ?',
+        [plan.cycle.id.value],
+      );
+      expect(await plans.readOutcomeProgress({plan.cycle.id}), isEmpty);
+    },
+  );
   test('confirmed count reduction keeps cancelled history outside the new progress target', () async {
     final database = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(database.close);
@@ -49,6 +65,13 @@ void main() {
     expect(result.outcomes.total, 3);
     expect(result.outcomes.count(ProgressPart.remaining), 3);
     expect(result.excludedCancellations, 1);
+    final calendar = (await DriftCommitmentPlanRepository(
+      database,
+    ).readOutcomeProgress({plan.cycle.id}))[plan.cycle.id]!.progress;
+    expect(calendar.outcomes.total, 3);
+    expect(calendar.outcomes.count(ProgressPart.remaining), 3);
+    expect(calendar.excludedCancellations, 1);
+    expect(calendar.payments, isNull);
     expect(
       (await DriftCommitmentPlanRepository(database)
               .findByCommitmentId(plan.commitment.id))!
@@ -129,6 +152,29 @@ void main() {
               .read<int>('n');
       final before = await changes();
       final reader = DriftCommitmentProgressReader(database);
+      final outcomes = await DriftCommitmentPlanRepository(database)
+          .readOutcomeProgress({
+            music.cycle.id,
+            loan.cycle.id,
+            for (var i = 0; i < 405; i++) StableId.generate(),
+          });
+      expect(outcomes.keys, unorderedEquals([music.cycle.id, loan.cycle.id]));
+      expect(outcomes[music.cycle.id]!.progress.outcomes.total, 4);
+      expect(
+        outcomes[music.cycle.id]!.progress.outcomes.count(
+          ProgressPart.completed,
+        ),
+        2,
+      );
+      expect(outcomes[loan.cycle.id]!.progress.outcomes.total, 50);
+      expect(
+        outcomes[loan.cycle.id]!.progress.outcomes.count(
+          ProgressPart.remaining,
+        ),
+        50,
+      );
+      expect(outcomes[loan.cycle.id]!.progress.payments, isNull);
+      expect(await changes(), before);
       final musicProgress = (await reader.read(music.commitment.id))!;
       expect(musicProgress.outcomes.count(ProgressPart.completed), 2);
       expect(musicProgress.outcomes.count(ProgressPart.cancelled), 1);
@@ -158,6 +204,11 @@ void main() {
       await gate.retire();
       await expectLater(
         reader.read(loan.commitment.id),
+        throwsA(isA<StaleApplicationCommand>()),
+      );
+      await expectLater(
+        DriftCommitmentPlanRepository(database)
+            .readOutcomeProgress({music.cycle.id}),
         throwsA(isA<StaleApplicationCommand>()),
       );
     } finally {

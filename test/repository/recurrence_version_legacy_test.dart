@@ -368,7 +368,7 @@ void main() {
         fixture.addOccurrence(scenario.start, offsets: [30, 5]);
         var db = fixture.open();
         try {
-          expect(await db.readMetadata('schema_version'), '20');
+          expect(await db.readMetadata('schema_version'), '22');
           final initial = await db.select(db.scheduleDefinitions).getSingle();
           expect(initial.recurrenceRule, scenario.payload);
           final before = await _stored(db);

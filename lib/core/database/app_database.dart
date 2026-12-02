@@ -1,3 +1,4 @@
+import 'package:planact/features/classification/data/primary_report_tag_schema.dart';
 import 'package:drift/drift.dart';
 import 'package:planact/core/ids/stable_id.dart';
 import 'package:planact/features/classification/domain/tag.dart'
@@ -403,16 +404,21 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 20;
+  int get schemaVersion => 22;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (Migrator m) async {
       await m.createAll();
+      await _createPrimaryReportTags();
       await _createReviewHistoryGuards();
       await _writeSchemaMetadata();
+      await _createWriterGuards();
     },
     onUpgrade: (Migrator m, int from, int to) async {
+      if (from > to) {
+        throw StateError('Database downgrade is not supported');
+      }
       if (from < 2) {
         await m.createTable(commitments);
         await m.createTable(commitmentCycles);
@@ -606,12 +612,42 @@ class AppDatabase extends _$AppDatabase {
       if (from < 18) {
         await m.addColumn(commitments, commitments.colorKey);
       }
+      if (from < 22) {
+        await _createPrimaryReportTags();
+        for (final name in [
+          'writer_version_no_update',
+          'writer_version_no_delete',
+          'writer_version_no_insert',
+        ]) {
+          await customStatement('DROP TRIGGER IF EXISTS $name');
+        }
+      }
       await _writeSchemaMetadata();
+      await _createWriterGuards();
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },
   );
+
+  Future<void> _createPrimaryReportTags() async {
+    for (final sql in PrimaryReportTagSchema.declarations) {
+      await customStatement(sql);
+    }
+  }
+
+  Future<void> _createWriterGuards() async {
+    for (final sql in writerGuardSql) {
+      await customStatement(sql);
+    }
+  }
+
+  // Persisted guards execute even inside unaware previous binaries.
+  static const writerGuardSql = [
+    "CREATE TRIGGER writer_version_no_update BEFORE UPDATE ON schema_metadata WHEN OLD.key = 'schema_version' AND (NEW.key <> OLD.key OR NEW.value <> '22') BEGIN SELECT RAISE(ABORT, 'Unsupported database writer'); END",
+    "CREATE TRIGGER writer_version_no_delete BEFORE DELETE ON schema_metadata WHEN OLD.key = 'schema_version' BEGIN SELECT RAISE(ABORT, 'Unsupported database writer'); END",
+    "CREATE TRIGGER writer_version_no_insert BEFORE INSERT ON schema_metadata WHEN NEW.key = 'schema_version' AND NEW.value <> '22' BEGIN SELECT RAISE(ABORT, 'Unsupported database writer'); END",
+  ];
 
   Future<bool> _hasColumn(String table, String column) async {
     final rows = await customSelect('PRAGMA table_info($table)').get();

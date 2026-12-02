@@ -380,6 +380,8 @@ void main() {
       expect((await repository.listEntries()).single.amount.minorUnits, 101);
       expect(refreshes, 1);
       expect(find.text('حساب افزوده شد.'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('finance-accounts-entry')));
+      await tester.pumpAndSettle();
       expect(find.text('\u2066۱۰۱\u2069 ریال'), findsWidgets);
       expect(tester.takeException(), isNull);
     },

@@ -90,6 +90,17 @@ void main() {
         to: DateTime(2026, 3, 31),
         tags: {StableId.generate()},
         accountId: account,
+        accountIds: {account, StableId.generate()},
+        excludedTags: {StableId.generate()},
+        tagMode: ReportTagMode.all,
+        commitmentId: StableId.generate(),
+        cycleId: StableId.generate(),
+        commitmentKind: CommitmentKind.recurring,
+        occurrenceStatus: OccurrenceStatus.completed,
+        currency: 'IRR',
+        source: AccountEntrySource.manual,
+        settlementState: ReportSettlementState.partial,
+        originalDate: true,
         category: 'کار',
         entryType: AccountEntryType.expense,
         tagSource: ReportTagSource.relatedAllocation,
@@ -101,6 +112,17 @@ void main() {
       expect(previous.dayCount, 31);
       expect(previous.tags, f.tags);
       expect(previous.accountId, account);
+      expect(previous.accountIds, f.accountIds);
+      expect(previous.excludedTags, f.excludedTags);
+      expect(previous.tagMode, f.tagMode);
+      expect(previous.commitmentId, f.commitmentId);
+      expect(previous.cycleId, f.cycleId);
+      expect(previous.commitmentKind, f.commitmentKind);
+      expect(previous.occurrenceStatus, f.occurrenceStatus);
+      expect(previous.currency, f.currency);
+      expect(previous.source, f.source);
+      expect(previous.settlementState, f.settlementState);
+      expect(previous.originalDate, f.originalDate);
       expect(previous.category, 'کار');
       expect(previous.entryType, AccountEntryType.expense);
       expect(previous.tagSource, f.tagSource);
@@ -108,7 +130,36 @@ void main() {
     },
   );
 
-  test('category shares preserve signed corrections and isolate currency and direction', () {
+  test('previous-period cash excludes unselected accounts without a legacy selector', () {
+    final second = StableId.generate(), excluded = StableId.generate();
+    final filter = ReportFilter(
+      from: DateTime(2026, 3, 1),
+      to: DateTime(2026, 3, 31),
+      accountIds: {account, second},
+    );
+    final previous = precedingPeriod(filter);
+    final report = buildPersonalReport(
+      ReportSnapshot(
+        entries: [
+          entry(100, DateTime(2026, 2, 1)),
+          entry(200, DateTime(2026, 2, 28), id: second),
+          entry(9000, DateTime(2026, 2, 1), id: excluded),
+          entry(8000, DateTime(2026, 3, 1)),
+        ],
+      ),
+      previous,
+      kind: PersonalReportKind.cashFlow,
+      now: DateTime(2026, 4, 1),
+    );
+    expect(report.movements.map((m) => m.entry.accountId).toSet(), {
+      account,
+      second,
+    });
+    expect(report.movements.fold(0, (int sum, m) => sum + m.minorUnits), 300);
+    expect(() => previous.accountIds.clear(), throwsUnsupportedError);
+  });
+
+  test('tag combination shares preserve signed corrections and isolate currency and direction', () {
     final original = entry(
       100,
       DateTime(2026),
@@ -136,9 +187,15 @@ void main() {
       ),
       ReportMovement(entry(700, DateTime(2026)), 700, AccountEntryType.income),
     ];
-    expect(categoryShares(movements, 'IRR', AccountEntryType.expense), {
-      'آموزش': 70,
-    });
+    final shares = tagCombinationShares(
+      movements,
+      const ReportSnapshot(),
+      'IRR',
+      AccountEntryType.expense,
+    );
+    expect(shares.single.tagIds, isEmpty);
+    expect(shares.single.label, 'بدون برچسب');
+    expect(shares.single.minorUnits, 70);
   });
 
   test('financial overdue uses due time or civil end-day, never completed status or creation date', () {

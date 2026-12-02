@@ -1,3 +1,6 @@
+import 'package:planact/features/commitments/application/cycle_outcome_progress_reader.dart';
+import 'package:planact/core/ids/stable_id.dart';
+import 'package:planact/features/reconciliation/application/financial_relationship_summary.dart';
 import 'package:planact/features/calendar/domain/calendar_visibility.dart';
 import 'package:planact/features/calendar/domain/calendar_transaction.dart';
 import 'package:planact/features/calendar/presentation/calendar_transaction_tile.dart';
@@ -52,6 +55,9 @@ class CalendarPage extends StatefulWidget {
     this.visibilityLoadFailed = false,
     this.onRetryVisibility,
     this.transactionLoader,
+    this.summaryReader,
+    this.progressReader,
+    this.onOpenOccurrenceRelationships,
     this.onTransactionTap,
     this.notesRevision = 0,
     this.onNoteTap,
@@ -61,6 +67,9 @@ class CalendarPage extends StatefulWidget {
     this.bottomContentPadding = 0,
   });
 
+  final FinancialRelationshipSummaryReader? summaryReader;
+  final CycleOutcomeProgressReader? progressReader;
+  final Future<void> Function(StableId)? onOpenOccurrenceRelationships;
   final CalendarVisibility visibility;
   final bool visibilityReady;
   final bool visibilityLoadFailed;
@@ -107,11 +116,36 @@ class _CalendarPageState extends State<CalendarPage> {
   Map<String, List<PlannedOccurrenceSlot>> _monthPreviews = {};
   Map<LocalDate, List<CalendarNote>> _monthNotes = {};
   List<CalendarTransaction> _monthTransactions = [];
+  FinancialRelationshipSummaries? _monthSummaries;
   final _monthScroll = ScrollController();
+  Map<StableId, CycleOutcomeProgress> _cycleProgress = {};
+  bool _progressError = false;
+  Set<StableId> _progressCycles = {};
+  int _progressRequest = 0;
+  final Set<(JalaliDate, StableId)> _expandedCards = {};
+
+  Future<void> _loadProgress(Set<StableId> cycles) async {
+    final request = ++_progressRequest;
+    try {
+      final result = await widget.progressReader?.readOutcomeProgress(cycles);
+      if (!mounted || request != _progressRequest) return;
+      setState(() {
+        _cycleProgress = result ?? {};
+        _progressError = false;
+      });
+    } catch (_) {
+      if (!mounted || request != _progressRequest) return;
+      setState(() {
+        _cycleProgress = {};
+        _progressError = true;
+      });
+    }
+  }
 
   @override
   void dispose() {
     _monthRevision++;
+    _progressRequest++;
     _monthScroll.dispose();
     super.dispose();
   }
@@ -162,6 +196,10 @@ class _CalendarPageState extends State<CalendarPage> {
 
   Future<void> _loadMonth() async {
     final revision = ++_monthRevision;
+    _progressRequest++;
+    _cycleProgress = {};
+    _progressError = false;
+    _progressCycles = {};
     final loader = widget.visibility.commitments ? widget.monthLoader : null;
     final plannedLoader = widget.visibility.commitments
         ? widget.plannedLoader
@@ -170,6 +208,7 @@ class _CalendarPageState extends State<CalendarPage> {
     final transactionLoader = widget.visibility.hasFinancialItems
         ? widget.transactionLoader
         : null;
+    _monthSummaries = null;
     _monthTransactions = [];
     _monthNotes = {};
     _monthPreviews = {};
@@ -180,7 +219,9 @@ class _CalendarPageState extends State<CalendarPage> {
         loader != null ||
         plannedLoader != null ||
         noteLoader != null ||
-        transactionLoader != null;
+        transactionLoader != null ||
+        widget.summaryReader != null ||
+        widget.progressReader != null;
     if (!_monthLoading) {
       _groupMonth(widget.occurrences);
       return;
@@ -202,7 +243,30 @@ class _CalendarPageState extends State<CalendarPage> {
               ? widget.occurrences
               : await loader(start, end.addDays(1)));
       if (!mounted || revision != _monthRevision) return;
+      final summaries = await widget.summaryReader?.readScopedSummaries(
+        occurrenceIds: {
+          for (final list in result.values)
+            for (final occurrence in list) occurrence.id,
+        },
+        commitmentIds: {
+          for (final commitment in widget.commitments)
+            if (widget.visibility.commitments &&
+                ((result[commitment.id.value]?.isNotEmpty ?? false) ||
+                    (planned?.preview[commitment.id.value]?.isNotEmpty ??
+                        false) ||
+                    (widget.monthLoader == null &&
+                        widget.plannedLoader == null &&
+                        (widget
+                                .scheduledDates[commitment.id.value]
+                                ?.isNotEmpty ??
+                            false))))
+              commitment.id,
+        },
+        transactionIds: {for (final item in transactions) item.entry.id},
+      );
+      if (!mounted || revision != _monthRevision) return;
       setState(() {
+        _monthSummaries = summaries;
         _monthTransactions = transactions;
         _monthPreviews = planned?.preview ?? {};
         _monthNotes = {};
@@ -211,7 +275,19 @@ class _CalendarPageState extends State<CalendarPage> {
         }
         _groupMonth(result);
         _monthLoading = false;
+        _progressCycles = widget.visibility.commitments
+            ? {
+                for (final list in result.values)
+                  for (final occurrence in list) occurrence.cycleId,
+                for (final list
+                    in (planned?.preview ??
+                            <String, List<PlannedOccurrenceSlot>>{})
+                        .values)
+                  for (final slot in list) slot.cycleId,
+              }
+            : {};
       });
+      await _loadProgress(_progressCycles);
     } catch (_) {
       if (!mounted || revision != _monthRevision) return;
       setState(() {
@@ -375,6 +451,9 @@ class _CalendarPageState extends State<CalendarPage> {
         Expanded(
           child: _week
               ? WeekTimelineView(
+                  onOpenOccurrenceRelationships:
+                      widget.onOpenOccurrenceRelationships,
+                  summaryReader: widget.summaryReader,
                   key: ValueKey(_weekPositionRevision),
                   bottomContentPadding: widget.bottomContentPadding,
                   date: _selectedDay,
@@ -676,6 +755,36 @@ class _CalendarPageState extends State<CalendarPage> {
                             bottom: PlanActSpacing.md,
                           ),
                           child: CalendarCommitmentCard(
+                            key: ValueKey('calendar-card-${item.id.value}'),
+                            detailsExpanded: _expandedCards.contains((
+                              _selectedDay,
+                              item.id,
+                            )),
+                            onDetailsExpandedChanged: (expanded) =>
+                                setState(() {
+                                  final key = (_selectedDay, item.id);
+                                  if (expanded) {
+                                    _expandedCards.add(key);
+                                  } else {
+                                    _expandedCards.remove(key);
+                                  }
+                                }),
+                            cycleProgress: _cycleProgress,
+                            progressError: _progressError,
+                            onRetryProgress: () =>
+                                _loadProgress(_progressCycles),
+                            summary: _monthSummaries?.commitments[item.id],
+                            occurrenceSummaries:
+                                _monthSummaries?.occurrences ?? const {},
+                            onOpenOccurrenceRelationships:
+                                widget.onOpenOccurrenceRelationships == null
+                                ? null
+                                : (id) async {
+                                    await widget.onOpenOccurrenceRelationships!(
+                                      id,
+                                    );
+                                    if (mounted) await _loadMonth();
+                                  },
                             commitment: item,
                             occurrences: _occurrencesFor(item),
                             previews:
@@ -702,6 +811,7 @@ class _CalendarPageState extends State<CalendarPage> {
                     if (!_monthLoading && !_monthError)
                       for (final item in selectedTransactions)
                         CalendarTransactionTile(
+                          summary: _monthSummaries?.transactions[item.entry.id],
                           item: item,
                           onTap: widget.onTransactionTap == null
                               ? null

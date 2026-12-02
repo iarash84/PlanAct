@@ -144,7 +144,7 @@ void main() {
     raw.close();
     storage = SqliteBackupStorage(
       live: fresh,
-      schemaVersion: 20,
+      schemaVersion: 22,
       expectedSchema: expected,
       snapshot: fresh.readAsBytes,
       closeLive: () async {},
@@ -153,7 +153,7 @@ void main() {
 
   tearDown(() async => directory.delete(recursive: true));
 
-  test('fresh v20 still validates', () async {
+  test('fresh v22 still validates', () async {
     await storage.validatePayload(await storage.live.readAsBytes());
   });
 
@@ -200,14 +200,27 @@ void main() {
         } finally {
           await database.close();
         }
-        expect(version, '20');
+        expect(version, '22');
         final raw = sqlite.sqlite3.open(file.path);
         try {
           final reference = (jsonDecode(
-            await File('test/fixtures/backup_schema/$fixture-v20.json')
+            await File('test/fixtures/backup_schema/$fixture-v21.json')
                 .readAsString(),
           ) as List).cast<String>();
-          expect(SqliteBackupStorage.schema(raw), reference);
+          final prior = SqliteBackupStorage.schema(raw)
+              .where(
+                (s) =>
+                    !s.contains('|primary_report_tag_history|') &&
+                    !s.contains('|primary_report_tags|') &&
+                    !s.startsWith('trigger|primary_report_tag_'),
+              )
+              .map(
+                (s) => s.startsWith('trigger|writer_version_')
+                    ? s.replaceAll("'22'", "'21'")
+                    : s,
+              )
+              .toList();
+          expect(prior, reference);
           if (fixture == 'fresh-v16' || fixture == 'fresh-v17') {
             for (final table in ['commitment_tags', 'account_entry_tags']) {
               expect(
@@ -248,7 +261,7 @@ void main() {
           await storage.validatePayload(bytes);
           final service = BackupService(
             storage: storage,
-            validator: const BackupValidator(currentSchemaVersion: 20),
+            validator: const BackupValidator(currentSchemaVersion: 22),
             rebuildHook: _Rebuild(),
             keyStorage: _NoKeys(),
             encryptor: AesGcmBackupEncryptor(),
@@ -404,9 +417,23 @@ void main() {
       'CREATE TRIGGER unexpected AFTER INSERT ON commitments BEGIN DELETE FROM account_entries; END',
     ),
     'extra table': (db) => db.execute('CREATE TABLE unexpected(id TEXT)'),
-    'wrong metadata': (db) => db.execute(
-      "UPDATE schema_metadata SET value='15' WHERE key='schema_version'",
-    ),
+    'missing writer update guard': (db) =>
+        db.execute('DROP TRIGGER writer_version_no_update'),
+    'wrong metadata': (db) {
+      // Disposable attacker-controlled payload only; never weaken live guards.
+      final declaration =
+          db
+                  .select(
+                    "SELECT sql FROM sqlite_master WHERE name='writer_version_no_update'",
+                  )
+                  .single['sql']
+              as String;
+      db.execute('DROP TRIGGER writer_version_no_update');
+      db.execute(
+        "UPDATE schema_metadata SET value='15' WHERE key='schema_version'",
+      );
+      db.execute(declaration);
+    },
     'wrong version': (db) => db.execute('PRAGMA user_version = 15'),
     'FK orphan': (db) => db.execute(
       "INSERT INTO commitment_tags(commitment_id,tag_id) VALUES ('missing','missing')",

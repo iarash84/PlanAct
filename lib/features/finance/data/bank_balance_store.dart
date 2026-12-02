@@ -190,25 +190,45 @@ class BankBalanceStore {
     }
   }
 
+  Future<List<Map<String, dynamic>>> reconciliationDecisions() =>
+      _values('bank_reconciliation_v1:');
+
   Future<BankBalanceSnapshot> snapshot(
     String accountId,
-    List<domain.AccountEntry> entries,
-  ) async {
+    List<domain.AccountEntry> entries, {
+    List<BankBalanceObservation>? reusedObservations,
+    List<Map<String, dynamic>>? reusedDecisions,
+    FinancialAccount? accountRow,
+  }) async {
+    final account =
+        accountRow ??
+        await (database.select(
+          database.financialAccounts,
+        )..where((t) => t.id.equals(accountId))).getSingle();
     final observations =
-        (await this.observations())
+        (reusedObservations ?? await this.observations())
             .where((o) => o.accountId == accountId)
             .toList()
           ..sort((a, b) => a.id.compareTo(b.id));
     final own = entries.where((e) => e.accountId.value == accountId).toList()
       ..sort((a, b) => a.id.value.compareTo(b.id.value));
-    final active = await activeDecisions(accountId, entries);
+    final active = reusedDecisions == null
+        ? await activeDecisions(accountId, entries)
+        : [
+            for (final decision in reusedDecisions)
+              if (decision['accountId'] == accountId &&
+                  !entries.any(
+                    (e) =>
+                        e.type == domain.AccountEntryType.reversal &&
+                        e.referenceId == decision['entryId'],
+                  ))
+                decision,
+          ];
     final token = sha256
         .convert(
           utf8.encode(
             jsonEncode({
-              'account': (await (database.select(
-                database.financialAccounts,
-              )..where((t) => t.id.equals(accountId))).getSingle()).toJson(),
+              'account': account.toJson(),
               'observations': observations.map((o) => o.toJson()).toList(),
               'entries': [
                 for (final e in own)
@@ -229,9 +249,7 @@ class BankBalanceStore {
       ..sort((a, b) => b.transactionTime!.compareTo(a.transactionTime!));
     final latestTime = dated.firstOrNull?.transactionTime;
     return projectBankBalance(
-      accountName: (await (database.select(
-        database.financialAccounts,
-      )..where((t) => t.id.equals(accountId))).getSingle()).name,
+      accountName: account.name,
       accountId: accountId,
       observations: observations,
       entries: entries,

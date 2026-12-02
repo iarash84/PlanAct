@@ -1,3 +1,5 @@
+import 'package:planact/core/presentation/planact_sheet_drag_handle.dart';
+import 'package:planact/core/presentation/planact_sheet_dismiss_guard.dart';
 import 'package:planact/core/localization/planact_localizations.dart';
 import 'package:planact/core/localization/persian_copy.g.dart';
 import 'package:flutter/material.dart';
@@ -78,6 +80,10 @@ class _DraftTagPickerState extends State<DraftTagPicker> {
     }
   }
 
+  void _changed(Set<String> draft) {
+    widget.onChanged(Set.unmodifiable(draft));
+  }
+
   Future<void> _open() async {
     // Keep a local draft while the modal and parent rebuild independently.
     var draft = {...widget.selected};
@@ -95,11 +101,11 @@ class _DraftTagPickerState extends State<DraftTagPicker> {
           (value) => normalizeTagKey(value) == normalizeTagKey(label),
         );
         if (selected) draft.add(label);
-        widget.onChanged(Set.unmodifiable(draft));
+        _changed(draft);
       },
       onCreate: (label) async {
         draft.add(label);
-        widget.onChanged(Set.unmodifiable(draft));
+        _changed(draft);
       },
       description: planActL10n(context).tagControlsBuildChildren2,
       error: () => _error,
@@ -160,7 +166,7 @@ class _DraftTagPickerState extends State<DraftTagPicker> {
                                   normalizeTagKey(label),
                             );
                           if (selected) draft.add(label);
-                          widget.onChanged(Set.unmodifiable(draft));
+                          _changed(draft);
                         }
                       : null,
                 ),
@@ -230,6 +236,7 @@ Future<void> showTagManager(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
+  showDragHandle: false,
   builder: (_) => _TagPanel(repository: repository, onChanged: onChanged),
 );
 
@@ -438,60 +445,65 @@ class _TagPanelState extends State<_TagPanel> {
   @override
   Widget build(BuildContext context) {
     if (!_manager) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(planActL10n(context).tagControlsContentChildren3),
-          if (_loading || _busy) const LinearProgressIndicator(),
-          if (_error != null) Text(_error!),
-          CompactTagSelection(
-            title: planActL10n(context).tagControlsContentChildren2,
-            labels: _tags
-                .where((tag) => _assigned.contains(tag.id))
-                .map((tag) => tag.label),
-            enabled: !_loading && !_busy,
-            onOpen: () => showTagSelection(
-              context,
-              labels: () => _tags.map((tag) => tag.label).toList(),
-              selected: (label) => _tags.any(
-                (tag) => tag.label == label && _assigned.contains(tag.id),
+      return PlanActSheetDismissGuard(
+        busy: _busy,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (ModalRoute.of(context) is ModalBottomSheetRoute)
+              const PlanActSheetDragHandle(),
+            Text(planActL10n(context).tagControlsContentChildren3),
+            if (_loading || _busy) const LinearProgressIndicator(),
+            if (_error != null) Text(_error!),
+            CompactTagSelection(
+              title: planActL10n(context).tagControlsContentChildren2,
+              labels: _tags
+                  .where((tag) => _assigned.contains(tag.id))
+                  .map((tag) => tag.label),
+              enabled: !_loading && !_busy,
+              onOpen: () => showTagSelection(
+                context,
+                labels: () => _tags.map((tag) => tag.label).toList(),
+                selected: (label) => _tags.any(
+                  (tag) => tag.label == label && _assigned.contains(tag.id),
+                ),
+                description: planActL10n(context).tagControlsContentChildren3,
+                error: () => _error,
+                onRetry: () => _mutate(() async {}),
+                onCreate: (label) => _create(label),
+                onToggle: (label, selected) => _mutate(() async {
+                  final tag = _tags.firstWhere((tag) => tag.label == label);
+                  if (selected) {
+                    await widget.repository.attach(
+                      recordId: widget.recordId!,
+                      tag: tag,
+                      type: widget.type!,
+                    );
+                    _assigned = {..._assigned, tag.id};
+                  } else {
+                    await widget.repository.detach(
+                      recordId: widget.recordId!,
+                      tag: tag,
+                      type: widget.type!,
+                    );
+                    _assigned = {..._assigned}..remove(tag.id);
+                  }
+                }),
               ),
-              description: planActL10n(context).tagControlsContentChildren3,
-              error: () => _error,
-              onRetry: () => _mutate(() async {}),
-              onCreate: (label) => _create(label),
-              onToggle: (label, selected) => _mutate(() async {
-                final tag = _tags.firstWhere((tag) => tag.label == label);
-                if (selected) {
-                  await widget.repository.attach(
-                    recordId: widget.recordId!,
-                    tag: tag,
-                    type: widget.type!,
-                  );
-                  _assigned = {..._assigned, tag.id};
-                } else {
-                  await widget.repository.detach(
-                    recordId: widget.recordId!,
-                    tag: tag,
-                    type: widget.type!,
-                  );
-                  _assigned = {..._assigned}..remove(tag.id);
-                }
-              }),
             ),
-          ),
-          if (_error != null)
-            TextButton(
-              onPressed: _busy ? null : _load,
-              child: Text(planActL10n(context).commonRetry),
-            ),
-          if (widget.onManage != null)
-            TextButton(
-              onPressed: _busy || _loading ? null : widget.onManage,
-              child: Text(planActL10n(context).tagControlsContentChildren),
-            ),
-        ],
+            if (_error != null)
+              TextButton(
+                onPressed: _busy ? null : _load,
+                child: Text(planActL10n(context).commonRetry),
+              ),
+            if (widget.onManage != null)
+              TextButton(
+                onPressed: _busy || _loading ? null : widget.onManage,
+                child: Text(planActL10n(context).tagControlsContentChildren),
+              ),
+          ],
+        ),
       );
     }
     final content = Column(
@@ -563,15 +575,29 @@ class _TagPanelState extends State<_TagPanel> {
           ),
       ],
     );
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: EdgeInsetsDirectional.only(
-          start: PlanActSpacing.page,
-          end: PlanActSpacing.page,
-          top: PlanActSpacing.lg,
-          bottom: MediaQuery.viewInsetsOf(context).bottom + PlanActSpacing.lg,
+    return PlanActSheetDismissGuard(
+      busy: _busy,
+      child: SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Keep the drag surface reachable even when the list scrolls.
+            const PlanActSheetDragHandle(),
+            Flexible(
+              child: SingleChildScrollView(
+                padding: EdgeInsetsDirectional.only(
+                  start: PlanActSpacing.page,
+                  end: PlanActSpacing.page,
+                  top: PlanActSpacing.lg,
+                  bottom:
+                      MediaQuery.viewInsetsOf(context).bottom +
+                      PlanActSpacing.lg,
+                ),
+                child: content,
+              ),
+            ),
+          ],
         ),
-        child: content,
       ),
     );
   }

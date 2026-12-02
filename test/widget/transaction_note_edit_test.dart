@@ -52,7 +52,11 @@ void main() {
         );
         await tester.pumpAndSettle();
         final menu = find.byKey(ValueKey('entry-menu:${original.id.value}'));
-        await tester.ensureVisible(menu);
+        await tester.scrollUntilVisible(
+          menu,
+          250,
+          scrollable: find.byType(Scrollable).first,
+        );
         await tester.pumpAndSettle();
         await tester.tap(menu);
         await tester.pumpAndSettle();

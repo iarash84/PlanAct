@@ -1,3 +1,5 @@
+import 'package:planact/features/commitments/application/cycle_outcome_progress_reader.dart';
+import 'package:planact/features/commitments/domain/counted_commitment_progress.dart';
 import 'package:planact/features/commitments/data/cycle_write_guard.dart';
 import 'package:planact/core/application/command_gate.dart';
 import 'package:planact/core/errors/app_error.dart';
@@ -24,6 +26,7 @@ import 'package:planact/features/commitments/data/drift_commitment_repository.da
 import 'package:planact/features/commitments/domain/commitment_cycle.dart';
 import 'package:planact/features/scheduling/domain/occurrence.dart';
 import 'package:planact/features/scheduling/domain/schedule_definition.dart';
+import 'package:planact/features/scheduling/domain/scheduled_value_codec.dart';
 import 'package:planact/features/reminders/data/drift_reminder_repository.dart';
 
 class DriftCommitmentPlanRepository
@@ -35,7 +38,8 @@ class DriftCommitmentPlanRepository
         CommitmentPlanTransaction,
         CalendarRangeRepository,
         RecurringScheduleMaintenance,
-        PlannedOccurrencesRepository {
+        PlannedOccurrencesRepository,
+        CycleOutcomeProgressReader {
   DriftCommitmentPlanRepository(this.database);
 
   @override
@@ -266,6 +270,60 @@ class DriftCommitmentPlanRepository
     }
     return active.firstOrNull ?? plans.lastOrNull;
   }
+
+  @override
+  Future<Map<StableId, CycleOutcomeProgress>> readOutcomeProgress(
+    Set<StableId> cycleIds,
+  ) => CommandGate.runFor(
+    this,
+    () => database.transaction(() async {
+      final result = <StableId, CycleOutcomeProgress>{};
+      final ids = cycleIds.map((id) => id.value).toList();
+      // Bounded parameter batches; no per-card plan, reminder or settlement reads.
+      for (var offset = 0; offset < ids.length; offset += 400) {
+        final batch = ids.skip(offset).take(400).toList();
+        final schedules =
+            await (database.select(database.scheduleDefinitions)
+                  ..where((t) => t.cycleId.isIn(batch))
+                  ..orderBy([(t) => OrderingTerm.desc(t.version)]))
+                .get();
+        final rows = await (database.select(
+          database.occurrences,
+        )..where((t) => t.cycleId.isIn(batch))).get();
+        final cycles = await (database.select(
+          database.commitmentCycles,
+        )..where((t) => t.id.isIn(batch))).get();
+        final latest = <String, db.ScheduleDefinition>{};
+        final occurrences = <String, List<Occurrence>>{};
+        for (final row in schedules) {
+          latest.putIfAbsent(row.cycleId, () => row);
+        }
+        for (final row in rows) {
+          (occurrences[row.cycleId] ??= []).add(_occurrence(row));
+        }
+        for (final cycle in cycles) {
+          final row = latest[cycle.id];
+          if (row == null || (row.occurrenceCount ?? 0) <= 0) continue;
+          final progress = buildCountedCommitmentProgress(
+            schedule: _schedule(row),
+            occurrences: occurrences[cycle.id] ?? const [],
+            settlements: const [],
+          );
+          if (progress == null) continue;
+          result[StableId.parse(cycle.id)] = CycleOutcomeProgress(
+            startDate: LocalDate.fromDateTime(cycle.startDate),
+            progress: CountedCommitmentProgress(
+              outcomes: progress.outcomes,
+              payments: null,
+              excludedCancellations: progress.excludedCancellations,
+              ambiguous: progress.ambiguous,
+            ),
+          );
+        }
+      }
+      return Map.unmodifiable(result);
+    }),
+  );
 
   @override
   Future<CommitmentPlan?> findByCycleId(StableId cycleId) => CommandGate.runFor(
@@ -1132,23 +1190,7 @@ class DriftCommitmentPlanRepository
   }
 
   static Object _parseValue(String value) {
-    if (value.startsWith('date:')) return _parseDate(value.substring(5));
-    if (value.startsWith('local:')) {
-      final parts = value.substring(6).split('T');
-      final date = parts[0].split('-').map(int.parse).toList();
-      final time = parts[1].split(':');
-      final seconds = time[2].split('.');
-      return DateTime(
-        date[0],
-        date[1],
-        date[2],
-        int.parse(time[0]),
-        int.parse(time[1]),
-        int.parse(seconds[0]),
-        int.parse(seconds[1]),
-      );
-    }
-    return DateTime.parse(value.substring(8)).toUtc();
+    return ScheduledValueCodec.parse(value);
   }
 
   CommitmentCycle _cycle(db.CommitmentCycle r) => CommitmentCycle(

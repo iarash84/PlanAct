@@ -11,6 +11,7 @@ class CommitmentCardLayout extends StatelessWidget {
     required this.metadata,
     required this.actions,
     this.tags,
+    this.relationshipBadge,
     this.preview,
     this.details,
     this.expanded = false,
@@ -23,6 +24,7 @@ class CommitmentCardLayout extends StatelessWidget {
   final Widget metadata;
   final List<Widget> actions;
   final Widget? tags;
+  final Widget? relationshipBadge;
   final Widget? preview;
   final Widget? details;
   final bool expanded;
@@ -38,6 +40,7 @@ class CommitmentCardLayout extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
+          ?relationshipBadge,
           InkWell(
             onTap: onOpen,
             child: Padding(

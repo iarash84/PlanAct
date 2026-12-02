@@ -1,4 +1,5 @@
 import 'package:planact/features/commitments/application/commitment_cycles.dart';
+import 'package:planact/features/classification/application/primary_report_tag_repository.dart';
 import 'package:planact/features/classification/application/tag_repository.dart';
 import 'package:planact/features/commitments/application/commitment_repository.dart';
 import 'package:planact/features/commitments/application/commitment_plan_use_case.dart';
@@ -40,6 +41,11 @@ class RepositoryReportsReader implements ReportsReader {
       );
     }
     final entries = await finance.listEntries();
+    final provider = tags;
+    final primaryTags = provider is PrimaryReportTagProvider
+        ? await (provider as PrimaryReportTagProvider).primaryReportTags
+              .loadMany(entries.map((entry) => entry.id.value))
+        : const <String, PrimaryReportTagState>{};
     final entryTags = <StableId, Set<StableId>>{};
     for (final entry in entries) {
       entryTags[entry.id] = await tags.tagsFor(
@@ -58,6 +64,10 @@ class RepositoryReportsReader implements ReportsReader {
       tags: await tags.list(),
       commitmentTags: memberships,
       entryTags: entryTags,
+      primaryReportTagIds: {
+        for (final state in primaryTags.values)
+          state.transactionId: state.tagId,
+      },
     );
   }
 }

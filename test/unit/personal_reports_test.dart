@@ -78,6 +78,33 @@ void main() {
     now: DateTime(2026, 10, 13),
   );
 
+  test(
+    'primary designation never follows membership order or legacy category',
+    () {
+      final chosen = entry(AccountEntryType.expense, 9007199254740993);
+      final absent = entry(AccountEntryType.income, 75);
+      final cleared = entry(AccountEntryType.expense, 20);
+      final data = ReportSnapshot(
+        entries: [chosen, absent, cleared],
+        entryTags: {
+          chosen.id: {tagA, tagB},
+          absent.id: {tagB, tagA},
+          cleared.id: {tagA},
+        },
+        primaryReportTagIds: {chosen.id: tagB, cleared.id: null},
+      );
+      final movements = report(data).movements;
+      expect(movements.map((m) => m.primaryReportTagId), [tagB, null, null]);
+      expect(movements.first.minorUnits, 9007199254740993);
+      final filtered = report(
+        data,
+        filter: ReportFilter(from: range.from, to: range.to, tags: {tagA}),
+      );
+      expect(filtered.movements.length, 3);
+      expect(filtered.movements.first.primaryReportTagId, tagB);
+    },
+  );
+
   test('inclusive local dates include late end day and date-only occurrences, not creation date', () {
     final saved = occurrence(date: LocalDate(2026, 10, 31));
     final data = ReportSnapshot(
@@ -229,6 +256,7 @@ void main() {
       entries: [payment],
       matches: [match],
       expectations: [expected],
+      primaryReportTagIds: {payment.id: tagB},
       commitmentTags: {
         owner.id: {tagA, tagB},
       },
@@ -243,6 +271,27 @@ void main() {
       ),
     );
     expect(topic.cashTotals['IRR']!.outgoing, 40);
+    expect(topic.movements.single.primaryReportTagId, tagB);
+    final noDesignation = report(
+      ReportSnapshot(
+        commitments: [owner, other],
+        cycles: [cycle, otherCycle],
+        occurrences: [o, otherO],
+        entries: [payment],
+        matches: [match],
+        commitmentTags: {
+          owner.id: {tagA, tagB},
+        },
+      ),
+      filter: ReportFilter(
+        from: DateTime(2026, 9, 1),
+        to: range.to,
+        tags: {tagA},
+        tagSource: ReportTagSource.relatedAllocation,
+      ),
+    );
+    expect(noDesignation.movements.single.minorUnits, 40);
+    expect(noDesignation.movements.single.primaryReportTagId, isNull);
     final settlement = report(data).settlements.single;
     expect(settlement.allocated, 40);
     expect(settlement.remaining, 40);

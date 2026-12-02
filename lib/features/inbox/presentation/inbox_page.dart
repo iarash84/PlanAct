@@ -37,6 +37,9 @@ import 'package:planact/features/inbox/application/inbox_use_cases.dart';
 import 'package:planact/features/inbox/application/bulk_inbox_reject.dart';
 import 'package:planact/features/inbox/domain/inbox.dart';
 import 'package:planact/features/inbox/domain/sms_currency_evidence.dart';
+import 'package:planact/features/inbox/domain/sms_transfer_pair.dart';
+
+import 'sms_transfer_review.dart';
 
 class InboxPage extends StatefulWidget {
   const InboxPage({
@@ -76,6 +79,61 @@ class _InboxPageState extends State<InboxPage> with WidgetsBindingObserver {
   static const _logger = AppLogger();
   static const _projection = InboxReviewProjection();
   List<InboxReviewItem> _items = const [];
+  List<InboxSuggestion> _allTransferSuggestions = const [];
+  Map<StableId, InboxSuggestion> _transferPairs = {};
+
+  Future<void> _openTransfer(
+    InboxSuggestion item, [
+    InboxSuggestion? counterpart,
+  ]) async {
+    final repository = widget.inbox.repository;
+    if (repository is! SmsTransferRepository) return;
+    final candidates = _allTransferSuggestions
+        .where((s) => SmsTransferPairing.counterparts(item, s))
+        .toList();
+    counterpart ??= await showDialog<InboxSuggestion>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(planActL10n(context).smsTransferCounterpart),
+        children: [
+          if (candidates.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(PlanActSpacing.md),
+              child: Text(planActL10n(context).smsTransferNoCounterpart),
+            ),
+          for (final candidate in candidates)
+            SimpleDialogOption(
+              onPressed: () => Navigator.of(context).pop(candidate),
+              child: Text(
+                '${PersianMoneyText.money(candidate.draft.amount, unit: MoneyUnitScope.of(context))}\n${SmsTransferPairing.sourceTime(candidate) == null ? planActL10n(context).smsTransferResolvedRequired : smsReviewTimestamp(SmsTransferPairing.sourceTime(candidate)!)}\n${maskedSmsEvidence(candidate.draft.accountHint)}',
+              ),
+            ),
+        ],
+      ),
+    );
+    if (counterpart == null || !mounted) return;
+    final outgoing = item.draft.direction == TransactionDirection.outgoing
+        ? item
+        : counterpart;
+    final incoming = item.draft.direction == TransactionDirection.incoming
+        ? item
+        : counterpart;
+    await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => SmsTransferReview(
+        outgoing: outgoing,
+        incoming: incoming,
+        repository: repository as SmsTransferRepository,
+        finance: widget.finance,
+        inbox: widget.inbox,
+      ),
+    );
+    if (!mounted) return;
+    await _reload();
+    await widget.onDataChanged?.call();
+  }
+
   bool _loading = true;
   bool _working = false;
   final Set<StableId> _pending = {};
@@ -195,12 +253,43 @@ class _InboxPageState extends State<InboxPage> with WidgetsBindingObserver {
         bank: _bank,
         oldestFirst: _oldestFirst,
       );
+      final transferRepository = widget.inbox.repository;
+      final dismissed = transferRepository is SmsTransferRepository
+          ? await (transferRepository as SmsTransferRepository)
+                .dismissedTransferPairs()
+          : <String>{};
+      final smsIds = imports
+          .where((i) => i.provenance.source == ImportSource.sms)
+          .map((i) => i.id)
+          .toSet();
+      final transferSuggestions = suggestions
+          .where((s) => smsIds.contains(s.stagedImportId))
+          .toList();
+      final pairs = SmsTransferPairing.automatic(
+        suggestions: transferSuggestions,
+        accounts: accounts,
+        dismissed: dismissed,
+      );
+      final visibleIds = items.map((i) => i.suggestion.id).toSet();
+      final paired = <StableId, InboxSuggestion>{};
+      final hidden = <StableId>{};
+      if (transferRepository is SmsTransferRepository) {
+        for (final pair in pairs) {
+          if (visibleIds.contains(pair.$1.id) &&
+              visibleIds.contains(pair.$2.id)) {
+            paired[pair.$1.id] = pair.$2;
+            hidden.add(pair.$2.id);
+          }
+        }
+      }
       if (!mounted || epoch != _epoch) {
         _reloadRequested = true;
         return;
       }
       setState(() {
-        _items = items;
+        _allTransferSuggestions = transferSuggestions;
+        _transferPairs = paired;
+        _items = items.where((i) => !hidden.contains(i.suggestion.id)).toList();
         if (_page * BulkInboxReject.pageSize >= items.length) _page = 0;
         final fresh = {
           for (final item in _pageItems) item.suggestion.id: item.suggestion,
@@ -223,7 +312,15 @@ class _InboxPageState extends State<InboxPage> with WidgetsBindingObserver {
               (item.suggestion.status == SuggestionStatus.pending ||
                   item.suggestion.status == SuggestionStatus.edited)) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) _edit(item);
+              if (!mounted) return;
+              for (final pair in pairs) {
+                if (pair.$1.id == item.suggestion.id ||
+                    pair.$2.id == item.suggestion.id) {
+                  _openTransfer(pair.$1, pair.$2);
+                  return;
+                }
+              }
+              _edit(item);
             });
             break;
           }
@@ -444,7 +541,8 @@ class _InboxPageState extends State<InboxPage> with WidgetsBindingObserver {
         isScrollControlled: true,
         useSafeArea: true,
         isDismissible: false,
-        enableDrag: false,
+        enableDrag: true,
+        showDragHandle: false,
         builder: (_) => _ConfirmationSheet(
           item: item,
           inbox: widget.inbox,
@@ -617,7 +715,8 @@ class _InboxPageState extends State<InboxPage> with WidgetsBindingObserver {
         isScrollControlled: true,
         useSafeArea: true,
         isDismissible: false,
-        enableDrag: false,
+        enableDrag: true,
+        showDragHandle: false,
         builder: (_) =>
             SmsReviewEditor(suggestion: item.suggestion, inbox: widget.inbox),
       );
@@ -1056,32 +1155,77 @@ class _InboxPageState extends State<InboxPage> with WidgetsBindingObserver {
         itemBuilder: (context, index) {
           if (index == 0) return header;
           final item = _pageItems[index - 1];
+          final counterpart = _transferPairs[item.suggestion.id];
+          if (counterpart != null) {
+            return Card(
+              child: Padding(
+                padding: const EdgeInsets.all(PlanActSpacing.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      planActL10n(context).smsTransferTitle,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    Text(
+                      PersianMoneyText.money(
+                        item.suggestion.draft.amount,
+                        unit: MoneyUnitScope.of(context),
+                      ),
+                    ),
+                    Text(
+                      '${smsReviewTimestamp(item.suggestion.draft.occurredAt)}\n${smsReviewTimestamp(counterpart.draft.occurredAt)}',
+                    ),
+                    FilledButton.icon(
+                      onPressed: () =>
+                          _openTransfer(item.suggestion, counterpart),
+                      icon: const Icon(Icons.swap_horiz),
+                      label: Text(planActL10n(context).smsTransferReview),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
           return Padding(
             padding: const EdgeInsets.only(bottom: PlanActSpacing.lg),
-            child: _ReviewCard(
-              key: ValueKey(item.suggestion.id),
-              item: item,
-              selected: _selected.containsKey(item.suggestion.id),
-              onSelection:
-                  !BulkInboxReject.eligible(item.suggestion) ||
-                      _pending.contains(item.suggestion.id) ||
-                      _bulk != null ||
-                      _bulkConfirming
-                  ? null
-                  : (value) => setState(() {
-                      if (value == true) {
-                        _selected[item.suggestion.id] = item.suggestion;
-                      } else {
-                        _selected.remove(item.suggestion.id);
-                      }
-                    }),
-              busy: _pending.contains(item.suggestion.id),
-              onConfirm: () => _reviewSequence(item),
-              onEdit: () => _edit(item),
-              onReject: () =>
-                  item.suggestion.status == SuggestionStatus.rejected
-                  ? _reject(item, recover: true)
-                  : _reviewSequence(item, rejectFirst: true),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (widget.inbox.repository is SmsTransferRepository &&
+                    SmsTransferPairing.eligible(item.suggestion))
+                  TextButton.icon(
+                    key: ValueKey('transfer-counterpart:${item.suggestion.id}'),
+                    onPressed: () => _openTransfer(item.suggestion),
+                    icon: const Icon(Icons.swap_horiz),
+                    label: Text(planActL10n(context).smsTransferManual),
+                  ),
+                _ReviewCard(
+                  key: ValueKey(item.suggestion.id),
+                  item: item,
+                  selected: _selected.containsKey(item.suggestion.id),
+                  onSelection:
+                      !BulkInboxReject.eligible(item.suggestion) ||
+                          _pending.contains(item.suggestion.id) ||
+                          _bulk != null ||
+                          _bulkConfirming
+                      ? null
+                      : (value) => setState(() {
+                          if (value == true) {
+                            _selected[item.suggestion.id] = item.suggestion;
+                          } else {
+                            _selected.remove(item.suggestion.id);
+                          }
+                        }),
+                  busy: _pending.contains(item.suggestion.id),
+                  onConfirm: () => _reviewSequence(item),
+                  onEdit: () => _edit(item),
+                  onReject: () =>
+                      item.suggestion.status == SuggestionStatus.rejected
+                      ? _reject(item, recover: true)
+                      : _reviewSequence(item, rejectFirst: true),
+                ),
+              ],
             ),
           );
         },
@@ -1119,7 +1263,8 @@ class _ConfirmationSheetState extends State<_ConfirmationSheet> {
       isScrollControlled: true,
       useSafeArea: true,
       isDismissible: false,
-      enableDrag: false,
+      enableDrag: true,
+      showDragHandle: false,
       builder: (_) =>
           SmsReviewEditor(suggestion: _item.suggestion, inbox: widget.inbox),
     );

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:planact/features/reconciliation/application/financial_relationship_summary.dart';
+import 'package:planact/features/reconciliation/presentation/financial_relationship_badge.dart';
 import 'package:planact/app/theme/planact_spacing.dart';
 import 'package:planact/features/finance/domain/finance.dart';
 import 'package:planact/features/finance/presentation/transaction_direction.dart';
@@ -14,9 +16,11 @@ class TransactionCard extends StatelessWidget {
     required this.children,
     this.operations,
     this.onTap,
+    this.relationshipSummary,
   });
 
   final AccountEntry entry;
+  final TransactionFinancialRelationshipSummary? relationshipSummary;
   final String label;
   final String amount;
   final List<Widget> children;
@@ -39,6 +43,9 @@ class TransactionCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: PlanActSpacing.xs,
             children: [
+              FinancialRelationshipBadge.transaction(
+                summary: relationshipSummary,
+              ),
               LayoutBuilder(
                 builder: (context, constraints) {
                   final direction = Directionality.of(context);

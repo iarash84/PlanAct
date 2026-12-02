@@ -23,6 +23,7 @@ import 'package:planact/features/reconciliation/application/contextual_reconcili
 import 'package:planact/features/reconciliation/application/reconciliation_use_cases.dart';
 import 'package:planact/features/reconciliation/data/drift_reconciliation_repository.dart';
 import 'package:planact/features/reconciliation/presentation/transaction_relationship_page.dart';
+import 'package:planact/features/reconciliation/presentation/relationship_target_browser.dart';
 
 class _DelayedContext extends ContextualReconciliation {
   _DelayedContext(ContextualReconciliation flow, this.pending)
@@ -139,11 +140,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('۱ مورد بعد'), findsOneWidget);
       await tester.ensureVisible(find.text('کلاس موسیقی'));
+      await tester.ensureVisible(find.text('کلاس موسیقی'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('کلاس موسیقی'));
+      await tester.pumpAndSettle();
       final amount = find.byWidgetPredicate(
         (w) =>
             w is TextField &&
-            (w.decoration?.labelText?.startsWith('مبلغ ارتباط') ?? false),
+            (w.decoration?.labelText?.startsWith('مبلغ تخصیص') ?? false),
       );
       await tester.enterText(amount, '400');
       FocusManager.instance.primaryFocus?.unfocus();
@@ -160,6 +164,8 @@ void main() {
       );
       expect((await flow.load(transaction.id)).available.minorUnits, 600);
       await tester.ensureVisible(find.text('به تعهدی مربوط نیست'));
+      await tester.ensureVisible(find.text('به تعهدی مربوط نیست'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('به تعهدی مربوط نیست'));
       await tester.pumpAndSettle();
       expect(
@@ -295,12 +301,15 @@ void main() {
     );
     await tester.tap(find.text('شروع بررسی'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('کلاس موسیقی'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('کلاس موسیقی'));
+    await tester.pumpAndSettle();
     await tester.enterText(
       find.byWidgetPredicate(
         (w) =>
             w is TextField &&
-            (w.decoration?.labelText?.startsWith('مبلغ ارتباط') ?? false),
+            (w.decoration?.labelText?.startsWith('مبلغ تخصیص') ?? false),
       ),
       '1000',
     );
@@ -521,14 +530,13 @@ void main() {
       }
 
       await open();
-      expect(
-        find.text('هنوز رخدادی برای انتخاب ثبت نشده است.'),
-        findsOneWidget,
-      );
+      expect(find.text('تعهدی با این عبارت پیدا نشد.'), findsOneWidget);
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       expect((await emptyFlow.load(transaction.id)).review!.revision, 0);
       await tester.tap(find.text('ورود'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('به تعهدی مربوط نیست'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('به تعهدی مربوط نیست'));
       await tester.pumpAndSettle();
@@ -554,31 +562,43 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('کلاس موسیقی'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('کلاس موسیقی'));
+      await tester.pumpAndSettle();
       await tester.enterText(
         find.byWidgetPredicate(
           (w) =>
               w is TextField &&
-              (w.decoration?.labelText?.startsWith('مبلغ ارتباط') ?? false),
+              (w.decoration?.labelText?.startsWith('مبلغ تخصیص') ?? false),
         ),
         '400',
       );
       FocusManager.instance.primaryFocus?.unfocus();
+      await tester.tap(find.text('انصراف'));
+      await tester.pumpAndSettle();
       final independent = await flow.markIndependent(
         expected: (await flow.load(transaction.id)).review!,
       );
       await tester.ensureVisible(find.text('به تعهدی مربوط نیست'));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('به تعهدی مربوط نیست'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('به تعهدی مربوط نیست'));
       await tester.pumpAndSettle();
       expect(find.textContaining('ثبت تصمیم انجام نشد'), findsOneWidget);
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('relationship-selected')),
+      );
+      await tester.tap(find.byKey(const ValueKey('relationship-selected')));
+      await tester.pumpAndSettle();
       expect(
         tester
             .widget<TextField>(
               find.byWidgetPredicate(
                 (w) =>
                     w is TextField &&
-                    (w.decoration?.labelText?.startsWith('مبلغ ارتباط') ??
+                    (w.decoration?.labelText?.startsWith('مبلغ تخصیص') ??
                         false),
               ),
             )
@@ -586,10 +606,21 @@ void main() {
             .text,
         '400',
       );
-      expect(tester.widget<ListTile>(find.byType(ListTile)).selected, isTrue);
-      await tester.ensureVisible(find.widgetWithText(TextButton, 'بازخوانی'));
+      expect(
+        tester
+            .widget<RelationshipTargetCard>(
+              find.byKey(const ValueKey('relationship-selected')),
+            )
+            .selected,
+        isTrue,
+      );
+      await tester.tap(find.text('انصراف'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('بازخوانی'));
+      await tester.ensureVisible(
+        find.widgetWithText(TextButton, 'بازخوانی').last,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('بازخوانی').last);
       await tester.pumpAndSettle();
       await flow.reopen(expected: independent);
       await tester.ensureVisible(find.text('بازگشایی بررسی ارتباط'));
@@ -598,9 +629,16 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('ثبت تصمیم انجام نشد'), findsOneWidget);
       expect(find.text('بازگشایی بررسی ارتباط'), findsOneWidget);
-      await tester.ensureVisible(find.widgetWithText(TextButton, 'بازخوانی'));
+      await tester.ensureVisible(
+        find.widgetWithText(TextButton, 'بازخوانی').last,
+      );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('بازخوانی'));
+      await tester.tap(find.text('بازخوانی').last);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('relationship-selected')),
+      );
+      await tester.tap(find.byKey(const ValueKey('relationship-selected')));
       await tester.pumpAndSettle();
       expect(
         tester
@@ -608,7 +646,7 @@ void main() {
               find.byWidgetPredicate(
                 (w) =>
                     w is TextField &&
-                    (w.decoration?.labelText?.startsWith('مبلغ ارتباط') ??
+                    (w.decoration?.labelText?.startsWith('مبلغ تخصیص') ??
                         false),
               ),
             )
@@ -670,6 +708,8 @@ void main() {
         );
         await tester.ensureVisible(find.text('به تعهدی مربوط نیست'));
         await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('به تعهدی مربوط نیست'));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('به تعهدی مربوط نیست'));
         await tester.pumpAndSettle();
         expect((await flow.load(transaction.id)).review!.isIndependent, isTrue);
@@ -681,6 +721,8 @@ void main() {
           isFalse,
         );
         await tester.pump(const Duration(seconds: 5));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('به تعهدی مربوط نیست'));
         await tester.pumpAndSettle();
         await tester.ensureVisible(find.text('به تعهدی مربوط نیست'));
         await tester.pumpAndSettle();
@@ -705,17 +747,20 @@ void main() {
         await tester.drag(find.byType(SnackBar), const Offset(0, 300));
         await tester.pumpAndSettle();
         await tester.scrollUntilVisible(
-          find.widgetWithText(ListTile, 'کلاس موسیقی'),
+          find.widgetWithText(RelationshipTargetCard, 'کلاس موسیقی').first,
           150,
           scrollable: find.byType(Scrollable).first,
         );
         await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('کلاس موسیقی'));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('کلاس موسیقی'));
+        await tester.pumpAndSettle();
         await tester.ensureVisible(
           find.byWidgetPredicate(
             (w) =>
                 w is TextField &&
-                (w.decoration?.labelText?.startsWith('مبلغ ارتباط') ?? false),
+                (w.decoration?.labelText?.startsWith('مبلغ تخصیص') ?? false),
           ),
         );
         await tester.pumpAndSettle();
@@ -723,7 +768,7 @@ void main() {
           find.byWidgetPredicate(
             (w) =>
                 w is TextField &&
-                (w.decoration?.labelText?.startsWith('مبلغ ارتباط') ?? false),
+                (w.decoration?.labelText?.startsWith('مبلغ تخصیص') ?? false),
           ),
           '600',
         );
@@ -797,6 +842,8 @@ void main() {
         await tester.pumpAndSettle();
         await tester.ensureVisible(find.text('به تعهدی مربوط نیست'));
         await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('به تعهدی مربوط نیست'));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('به تعهدی مربوط نیست'));
         await tester.pumpAndSettle();
         await tester.tap(find.byType(BackButton));
@@ -843,19 +890,24 @@ void main() {
         );
         await tester.tap(find.text('المصدر'));
         await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('کلاس موسیقی'));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('کلاس موسیقی'));
+        await tester.pumpAndSettle();
         await tester.enterText(
           find.byWidgetPredicate(
             (w) =>
                 w is TextField &&
-                (w.decoration?.labelText?.startsWith('مبلغ ارتباط') ?? false),
+                (w.decoration?.labelText?.startsWith('مبلغ تخصیص') ?? false),
           ),
           '400',
         );
         FocusManager.instance.primaryFocus?.unfocus();
-        await tester.ensureVisible(find.widgetWithText(TextButton, 'بازخوانی'));
+        await tester.ensureVisible(
+          find.widgetWithText(TextButton, 'بازخوانی').last,
+        );
         await tester.pumpAndSettle();
-        await tester.tap(find.text('بازخوانی'));
+        await tester.tap(find.text('بازخوانی').last);
         await tester.pumpAndSettle();
         expect(
           tester
@@ -863,7 +915,7 @@ void main() {
                 find.byWidgetPredicate(
                   (w) =>
                       w is TextField &&
-                      (w.decoration?.labelText?.startsWith('مبلغ ارتباط') ??
+                      (w.decoration?.labelText?.startsWith('مبلغ تخصیص') ??
                           false),
                 ),
               )
@@ -871,7 +923,14 @@ void main() {
               .text,
           '400',
         );
-        expect(tester.widget<ListTile>(find.byType(ListTile)).selected, isTrue);
+        expect(
+          tester
+              .widget<RelationshipTargetCard>(
+                find.byKey(const ValueKey('relationship-selected')),
+              )
+              .selected,
+          isTrue,
+        );
         // A stale remaining amount must fail without losing the user's draft.
         await flow.confirm(
           transactionId: transaction.id,
@@ -889,7 +948,7 @@ void main() {
                 find.byWidgetPredicate(
                   (w) =>
                       w is TextField &&
-                      (w.decoration?.labelText?.startsWith('مبلغ ارتباط') ??
+                      (w.decoration?.labelText?.startsWith('مبلغ تخصیص') ??
                           false),
                 ),
               )
@@ -897,16 +956,25 @@ void main() {
               .text,
           '400',
         );
-        expect(tester.widget<ListTile>(find.byType(ListTile)).selected, isTrue);
-        await tester.ensureVisible(find.widgetWithText(TextButton, 'بازخوانی'));
+        expect(
+          tester
+              .widget<RelationshipTargetCard>(
+                find.byKey(const ValueKey('relationship-selected')),
+              )
+              .selected,
+          isTrue,
+        );
+        await tester.ensureVisible(
+          find.widgetWithText(TextButton, 'بازخوانی').last,
+        );
         await tester.pumpAndSettle();
-        await tester.tap(find.text('بازخوانی'));
+        await tester.tap(find.text('بازخوانی').last);
         await tester.pumpAndSettle();
         await tester.enterText(
           find.byWidgetPredicate(
             (w) =>
                 w is TextField &&
-                (w.decoration?.labelText?.startsWith('مبلغ ارتباط') ?? false),
+                (w.decoration?.labelText?.startsWith('مبلغ تخصیص') ?? false),
           ),
           '300',
         );

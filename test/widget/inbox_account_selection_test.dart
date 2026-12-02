@@ -239,6 +239,10 @@ void main() {
           expect(find.text('بایگانی'), findsNothing);
           if (incoming) {
             await draftTag(tester, 'route-tag');
+            expect(
+              find.byKey(const ValueKey('primary-report-tag-none')),
+              findsNothing,
+            );
             expect(await DriftTagRepository(database).list(), isEmpty);
             expect(await finance.listEntries(), isEmpty);
           }

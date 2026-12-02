@@ -67,6 +67,53 @@ void main() {
     }
   });
 
+  test('inline occurrence allocation separates total, direction and typed failures', () {
+    final copy = AppLocalizationsFa();
+    expect(copy.occurrenceAllocationConfirm, 'ثبت اطلاعات مالی و ارتباط');
+    expect(copy.occurrenceAllocationTotal('ریال'), 'مبلغ کل این رخداد (ریال)');
+    expect(copy.occurrenceAllocationSuggestedIncome, contains('درآمد'));
+    expect(copy.occurrenceAllocationSuggestedExpense, contains('هزینه'));
+    expect(
+      copy.occurrenceAllocationTotalConfirmation,
+      contains('جدا از مبلغ تخصیص'),
+    );
+    expect(
+      copy.transactionRelationshipPageBuildLabelText2('ریال'),
+      'مبلغ تخصیص از این تراکنش (ریال)',
+    );
+    expect(copy.occurrenceAllocationTotalHelper, contains('چند تراکنش'));
+    expect(copy.occurrenceAllocationAmountHelper, contains('جداگانه'));
+    final inputErrors = [
+      copy.occurrenceAllocationAmountRequired,
+      copy.occurrenceAllocationAmountInvalid,
+      copy.occurrenceAllocationAmountOverCapacity,
+    ];
+    expect(inputErrors.toSet(), hasLength(3));
+    for (final message in inputErrors) {
+      expect(message, isNot(contains('بازخوانی')));
+    }
+    final errors = [
+      copy.occurrenceAllocationErrorStale,
+      copy.occurrenceAllocationErrorMissing,
+      copy.occurrenceAllocationErrorAmbiguous,
+      copy.occurrenceAllocationErrorCurrency,
+      copy.occurrenceAllocationErrorCapacity,
+      copy.occurrenceAllocationErrorInactive,
+      copy.occurrenceAllocationErrorStorage,
+    ];
+    expect(errors.toSet(), hasLength(7));
+    for (final key in catalog.keys.where(
+      (key) => key.startsWith('occurrenceAllocation'),
+    )) {
+      final metadata = catalog['@$key'] as Map;
+      expect(
+        metadata['x-planact-introduced'],
+        'occurrence-allocation-2026-11-28',
+      );
+      expect(metadata['description'], isNotEmpty);
+    }
+  });
+
   test('Persian remains the only exposed locale and template', () {
     expect(AppLocalizations.supportedLocales.map((l) => l.languageCode), [
       'fa',
@@ -221,12 +268,35 @@ void main() {
                     'commitment-cycles-2026-11-24',
                     'schedule-edit-2026-11-24',
                     'commitment-association-2026-11-24',
+                    'actual-text-evidence-job06',
+                    'occurrence-allocation-2026-11-28',
+                    'relationship-targets-2026-11-28',
+                    'financial-relationships-2026-11-28',
+                    'relationship-history-2026-11-29',
+                    'finance-period-2026-11-29',
+                    'reports-2026-12-01',
+                    'bank-history-2026-11-29',
+                    'calendar-progress-2026-11-29',
+                    'sms-transfer-2026-11-29',
                   }.contains(
                     (catalog['@${entry.key}']
                         as Map<String, dynamic>)['x-planact-introduced'],
                   ),
             )
-            .map((entry) => entry.value as String)
+            // Keep the frozen migration baseline; the approved allocation label
+            // replacement is asserted explicitly above, not folded into its hash.
+            .map(
+              (entry) =>
+                  const <String, String>{
+                    'bankBalanceAmbiguous': 'زمان نامعلوم یا برابر است؛ تعیین آخرین مانده و تطبیق امن ممکن نیست.',
+                    'reportsPageCashChartsTitle3':
+                        'سهم منابع درآمد بر اساس دسته',
+                    'reportsPageCashChartsTitle4': 'سهم دسته‌های هزینه',
+                    'transactionRelationshipPageBuildLabelText2':
+                        'مبلغ ارتباط به {value1}',
+                  }[entry.key] ??
+                  entry.value as String,
+            )
             .toSet()
             .toList()
           ..sort();
@@ -248,8 +318,140 @@ void main() {
     }
   });
 
+  test('approved bank and report copy replacements remain explicit', () {
+    expect(
+      catalog['bankBalanceAmbiguous'],
+      'گزارش ناقص یا مانده‌های هم‌زمان ناسازگارند؛ تطبیق امن ممکن نیست.',
+    );
+    expect(
+      catalog['reportsPageCashChartsTitle3'],
+      'سهم منابع درآمد بر اساس تگ اصلی',
+    );
+    expect(catalog['reportsPageCashChartsTitle4'], 'سهم هزینه بر اساس تگ اصلی');
+  });
+
   test('new feature copy has explicit introduction metadata', () {
     final groups = {
+      'relationship-history-2026-11-29': {
+        'relatedTransactionsTitle',
+        'relatedCommitmentsTitle',
+        'relatedFinanceHistoricalAssociation',
+      },
+      'finance-period-2026-11-29': {
+        'financePeriodYearLabel',
+        'financePeriodAllYears',
+        'financePeriodMonthLabel',
+        'financePeriodAllMonths',
+        'financePeriodEmptyMessage',
+        'financeClearFilters',
+      },
+      'reports-2026-12-01': {
+        'reportsPrimaryTagMissing',
+        'reportsPrimaryTagOther',
+        'reportsPrimaryTagDetails',
+        'reportsPrimaryTagExplanation',
+        'reportsTagCombinationUntagged',
+        'reportsTagCombinationExplanation',
+        'temporalTitle',
+        'temporalWeekday',
+        'temporalWeekOfMonth',
+        'temporalDayOfMonth',
+        'temporalMonth',
+        'temporalSeason',
+        'temporalSpring',
+        'temporalSummer',
+        'temporalAutumn',
+        'temporalWinter',
+        'temporalRangeHelp',
+        'temporalTruncated',
+        'temporalZeroDays',
+        'temporalNoCurrency',
+        'temporalRangeError',
+        'temporalExactHelp',
+        'temporalTotal',
+        'temporalDaily',
+        'temporalPeriodAverage',
+        'temporalBaseline',
+        'temporalRatio',
+        'temporalRank',
+        'temporalDays',
+        'temporalPeriods',
+        'temporalPartial',
+        'temporalTransactions',
+        'temporalReversals',
+        'temporalUnavailable',
+        'temporalApply',
+        'temporalChart',
+        'temporalTable',
+        'temporalValue',
+        'temporalNumbered',
+        'reportsActivityTitle',
+        'reportsActivityBasis',
+        'reportsActivityEmpty',
+        'reportsActivityFuture',
+        'reportsActivityOutside',
+        'reportsActivityCount',
+        'reportsActivitySelect',
+        'reportsActivityPrevious',
+        'reportsActivityNext',
+        'reportsOutcomeBasis',
+        'reportsActivityLess',
+        'reportsActivityMore',
+        'reportsCurrentYear',
+        'temporalWeekHelp',
+        'temporalMonthPosition',
+        'temporalMonthEnd',
+        'primaryReportTagTitle',
+        'primaryReportTagHelp',
+        'primaryReportTagNone',
+        'reportsDirectTagExpense',
+        'reportsDirectTagIncome',
+        'reportsDirectTagOverlap',
+        'reportsDirectTagTotal',
+        'reportsDirectTagRemaining',
+      },
+      'bank-history-2026-11-29': {'bankBalanceHistory'},
+      'calendar-progress-2026-11-29': {
+        'calendarCycleProgressTitle',
+        'calendarCycleProgressStart',
+      },
+      'sms-transfer-2026-11-29': {
+        'smsTransferInvalid',
+        'smsTransferStale',
+        'smsTransferTitle',
+        'smsTransferReview',
+        'smsTransferConfirm',
+        'smsTransferDismiss',
+        'smsTransferManual',
+        'smsTransferFrom',
+        'smsTransferTo',
+        'smsTransferNoFee',
+        'smsTransferSaved',
+        'smsTransferRetry',
+        'smsTransferCounterpart',
+        'smsTransferNoCounterpart',
+        'smsTransferResolvedRequired',
+        'smsTransferRefresh',
+      },
+
+      'actual-text-evidence-job06': {
+        'actualTextConfirmTitle',
+        'actualTextConfirmMessage',
+        'actualTextDiscardMessage',
+        'actualOptionalNote',
+        'actualTextLabel',
+        'actualTextLatest',
+        'actualTextSaveError',
+        'actualTextReload',
+        'actualTextDiscard',
+        'actualTextAdd',
+        'actualTextEdit',
+        'actualTextRefreshError',
+        'actualTextHistoryRetry',
+        'actualTextDiscarded',
+        'actualTextRevisions',
+        'actualTextOriginal',
+      },
       'commitment-association-2026-11-24': {
         'commitmentAssociationTitle',
         'commitmentAssociationDisclaimer',

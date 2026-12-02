@@ -1,32 +1,131 @@
 {
+  "relatedFinanceHistoricalContext": "زمینهٔ تاریخی · فقط‌خواندنی",
+  "@relatedFinanceHistoricalContext": {
+    "description": "Secondary read-only disclosure for retired descriptive association evidence.",
+    "x-planact-introduced": "financial-relationships-2026-11-28"
+  },
+  "relatedTransactionsTitle": "تراکنش‌های مرتبط",
+  "@relatedTransactionsTitle": {
+    "description": "Read-only related transactions menu action and page title for a commitment.",
+    "x-planact-introduced": "relationship-history-2026-11-29"
+  },
+  "relatedCommitmentsTitle": "تعهدهای مرتبط",
+  "@relatedCommitmentsTitle": {
+    "description": "Read-only linked commitments menu action and page title, separate from relationship editing.",
+    "x-planact-introduced": "relationship-history-2026-11-29"
+  },
+  "relatedFinanceHistoricalAssociation": "سابقهٔ ارتباط توصیفی: {title}",
+  "@relatedFinanceHistoricalAssociation": {
+    "description": "Retained former descriptive destination, not an active association or payment.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "description": "Former commitment title, including archived context when applicable."
+      }
+    },
+    "x-planact-introduced": "relationship-history-2026-11-29"
+  },
+  "occurrenceAllocationSuggestion": "پیشنهاد قابل ویرایش: ماندهٔ قابل تخصیص این تراکنش؛ با ذخیره تأیید می‌شود.",
+  "@occurrenceAllocationSuggestion": {
+    "x-planact-introduced": "occurrence-allocation-2026-11-28",
+    "description": "Visible editable suggestion from fresh durable transaction remainder, not a persisted default."
+  },
+  "occurrenceAllocationOriginalShortcut": "مبلغ کل این نوبت برابر مبلغ این تراکنش است",
+  "@occurrenceAllocationOriginalShortcut": {
+    "x-planact-introduced": "occurrence-allocation-2026-11-28",
+    "description": "Explicit shortcut filling total with ORIGINAL transaction amount, not remainder; does not confirm total."
+  },
+  "occurrenceAllocationChooseOutstanding": "استفاده از ماندهٔ این نوبت",
+  "@occurrenceAllocationChooseOutstanding": {
+    "x-planact-introduced": "occurrence-allocation-2026-11-28",
+    "description": "Explicit action replacing allocation draft with occurrence outstanding capacity."
+  },
+  "occurrenceAllocationCapacityDifference": "ماندهٔ این نوبت کمتر از ماندهٔ تراکنش است؛ مبلغ پیشنهادی کاهش داده نشده است.",
+  "@occurrenceAllocationCapacityDifference": {
+    "x-planact-introduced": "occurrence-allocation-2026-11-28",
+    "description": "Warning about smaller occurrence capacity without silent clamping."
+  },
+  "occurrenceAllocationSheetTitle": "تخصیص به نوبت انتخاب‌شده",
+  "@occurrenceAllocationSheetTitle": {
+    "x-planact-introduced": "occurrence-allocation-2026-11-28",
+    "description": "Title of automatic occurrence allocation modal form sheet."
+  },
   "commitmentAssociationTitle": "ارتباط توصیفی با تعهد",
-  "@commitmentAssociationTitle": {"description": "Heading for the amount-free commitment association editor and report section.", "x-planact-introduced": "commitment-association-2026-11-24"},
+  "@commitmentAssociationTitle": {
+    "description": "Heading for the amount-free commitment association editor and report section.",
+    "x-planact-introduced": "commitment-association-2026-11-24"
+  },
   "commitmentAssociationDisclaimer": "این ارتباط فقط توضیح می‌دهد تراکنش مربوط به کدام تعهد است؛ تسویه یا تخصیص مبلغ نیست و باقی‌مانده را از بررسی امروز خارج نمی‌کند.",
-  "@commitmentAssociationDisclaimer": {"description": "Explicit distinction between descriptive association, settlement and remainder review, shared by editor and reports.", "x-planact-introduced": "commitment-association-2026-11-24"},
+  "@commitmentAssociationDisclaimer": {
+    "description": "Explicit distinction between descriptive association, settlement and remainder review, shared by editor and reports.",
+    "x-planact-introduced": "commitment-association-2026-11-24"
+  },
   "commitmentAssociationNone": "هنوز ارتباط توصیفی ثبت نشده است.",
-  "@commitmentAssociationNone": {"description": "No persisted descriptive commitment association for this transaction.", "x-planact-introduced": "commitment-association-2026-11-24"},
+  "@commitmentAssociationNone": {
+    "description": "No persisted descriptive commitment association for this transaction.",
+    "x-planact-introduced": "commitment-association-2026-11-24"
+  },
   "commitmentAssociationCurrent": "تعهد مرتبط: {title}",
-  "@commitmentAssociationCurrent": {"description": "Persisted descriptive association, distinct from the unsaved selection.", "placeholders": {"title": {"type": "String", "description": "User-authored commitment title."}}, "x-planact-introduced": "commitment-association-2026-11-24"},
+  "@commitmentAssociationCurrent": {
+    "description": "Persisted descriptive association, distinct from the unsaved selection.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "description": "User-authored commitment title."
+      }
+    },
+    "x-planact-introduced": "commitment-association-2026-11-24"
+  },
   "commitmentAssociationSelect": "انتخاب تعهد برای ارتباط توصیفی",
-  "@commitmentAssociationSelect": {"description": "Explicit commitment selection; choosing does not write data.", "x-planact-introduced": "commitment-association-2026-11-24"},
+  "@commitmentAssociationSelect": {
+    "description": "Explicit commitment selection; choosing does not write data.",
+    "x-planact-introduced": "commitment-association-2026-11-24"
+  },
   "commitmentAssociationEmpty": "تعهدی برای انتخاب وجود ندارد.",
-  "@commitmentAssociationEmpty": {"description": "Empty commitment selection in the descriptive association editor.", "x-planact-introduced": "commitment-association-2026-11-24"},
+  "@commitmentAssociationEmpty": {
+    "description": "Empty commitment selection in the descriptive association editor.",
+    "x-planact-introduced": "commitment-association-2026-11-24"
+  },
   "commitmentAssociationSave": "ثبت ارتباط توصیفی",
-  "@commitmentAssociationSave": {"description": "Action opening confirmation before creating a descriptive association.", "x-planact-introduced": "commitment-association-2026-11-24"},
+  "@commitmentAssociationSave": {
+    "description": "Action opening confirmation before creating a descriptive association.",
+    "x-planact-introduced": "commitment-association-2026-11-24"
+  },
   "commitmentAssociationChange": "تغییر ارتباط توصیفی",
-  "@commitmentAssociationChange": {"description": "Action opening confirmation before changing the associated commitment.", "x-planact-introduced": "commitment-association-2026-11-24"},
+  "@commitmentAssociationChange": {
+    "description": "Action opening confirmation before changing the associated commitment.",
+    "x-planact-introduced": "commitment-association-2026-11-24"
+  },
   "commitmentAssociationUnlink": "قطع ارتباط توصیفی",
-  "@commitmentAssociationUnlink": {"description": "Non-destructive unlink action retaining association history.", "x-planact-introduced": "commitment-association-2026-11-24"},
+  "@commitmentAssociationUnlink": {
+    "description": "Non-destructive unlink action retaining association history.",
+    "x-planact-introduced": "commitment-association-2026-11-24"
+  },
   "commitmentAssociationSaveConfirm": "ارتباط توصیفی با تعهد انتخاب‌شده ثبت شود؟ هیچ مبلغی تخصیص نمی‌یابد و وضعیت تسویه و بررسی باقی‌مانده تغییر نمی‌کند.",
-  "@commitmentAssociationSaveConfirm": {"description": "Confirmation for creating or changing the descriptive association; no financial effects.", "x-planact-introduced": "commitment-association-2026-11-24"},
+  "@commitmentAssociationSaveConfirm": {
+    "description": "Confirmation for creating or changing the descriptive association; no financial effects.",
+    "x-planact-introduced": "commitment-association-2026-11-24"
+  },
   "commitmentAssociationUnlinkConfirm": "ارتباط توصیفی قطع شود؟ سابقه حفظ می‌شود؛ تخصیص‌های واقعی و تراکنش تغییر نمی‌کنند.",
-  "@commitmentAssociationUnlinkConfirm": {"description": "Explicit unlink confirmation explaining retained history and unchanged allocations.", "x-planact-introduced": "commitment-association-2026-11-24"},
+  "@commitmentAssociationUnlinkConfirm": {
+    "description": "Explicit unlink confirmation explaining retained history and unchanged allocations.",
+    "x-planact-introduced": "commitment-association-2026-11-24"
+  },
   "commitmentAssociationSaved": "ارتباط توصیفی ذخیره شد؛ تسویه تغییری نکرد.",
-  "@commitmentAssociationSaved": {"description": "Success feedback for descriptive association writes, including unlink.", "x-planact-introduced": "commitment-association-2026-11-24"},
+  "@commitmentAssociationSaved": {
+    "description": "Success feedback for descriptive association writes, including unlink.",
+    "x-planact-introduced": "commitment-association-2026-11-24"
+  },
   "commitmentAssociationError": "ارتباط ذخیره نشد. انتخاب شما حفظ شده است؛ دوباره تلاش کنید. اگر اطلاعات تغییر کرده، ابتدا بازخوانی کنید.",
-  "@commitmentAssociationError": {"description": "Retryable association error retaining the draft and guiding stale-state refresh.", "x-planact-introduced": "commitment-association-2026-11-24"},
+  "@commitmentAssociationError": {
+    "description": "Retryable association error retaining the draft and guiding stale-state refresh.",
+    "x-planact-introduced": "commitment-association-2026-11-24"
+  },
   "commitmentAssociationSettlementTitle": "تخصیص واقعی مبلغ به نوبت",
-  "@commitmentAssociationSettlementTitle": {"description": "Heading separating existing amount-based occurrence settlement from descriptive association.", "x-planact-introduced": "commitment-association-2026-11-24"},
+  "@commitmentAssociationSettlementTitle": {
+    "description": "Heading separating existing amount-based occurrence settlement from descriptive association.",
+    "x-planact-introduced": "commitment-association-2026-11-24"
+  },
   "scheduleEditPattern": "ویرایش الگو و پایان تکرار",
   "@scheduleEditPattern": {
     "description": "Opt-in switch for editing recurrence rather than date and time only.",
@@ -184,7 +283,7 @@
     "x-planact-introduced": "bank-balance-2026-11-11",
     "description": "Label for the latest historical bank balance reported in SMS, independent of the ledger and not a live bank balance."
   },
-  "bankBalanceAmbiguous": "زمان نامعلوم یا برابر است؛ تعیین آخرین مانده و تطبیق امن ممکن نیست.",
+  "bankBalanceAmbiguous": "گزارش ناقص یا مانده‌های هم‌زمان ناسازگارند؛ تطبیق امن ممکن نیست.",
   "@bankBalanceAmbiguous": {
     "x-planact-introduced": "bank-balance-2026-11-11",
     "description": "Warning that unknown or equal source transaction times prevent safely identifying the latest reported balance; receipt time must not substitute."
@@ -500,7 +599,8 @@
   "planactAppShowQuickTransferMessage2": "انتقال ثبت شد.",
   "@planactAppShowQuickTransferMessage2": {
     "description": "Application copy. Original usage: lib/app/planact_app.dart:760.",
-    "x-planact-default": true
+    "x-planact-default": true,
+    "x-planact-distinct-context": "Success feedback after manually recording a transfer."
   },
   "planactAppShowQuickTransferMessage3": "ثبت انتقال انجام نشد؛ دوباره تلاش کنید.",
   "@planactAppShowQuickTransferMessage3": {
@@ -2440,7 +2540,8 @@
   "quickCaptureSheetCommitmentCategoryOther": "سایر",
   "@quickCaptureSheetCommitmentCategoryOther": {
     "description": "Application copy. Original usage: lib/features/capture/presentation/quick_capture_sheet.dart:752.",
-    "x-planact-default": true
+    "x-planact-default": true,
+    "x-planact-distinct-context": "Other commitment category option in quick capture."
   },
   "quickCaptureSheetBuildTitle5": "یادآوری دلخواه",
   "@quickCaptureSheetBuildTitle5": {
@@ -3455,6 +3556,44 @@
   "@financePageBuildFiltersItems3": {
     "description": "Application copy. Original usage: lib/features/finance/presentation/finance_page.dart:585.",
     "x-planact-default": true
+  },
+  "financePeriodYearLabel": "سال شمسی",
+  "@financePeriodYearLabel": {
+    "description": "Label for the optional Jalali year filter in Finance.",
+    "x-planact-default": true,
+    "x-planact-introduced": "finance-period-2026-11-29"
+  },
+  "financePeriodAllYears": "همهٔ سال‌ها",
+  "@financePeriodAllYears": {
+    "description": "Unfiltered choice for the Finance Jalali year filter.",
+    "x-planact-default": true,
+    "x-planact-introduced": "finance-period-2026-11-29"
+  },
+  "financePeriodMonthLabel": "ماه شمسی",
+  "@financePeriodMonthLabel": {
+    "description": "Label for the optional Jalali month filter in Finance.",
+    "x-planact-default": true,
+    "x-planact-introduced": "finance-period-2026-11-29",
+    "x-planact-distinct-context": "Month filter label in the Finance transaction browser."
+  },
+  "financePeriodAllMonths": "همهٔ ماه‌ها",
+  "@financePeriodAllMonths": {
+    "description": "Unfiltered choice for months within a selected Finance year.",
+    "x-planact-default": true,
+    "x-planact-introduced": "finance-period-2026-11-29"
+  },
+  "financePeriodEmptyMessage": "در این بازه تراکنشی پیدا نشد.",
+  "@financePeriodEmptyMessage": {
+    "description": "Empty state when a selected Finance period has no matching transactions.",
+    "x-planact-default": true,
+    "x-planact-introduced": "finance-period-2026-11-29"
+  },
+  "financeClearFilters": "پاک‌کردن فیلترها",
+  "@financeClearFilters": {
+    "description": "Action that clears all Finance transaction filters.",
+    "x-planact-default": true,
+    "x-planact-introduced": "finance-period-2026-11-29",
+    "x-planact-distinct-context": "Clears filters in the Finance transaction browser."
   },
   "financePageBuildFiltersHint2": "دسته‌بندی",
   "@financePageBuildFiltersHint2": {
@@ -4901,11 +5040,13 @@
   },
   "quickAddSheetBuildLabelText4": "از حساب",
   "@quickAddSheetBuildLabelText4": {
-    "description": "Application copy. Original usage: lib/features/quick_add/presentation/quick_add_sheet.dart:329."
+    "description": "Application copy. Original usage: lib/features/quick_add/presentation/quick_add_sheet.dart:329.",
+    "x-planact-distinct-context": "Source account field in manual transfer creation."
   },
   "quickAddSheetBuildLabelText5": "به حساب",
   "@quickAddSheetBuildLabelText5": {
-    "description": "Application copy. Original usage: lib/features/quick_add/presentation/quick_add_sheet.dart:337."
+    "description": "Application copy. Original usage: lib/features/quick_add/presentation/quick_add_sheet.dart:337.",
+    "x-planact-distinct-context": "Destination account field in manual transfer creation."
   },
   "reconciliationUseCasesPlannedVsActualExplanation": "برای این تعهد پرداختی تطبیق داده نشده است.",
   "@reconciliationUseCasesPlannedVsActualExplanation": {
@@ -5279,7 +5420,7 @@
   "@transactionRelationshipPageBuildSubtitle": {
     "description": "Application copy. Original usage: lib/features/reconciliation/presentation/transaction_relationship_page.dart:310."
   },
-  "transactionRelationshipPageBuildLabelText2": "مبلغ ارتباط به {value1}",
+  "transactionRelationshipPageBuildLabelText2": "مبلغ تخصیص از این تراکنش ({value1})",
   "@transactionRelationshipPageBuildLabelText2": {
     "description": "Application copy. Original usage: lib/features/reconciliation/presentation/transaction_relationship_page.dart:329.",
     "placeholders": {
@@ -6032,7 +6173,8 @@
   "reportsPageContentMessage12": "ماه شمسی",
   "@reportsPageContentMessage12": {
     "description": "Application copy. Original usage: lib/features/reports/presentation/reports_page.dart:649.",
-    "x-planact-default": true
+    "x-planact-default": true,
+    "x-planact-distinct-context": "Monthly aggregation dimension in personal reports."
   },
   "reportsPageContentMessage13": "مقایسهٔ خالص گروه‌ها — {value1}",
   "@reportsPageContentMessage13": {
@@ -6574,12 +6716,46 @@
     },
     "x-planact-default": true
   },
-  "reportsPageCashChartsTitle3": "سهم منابع درآمد بر اساس دسته",
+  "reportsPrimaryTagMissing": "بدون تگ اصلی",
+  "@reportsPrimaryTagMissing": {
+    "description": "Explicit report group for movements without a chosen primary tag, regardless of supplemental memberships.",
+    "x-planact-default": true,
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "reportsPrimaryTagOther": "سایر",
+  "@reportsPrimaryTagOther": {
+    "description": "Disjoint sum of positive named primary-tag groups ranked below the top ten; never includes missing-primary movements.",
+    "x-planact-default": true,
+    "x-planact-introduced": "reports-2026-12-01",
+    "x-planact-distinct-context": "Remaining positive named groups in the retained primary-tag report."
+  },
+  "reportsPrimaryTagDetails": "جزئیات همهٔ تگ‌های اصلی",
+  "@reportsPrimaryTagDetails": {
+    "description": "Expandable exact amounts and positive-total percentages for every primary-tag group, including members of Other and nonpositive groups.",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "reportsPrimaryTagExplanation": "گروه‌بندی فقط بر اساس تگ اصلیِ انتخاب‌شده است؛ تگ‌های مکمل گروه را تغییر نمی‌دهند. ده گروه مثبت بزرگ‌تر نمایش داده می‌شوند و سایر، جمع گروه‌های مثبت باقی‌مانده است. بدون تگ اصلی همیشه جداست. درصدها سهم مجموع گروه‌های مثبت‌اند، نه جمع خالص؛ صفر و منفی در جزئیات حفظ می‌شوند. در حالت تخصیص فقط سهم واقعی محاسبه می‌شود.",
+  "@reportsPrimaryTagExplanation": {
+    "description": "Explains explicit primary-tag grouping, top ten and Other, separate missing-primary group, positive-only denominator and exact allocation-only amounts.",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "reportsTagCombinationUntagged": "بدون برچسب",
+  "@reportsTagCombinationUntagged": {
+    "description": "Cash chart group for transactions with no direct tag memberships.",
+    "x-planact-default": true,
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "reportsTagCombinationExplanation": "هر ترکیب برچسب یک گروه مستقل است؛ هر تراکنش فقط یک‌بار شمرده می‌شود. درصدها سهم از مجموع گروه‌های مثبت‌اند، نه جمع خالص درآمد یا هزینه. برچسب‌ها متعلق به خود تراکنش‌اند، حتی در حالت سهم تخصیص.",
+  "@reportsTagCombinationExplanation": {
+    "description": "Explains disjoint direct tag combinations, positive-only donut denominator, and allocation-filtered amounts without implying commitment tag inheritance.",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "reportsPageCashChartsTitle3": "سهم منابع درآمد بر اساس تگ اصلی",
   "@reportsPageCashChartsTitle3": {
     "description": "Application copy. Original usage: lib/features/reports/presentation/reports_page.dart:1077.",
     "x-planact-default": true
   },
-  "reportsPageCashChartsTitle4": "سهم دسته‌های هزینه",
+  "reportsPageCashChartsTitle4": "سهم هزینه بر اساس تگ اصلی",
   "@reportsPageCashChartsTitle4": {
     "description": "Application copy. Original usage: lib/features/reports/presentation/reports_page.dart:1077.",
     "x-planact-default": true
@@ -8354,7 +8530,8 @@
   "calendarVisibilityTransfers": "انتقال بین حساب‌های خود",
   "@calendarVisibilityTransfers": {
     "x-planact-introduced": "calendar-visibility-2026-11-14",
-    "description": "Display-only switch label for showing transfers between the user's own accounts; transfers are neither income nor expense."
+    "description": "Display-only switch label for showing transfers between the user's own accounts; transfers are neither income nor expense.",
+    "x-planact-distinct-context": "Calendar visibility preference for own-account transfers."
   },
   "calendarVisibilityError": "تنظیم نمایش تقویم ذخیره نشد؛ دوباره تلاش کنید.",
   "@calendarVisibilityError": {
@@ -9230,5 +9407,925 @@
   "@cycleNoTransfer": {
     "description": "Next-cycle authoring disclosure.",
     "x-planact-introduced": "commitment-cycles-2026-11-24"
+  },
+  "actualTextConfirmTitle": "تأیید ثبت",
+  "@actualTextConfirmTitle": {
+    "description": "Confirmation title for recording a result or text evidence revision.",
+    "x-planact-introduced": "actual-text-evidence-job06"
+  },
+  "actualTextConfirmMessage": "این تغییر ثبت شود؟ نتیجه و سوابق قبلی حفظ می‌شوند.",
+  "@actualTextConfirmMessage": {
+    "description": "Explicit confirmation before a result or evidence write.",
+    "x-planact-introduced": "actual-text-evidence-job06"
+  },
+  "actualTextDiscardMessage": "این متن کنار گذاشته شود؟ متن اصلی و همهٔ نسخه‌ها در سوابق باقی می‌مانند.",
+  "@actualTextDiscardMessage": {
+    "description": "Disclosure before retaining a discarded text evidence head.",
+    "x-planact-introduced": "actual-text-evidence-job06"
+  },
+  "actualOptionalNote": "یادداشت نتیجه (اختیاری)",
+  "@actualOptionalNote": {
+    "description": "Optional immutable note saved with a new actual result.",
+    "x-planact-introduced": "actual-text-evidence-job06"
+  },
+  "actualTextLabel": "شاهد متنی نتیجه",
+  "@actualTextLabel": {
+    "description": "Text evidence owned by one recorded result.",
+    "x-planact-introduced": "actual-text-evidence-job06"
+  },
+  "actualTextLatest": "آخرین متن ثبت‌شده؛ پیش‌نویس شما حفظ شده است",
+  "@actualTextLatest": {
+    "description": "Latest durable evidence shown after explicit reload without replacing the draft.",
+    "x-planact-introduced": "actual-text-evidence-job06"
+  },
+  "actualTextSaveError": "ذخیره نشد. پیش‌نویس حفظ شده است؛ اگر سابقه تغییر کرده، آخرین نسخه را بخوانید و دوباره ذخیره کنید.",
+  "@actualTextSaveError": {
+    "description": "Save failure including stale evidence; draft remains available for explicit retry.",
+    "x-planact-introduced": "actual-text-evidence-job06"
+  },
+  "actualTextReload": "خواندن آخرین نسخه",
+  "@actualTextReload": {
+    "description": "Explicitly refresh the expected evidence revision while preserving typed text.",
+    "x-planact-introduced": "actual-text-evidence-job06"
+  },
+  "actualTextDiscard": "کنار گذاشتن متن",
+  "@actualTextDiscard": {
+    "description": "Append a discard revision without deleting history.",
+    "x-planact-introduced": "actual-text-evidence-job06"
+  },
+  "actualTextAdd": "افزودن شاهد متنی",
+  "@actualTextAdd": {
+    "description": "Create independent text evidence on this actual result.",
+    "x-planact-introduced": "actual-text-evidence-job06"
+  },
+  "actualTextEdit": "ویرایش شاهد متنی",
+  "@actualTextEdit": {
+    "description": "Edit one result-owned evidence item.",
+    "x-planact-introduced": "actual-text-evidence-job06"
+  },
+  "actualTextRefreshError": "متن ثبت شد؛ تازه‌سازی صفحه انجام نشد. دوباره صفحه را باز کنید.",
+  "@actualTextRefreshError": {
+    "description": "Evidence commit succeeded but related route refresh failed.",
+    "x-planact-introduced": "actual-text-evidence-job06"
+  },
+  "actualTextHistoryRetry": "تلاش دوباره برای خواندن سوابق",
+  "@actualTextHistoryRetry": {
+    "description": "Retry loading actual history without any write.",
+    "x-planact-introduced": "actual-text-evidence-job06"
+  },
+  "actualTextDiscarded": "متن کنارگذاشته‌شده",
+  "@actualTextDiscarded": {
+    "description": "Retained discarded evidence, not a deleted result.",
+    "x-planact-introduced": "actual-text-evidence-job06"
+  },
+  "actualTextRevisions": "نسخه‌های ثبت‌شده",
+  "@actualTextRevisions": {
+    "description": "Expandable additive evidence revision history.",
+    "x-planact-introduced": "actual-text-evidence-job06"
+  },
+  "actualTextOriginal": "متن اولیه",
+  "@actualTextOriginal": {
+    "description": "Immutable original evidence text.",
+    "x-planact-introduced": "actual-text-evidence-job06"
+  },
+  "relationshipFilters": "فیلترهای هدف",
+  "@relationshipFilters": {
+    "description": "Transaction relationship target browser: Filters.",
+    "x-planact-introduced": "relationship-targets-2026-11-28"
+  },
+  "relationshipSearch": "جستجوی عنوان، شرح یا برچسب",
+  "@relationshipSearch": {
+    "description": "Transaction relationship target browser: Search.",
+    "x-planact-introduced": "relationship-targets-2026-11-28"
+  },
+  "relationshipFrom": "از تاریخ",
+  "@relationshipFrom": {
+    "description": "Transaction relationship target browser: From.",
+    "x-planact-introduced": "relationship-targets-2026-11-28"
+  },
+  "relationshipTo": "تا تاریخ",
+  "@relationshipTo": {
+    "description": "Transaction relationship target browser: To.",
+    "x-planact-introduced": "relationship-targets-2026-11-28"
+  },
+  "relationshipMinimum": "حداقل مانده",
+  "@relationshipMinimum": {
+    "description": "Transaction relationship target browser: Minimum.",
+    "x-planact-introduced": "relationship-targets-2026-11-28"
+  },
+  "relationshipMaximum": "حداکثر مانده",
+  "@relationshipMaximum": {
+    "description": "Transaction relationship target browser: Maximum.",
+    "x-planact-introduced": "relationship-targets-2026-11-28"
+  },
+  "relationshipOccurrenceStatus": "وضعیت رخداد",
+  "@relationshipOccurrenceStatus": {
+    "description": "Transaction relationship target browser: OccurrenceStatus.",
+    "x-planact-introduced": "relationship-targets-2026-11-28"
+  },
+  "relationshipCommitmentStatus": "وضعیت تعهد",
+  "@relationshipCommitmentStatus": {
+    "description": "Transaction relationship target browser: CommitmentStatus.",
+    "x-planact-introduced": "relationship-targets-2026-11-28"
+  },
+  "relationshipCycle": "دوره",
+  "@relationshipCycle": {
+    "description": "Transaction relationship target browser: Cycle.",
+    "x-planact-introduced": "relationship-targets-2026-11-28"
+  },
+  "relationshipAll": "همه",
+  "@relationshipAll": {
+    "description": "Transaction relationship target browser: All.",
+    "x-planact-introduced": "relationship-targets-2026-11-28",
+    "x-planact-distinct-context": "No restriction on occurrence status, commitment lifecycle or cycle filters; distinct from global search scope and transaction review classification."
+  },
+  "relationshipSort": "مرتب‌سازی",
+  "@relationshipSort": {
+    "description": "Transaction relationship target browser: Sort.",
+    "x-planact-introduced": "relationship-targets-2026-11-28"
+  },
+  "relationshipDateAscending": "تاریخ: قدیمی‌تر",
+  "@relationshipDateAscending": {
+    "description": "Transaction relationship target browser: DateAscending.",
+    "x-planact-introduced": "relationship-targets-2026-11-28"
+  },
+  "relationshipDateDescending": "تاریخ: جدیدتر",
+  "@relationshipDateDescending": {
+    "description": "Transaction relationship target browser: DateDescending.",
+    "x-planact-introduced": "relationship-targets-2026-11-28"
+  },
+  "relationshipAmountAscending": "مانده: کمتر",
+  "@relationshipAmountAscending": {
+    "description": "Transaction relationship target browser: AmountAscending.",
+    "x-planact-introduced": "relationship-targets-2026-11-28"
+  },
+  "relationshipAmountDescending": "مانده: بیشتر",
+  "@relationshipAmountDescending": {
+    "description": "Transaction relationship target browser: AmountDescending.",
+    "x-planact-introduced": "relationship-targets-2026-11-28"
+  },
+  "relationshipSelected": "هدف انتخاب‌شده",
+  "@relationshipSelected": {
+    "description": "Transaction relationship target browser: Selected.",
+    "x-planact-introduced": "relationship-targets-2026-11-28"
+  },
+  "relationshipExpected": "مبلغ مورد انتظار",
+  "@relationshipExpected": {
+    "description": "Transaction relationship target browser: Expected.",
+    "x-planact-introduced": "relationship-targets-2026-11-28"
+  },
+  "relationshipAllocated": "تخصیص‌یافته",
+  "@relationshipAllocated": {
+    "description": "Transaction relationship target browser: Allocated.",
+    "x-planact-introduced": "relationship-targets-2026-11-28"
+  },
+  "relationshipOutstanding": "ماندهٔ مورد انتظار",
+  "@relationshipOutstanding": {
+    "description": "Transaction relationship target browser: Outstanding.",
+    "x-planact-introduced": "relationship-targets-2026-11-28"
+  },
+  "relationshipTargetError": "هدف‌ها بارگذاری نشدند. دوباره تلاش کنید.",
+  "@relationshipTargetError": {
+    "description": "Transaction relationship target browser: TargetError.",
+    "x-planact-introduced": "relationship-targets-2026-11-28"
+  },
+  "relationshipInvalidRange": "بازهٔ تاریخ یا مبلغ معتبر نیست.",
+  "@relationshipInvalidRange": {
+    "description": "Transaction relationship target browser: InvalidRange.",
+    "x-planact-introduced": "relationship-targets-2026-11-28"
+  },
+  "relationshipClearFilters": "پاک‌کردن فیلترها",
+  "@relationshipClearFilters": {
+    "description": "Transaction relationship target browser: ClearFilters.",
+    "x-planact-introduced": "relationship-targets-2026-11-28",
+    "x-planact-distinct-context": "Clears filters in the relationship target browser."
+  },
+  "relationshipApplyFilters": "اعمال فیلترها",
+  "@relationshipApplyFilters": {
+    "description": "Transaction relationship target browser: ApplyFilters.",
+    "x-planact-introduced": "relationship-targets-2026-11-28"
+  },
+  "relationshipPageSummary": "صفحهٔ {page} از {pages} · {total} هدف",
+  "@relationshipPageSummary": {
+    "description": "Filtered target page number, page count and total, supplied with localized digits.",
+    "placeholders": {
+      "page": {
+        "type": "String",
+        "description": "page formatted with Persian digits."
+      },
+      "pages": {
+        "type": "String",
+        "description": "pages formatted with Persian digits."
+      },
+      "total": {
+        "type": "String",
+        "description": "total formatted with Persian digits."
+      }
+    },
+    "x-planact-introduced": "relationship-targets-2026-11-28"
+  },
+  "occurrenceAllocationMissingTitle": "اطلاعات مالی این رخداد ثبت نشده است",
+  "@occurrenceAllocationMissingTitle": {
+    "description": "Heading for explicitly creating an expectation for only the selected occurrence.",
+    "x-planact-introduced": "occurrence-allocation-2026-11-28"
+  },
+  "occurrenceAllocationSuggestedIncome": "جهت پیشنهادی بر اساس تراکنش: درآمد",
+  "@occurrenceAllocationSuggestedIncome": {
+    "description": "Suggested expectation direction from the durable income transaction.",
+    "x-planact-introduced": "occurrence-allocation-2026-11-28"
+  },
+  "occurrenceAllocationSuggestedExpense": "جهت پیشنهادی بر اساس تراکنش: هزینه",
+  "@occurrenceAllocationSuggestedExpense": {
+    "description": "Suggested expectation direction from the durable expense transaction.",
+    "x-planact-introduced": "occurrence-allocation-2026-11-28"
+  },
+  "occurrenceAllocationScope": "مبلغ کل فقط برای همین رخداد ثبت می‌شود؛ مبلغ تخصیص بخشی از آن است و جداگانه وارد می‌شود.",
+  "@occurrenceAllocationScope": {
+    "description": "Explains occurrence-only scope and separation of total from allocation.",
+    "x-planact-introduced": "occurrence-allocation-2026-11-28"
+  },
+  "occurrenceAllocationTotal": "مبلغ کل این رخداد ({unit})",
+  "@occurrenceAllocationTotal": {
+    "description": "Explicit expectation total input, never prefilled from allocation.",
+    "placeholders": {
+      "unit": {
+        "type": "String",
+        "description": "Pinned monetary input unit label."
+      }
+    },
+    "x-planact-introduced": "occurrence-allocation-2026-11-28"
+  },
+  "occurrenceAllocationTotalConfirmation": "مبلغ کل مورد انتظار این رخداد را، جدا از مبلغ تخصیص، تأیید می‌کنم.",
+  "@occurrenceAllocationTotalConfirmation": {
+    "description": "Explicit acknowledgement that expectation total is distinct from allocation.",
+    "x-planact-introduced": "occurrence-allocation-2026-11-28"
+  },
+  "occurrenceAllocationConfirm": "ثبت اطلاعات مالی و ارتباط",
+  "@occurrenceAllocationConfirm": {
+    "description": "Atomic action creating the selected occurrence expectation and allocating payment.",
+    "x-planact-introduced": "occurrence-allocation-2026-11-28"
+  },
+  "occurrenceAllocationTotalHelper": "پیشنهاد اولیه، مبلغ اصلی تراکنش است، نه ماندهٔ آن؛ می‌توانید آن را ویرایش کنید. این کل می‌تواند بیشتر از مبلغ تراکنش باشد و با چند تراکنش تسویه شود؛ با مبلغ تخصیص یکی نیست و به تأیید شما نیاز دارد.",
+  "@occurrenceAllocationTotalHelper": {
+    "description": "Discloses the editable initial expectation-total suggestion from the original durable transaction amount, not its remainder. Total may exceed the transaction and requires explicit confirmation independently from allocation; retained drafts are not overwritten.",
+    "x-planact-introduced": "occurrence-allocation-2026-11-28"
+  },
+  "occurrenceAllocationAmountHelper": "بخشی از مبلغ همین تراکنش را که می‌خواهید به این رخداد اختصاص دهید، جداگانه وارد کنید؛ تأیید مبلغ کل جای این ورودی را نمی‌گیرد.",
+  "@occurrenceAllocationAmountHelper": {
+    "description": "Explains the separately required allocation: the portion of this transaction linked to the selected occurrence, never inferred from the total.",
+    "x-planact-introduced": "occurrence-allocation-2026-11-28"
+  },
+  "occurrenceAllocationAmountRequired": "مبلغ تخصیص از این تراکنش را وارد کنید.",
+  "@occurrenceAllocationAmountRequired": {
+    "description": "Actionable allocation field error when the user submits an empty allocation amount. No refresh is needed.",
+    "x-planact-introduced": "occurrence-allocation-2026-11-28"
+  },
+  "occurrenceAllocationAmountInvalid": "برای مبلغ تخصیص، عدد معتبر و بزرگ‌تر از صفر وارد کنید.",
+  "@occurrenceAllocationAmountInvalid": {
+    "description": "Allocation field error for an unparseable, out-of-range or nonpositive amount. Correct the input without refreshing.",
+    "x-planact-introduced": "occurrence-allocation-2026-11-28"
+  },
+  "occurrenceAllocationAmountOverCapacity": "مبلغ تخصیص از ماندهٔ تراکنش یا رخداد بیشتر است؛ مبلغ تخصیص را کاهش دهید.",
+  "@occurrenceAllocationAmountOverCapacity": {
+    "description": "Local validation for an actual allocation capacity overflow in the unchanged form. Correct the allocation without a mandatory refresh.",
+    "x-planact-introduced": "occurrence-allocation-2026-11-28"
+  },
+  "occurrenceAllocationTotalRequired": "مبلغ کل مثبت را جداگانه وارد و تأیید کنید.",
+  "@occurrenceAllocationTotalRequired": {
+    "description": "Validation when an explicit positive total or acknowledgement is missing.",
+    "x-planact-introduced": "occurrence-allocation-2026-11-28"
+  },
+  "occurrenceAllocationErrorStale": "اطلاعات تغییر کرده است. پیش‌نویس حفظ شد؛ بازخوانی کنید و دوباره تأیید کنید.",
+  "@occurrenceAllocationErrorStale": {
+    "description": "Stale atomic snapshot; explicit refresh and reconfirmation required.",
+    "x-planact-introduced": "occurrence-allocation-2026-11-28"
+  },
+  "occurrenceAllocationErrorMissing": "تراکنش یا رخداد در دسترس نیست. پیش‌نویس حفظ شد؛ بازخوانی کنید.",
+  "@occurrenceAllocationErrorMissing": {
+    "description": "Missing durable target or transaction.",
+    "x-planact-introduced": "occurrence-allocation-2026-11-28"
+  },
+  "occurrenceAllocationErrorAmbiguous": "اطلاعات مالی این رخداد مبهم است؛ امکان ثبت ارتباط وجود ندارد.",
+  "@occurrenceAllocationErrorAmbiguous": {
+    "description": "Ambiguous retained expectation set; never offer uncapped allocation.",
+    "x-planact-introduced": "occurrence-allocation-2026-11-28"
+  },
+  "occurrenceAllocationErrorCurrency": "واحد پول تراکنش و اطلاعات مالی رخداد سازگار نیست.",
+  "@occurrenceAllocationErrorCurrency": {
+    "description": "Currency mismatch or unknown expectation currency.",
+    "x-planact-introduced": "occurrence-allocation-2026-11-28"
+  },
+  "occurrenceAllocationErrorCapacity": "مبلغ تخصیص از ماندهٔ تراکنش یا رخداد بیشتر است. پیش‌نویس حفظ شد؛ بازخوانی کنید.",
+  "@occurrenceAllocationErrorCapacity": {
+    "description": "Capacity conflict; no silent clamping.",
+    "x-planact-introduced": "occurrence-allocation-2026-11-28"
+  },
+  "occurrenceAllocationErrorInactive": "رخداد، دوره، تعهد یا حساب دیگر برای این ثبت فعال نیست.",
+  "@occurrenceAllocationErrorInactive": {
+    "description": "Historical or inactive durable state blocks atomic allocation.",
+    "x-planact-introduced": "occurrence-allocation-2026-11-28"
+  },
+  "occurrenceAllocationErrorStorage": "ذخیره نشد. پیش‌نویس حفظ شد؛ بازخوانی کنید و دوباره تأیید کنید.",
+  "@occurrenceAllocationErrorStorage": {
+    "description": "Atomic storage failure; retain draft without automatic retry.",
+    "x-planact-introduced": "occurrence-allocation-2026-11-28"
+  },
+  "relatedFinanceTitle": "ارتباط‌های مالی موجود",
+  "@relatedFinanceTitle": {
+    "description": "Heading for existing financial relationships.",
+    "x-planact-introduced": "financial-relationships-2026-11-28"
+  },
+  "relatedFinanceLoadError": "ارتباط‌های مالی خوانده نشد؛ دوباره تلاش کنید.",
+  "@relatedFinanceLoadError": {
+    "description": "Relationship read or navigation failure with retry guidance.",
+    "x-planact-introduced": "financial-relationships-2026-11-28"
+  },
+  "relatedFinanceEmpty": "هنوز ارتباط مالی ثبت نشده است.",
+  "@relatedFinanceEmpty": {
+    "description": "Empty relationship projection; does not imply settlement.",
+    "x-planact-introduced": "financial-relationships-2026-11-28"
+  },
+  "relatedFinanceTotal": "مبلغ کل تراکنش: {value}",
+  "@relatedFinanceTotal": {
+    "description": "Total transaction amount, separate from each allocated share.",
+    "x-planact-introduced": "financial-relationships-2026-11-28",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "description": "Formatted display value or retained record identifier."
+      }
+    }
+  },
+  "relatedFinanceIncome": "جهت تراکنش: درآمد",
+  "@relatedFinanceIncome": {
+    "description": "Explicit incoming transaction direction.",
+    "x-planact-introduced": "financial-relationships-2026-11-28"
+  },
+  "relatedFinanceExpense": "جهت تراکنش: هزینه",
+  "@relatedFinanceExpense": {
+    "description": "Explicit outgoing transaction direction.",
+    "x-planact-introduced": "financial-relationships-2026-11-28"
+  },
+  "relatedFinanceUnknownAccount": "حساب این سابقه مشخص نیست",
+  "@relatedFinanceUnknownAccount": {
+    "description": "Missing historical account label.",
+    "x-planact-introduced": "financial-relationships-2026-11-28"
+  },
+  "relatedFinanceReversed": "تراکنش برگشت خورده؛ این ارتباط تسویهٔ فعال نیست",
+  "@relatedFinanceReversed": {
+    "description": "Reversed transaction and inactive financial relationship disclosure.",
+    "x-planact-introduced": "financial-relationships-2026-11-28"
+  },
+  "relatedFinanceArchived": "{value} (تعهد بایگانی‌شده)",
+  "@relatedFinanceArchived": {
+    "description": "Archived relationship destination title.",
+    "x-planact-introduced": "financial-relationships-2026-11-28",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "description": "Formatted display value or retained record identifier."
+      }
+    }
+  },
+  "relatedFinanceDescriptive": "ارتباط توصیفی، بدون سهم تسویه: {value}",
+  "@relatedFinanceDescriptive": {
+    "description": "Descriptive association explicitly distinguished from settlement.",
+    "x-planact-introduced": "financial-relationships-2026-11-28",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "description": "Formatted display value or retained record identifier."
+      }
+    }
+  },
+  "relatedFinanceUnknownDestination": "مقصد این سابقه مشخص نیست",
+  "@relatedFinanceUnknownDestination": {
+    "description": "Unresolved legacy allocation destination; no owner is inferred.",
+    "x-planact-introduced": "financial-relationships-2026-11-28"
+  },
+  "relatedFinanceShare": "سهم تخصیص این رخداد: {value}",
+  "@relatedFinanceShare": {
+    "description": "Individual allocation share, never the full transaction total.",
+    "x-planact-introduced": "financial-relationships-2026-11-28",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "description": "Formatted display value or retained record identifier."
+      }
+    }
+  },
+  "relatedFinanceOccurrence": "شناسهٔ رخداد: {value}",
+  "@relatedFinanceOccurrence": {
+    "description": "Retained occurrence identifier of a financial allocation.",
+    "x-planact-introduced": "financial-relationships-2026-11-28",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "description": "Formatted display value or retained record identifier."
+      }
+    }
+  },
+  "relatedFinanceActive": "تخصیص فعال",
+  "@relatedFinanceActive": {
+    "description": "Active allocation status, not occurrence completion.",
+    "x-planact-introduced": "financial-relationships-2026-11-28"
+  },
+  "relatedFinanceCorrected": "سابقهٔ تخصیص اصلاح‌شده",
+  "@relatedFinanceCorrected": {
+    "description": "Retained corrected allocation, not active settlement.",
+    "x-planact-introduced": "financial-relationships-2026-11-28"
+  },
+  "relatedFinanceCancelled": "سابقهٔ تخصیص لغوشده",
+  "@relatedFinanceCancelled": {
+    "description": "Retained reversed allocation, not active settlement.",
+    "x-planact-introduced": "financial-relationships-2026-11-28"
+  },
+  "relatedFinanceOpenTransaction": "بازکردن جزئیات تراکنش",
+  "@relatedFinanceOpenTransaction": {
+    "description": "Open existing focused finance route, not a new editor.",
+    "x-planact-introduced": "financial-relationships-2026-11-28"
+  },
+  "relatedFinanceReadOnly": "ارتباط‌های این تراکنش برگشت‌خورده فقط خواندنی هستند.",
+  "@relatedFinanceReadOnly": {
+    "description": "Read-only reversed transaction relationship page disclosure.",
+    "x-planact-introduced": "financial-relationships-2026-11-28"
+  },
+  "relationshipBadgeDescriptive": "تعهد مرتبط",
+  "@relationshipBadgeDescriptive": {
+    "x-planact-introduced": "financial-relationships-2026-11-28",
+    "description": "Neutral transaction badge for a descriptive commitment association, never payment."
+  },
+  "relationshipBadgeAllocation": "تخصیص به نوبت",
+  "@relationshipBadgeAllocation": {
+    "x-planact-introduced": "financial-relationships-2026-11-28",
+    "description": "Neutral transaction badge for active occurrence allocation, not proof of full payment."
+  },
+  "relationshipBadgeBoth": "ارتباط‌ها",
+  "@relationshipBadgeBoth": {
+    "x-planact-introduced": "financial-relationships-2026-11-28",
+    "description": "Neutral transaction badge when descriptive association and active allocation coexist."
+  },
+  "relationshipBadgeHistory": "سابقهٔ ارتباط",
+  "@relationshipBadgeHistory": {
+    "x-planact-introduced": "financial-relationships-2026-11-28",
+    "description": "Neutral badge for retained relationships with no active relationship."
+  },
+  "relationshipBadgeTransaction": "تراکنش مرتبط",
+  "@relationshipBadgeTransaction": {
+    "x-planact-introduced": "financial-relationships-2026-11-28",
+    "description": "Commitment badge for one unique active related transaction."
+  },
+  "relationshipBadgeTransactionCount": "{count} تراکنش مرتبط",
+  "@relationshipBadgeTransactionCount": {
+    "x-planact-introduced": "financial-relationships-2026-11-28",
+    "description": "Commitment badge counting unique active related transactions, not allocation rows.",
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "description": "Unique transaction count formatted with Persian digits."
+      }
+    }
+  },
+  "bankBalanceHistory": "تاریخچهٔ گزارش‌های موجودی",
+  "@bankBalanceHistory": {
+    "description": "Read-only bank-reported balance history action and page title; not an approval queue.",
+    "x-planact-introduced": "bank-history-2026-11-29"
+  },
+  "calendarCycleProgressTitle": "پیشرفت فعلی دوره",
+  "@calendarCycleProgressTitle": {
+    "description": "Heading for current cycle outcome progress in expanded calendar cards; not progress as of the selected day.",
+    "x-planact-introduced": "calendar-progress-2026-11-29"
+  },
+  "calendarCycleProgressStart": "دوره با شروع {date}",
+  "@calendarCycleProgressStart": {
+    "description": "Identifies a calendar progress cycle by its Jalali start date.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "description": "Localized Jalali cycle start date."
+      }
+    },
+    "x-planact-introduced": "calendar-progress-2026-11-29"
+  },
+  "smsTransferInvalid": "برای انتقال، دو پیامک با جهت مخالف، مبلغ و واحد دقیق برابر، زمان مشخص و دو حساب متفاوت لازم است.",
+  "@smsTransferInvalid": {
+    "description": "Own-account SMS transfer pairing review and validation copy.",
+    "x-planact-default": true,
+    "x-planact-introduced": "sms-transfer-2026-11-29"
+  },
+  "smsTransferStale": "اطلاعات پیامک یا حساب تغییر کرده است؛ تازه‌سازی کنید و دوباره بررسی کنید.",
+  "@smsTransferStale": {
+    "description": "Own-account SMS transfer pairing review and validation copy.",
+    "x-planact-default": true,
+    "x-planact-introduced": "sms-transfer-2026-11-29"
+  },
+  "smsTransferTitle": "انتقال بین حساب‌های خود",
+  "@smsTransferTitle": {
+    "description": "Own-account SMS transfer pairing review and validation copy.",
+    "x-planact-default": true,
+    "x-planact-introduced": "sms-transfer-2026-11-29",
+    "x-planact-distinct-context": "Title of the SMS own-account transfer pairing review."
+  },
+  "smsTransferReview": "بررسی انتقال",
+  "@smsTransferReview": {
+    "description": "Own-account SMS transfer pairing review and validation copy.",
+    "x-planact-default": true,
+    "x-planact-introduced": "sms-transfer-2026-11-29"
+  },
+  "smsTransferConfirm": "تأیید و ثبت انتقال",
+  "@smsTransferConfirm": {
+    "description": "Own-account SMS transfer pairing review and validation copy.",
+    "x-planact-default": true,
+    "x-planact-introduced": "sms-transfer-2026-11-29"
+  },
+  "smsTransferDismiss": "این دو مربوط نیستند",
+  "@smsTransferDismiss": {
+    "description": "Own-account SMS transfer pairing review and validation copy.",
+    "x-planact-default": true,
+    "x-planact-introduced": "sms-transfer-2026-11-29"
+  },
+  "smsTransferManual": "انتخاب پیامک مقابل برای انتقال",
+  "@smsTransferManual": {
+    "description": "Own-account SMS transfer pairing review and validation copy.",
+    "x-planact-default": true,
+    "x-planact-introduced": "sms-transfer-2026-11-29"
+  },
+  "smsTransferFrom": "از حساب",
+  "@smsTransferFrom": {
+    "description": "Own-account SMS transfer pairing review and validation copy.",
+    "x-planact-default": true,
+    "x-planact-introduced": "sms-transfer-2026-11-29",
+    "x-planact-distinct-context": "Source account evidence in SMS transfer pairing review."
+  },
+  "smsTransferTo": "به حساب",
+  "@smsTransferTo": {
+    "description": "Own-account SMS transfer pairing review and validation copy.",
+    "x-planact-default": true,
+    "x-planact-introduced": "sms-transfer-2026-11-29",
+    "x-planact-distinct-context": "Destination account evidence in SMS transfer pairing review."
+  },
+  "smsTransferNoFee": "مبلغ دو پیامک باید دقیقاً برابر باشد. کارمزد مستقل است و در این انتقال ثبت نمی‌شود.",
+  "@smsTransferNoFee": {
+    "description": "Own-account SMS transfer pairing review and validation copy.",
+    "x-planact-default": true,
+    "x-planact-introduced": "sms-transfer-2026-11-29"
+  },
+  "smsTransferSaved": "انتقال ثبت شد.",
+  "@smsTransferSaved": {
+    "description": "Own-account SMS transfer pairing review and validation copy.",
+    "x-planact-default": true,
+    "x-planact-introduced": "sms-transfer-2026-11-29",
+    "x-planact-distinct-context": "Success feedback after explicitly confirming a paired SMS transfer."
+  },
+  "smsTransferRetry": "ثبت انجام نشد؛ پیش‌نویس حفظ شد. اطلاعات را تازه‌سازی و دوباره بررسی کنید.",
+  "@smsTransferRetry": {
+    "description": "Own-account SMS transfer pairing review and validation copy.",
+    "x-planact-default": true,
+    "x-planact-introduced": "sms-transfer-2026-11-29"
+  },
+  "smsTransferCounterpart": "پیامک مقابل",
+  "@smsTransferCounterpart": {
+    "description": "Own-account SMS transfer pairing review and validation copy.",
+    "x-planact-default": true,
+    "x-planact-introduced": "sms-transfer-2026-11-29"
+  },
+  "smsTransferNoCounterpart": "پیامک مقابلِ تأییدنشده‌ای با جهت مخالف وجود ندارد.",
+  "@smsTransferNoCounterpart": {
+    "description": "Own-account SMS transfer pairing review and validation copy.",
+    "x-planact-default": true,
+    "x-planact-introduced": "sms-transfer-2026-11-29"
+  },
+  "smsTransferResolvedRequired": "ابتدا واحد و زمان واقعی هر دو پیامک را در ویرایش بررسی و ذخیره کنید. زمان دریافت جای زمان منبع نیست.",
+  "@smsTransferResolvedRequired": {
+    "description": "Own-account SMS transfer pairing review and validation copy.",
+    "x-planact-default": true,
+    "x-planact-introduced": "sms-transfer-2026-11-29"
+  },
+  "smsTransferRefresh": "تازه‌سازی اطلاعات برای بررسی دوباره",
+  "@smsTransferRefresh": {
+    "description": "Own-account SMS transfer pairing review and validation copy.",
+    "x-planact-default": true,
+    "x-planact-introduced": "sms-transfer-2026-11-29"
+  },
+  "temporalTitle": "الگوی زمانی درآمد و هزینه",
+  "temporalWeekday": "روز هفته",
+  "temporalWeekOfMonth": "بازهٔ ماه",
+  "temporalDayOfMonth": "روز ماه",
+  "temporalMonth": "ماه سال",
+  "temporalSeason": "فصل",
+  "temporalSpring": "بهار",
+  "temporalSummer": "تابستان",
+  "temporalAutumn": "پاییز",
+  "temporalWinter": "زمستان",
+  "temporalRangeHelp": "بازه حداکثر پنج سال شمسی است. فقط روزهای پایان‌یافته تا دیروز محاسبه می‌شوند؛ این محدودیت به معنی کامل بودن ثبت‌ها نیست.",
+  "temporalTruncated": "پایان بازه برای محاسبه به دیروز محدود شده است.",
+  "temporalZeroDays": "این بازه هنوز روز پایان‌یافته‌ای ندارد؛ میانگین و رتبه قابل محاسبه نیست.",
+  "temporalNoCurrency": "حساب یا ارز قابل گزارش یافت نشد.",
+  "temporalRangeError": "بازه باید مرتب و کوتاه‌تر از پنج سال شمسی باشد.",
+  "temporalExactHelp": "کسرها دقیق‌اند و گرد نمی‌شوند. رتبه بر پایهٔ میانگین روزانه است؛ مبنا میانگین سایر روزهای همین بازه است. روز بدون ثبت نیز در مخرج حساب می‌شود؛ صفر به معنی کامل بودن داده نیست.",
+  "temporalTotal": "مجموع",
+  "temporalDaily": "میانگین روزانه",
+  "temporalPeriodAverage": "میانگین هر دوره",
+  "temporalBaseline": "میانگین سایر روزها",
+  "temporalRatio": "نسبت به مبنا",
+  "temporalRank": "رتبه",
+  "temporalDays": "روزهای نمونه",
+  "temporalPeriods": "دوره‌های نمونه",
+  "temporalPartial": "دوره‌های ناقص",
+  "temporalTransactions": "تعداد ثبت‌های مؤثر",
+  "temporalReversals": "ثبت‌های برگشت",
+  "temporalUnavailable": "قابل محاسبه نیست",
+  "temporalApply": "محاسبه با این فیلترها",
+  "temporalChart": "نمودار میانگین روزانه",
+  "temporalTable": "جدول دقیق و نمونه‌ها",
+  "temporalValue": "{label}: {value}",
+  "temporalNumbered": "{label} {number}",
+  "@temporalTitle": {
+    "description": "Temporal financial analysis: temporalTitle",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "@temporalWeekday": {
+    "description": "Temporal financial analysis: temporalWeekday",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "@temporalWeekOfMonth": {
+    "description": "Temporal financial analysis: temporalWeekOfMonth",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "@temporalDayOfMonth": {
+    "description": "Temporal financial analysis: temporalDayOfMonth",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "@temporalMonth": {
+    "description": "Temporal financial analysis: temporalMonth",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "@temporalSeason": {
+    "description": "Temporal financial analysis: temporalSeason",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "@temporalSpring": {
+    "description": "Temporal financial analysis: temporalSpring",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "@temporalSummer": {
+    "description": "Temporal financial analysis: temporalSummer",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "@temporalAutumn": {
+    "description": "Temporal financial analysis: temporalAutumn",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "@temporalWinter": {
+    "description": "Temporal financial analysis: temporalWinter",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "@temporalRangeHelp": {
+    "description": "Temporal financial analysis: temporalRangeHelp",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "@temporalTruncated": {
+    "description": "Temporal financial analysis: temporalTruncated",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "@temporalZeroDays": {
+    "description": "Temporal financial analysis: temporalZeroDays",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "@temporalNoCurrency": {
+    "description": "Temporal financial analysis: temporalNoCurrency",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "@temporalRangeError": {
+    "description": "Temporal financial analysis: temporalRangeError",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "@temporalExactHelp": {
+    "description": "Temporal financial analysis: temporalExactHelp",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "@temporalTotal": {
+    "description": "Temporal financial analysis: temporalTotal",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "@temporalDaily": {
+    "description": "Temporal financial analysis: temporalDaily",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "@temporalPeriodAverage": {
+    "description": "Temporal financial analysis: temporalPeriodAverage",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "@temporalBaseline": {
+    "description": "Temporal financial analysis: temporalBaseline",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "@temporalRatio": {
+    "description": "Temporal financial analysis: temporalRatio",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "@temporalRank": {
+    "description": "Temporal financial analysis: temporalRank",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "@temporalDays": {
+    "description": "Temporal financial analysis: temporalDays",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "@temporalPeriods": {
+    "description": "Temporal financial analysis: temporalPeriods",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "@temporalPartial": {
+    "description": "Temporal financial analysis: temporalPartial",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "@temporalTransactions": {
+    "description": "Temporal financial analysis: temporalTransactions",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "@temporalReversals": {
+    "description": "Temporal financial analysis: temporalReversals",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "@temporalUnavailable": {
+    "description": "Temporal financial analysis: temporalUnavailable",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "@temporalApply": {
+    "description": "Temporal financial analysis: temporalApply",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "@temporalChart": {
+    "description": "Temporal financial analysis: temporalChart",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "@temporalTable": {
+    "description": "Temporal financial analysis: temporalTable",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "@temporalValue": {
+    "description": "Temporal financial analysis: temporalValue",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "description": "Preformatted display text."
+      },
+      "value": {
+        "type": "String",
+        "description": "Preformatted display text."
+      }
+    },
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "@temporalNumbered": {
+    "description": "Temporal financial analysis: temporalNumbered",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "description": "Preformatted display text."
+      },
+      "number": {
+        "type": "String",
+        "description": "Preformatted display text."
+      }
+    },
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "reportsActivityTitle": "تعداد رکوردهای مالی بر اساس تاریخ تراکنش",
+  "@reportsActivityTitle": {
+    "description": "Title of transaction-date record count heatmap, not app usage.",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "reportsActivityBasis": "درآمد، هزینه و برگشت هرکدام یک رکورد؛ انتقال‌ها شمرده نمی‌شوند. تاریخ تراکنش، زمان استفاده از برنامه نیست. صفر فقط یعنی در دادهٔ فیلترشده رکوردی نیست؛ کامل‌بودن منبع معلوم نیست.",
+  "@reportsActivityBasis": {
+    "description": "Explains record counting, exclusions and unknown source completeness.",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "reportsActivityEmpty": "بدون رکورد در دادهٔ فیلترشده",
+  "@reportsActivityEmpty": {
+    "description": "No matching records, without claiming source completeness.",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "reportsActivityFuture": "روز آینده",
+  "@reportsActivityFuture": {
+    "description": "Future civil date label, including future records.",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "reportsActivityOutside": "بیرون بازهٔ گزارش؛ داده بررسی نشده",
+  "@reportsActivityOutside": {
+    "description": "Unavailable date outside selected report range.",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "reportsActivityCount": "{count} رکورد مالی",
+  "@reportsActivityCount": {
+    "description": "Count of filtered financial records on a transaction date.",
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "description": "Localized exact record count"
+      }
+    },
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "reportsActivitySelect": "جزئیات روزانهٔ رکوردهای مالی",
+  "@reportsActivitySelect": {
+    "description": "Read-only heatmap day selection hint.",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "reportsActivityPrevious": "سال پیشین",
+  "@reportsActivityPrevious": {
+    "description": "Previous heatmap year navigation tooltip.",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "reportsActivityNext": "سال بعدی",
+  "@reportsActivityNext": {
+    "description": "Next heatmap year navigation tooltip.",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "reportsOutcomeBasis": "سهم وضعیت‌ها از نوبت‌های ثبت‌شدهٔ همین گزارش؛ نه پیشرفت کل دوره یا اعتبار جلسات. درصدها به پایین گرد شده‌اند.",
+  "@reportsOutcomeBasis": {
+    "description": "Explains denominator and integer percentage rounding for filtered occurrence statuses.",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "reportsActivityLess": "رکورد کمتر",
+  "@reportsActivityLess": {
+    "description": "Low end of annual record count legend.",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "reportsActivityMore": "رکورد بیشتر",
+  "@reportsActivityMore": {
+    "description": "High end of annual record count legend.",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "reportsCurrentYear": "امسال",
+  "@reportsCurrentYear": {
+    "description": "Select the complete current Jalali year.",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "temporalWeekHelp": "بازه‌های ماه: روزهای ۱ تا ۷، ۸ تا ۱۴، ۱۵ تا ۲۱ و ۲۲ تا پایان ماه. همهٔ روزهای بازه تا دیروز، حتی بدون تراکنش، محاسبه می‌شوند. دورهٔ جاری یا بریده‌شده ناقص است؛ مقایسه بر میانگین روزانهٔ دقیق است.",
+  "@temporalWeekHelp": {
+    "description": "Explains four fixed month-position periods, all observed past days and partial-period disclosure.",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "temporalMonthPosition": "روزهای {from} تا {to}",
+  "@temporalMonthPosition": {
+    "description": "Calendar day bounds of a month-position period, not a natural week.",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "description": "First Persian day number"
+      },
+      "to": {
+        "type": "String",
+        "description": "Last Persian day number or localized month end"
+      }
+    },
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "temporalMonthEnd": "پایان ماه",
+  "@temporalMonthEnd": {
+    "description": "End of the actual Jalali month in the fourth month-position period.",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "primaryReportTagTitle": "برچسب اصلی گزارش (اختیاری)",
+  "@primaryReportTagTitle": {
+    "description": "Optional single primary report tag field title for income and expense authoring.",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "primaryReportTagHelp": "فقط یکی از برچسب‌های موجودِ انتخاب‌شده را برای گزارش اصلی تعیین کنید؛ برچسب‌های دیگر حفظ می‌شوند.",
+  "@primaryReportTagHelp": {
+    "description": "Explains explicit selection from existing direct tags without removing supplementary memberships.",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "primaryReportTagNone": "بدون برچسب اصلی",
+  "@primaryReportTagNone": {
+    "description": "Explicit empty or clear choice for the optional primary report tag.",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "reportsDirectTagExpense": "هزینه‌ها به تفکیک برچسب",
+  "@reportsDirectTagExpense": {
+    "description": "Direct transaction tag amount report; groups can overlap.",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "reportsDirectTagIncome": "درآمدها به تفکیک برچسب",
+  "@reportsDirectTagIncome": {
+    "description": "Direct transaction tag amount report; groups can overlap.",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "reportsDirectTagOverlap": "تراکنش‌های چندبرچسبی در چند ردیف دیده می‌شوند؛ مبلغ ردیف‌ها قابل جمع‌زدن نیست.",
+  "@reportsDirectTagOverlap": {
+    "description": "Direct transaction tag amount report; groups can overlap.",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "reportsDirectTagTotal": "جمع کل بدون دوباره‌شماری",
+  "@reportsDirectTagTotal": {
+    "description": "Direct transaction tag amount report; groups can overlap.",
+    "x-planact-introduced": "reports-2026-12-01"
+  },
+  "reportsDirectTagRemaining": "نمایش بقیهٔ برچسب‌ها",
+  "@reportsDirectTagRemaining": {
+    "description": "Direct transaction tag amount report; groups can overlap.",
+    "x-planact-introduced": "reports-2026-12-01"
   }
 }
