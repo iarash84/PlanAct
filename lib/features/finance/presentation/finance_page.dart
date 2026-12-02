@@ -1,3 +1,6 @@
+import 'finance_transaction_form.dart';
+import 'account_reorder_sheet.dart';
+
 import 'package:planact/features/finance/application/finance_page_reader.dart';
 import 'package:planact/features/finance/domain/finance_transfer_grouping.dart';
 import 'package:planact/core/presentation/planact_state_message.dart';
@@ -9,14 +12,12 @@ import 'package:planact/features/finance/presentation/bank_balance_panel.dart';
 import 'package:planact/core/presentation/undo_feedback.dart';
 import 'package:planact/core/application/undo_token.dart';
 import 'package:planact/core/localization/persian_copy.g.dart';
-import 'package:planact/core/money/money_input_formatter.dart';
 import 'package:flutter/material.dart';
 import 'package:planact/features/finance/presentation/account_form_sheet.dart';
 import 'package:planact/features/finance/presentation/account_information_card.dart';
 import 'package:planact/features/finance/presentation/account_identity_icon.dart';
 import 'package:planact/features/finance/presentation/transaction_account_icon.dart';
 import 'package:planact/app/money_unit_scope.dart';
-import 'package:planact/features/finance/presentation/financial_account_picker.dart';
 import 'package:planact/features/finance/presentation/transaction_direction.dart';
 import 'package:planact/features/finance/presentation/transaction_card.dart';
 import 'package:planact/app/theme/planact_spacing.dart';
@@ -25,8 +26,6 @@ import 'package:planact/features/classification/application/tag_repository.dart'
 import 'package:planact/features/classification/domain/tag.dart';
 import 'package:planact/features/classification/presentation/tag_controls.dart';
 import 'package:planact/core/presentation/persian_money_text.dart';
-import 'package:planact/core/presentation/planact_form_sheet.dart';
-import 'package:planact/core/presentation/planact_jalali_date_picker.dart';
 import 'package:planact/core/logging/app_logger.dart';
 import 'package:planact/core/ids/stable_id.dart';
 import 'package:planact/core/localization/persian_date_formatter.dart';
@@ -485,290 +484,61 @@ class FinancePageState extends State<FinancePage> {
     Set<String> initialTags = const {},
     AccountEntry? original,
   }) async {
-    var draftTags = {...initialTags};
-    final moneyInput = PinnedMoneyInput(MoneyUnitScope.of(context));
-    final amount = TextEditingController(
-      text: original == null
-          ? ''
-          : moneyInput.inputText(
-              original.amount.minorUnits,
-              currency: original.amount.currency,
-            ),
-    );
-    final note = TextEditingController(text: original?.note);
-    FinancialAccount? account = original == null
-        ? null
-        : _accounts.where((a) => a.id == original.accountId).firstOrNull;
-    final originalAccount = account;
-    var occurredAt = original?.occurredAt.toLocal() ?? DateTime.now();
-    String? formError;
-    var saving = false;
-    Future<void>? sheetRemoved;
     try {
-      final result = await showModalBottomSheet<bool>(
-        context: context,
-        isScrollControlled: true,
-        useSafeArea: true,
-        isDismissible: false,
-        enableDrag: true,
-        showDragHandle: false,
-        builder: (context) {
-          sheetRemoved ??= ModalRoute.of(context)!.completed.then((_) {});
-          return StatefulBuilder(
-            builder: (context, setDialogState) => PopScope(
-              canPop: !saving,
-              child: PlanActFormSheet(
-                title: original != null
-                    ? planActL10n(context).financeCorrectAction
-                    : income
-                    ? PersianCopy.financePageResultTitle
-                    : PersianCopy.financePageResultTitle2,
-                primaryLabel: PersianCopy.financePageResultPrimaryLabel,
-                isLoading: saving,
-                onPrimary: () async {
-                  if (saving) return;
-                  final selectedAccount = account;
-                  if (selectedAccount == null) {
-                    setDialogState(
-                      () => formError = PersianCopy.financePageResultOnPrimary,
-                    );
-                    return;
-                  }
-                  final value = moneyInput.parse(
-                    amount.text,
-                    currency: account?.currency ?? CurrencyCodes.irr,
-                  );
-                  if (value == null || value <= 0) {
-                    setDialogState(
-                      () => formError = PersianCopy.financePageResultOnPrimary2,
-                    );
-                    return;
-                  }
-                  setDialogState(() {
-                    saving = true;
-                    formError = null;
-                  });
-                  try {
-                    if (original != null) {
-                      final noteOnly = original.hasSameFinancialDetails(
-                        accountId: selectedAccount.id,
-                        type: income
-                            ? AccountEntryType.income
-                            : AccountEntryType.expense,
-                        amount: Money(
-                          minorUnits: value,
-                          currency: selectedAccount.currency,
-                        ),
-                        occurredAt: occurredAt,
-                        category: original.category,
-                      );
-                      if ((!noteOnly &&
-                              !await confirmRecordedAction(
-                                context,
-                                '${planActL10n(context).financeCorrectAccountEffects(originalAccount?.name ?? original.accountId.value, PersianMoneyText.money(-original.signedAmount, unit: moneyInput.unit, isolateNumber: true), selectedAccount.name, PersianMoneyText.amount(income ? value : -value, selectedAccount.currency, unit: moneyInput.unit, isolateNumber: true))}\n\n${planActL10n(context).financeCorrectMessage}',
-                              )) ||
-                          !context.mounted) {
-                        if (context.mounted) {
-                          setDialogState(() => saving = false);
-                        }
-                        return;
-                      }
-                      await _finance.correctEntry(
-                        original: original,
-                        account: selectedAccount,
-                        type: income
-                            ? AccountEntryType.income
-                            : AccountEntryType.expense,
-                        amount: Money(
-                          minorUnits: value,
-                          currency: selectedAccount.currency,
-                        ),
-                        occurredAt: occurredAt,
-                        note: note.text.trim().isEmpty
-                            ? null
-                            : note.text.trim(),
-                        category: original.category,
-                      );
-                    } else {
-                      await _finance.record(
-                        account: selectedAccount,
-                        type: income
-                            ? AccountEntryType.income
-                            : AccountEntryType.expense,
-                        amount: Money(
-                          minorUnits: value,
-                          currency: selectedAccount.currency,
-                        ),
-                        occurredAt: occurredAt,
-                        note: note.text.trim().isEmpty
-                            ? null
-                            : note.text.trim(),
-                        category: income
-                            ? PersianCopy.financePageResultCategory
-                            : PersianCopy.commonGeneral,
-                        tags: draftTags,
-                      );
-                    }
-                    if (context.mounted) {
-                      setDialogState(() => saving = false);
-                      Navigator.pop(context, true);
-                    }
-                  } catch (error) {
-                    _logger.error(
-                      'Finance transaction creation failed',
-                      fields: {'errorType': error.runtimeType.toString()},
-                    );
-                    if (context.mounted) {
-                      setDialogState(() {
-                        saving = false;
-                        formError = PersianCopy.financePageResultOnPrimary3;
-                      });
-                    }
-                  }
-                },
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    FinancialAccountPicker(
-                      repository: widget.repository,
-                      initialAccount: originalAccount,
-                      currency: original?.amount.currency,
-                      enabled: !saving,
-                      onChanged: (value) =>
-                          setDialogState(() => account = value),
-                      onCreateAccount: () => openFinancialAccountCreation(
-                        context,
-                        widget.repository,
-                      ),
-                    ),
-                    TextField(
-                      controller: amount,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                        signed: true,
-                      ),
-                      inputFormatters: const [
-                        MoneyInputFormatter(decimal: true),
-                      ],
-                      decoration: InputDecoration(
-                        labelText: PersianCopy.financePageResultLabelText(
-                          (moneyInput.label(
-                            account?.currency ?? CurrencyCodes.irr,
-                          )).toString(),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: PlanActSpacing.sm),
-                    TextField(
-                      controller: note,
-                      decoration: InputDecoration(
-                        labelText: income
-                            ? PersianCopy.financePageResultLabelText2
-                            : PersianCopy.financePageResultLabelText3,
-                      ),
-                    ),
-                    if (original == null) ...[
-                      const SizedBox(height: PlanActSpacing.sm),
-                      DraftTagPicker(
-                        repository: widget.tagRepository,
-                        selected: draftTags,
-                        enabled: !saving,
-                        onChanged: (tags) =>
-                            setDialogState(() => draftTags = tags),
-                      ),
-                    ],
-                    const SizedBox(height: PlanActSpacing.sm),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: () async {
-                              final selected = await showDialog<DateTime>(
-                                context: context,
-                                builder: (_) => PlanActJalaliDatePicker(
-                                  initialDate: occurredAt,
-                                ),
-                              );
-                              if (selected == null) return;
-                              setDialogState(() {
-                                occurredAt = DateTime(
-                                  selected.year,
-                                  selected.month,
-                                  selected.day,
-                                  occurredAt.hour,
-                                  occurredAt.minute,
-                                );
-                              });
-                            },
-                            icon: const Icon(Icons.calendar_today_outlined),
-                            label: Text(
-                              PersianDateFormatter.date(
-                                JalaliDate.fromDateTime(occurredAt),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: () async {
-                              final selected = await showTimePicker(
-                                context: context,
-                                initialTime: TimeOfDay.fromDateTime(occurredAt),
-                              );
-                              if (selected == null) return;
-                              setDialogState(() {
-                                occurredAt = DateTime(
-                                  occurredAt.year,
-                                  occurredAt.month,
-                                  occurredAt.day,
-                                  selected.hour,
-                                  selected.minute,
-                                );
-                              });
-                            },
-                            icon: const Icon(Icons.schedule_outlined),
-                            label: Text(
-                              PersianNumbers.format(
-                                '${occurredAt.hour.toString().padLeft(2, '0')}:${occurredAt.minute.toString().padLeft(2, '0')}',
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (formError != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: Text(
-                            formError!,
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.error,
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          );
+      await showFinanceTransactionForm(
+        context,
+        repository: widget.repository,
+        tagRepository: widget.tagRepository,
+        income: income,
+        initialTags: initialTags,
+        original: original,
+        originalAccount: original == null
+            ? null
+            : _accounts.where((a) => a.id == original.accountId).firstOrNull,
+        onCreateAccount: (context) =>
+            openFinancialAccountCreation(context, widget.repository),
+        onSaveError: (error) => _logger.error(
+          'Finance transaction creation failed',
+          fields: {'errorType': error.runtimeType.toString()},
+        ),
+        onSaved: () async {
+          try {
+            await _refresh();
+            await widget.onDataChanged?.call();
+          } catch (_) {
+            if (mounted) _showMessage(planActL10n(context).undoRefreshPending);
+            return;
+          }
+          if (mounted && _loadError == null) {
+            _showMessage(PersianCopy.financePageRecordTransactionMessage);
+          }
+        },
+        onSubmit: (draft) async {
+          if (original != null) {
+            await _finance.correctEntry(
+              original: original,
+              account: draft.account,
+              type: draft.type,
+              amount: draft.amount,
+              occurredAt: draft.occurredAt,
+              note: draft.note,
+              category: original.category,
+            );
+          } else {
+            await _finance.record(
+              account: draft.account,
+              type: draft.type,
+              amount: draft.amount,
+              occurredAt: draft.occurredAt,
+              note: draft.note,
+              category: income
+                  ? PersianCopy.financePageResultCategory
+                  : PersianCopy.commonGeneral,
+              tags: draft.tags,
+            );
+          }
         },
       );
-      if (result == true) {
-        try {
-          await _refresh();
-          await widget.onDataChanged?.call();
-        } catch (_) {
-          if (mounted) _showMessage(planActL10n(context).undoRefreshPending);
-          return;
-        }
-        if (mounted && _loadError == null) {
-          _showMessage(PersianCopy.financePageRecordTransactionMessage);
-        }
-      }
     } catch (error) {
       _logger.error(
         'Finance transaction creation failed',
@@ -777,10 +547,6 @@ class FinancePageState extends State<FinancePage> {
       if (mounted) {
         _showMessage(PersianCopy.financePageRecordTransactionMessage2);
       }
-    } finally {
-      if (sheetRemoved != null) await sheetRemoved;
-      amount.dispose();
-      note.dispose();
     }
   }
 
@@ -852,7 +618,7 @@ class FinancePageState extends State<FinancePage> {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (context) => _AccountReorderSheet(accounts: ordered),
+      builder: (context) => AccountReorderSheet(accounts: ordered),
     );
     if (!mounted || result == null) return;
     try {
@@ -1724,71 +1490,4 @@ class FinancePageState extends State<FinancePage> {
       if (mounted) setState(() => _pendingAccounts.remove(id));
     }
   }
-}
-
-class _AccountReorderSheet extends StatefulWidget {
-  const _AccountReorderSheet({required this.accounts});
-
-  final List<FinancialAccount> accounts;
-
-  @override
-  State<_AccountReorderSheet> createState() => _AccountReorderSheetState();
-}
-
-class _AccountReorderSheetState extends State<_AccountReorderSheet> {
-  late final List<FinancialAccount> _accounts = List.of(widget.accounts);
-
-  @override
-  Widget build(BuildContext context) => SafeArea(
-    child: Padding(
-      padding: const EdgeInsets.all(PlanActSpacing.lg),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            planActL10n(context).financePageReorderAccounts,
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          const SizedBox(height: PlanActSpacing.md),
-          Flexible(
-            child: ReorderableListView.builder(
-              shrinkWrap: true,
-              itemCount: _accounts.length,
-              onReorderItem: (oldIndex, newIndex) {
-                setState(() {
-                  final account = _accounts.removeAt(oldIndex);
-                  _accounts.insert(newIndex, account);
-                });
-              },
-              itemBuilder: (context, index) {
-                final account = _accounts[index];
-                return ListTile(
-                  key: ValueKey(account.id),
-                  leading: const Icon(Icons.drag_handle),
-                  title: Text(account.name),
-                  subtitle: Text(account.bank?.label ?? account.currency),
-                );
-              },
-            ),
-          ),
-          const SizedBox(height: PlanActSpacing.md),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text(planActL10n(context).commonCancel),
-              ),
-              const SizedBox(width: PlanActSpacing.sm),
-              FilledButton(
-                onPressed: () => Navigator.of(context).pop(_accounts),
-                child: Text(planActL10n(context).commonSave),
-              ),
-            ],
-          ),
-        ],
-      ),
-    ),
-  );
 }
