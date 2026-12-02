@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:planact/app/backup_application_scope.dart';
 import 'package:planact/app/planact_app.dart';
@@ -30,7 +31,7 @@ class _SmsRuntime extends SmsBackgroundRuntime {
   @override
   Future<void> suspend() async {
     events.add('suspend');
-    if (busy) throw StateError('headless worker still owns database');
+    if (busy) throw PlatformException(code: 'sms_runtime_busy');
   }
 
   @override
@@ -38,6 +39,51 @@ class _SmsRuntime extends SmsBackgroundRuntime {
 }
 
 void main() {
+  testWidgets(
+    'startup stays loading while SMS worker owns database then opens automatically',
+    (tester) async => tester.runAsync(() async {
+      final directory = await Directory.systemTemp.createTemp('planact-busy-');
+      final runtime = _SmsRuntime()..busy = true;
+      var prepared = false;
+      await tester.pumpWidget(
+        BackupApplicationScope(
+          directory: () async => directory,
+          smsRuntime: runtime,
+          synchronizeReminders: (_) async => prepared = true,
+          clearNotifications: () async {},
+        ),
+      );
+      try {
+        for (var i = 0; i < 100 && !runtime.events.contains('suspend'); i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+          await tester.pump();
+        }
+        expect(runtime.events, ['configure', 'suspend']);
+        expect(prepared, false);
+        expect(find.byType(PlanActApp), findsNothing);
+        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+        expect(find.text('تلاش دوباره'), findsNothing);
+        expect(await File('${directory.path}/planact.sqlite').exists(), false);
+        runtime.busy = false;
+        await _waitForApp(tester);
+        expect(prepared, true);
+        expect(runtime.events, [
+          'configure',
+          'suspend',
+          'suspend',
+          'configure',
+          'resume',
+        ]);
+        expect(find.text('تلاش دوباره'), findsNothing);
+      } finally {
+        runtime.busy = false;
+        await tester.pumpWidget(const SizedBox());
+        await Future<void>.delayed(const Duration(milliseconds: 250));
+        await directory.delete(recursive: true);
+      }
+    }),
+  );
+
   testWidgets(
     'SMS restore refuses busy worker and suppresses restored batch before rebind',
     (tester) async => tester.runAsync(() async {
@@ -65,7 +111,7 @@ void main() {
           return true;
         });
         await tester.pump();
-        await expectLater(denied, throwsStateError);
+        await expectLater(denied, throwsA(isA<PlatformException>()));
         expect(replaced, false);
         expect(runtime.events.where((e) => e == 'resume').length, 1);
         await _waitForApp(tester);

@@ -23,6 +23,39 @@ class SmsBackgroundRuntime {
     if (supported) await _channel.invokeMethod<void>('suspend');
   }
 
+  /// Startup may overlap the worker that just published the tapped notification.
+  /// Retry only native busy denial; success still proves atomic suspension after
+  /// all owners closed. Restore callers must continue using [suspend] directly.
+  Future<void> suspendForStartup({
+    bool Function()? canContinue,
+    Duration timeout = const Duration(seconds: 50),
+    Duration retryInterval = const Duration(milliseconds: 200),
+  }) async {
+    final elapsed = Stopwatch()..start();
+    try {
+      while (true) {
+        if (canContinue?.call() == false) {
+          throw StateError('Application startup cancelled');
+        }
+        try {
+          await suspend();
+          return;
+        } on PlatformException catch (error) {
+          if (error.code != 'sms_runtime_busy' || elapsed.elapsed >= timeout) {
+            rethrow;
+          }
+          final remaining = timeout - elapsed.elapsed;
+          if (remaining <= Duration.zero) rethrow;
+          await Future<void>.delayed(
+            remaining < retryInterval ? remaining : retryInterval,
+          );
+        }
+      }
+    } finally {
+      elapsed.stop();
+    }
+  }
+
   Future<void> resume() async {
     if (supported) await _channel.invokeMethod<bool>('resume');
   }

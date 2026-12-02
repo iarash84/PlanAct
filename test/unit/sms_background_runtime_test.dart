@@ -175,6 +175,100 @@ void main() {
     },
   );
 
+  testWidgets('startup waits for atomic suspension, not elapsed time', (
+    tester,
+  ) async {
+    var busy = true;
+    var calls = 0;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method != 'suspend') throw StateError('Unexpected runtime call');
+      calls++;
+      if (busy) throw PlatformException(code: 'sms_runtime_busy');
+      return null;
+    });
+    const runtime = SmsBackgroundRuntime(
+      channel: channel,
+      supportedOverride: true,
+    );
+    var completed = false;
+    final pending = runtime.suspendForStartup().then((_) => completed = true);
+    await tester.pump();
+    expect(calls, 1);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(calls, 2);
+    expect(completed, false);
+    busy = false;
+    await tester.pump(const Duration(milliseconds: 200));
+    await pending;
+    expect(calls, 3);
+    expect(completed, true);
+  });
+
+  test(
+    'startup propagates non-busy failures and exhausted busy budget',
+    () async {
+      const runtime = SmsBackgroundRuntime(
+        channel: channel,
+        supportedOverride: true,
+      );
+      for (final code in ['sms_runtime_unavailable', 'sms_runtime_busy']) {
+        var calls = 0;
+        messenger.setMockMethodCallHandler(channel, (_) async {
+          calls++;
+          throw PlatformException(code: code);
+        });
+        await expectLater(
+          runtime.suspendForStartup(
+            timeout: code == 'sms_runtime_busy'
+                ? Duration.zero
+                : const Duration(seconds: 50),
+          ),
+          throwsA(isA<PlatformException>().having((e) => e.code, 'code', code)),
+        );
+        expect(calls, 1);
+      }
+    },
+  );
+
+  testWidgets('disposed startup stops retrying without resuming runtime', (
+    tester,
+  ) async {
+    var active = true;
+    var calls = 0;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method != 'suspend') throw StateError('Unexpected runtime call');
+      calls++;
+      throw PlatformException(code: 'sms_runtime_busy');
+    });
+    const runtime = SmsBackgroundRuntime(
+      channel: channel,
+      supportedOverride: true,
+    );
+    final pending = expectLater(
+      runtime.suspendForStartup(canContinue: () => active),
+      throwsStateError,
+    );
+    await tester.pump();
+    active = false;
+    await tester.pump(const Duration(milliseconds: 200));
+    await pending;
+    expect(calls, 1);
+  });
+
+  test('restore suspension still rejects busy immediately', () async {
+    var calls = 0;
+    messenger.setMockMethodCallHandler(channel, (_) async {
+      calls++;
+      throw PlatformException(code: 'sms_runtime_busy');
+    });
+    const runtime = SmsBackgroundRuntime(
+      channel: channel,
+      supportedOverride: true,
+    );
+    await expectLater(runtime.suspend(), throwsA(isA<PlatformException>()));
+    expect(calls, 1);
+  });
+
   test('non-Android fallback requires no plugin', () async {
     const runtime = SmsBackgroundRuntime(
       channel: channel,

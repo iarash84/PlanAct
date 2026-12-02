@@ -112,7 +112,14 @@ class _BackupApplicationScopeState extends State<BackupApplicationScope>
               getApplicationDocumentsDirectory());
       _live = File('${directory.path}/planact.sqlite');
       await widget.smsRuntime.configure(_live.path);
-      await widget.smsRuntime.suspend();
+      if (await File('${_live.path}.restore-marker').exists()) {
+        await widget.smsRuntime.suspend();
+      } else {
+        await widget.smsRuntime.suspendForStartup(
+          canContinue: () => !_disposed,
+        );
+      }
+      if (_disposed) throw StateError('Application host disposed');
       _holidayPackages = HolidayPackageService(
         SqliteHolidayPackageStore(
           File('${directory.path}/holiday-packages.sqlite'),
