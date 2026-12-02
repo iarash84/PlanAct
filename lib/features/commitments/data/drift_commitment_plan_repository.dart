@@ -26,6 +26,7 @@ import 'package:planact/features/commitments/data/drift_commitment_repository.da
 import 'package:planact/features/commitments/domain/commitment_cycle.dart';
 import 'package:planact/features/scheduling/domain/occurrence.dart';
 import 'package:planact/features/scheduling/domain/schedule_definition.dart';
+import 'package:planact/features/scheduling/domain/scheduled_value_codec.dart';
 import 'package:planact/features/reminders/data/drift_reminder_repository.dart';
 
 class DriftCommitmentPlanRepository
@@ -1189,23 +1190,7 @@ class DriftCommitmentPlanRepository
   }
 
   static Object _parseValue(String value) {
-    if (value.startsWith('date:')) return _parseDate(value.substring(5));
-    if (value.startsWith('local:')) {
-      final parts = value.substring(6).split('T');
-      final date = parts[0].split('-').map(int.parse).toList();
-      final time = parts[1].split(':');
-      final seconds = time[2].split('.');
-      return DateTime(
-        date[0],
-        date[1],
-        date[2],
-        int.parse(time[0]),
-        int.parse(time[1]),
-        int.parse(seconds[0]),
-        int.parse(seconds[1]),
-      );
-    }
-    return DateTime.parse(value.substring(8)).toUtc();
+    return ScheduledValueCodec.parse(value);
   }
 
   CommitmentCycle _cycle(db.CommitmentCycle r) => CommitmentCycle(

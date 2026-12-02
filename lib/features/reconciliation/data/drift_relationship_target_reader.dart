@@ -14,6 +14,7 @@ import 'package:planact/features/reconciliation/application/relationship_target_
 import 'package:planact/features/reconciliation/domain/reconciliation.dart';
 import 'package:planact/features/scheduling/domain/occurrence.dart';
 import 'package:planact/features/scheduling/domain/schedule_definition.dart';
+import 'package:planact/features/scheduling/domain/scheduled_value_codec.dart';
 import 'package:planact/features/search/domain/search.dart';
 
 final class DriftRelationshipTargetReader
@@ -234,28 +235,7 @@ WITH source AS (
     return List.unmodifiable(result);
   }
 
-  static Object _parseValue(String value) {
-    if (value.startsWith('date:')) {
-      final parts = value.substring(5).split('-').map(int.parse).toList();
-      return LocalDate(parts[0], parts[1], parts[2]);
-    }
-    if (value.startsWith('instant:')) {
-      return DateTime.parse(value.substring(8)).toUtc();
-    }
-    final parts = value.substring(6).split('T');
-    final date = parts[0].split('-').map(int.parse).toList();
-    final time = parts[1].split(':');
-    final seconds = time[2].split('.');
-    return DateTime(
-      date[0],
-      date[1],
-      date[2],
-      int.parse(time[0]),
-      int.parse(time[1]),
-      int.parse(seconds[0]),
-      int.parse(seconds[1]),
-    );
-  }
+  static Object _parseValue(String value) => ScheduledValueCodec.parse(value);
 
   static String _date(LocalDate value) =>
       '${value.year.toString().padLeft(4, '0')}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}';

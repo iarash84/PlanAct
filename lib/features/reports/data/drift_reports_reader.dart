@@ -21,6 +21,7 @@ import 'package:planact/features/reports/application/reports_reader.dart';
 import 'package:planact/features/reports/domain/personal_reports.dart';
 import 'package:planact/features/scheduling/domain/occurrence.dart';
 import 'package:planact/features/scheduling/domain/schedule_definition.dart';
+import 'package:planact/features/scheduling/domain/scheduled_value_codec.dart';
 import 'package:planact/features/sessions/domain/entitlement.dart';
 
 class DriftReportsReader
@@ -453,29 +454,5 @@ class DriftReportsReader
     }
   }
 
-  static Object _value(String value) {
-    if (value.startsWith('date:')) {
-      final p = value.substring(5).split('-').map(int.parse).toList();
-      return LocalDate(p[0], p[1], p[2]);
-    }
-    if (value.startsWith('instant:')) {
-      return DateTime.parse(value.substring(8)).toUtc();
-    }
-    if (value.startsWith('local:')) {
-      final p = value.substring(6).split('T');
-      final d = p[0].split('-').map(int.parse).toList();
-      final t = p[1].split(':');
-      final s = t[2].split('.');
-      return DateTime(
-        d[0],
-        d[1],
-        d[2],
-        int.parse(t[0]),
-        int.parse(t[1]),
-        int.parse(s[0]),
-        int.parse(s[1]),
-      );
-    }
-    throw const FormatException('Unknown schedule date semantics');
-  }
+  static Object _value(String value) => ScheduledValueCodec.parse(value);
 }

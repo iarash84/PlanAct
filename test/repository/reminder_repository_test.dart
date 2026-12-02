@@ -96,5 +96,23 @@ void main() {
     expect(storedRule.title, 'یادآوری جلسه');
     expect(storedInstance.status, ReminderInstanceStatus.snoozed);
     expect(storedInstance.snoozedUntil, DateTime.utc(2026, 2, 1, 17, 45));
+
+    expect(
+      await repository.occurrenceStart(occurrenceId),
+      DateTime.utc(2026, 2, 1, 18),
+    );
+    await database.customStatement(
+      'UPDATE occurrences SET current_scheduled_value = ? WHERE id = ?',
+      ['local:2026-02-01T18:0:0.000', occurrenceId.value],
+    );
+    final localStart = await repository.occurrenceStart(occurrenceId);
+    expect(localStart, DateTime(2026, 2, 1, 18));
+    expect(localStart!.isUtc, isFalse);
+
+    await database.customStatement(
+      'UPDATE occurrences SET current_scheduled_value = ? WHERE id = ?',
+      ['date:2026-02-01', occurrenceId.value],
+    );
+    expect(await repository.occurrenceStart(occurrenceId), isNull);
   });
 }
