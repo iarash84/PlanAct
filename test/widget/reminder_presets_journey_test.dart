@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:planact/app/planact_app.dart';
 import 'package:planact/core/database/app_database.dart' show AppDatabase;
+import 'package:planact/core/ids/stable_id.dart';
 import 'package:planact/features/commitments/application/commitment_plan_use_case.dart';
 import 'package:planact/features/commitments/data/drift_commitment_plan_repository.dart';
 import 'package:planact/features/commitments/data/drift_commitment_repository.dart';
@@ -10,6 +13,8 @@ import 'package:planact/features/finance/data/drift_financial_expectation_reposi
 import 'package:planact/features/reminders/application/reminder_service.dart';
 import 'package:planact/features/reminders/data/drift_reminder_repository.dart';
 import 'package:planact/features/reminders/domain/reminder.dart';
+import 'package:planact/features/reminders/presentation/occurrence_reminders.dart';
+import 'package:planact/features/scheduling/domain/occurrence.dart';
 import 'package:planact/features/scheduling/application/occurrence_actions.dart';
 
 class _Platform implements ReminderPlatformAdapter {
@@ -28,6 +33,25 @@ class _DelayedReminderRepository extends DriftReminderRepository {
   Future<List<ReminderRule>> listRules() async {
     await Future<void>.delayed(readDelay);
     return super.listRules();
+  }
+}
+
+class _ControlledEditService extends ReminderService {
+  _ControlledEditService()
+    : super(repository: InMemoryReminderRepository(), platform: _Platform());
+
+  final started = Completer<void>();
+  final completed = Completer<bool>();
+
+  @override
+  Future<bool> editOccurrenceRules({
+    required StableId occurrenceId,
+    required List<ReminderRule> expected,
+    required List<ReminderRule> selected,
+    required DateTime now,
+  }) {
+    started.complete();
+    return completed.future;
   }
 }
 
@@ -70,6 +94,64 @@ void main() {
     expect(control.hitTestable(), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
   });
+
+  for (final outcome in ['success', 'command failure', 'refresh failure']) {
+    testWidgets('disposed reminder row handles $outcome', (tester) async {
+      final service = _ControlledEditService();
+      final date = DateTime(2026, 12, 3, 12);
+      final occurrence = Occurrence(
+        id: StableId.generate(),
+        cycleId: StableId.generate(),
+        scheduleDefinitionId: StableId.generate(),
+        occurrenceKey: 'reminder-row-lifetime',
+        originalScheduledAt: date,
+        currentScheduledAt: date,
+      );
+      var refreshes = 0;
+      var showRow = true;
+      late StateSetter updateHost;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: StatefulBuilder(
+              builder: (context, setState) {
+                updateHost = setState;
+                return showRow
+                    ? OccurrenceReminders(
+                        occurrence: occurrence,
+                        service: service,
+                        onSaved: () async {
+                          refreshes++;
+                          if (outcome == 'refresh failure') {
+                            throw StateError('Refresh failed');
+                          }
+                        },
+                      )
+                    : const SizedBox.shrink();
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('ویرایش یادآوری‌ها'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('ذخیرهٔ یادآوری‌ها'));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(service.started.isCompleted, isTrue);
+      updateHost(() => showRow = false);
+      await tester.pump();
+      expect(find.byType(OccurrenceReminders), findsNothing);
+      if (outcome == 'command failure') {
+        service.completed.completeError(StateError('Save failed'));
+      } else {
+        service.completed.complete(false);
+      }
+      await tester.pumpAndSettle();
+      expect(refreshes, outcome == 'command failure' ? 0 : 1);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   for (final readDelay in [Duration.zero, const Duration(milliseconds: 150)]) {
     testWidgets(

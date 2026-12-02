@@ -112,6 +112,9 @@ class _OccurrenceRemindersState extends State<OccurrenceReminders> {
       ),
     );
     if (selected == null || !mounted) return;
+    // The lazy Details list may dispose this row while the command is running.
+    // A committed edit must still notify the retained parent exactly once.
+    final onSaved = widget.onSaved;
     setState(() => _busy = true);
     bool pending;
     try {
@@ -135,23 +138,24 @@ class _OccurrenceRemindersState extends State<OccurrenceReminders> {
       }
       return;
     }
-    if (!mounted) return;
-    setState(() {
-      _busy = false;
-      _rules = _load();
-    });
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          pending
-              ? PersianCopy.occurrenceRemindersEditContent2
-              : PersianCopy.occurrenceRemindersEditContent3,
+    if (mounted) {
+      setState(() {
+        _busy = false;
+        _rules = _load();
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            pending
+                ? PersianCopy.occurrenceRemindersEditContent2
+                : PersianCopy.occurrenceRemindersEditContent3,
+          ),
         ),
-      ),
-    );
+      );
+    }
     // Refresh failure must not reclassify a committed reminder edit as failed.
     try {
-      await widget.onSaved();
+      await onSaved();
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
