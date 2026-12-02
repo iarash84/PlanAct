@@ -31,24 +31,46 @@ class _DelayedReminderRepository extends DriftReminderRepository {
   }
 }
 
-Future<void> _settle(
+Future<void> _waitUntil(
   WidgetTester tester, {
   required bool Function() ready,
 }) async {
-  // SQLite and delayed repository reads need real event-loop time. Waiting only
-  // in pumpAndSettle's fake clock can strand an indeterminate loading animation.
+  // Advance real I/O and fake-clock frames, but wait only for the target state.
+  // Other Details sections may keep scheduling loading-animation frames.
   final deadline = Stopwatch()..start();
   do {
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 20)),
     );
     await tester.pump(const Duration(milliseconds: 100));
-    if (ready() && !tester.binding.hasScheduledFrame) return;
+    if (ready()) return;
   } while (deadline.elapsed < const Duration(seconds: 10));
-  fail('Details did not reach the expected idle state within 10 seconds.');
+  fail('Details did not reach the expected target state within 10 seconds.');
 }
 
 void main() {
+  testWidgets('ready control does not require unrelated animations to stop', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: Column(
+            children: [LinearProgressIndicator(), Text('ready control')],
+          ),
+        ),
+      ),
+    );
+    final control = find.text('ready control');
+    await _waitUntil(
+      tester,
+      ready: () => control.hitTestable().evaluate().isNotEmpty,
+    );
+    expect(tester.binding.hasScheduledFrame, isTrue);
+    expect(control.hitTestable(), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   for (final readDelay in [Duration.zero, const Duration(milliseconds: 150)]) {
     testWidgets(
       'Details reminder edit persists day presets and refreshes its row '
@@ -81,8 +103,21 @@ void main() {
         var refreshes = 0;
         await tester.pumpWidget(
           MaterialApp(
-            builder: (context, child) =>
-                Directionality(textDirection: TextDirection.rtl, child: child!),
+            builder: (context, child) => Directionality(
+              textDirection: TextDirection.rtl,
+              child: Stack(
+                children: [
+                  child!,
+                  if (readDelay != Duration.zero)
+                    const Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      child: IgnorePointer(child: LinearProgressIndicator()),
+                    ),
+                ],
+              ),
+            ),
             home: CommitmentDetailsPage(
               commitment: plan.commitment,
               repository: commitments,
@@ -99,34 +134,36 @@ void main() {
           ),
         );
         final edit = find.byTooltip('ویرایش یادآوری‌ها');
-        await _settle(tester, ready: () => edit.evaluate().isNotEmpty);
+        await _waitUntil(tester, ready: () => edit.evaluate().isNotEmpty);
         await tester.scrollUntilVisible(
           edit,
           300,
           scrollable: find.byType(Scrollable).first,
         );
-        await _settle(tester, ready: () => edit.evaluate().isNotEmpty);
+        await _waitUntil(tester, ready: () => edit.evaluate().isNotEmpty);
         await tester.ensureVisible(edit);
-        await _settle(
+        await _waitUntil(
           tester,
           ready: () => edit.hitTestable().evaluate().isNotEmpty,
         );
         await tester.tap(edit);
-        await _settle(
+        await _waitUntil(
           tester,
           ready: () => find.byType(AlertDialog).evaluate().isNotEmpty,
         );
+        // Finish the finite dialog entrance, not every animation on the page.
+        await tester.pump(const Duration(milliseconds: 300));
         await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'آلارم'));
         await tester.tap(find.widgetWithText(ChoiceChip, 'آلارم'));
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 300));
         for (final label in ['۳ روز قبل', '۱۰ روز قبل']) {
           final chip = find.widgetWithText(ActionChip, label);
           await tester.ensureVisible(chip);
           await tester.tap(chip);
-          await tester.pumpAndSettle();
+          await tester.pump(const Duration(milliseconds: 300));
         }
         await tester.tap(find.text('ذخیرهٔ یادآوری‌ها'));
-        await _settle(
+        await _waitUntil(
           tester,
           ready: () =>
               refreshes == 1 &&
