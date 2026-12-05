@@ -22,7 +22,7 @@ internal object AlarmBridge {
     private fun execute(context: Context, call: MethodCall, result: MethodChannel.Result) {
         worker.execute {
             try {
-                val store = AlarmStore(context)
+                val store = AlarmStore(context, call.argument<String>("admissionParent"))
                 val value: Any? = when (call.method) {
                     "configure" -> { store.configure(call.argument<String>("path")!!, call.argument<Int>("schema")!!); null }
                     "available" -> store.available()

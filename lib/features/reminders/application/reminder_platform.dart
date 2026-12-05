@@ -2,6 +2,8 @@ import 'package:planact/core/localization/persian_copy.g.dart';
 
 import 'dart:convert';
 
+import 'package:planact/core/database/database_admission.dart';
+
 import 'package:flutter/services.dart';
 
 import 'package:crypto/crypto.dart';
@@ -153,6 +155,7 @@ class AndroidReminderPlatformAdapter
     try {
       await _alarms.invokeMethod<void>('removeOrphans', {
         'active': activeInstanceIds.toList(),
+        'admissionParent': DatabaseAdmission.parentToken,
       });
     } on MissingPluginException {
       // Hosts without the Android alarm adapter cannot have its inventory.
@@ -185,6 +188,7 @@ class AndroidReminderPlatformAdapter
       await _plugin.cancel(id: _notificationId(instance));
       final admitted = await _alarms.invokeMethod<bool>('schedule', {
         'id': instance.id.value,
+        'admissionParent': DatabaseAdmission.parentToken,
         'at': scheduledAt.toUtc().millisecondsSinceEpoch ~/ 1000,
       });
       if (admitted != true) {
@@ -230,7 +234,10 @@ class AndroidReminderPlatformAdapter
   Future<void> cancel(ReminderInstance instance) async {
     await initialize();
     if (instance.delivery == ReminderDelivery.alarm) {
-      await _alarms.invokeMethod<void>('cancel', {'id': instance.id.value});
+      await _alarms.invokeMethod<void>('cancel', {
+        'id': instance.id.value,
+        'admissionParent': DatabaseAdmission.parentToken,
+      });
     }
     for (final pending in await _plugin.pendingNotificationRequests()) {
       if (_instanceOwner(pending.payload) == instance.id.value) {

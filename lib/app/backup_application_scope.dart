@@ -1,8 +1,11 @@
 import 'package:planact/core/localization/planact_localizations.dart';
+import 'package:planact/features/cloud_backup/application/cloud_backup_contracts.dart';
 import 'package:flutter/foundation.dart';
 import 'package:planact/core/localization/persian_copy.g.dart';
 
 import 'dart:io';
+
+import 'package:planact/core/database/database_admission.dart';
 
 import 'package:planact/features/inbox/data/sms_background_runtime.dart';
 import 'package:planact/features/inbox/data/drift_sms_detection_notification_store.dart';
@@ -54,7 +57,7 @@ class BackupApplicationScope extends StatefulWidget {
 }
 
 class _BackupApplicationScopeState extends State<BackupApplicationScope>
-    implements BackupRebuildHook {
+    implements BackupRebuildHook, CloudDatabaseBoundary {
   AppDatabaseLifecycle? _owner;
   late File _live;
   FileBackupActions? _actions;
@@ -79,8 +82,9 @@ class _BackupApplicationScopeState extends State<BackupApplicationScope>
 
   Future<void> _open() async {
     if (_disposed) throw StateError('Application host disposed');
-    final owner = AppDatabaseLifecycle.open(
-      NativeDatabase.createInBackground(_live),
+    final owner = await AppDatabaseLifecycle.openAdmitted(
+      _live.path,
+      () => NativeDatabase.createInBackground(_live),
     );
     _owner = owner;
     await owner.database.customSelect('SELECT 1').get();
@@ -101,12 +105,9 @@ class _BackupApplicationScopeState extends State<BackupApplicationScope>
   }
 
   Future<void> _start() async {
-    setState(() {
-      _busy = true;
-      _failed = false;
-    });
+    // Startup recovery is itself a replacement boundary, before any connection.
+    DatabaseLease? lease;
     try {
-      _actions = null;
       final directory =
           await (widget.directory?.call() ??
               getApplicationDocumentsDirectory());
@@ -119,6 +120,41 @@ class _BackupApplicationScopeState extends State<BackupApplicationScope>
           canContinue: () => !_disposed,
         );
       }
+      lease = await DatabaseAdmission.production?.acquire(
+        _live.path,
+        exclusive: true,
+        recovery: true,
+      );
+      if (lease == null) {
+        await _startAdmitted();
+      } else {
+        await lease.run(_startAdmitted);
+        await _close();
+        await lease.release();
+        lease = null;
+        if (!_failed && !_disposed) await _open();
+      }
+    } catch (_) {
+      await _close();
+      _failed = true;
+      _message = PersianCopy.backupApplicationScopeStartMessage3;
+    } finally {
+      await lease?.release();
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _startAdmitted() async {
+    setState(() {
+      _busy = true;
+      _failed = false;
+    });
+    try {
+      _actions = null;
+      final directory =
+          await (widget.directory?.call() ??
+              getApplicationDocumentsDirectory());
+      _live = File('${directory.path}/planact.sqlite');
       if (_disposed) throw StateError('Application host disposed');
       _holidayPackages = HolidayPackageService(
         SqliteHolidayPackageStore(
@@ -150,6 +186,13 @@ class _BackupApplicationScopeState extends State<BackupApplicationScope>
         expectedSchema: schema,
         snapshot: () => _snapshot(redact: false),
         closeLive: _close,
+        beforeReplace: () async {
+          await _close();
+          await DatabaseAdmission.current?.beginReplacement();
+        },
+        afterCommit: () async {
+          await DatabaseAdmission.current?.commitReplacement();
+        },
       );
       final recovering = await storage.marker.exists();
       // Keep crash recovery evidence until reopening and platform rebuild both
@@ -170,6 +213,9 @@ class _BackupApplicationScopeState extends State<BackupApplicationScope>
         _message = PersianCopy.backupApplicationScopeStartMessage2;
       }
       if (recovering) await storage.clearRecoveryMarker();
+      // Also resolves a crash after the safety marker was removed but before
+      // the admission commit; the reopened database and rebuild succeeded.
+      await DatabaseAdmission.current?.commitReplacement();
       await _resumeSms();
       const keys = SecureBackupKeys();
       final service = BackupService(
@@ -186,7 +232,7 @@ class _BackupApplicationScopeState extends State<BackupApplicationScope>
         exportPayload: () => _snapshot(redact: true),
         exclusive: _exclusive,
       );
-      if (mounted) setState(() => _busy = false);
+      // The startup wrapper releases native exclusivity before publishing UI.
     } catch (error, stackTrace) {
       if (kDebugMode) {
         debugPrint('PlanAct startup preparation failed: $error');
@@ -271,6 +317,46 @@ class _BackupApplicationScopeState extends State<BackupApplicationScope>
     if (_disposed) throw StateError('Application host disposed');
   }
 
+  @override
+  Future<T> withSharedAdmission<T>(
+    Future<T> Function(int databaseGeneration) action,
+  ) async {
+    final admission = DatabaseAdmission.production;
+    if (admission == null || _busy || _disposed || _failed) {
+      throw const CloudBackupFailure(CloudFailure.stale);
+    }
+    final lease = await admission.acquire(_live.path);
+    try {
+      return await action(lease.generation);
+    } finally {
+      await lease.release();
+    }
+  }
+
+  Future<T> _cloudExclusive<T>(
+    Future<T> Function(int databaseGeneration) action,
+  ) async {
+    if (DatabaseAdmission.production == null) {
+      throw const CloudBackupFailure(CloudFailure.incompatible);
+    }
+    late T result;
+    await _exclusive(() async {
+      result = await action(DatabaseAdmission.current!.generation);
+      return true;
+    });
+    return result;
+  }
+
+  @override
+  Future<T> withExclusiveSnapshotBoundary<T>(
+    Future<T> Function(int databaseGeneration) action,
+  ) => _cloudExclusive(action);
+
+  @override
+  Future<T> withForegroundRestoreBoundary<T>(
+    Future<T> Function(int databaseGeneration) action,
+  ) => _cloudExclusive(action);
+
   Future<bool> _exclusive(Future<bool> Function() operation) async {
     if (_busy || _disposed) throw StateError('Backup host unavailable');
     setState(() {
@@ -281,6 +367,7 @@ class _BackupApplicationScopeState extends State<BackupApplicationScope>
     // admitted commands must finish all writes and platform effects first.
     final drained = _owner!.commands.retire();
     var smsSuspended = false;
+    DatabaseLease? lease;
     try {
       await WidgetsBinding.instance.endOfFrame;
       await drained;
@@ -289,7 +376,20 @@ class _BackupApplicationScopeState extends State<BackupApplicationScope>
       if (widget.synchronizeReminders == null) {
         await AndroidReminderPlatformAdapter().suspendAlarms();
       }
-      final success = await operation();
+      await _close();
+      lease = await DatabaseAdmission.production?.acquire(
+        _live.path,
+        exclusive: true,
+        recovery: true,
+      );
+      Future<bool> admitted() async {
+        await _open();
+        return operation();
+      }
+
+      final success = lease == null
+          ? await admitted()
+          : await lease.run(admitted);
       _message = success
           ? PersianCopy.backupApplicationScopeExclusiveMessage
           : null;
@@ -301,11 +401,11 @@ class _BackupApplicationScopeState extends State<BackupApplicationScope>
       }
       rethrow;
     } finally {
+      await _close();
+      await lease?.release();
       // Export/cancel also retired the old generation. Reopen rather than
       // reviving callbacks which still hold that generation's repositories.
-      if (!_disposed &&
-          _owner != null &&
-          !await File('${_live.path}.restore-marker').exists()) {
+      if (!_disposed && !await File('${_live.path}.restore-marker').exists()) {
         try {
           await _close();
           await _open();

@@ -16,7 +16,7 @@ import java.time.ZoneId
  * All admissions take the SQLite writer lock and compare fresh durable ownership.
  * Enum indices and epoch-second timestamps are the v22 Drift storage contract.
  */
-internal class AlarmStore(private val context: Context) {
+internal class AlarmStore(private val context: Context, private val admissionParent: String? = null) {
     companion object {
         val lock = Any()
         // Process-local permission for the host's validated restore rebuild.
@@ -41,10 +41,13 @@ internal class AlarmStore(private val context: Context) {
         check(prefs.edit().putString("path", file.path).putBoolean("paused", false).commit())
     }
 
-    private fun <T> transaction(action: (SQLiteDatabase) -> T): T = synchronized(lock) {
+    private fun <T> transaction(action: (SQLiteDatabase) -> T): T =
+        NativeDatabaseAdmission.broker(context).acquire(parent = admissionParent).use {
+        synchronized(lock) {
         check(!prefs.getBoolean("paused", false))
         val file = File(checkNotNull(prefs.getString("path", null)))
-        check(file.isFile && (!File(file.path + ".restore-marker").exists() || recoveryAccess))
+        NativeDatabaseAdmission.validatePath(context, file.path)
+        check(file.isFile && (!File(file.path + ".restore-marker").exists() || (recoveryAccess && admissionParent != null)))
         SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READWRITE or
             SQLiteDatabase.NO_LOCALIZED_COLLATORS).use { db ->
             db.rawQuery("PRAGMA busy_timeout = 3000", null).use { it.moveToFirst() }
@@ -63,6 +66,8 @@ internal class AlarmStore(private val context: Context) {
                 value
             } finally { db.endTransaction() }
         }
+    }
+
     }
 
     private fun find(db: SQLiteDatabase, id: String): Alarm? {
@@ -135,7 +140,7 @@ internal class AlarmStore(private val context: Context) {
     }
 
     /** Claim exactly once. A duplicate/stale broadcast can never replay a ring. */
-    fun claim(id: String, at: Long): Boolean = synchronized(lock) { transaction { db ->
+    fun claim(id: String, at: Long): Boolean = transaction { db ->
         val alarm = find(db, id) ?: return@transaction false
         val now = System.currentTimeMillis() / 1000
         if (alarm.status !in listOf(0, 3) || alarm.at != at || at > now + 1 ||
@@ -144,7 +149,7 @@ internal class AlarmStore(private val context: Context) {
         true
     }.also { claimed ->
         if (claimed) check(prefs.edit().putLong("ring:$id", at).commit())
-    } }
+    }
 
     /** Explicit action: alters reminder intent only, never occurrence/financial state. */
     fun snooze(id: String, at: Long): Boolean = transaction { db ->
@@ -189,7 +194,7 @@ internal class AlarmStore(private val context: Context) {
         if (!future && !sounding) cancel(id)
     }
 
-    fun removeObsolete(active: Set<String>) = synchronized(lock) {
+    fun removeObsolete(active: Set<String>) {
         for (id in prefs.getStringSet("scheduled", emptySet())!!.toSet()) {
             if (id !in active) cancelIfObsolete(id)
         }

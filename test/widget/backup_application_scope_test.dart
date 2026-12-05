@@ -259,9 +259,9 @@ void main() {
         final backup = actions.exclusive(() async {
           operationStarted = true;
           expect(oldState.mounted, false);
-          expect(
-            await oldRepository.database.readMetadata('in_flight'),
-            'persisted',
+          await expectLater(
+            oldRepository.database.readMetadata('in_flight'),
+            throwsStateError,
           );
           return false; // Picker cancellation must also create a fresh generation.
         });

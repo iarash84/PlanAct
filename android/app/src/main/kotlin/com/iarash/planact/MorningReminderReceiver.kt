@@ -39,10 +39,19 @@ private class MorningReminderStore(private val context: Context) {
         val now = ZonedDateTime.now()
         val day = now.toLocalDate().toString()
         val minute = now.hour * 60 + now.minute
+        NativeDatabaseAdmission.validatePath(context, path)
+        NativeDatabaseAdmission.broker(context).acquire().use {
+        if (prefs.getBoolean("paused", false) || File(path + ".restore-marker").exists()) return
+        if (!dbFile.isFile) return
         SQLiteDatabase.openDatabase(path, null, SQLiteDatabase.OPEN_READWRITE or
             SQLiteDatabase.NO_LOCALIZED_COLLATORS).use { db ->
             db.beginTransaction()
             try {
+                db.rawQuery("PRAGMA user_version", null).use {
+                    check(it.moveToFirst() && it.getInt(0) == 22)
+                }
+                check(metadata(db, "schema_version") == "22")
+                db.execSQL("UPDATE schema_metadata SET value=value WHERE key='schema_version'")
                 if (metadata(db, "morning_reminder_enabled_v1") != "true") return
                 val window = metadata(db, "morning_reminder_window_v1")?.split(":")
                 val start = window?.getOrNull(0)?.toIntOrNull() ?: 360
@@ -56,6 +65,7 @@ private class MorningReminderStore(private val context: Context) {
             } finally { db.endTransaction() }
         }
         showNotification()
+        }
     }
 
     private fun metadata(db: SQLiteDatabase, key: String): String? =

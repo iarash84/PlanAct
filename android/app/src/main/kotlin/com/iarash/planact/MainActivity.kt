@@ -13,6 +13,7 @@ class MainActivity : FlutterFragmentActivity() {
     private val notificationSettingsRequestCode = 4102
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        DatabaseAdmissionBridge(this, flutterEngine.dartExecutor.binaryMessenger)
         SmsBackgroundRuntime.bind(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         SmsDetectionNotifications.recordTap(applicationContext, intent)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "planact/sms-notifications")
