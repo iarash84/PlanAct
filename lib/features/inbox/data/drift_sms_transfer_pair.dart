@@ -104,7 +104,10 @@ class _SmsTransferStore {
           throw const ValidationError(PersianCopy.smsTransferStale);
         }
       }
-      await _fresh([request.outgoing, request.incoming]);
+      await _fresh([
+        request.expectedOutgoing ?? request.outgoing,
+        request.expectedIncoming ?? request.incoming,
+      ]);
       SmsTransferPairing.validate(request);
       final accounts = await finance.listAccounts();
       for (final id in [request.fromAccountId, request.toAccountId]) {
@@ -126,7 +129,7 @@ class _SmsTransferStore {
           accountId: account,
           type: type,
           amount: item.draft.amount,
-          occurredAt: SmsTransferPairing.sourceTime(item)!,
+          occurredAt: SmsTransferPairing.reviewedTime(item)!,
           source: AccountEntrySource.sms,
           transferGroupId: group,
           referenceId: item.stagedImportId.value,
@@ -155,11 +158,30 @@ class _SmsTransferStore {
         }
         final metadata = await owner._metadata(item.id.value);
         metadata['reviewed'] = item.draft.toReviewJson();
+        metadata.addAll({
+          'currencyEvidence': item.draft.currencyEvidence?.toJson(),
+          'bank': item.draft.bank,
+          'sourceAddress': item.draft.sourceAddress,
+          'direction': item.draft.direction.name,
+          'quality': item.draft.quality.name,
+          'confidence': item.draft.confidence,
+          'accountHint': item.draft.accountHint,
+          'dateSource': item.draft.dateSource.name,
+          'receivedAt': item.draft.receivedAt?.toIso8601String(),
+          'balance': item.draft.balance?.minorUnits,
+          'balanceCurrency': item.draft.balance?.currency,
+        });
         await owner._decision(item.id.value, metadata, 'confirmed');
         await (database.update(
           database.inboxSuggestions,
         )..where((t) => t.id.equals(item.id.value))).write(
           db.InboxSuggestionsCompanion(
+            minorUnits: Value(item.draft.amount.minorUnits),
+            currency: Value(item.draft.amount.currency),
+            occurredAt: Value(item.draft.occurredAt.toUtc()),
+            type: Value(item.draft.type),
+            merchant: Value(item.draft.merchant),
+            reference: Value(item.draft.reference),
             status: Value(SuggestionStatus.confirmed.index),
           ),
         );

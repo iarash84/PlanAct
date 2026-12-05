@@ -1,4 +1,11 @@
 {
+  "smsTransferApplyLocal": "اعمال در بازبینی",
+  "@smsTransferApplyLocal": {"description": "Apply local SMS edits to transfer review without persisting them."},
+  "smsTransferReceiptProposal": "اجزای ناموجود تاریخ یا ساعت از زمان دریافت همین پیامک پیشنهاد شده‌اند.",
+  "@smsTransferReceiptProposal": {"description": "Receipt fallback provenance for missing timestamp components in transfer review."},
+  "smsTransferDefaultUnitProposal": "واحد پیشنهادی از پیش‌فرض برنامه: {unit}",
+  "@smsTransferDefaultUnitProposal": {"description": "Pinned app-default unit proposal for an unresolved SMS transfer amount.", "placeholders": {"unit": {"type": "String", "description": "Displayed proposed money unit."}}},
+
   "relatedFinanceHistoricalContext": "زمینهٔ تاریخی · فقط‌خواندنی",
   "@relatedFinanceHistoricalContext": {
     "description": "Secondary read-only disclosure for retired descriptive association evidence.",

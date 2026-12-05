@@ -7,6 +7,7 @@ import 'package:planact/core/presentation/persian_money_text.dart';
 import 'package:planact/features/finance/application/finance_use_cases.dart';
 import 'package:planact/features/finance/domain/finance.dart';
 import 'package:planact/features/inbox/domain/inbox.dart';
+import 'package:planact/features/inbox/domain/sms_currency_evidence.dart';
 import 'package:planact/features/inbox/application/inbox_use_cases.dart';
 import 'package:planact/features/inbox/application/sms_transfer_use_cases.dart';
 import 'package:planact/features/inbox/domain/sms_transfer_pair.dart';
@@ -33,6 +34,9 @@ class SmsTransferReview extends StatefulWidget {
 class _SmsTransferReviewState extends State<SmsTransferReview> {
   late InboxSuggestion _outgoing = widget.outgoing;
   late InboxSuggestion _incoming = widget.incoming;
+  late InboxSuggestion _expectedOutgoing = widget.outgoing;
+  late InboxSuggestion _expectedIncoming = widget.incoming;
+  SmsMoneyUnit? _defaultUnit;
   List<FinancialAccount> _accounts = [];
   StableId? _from;
   StableId? _to;
@@ -42,6 +46,17 @@ class _SmsTransferReviewState extends State<SmsTransferReview> {
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_defaultUnit != null) return;
+    _defaultUnit = MoneyUnitScope.of(context) == IranianMoneyUnit.toman
+        ? SmsMoneyUnit.toman
+        : SmsMoneyUnit.rial;
+    _outgoing = SmsTransferReviewDraft.propose(_outgoing, _defaultUnit!);
+    _incoming = SmsTransferReviewDraft.propose(_incoming, _defaultUnit!);
   }
 
   Future<void> _load() async {
@@ -56,8 +71,6 @@ class _SmsTransferReviewState extends State<SmsTransferReview> {
                   a.currency == _outgoing.draft.amount.currency,
             )
             .toList();
-        _from ??= SmsTransferPairing.exactAccount(_outgoing, _accounts)?.id;
-        _to ??= SmsTransferPairing.exactAccount(_incoming, _accounts)?.id;
       });
     } catch (_) {
       if (mounted) {
@@ -73,8 +86,10 @@ class _SmsTransferReviewState extends State<SmsTransferReview> {
       final incoming = items.singleWhere((s) => s.id == _incoming.id);
       if (!mounted) return;
       setState(() {
-        _outgoing = outgoing;
-        _incoming = incoming;
+        _expectedOutgoing = outgoing;
+        _expectedIncoming = incoming;
+        _outgoing = SmsTransferReviewDraft.propose(outgoing, _defaultUnit!);
+        _incoming = SmsTransferReviewDraft.propose(incoming, _defaultUnit!);
         _error = null;
       });
       await _load();
@@ -86,16 +101,30 @@ class _SmsTransferReviewState extends State<SmsTransferReview> {
   }
 
   Future<void> _edit(InboxSuggestion item) async {
-    final changed = await showModalBottomSheet<bool>(
+    final changed = await showModalBottomSheet<TransactionDraft>(
       context: context,
       isScrollControlled: true,
       showDragHandle: false,
-      builder: (_) => SmsReviewEditor(suggestion: item, inbox: widget.inbox),
+      builder: (_) => SmsReviewEditor(
+        suggestion: item,
+        inbox: widget.inbox,
+        localOnly: true,
+      ),
     );
-    if (changed == true) await _refresh();
+    if (changed != null && mounted) {
+      setState(() {
+        final reviewed = SmsTransferReviewDraft.withDraft(item, changed);
+        if (item.id == _outgoing.id) {
+          _outgoing = reviewed;
+        } else {
+          _incoming = reviewed;
+        }
+      });
+    }
   }
 
   Future<void> _save({bool dismiss = false}) async {
+    if (_busy) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -103,10 +132,12 @@ class _SmsTransferReviewState extends State<SmsTransferReview> {
     try {
       if (dismiss) {
         await SmsTransferUseCases(widget.repository)
-            .dismiss(_outgoing, _incoming);
+            .dismiss(_expectedOutgoing, _expectedIncoming);
       } else {
         await SmsTransferUseCases(widget.repository).confirm(
           SmsTransferRequest(
+            expectedOutgoing: _expectedOutgoing,
+            expectedIncoming: _expectedIncoming,
             outgoing: _outgoing,
             incoming: _incoming,
             fromAccountId: _from!,
@@ -124,18 +155,30 @@ class _SmsTransferReviewState extends State<SmsTransferReview> {
     }
   }
 
+  List<Widget> _provenance(InboxSuggestion item, InboxSuggestion original) => [
+    if (item.draft.dateSource == TransactionDateSource.receipt)
+      Text(planActL10n(context).smsTransferReceiptProposal),
+    if (original.draft.currencyEvidence?.requiresSelection == true &&
+        item.draft.currencyEvidence?.effectiveUnit == _defaultUnit)
+      Text(
+        planActL10n(context).smsTransferDefaultUnitProposal(
+          item.draft.currencyEvidence!.effectiveUnit!.label,
+        ),
+      ),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final l10n = planActL10n(context);
-    final outgoingTime = SmsTransferPairing.sourceTime(_outgoing);
-    final incomingTime = SmsTransferPairing.sourceTime(_incoming);
+    final outgoingTime = SmsTransferPairing.reviewedTime(_outgoing);
+    final incomingTime = SmsTransferPairing.reviewedTime(_incoming);
     final resolved =
         SmsTransferPairing.counterparts(_outgoing, _incoming) &&
         _outgoing.draft.direction == TransactionDirection.outgoing &&
         SmsTransferPairing.resolved(_outgoing) &&
         SmsTransferPairing.resolved(_incoming) &&
-        SmsTransferPairing.sourceTime(_outgoing) != null &&
-        SmsTransferPairing.sourceTime(_incoming) != null &&
+        SmsTransferPairing.reviewedTime(_outgoing) != null &&
+        SmsTransferPairing.reviewedTime(_incoming) != null &&
         _outgoing.draft.amount == _incoming.draft.amount;
     return PopScope(
       canPop: !_busy,
@@ -154,10 +197,18 @@ class _SmsTransferReviewState extends State<SmsTransferReview> {
             Text(
               PersianMoneyText.money(
                 _outgoing.draft.amount,
-                unit: MoneyUnitScope.of(context),
+                unit:
+                    _outgoing.draft.currencyEvidence?.effectiveUnit ==
+                        SmsMoneyUnit.toman
+                    ? IranianMoneyUnit.toman
+                    : IranianMoneyUnit.rial,
               ),
             ),
-            SmsOriginalEvidence(suggestion: _outgoing),
+            ..._provenance(_outgoing, _expectedOutgoing),
+            ExpansionTile(
+              title: Text(l10n.smsReviewEditorBuildChildren),
+              children: [SmsOriginalEvidence(suggestion: _outgoing)],
+            ),
             TextButton(
               onPressed: _busy ? null : () => _edit(_outgoing),
               child: Text(l10n.inboxPageBuildLabel5),
@@ -180,10 +231,18 @@ class _SmsTransferReviewState extends State<SmsTransferReview> {
             Text(
               PersianMoneyText.money(
                 _incoming.draft.amount,
-                unit: MoneyUnitScope.of(context),
+                unit:
+                    _incoming.draft.currencyEvidence?.effectiveUnit ==
+                        SmsMoneyUnit.toman
+                    ? IranianMoneyUnit.toman
+                    : IranianMoneyUnit.rial,
               ),
             ),
-            SmsOriginalEvidence(suggestion: _incoming),
+            ..._provenance(_incoming, _expectedIncoming),
+            ExpansionTile(
+              title: Text(l10n.smsReviewEditorBuildChildren),
+              children: [SmsOriginalEvidence(suggestion: _incoming)],
+            ),
             TextButton(
               onPressed: _busy ? null : () => _edit(_incoming),
               child: Text(l10n.inboxPageBuildLabel5),

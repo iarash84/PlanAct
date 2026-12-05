@@ -148,9 +148,11 @@ class SmsReviewEditor extends StatefulWidget {
     super.key,
     required this.suggestion,
     required this.inbox,
+    this.localOnly = false,
   });
   final InboxSuggestion suggestion;
   final InboxUseCases inbox;
+  final bool localOnly;
   @override
   State<SmsReviewEditor> createState() => _SmsReviewEditorState();
 }
@@ -183,7 +185,9 @@ class _SmsReviewEditorState extends State<SmsReviewEditor> {
     _hint = TextEditingController(text: _draft.accountHint ?? '');
     final original = widget.suggestion.extractedEvidence;
     if (_draft.dateSource == TransactionDateSource.reviewer ||
-        _draft.dateSource == TransactionDateSource.extracted) {
+        _draft.dateSource == TransactionDateSource.extracted ||
+        (widget.localOnly &&
+            _draft.dateSource == TransactionDateSource.receipt)) {
       final value = _draft.occurredAt.toLocal();
       _date = value;
       _time = TimeOfDay.fromDateTime(value);
@@ -306,6 +310,7 @@ class _SmsReviewEditorState extends State<SmsReviewEditor> {
       merchant: optional(_merchant),
       reference: optional(_reference),
       bank: optional(_bank),
+      sourceAddress: _draft.sourceAddress,
       accountHint: optional(_hint),
       direction: _direction,
       balance: _draft.balance,
@@ -316,6 +321,10 @@ class _SmsReviewEditorState extends State<SmsReviewEditor> {
           : _draft.dateSource,
       receivedAt: _draft.receivedAt,
     );
+    if (widget.localOnly) {
+      Navigator.of(context).pop(edited);
+      return;
+    }
     setState(() {
       _saving = true;
       _error = null;
@@ -352,7 +361,9 @@ class _SmsReviewEditorState extends State<SmsReviewEditor> {
     canPop: !_saving,
     child: PlanActFormSheet(
       title: planActL10n(context).smsReviewEditorBuildTitle,
-      primaryLabel: planActL10n(context).smsReviewEditorBuildPrimaryLabel,
+      primaryLabel: widget.localOnly
+          ? planActL10n(context).smsTransferApplyLocal
+          : planActL10n(context).smsReviewEditorBuildPrimaryLabel,
       onPrimary: _save,
       isLoading: _saving,
       error: _error,
@@ -397,18 +408,21 @@ class _SmsReviewEditorState extends State<SmsReviewEditor> {
           ),
           _field(_bank, planActL10n(context).smsReviewEditorBuildChildren19),
           _field(_hint, planActL10n(context).smsReviewEditorBuildChildren20),
-          DropdownButtonFormField<TransactionDirection>(
-            initialValue: _direction,
-            isExpanded: true,
-            decoration: InputDecoration(
-              labelText: planActL10n(context).smsReviewEditorBuildLabelText2,
+          if (!widget.localOnly)
+            DropdownButtonFormField<TransactionDirection>(
+              initialValue: _direction,
+              isExpanded: true,
+              decoration: InputDecoration(
+                labelText: planActL10n(context).smsReviewEditorBuildLabelText2,
+              ),
+              items: [
+                for (final d in TransactionDirection.values)
+                  DropdownMenuItem(value: d, child: Text(smsDirectionLabel(d))),
+              ],
+              onChanged: _saving
+                  ? null
+                  : (v) => setState(() => _direction = v!),
             ),
-            items: [
-              for (final d in TransactionDirection.values)
-                DropdownMenuItem(value: d, child: Text(smsDirectionLabel(d))),
-            ],
-            onChanged: _saving ? null : (v) => setState(() => _direction = v!),
-          ),
           Text(planActL10n(context).smsReviewEditorBuildChildren21),
           if (widget.suggestion.extractedEvidence?.isTransfer == true)
             Text(planActL10n(context).smsReviewEditorBuildChildren22),

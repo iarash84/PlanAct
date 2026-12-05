@@ -120,6 +120,10 @@ void main() {
       await _drawer(tester, 'inbox');
       await _tap(tester, find.text('بررسی انتقال'));
       expect(await finance.listEntries(), isEmpty);
+      await _tap(tester, find.byKey(const ValueKey('from:null')));
+      await _tap(tester, find.text('مبدأ').last);
+      await _tap(tester, find.byKey(const ValueKey('to:null')));
+      await _tap(tester, find.text('مقصد').last);
       await _tap(tester, find.text('تأیید و ثبت انتقال'));
       expect(await finance.listEntries(), hasLength(2));
       await tester.binding.handlePopRoute();

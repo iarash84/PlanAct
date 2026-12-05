@@ -94,6 +94,24 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('fa')];
 
+  /// Apply local SMS edits to transfer review without persisting them.
+  ///
+  /// In fa, this message translates to:
+  /// **'اعمال در بازبینی'**
+  String get smsTransferApplyLocal;
+
+  /// Receipt fallback provenance for missing timestamp components in transfer review.
+  ///
+  /// In fa, this message translates to:
+  /// **'اجزای ناموجود تاریخ یا ساعت از زمان دریافت همین پیامک پیشنهاد شده‌اند.'**
+  String get smsTransferReceiptProposal;
+
+  /// Pinned app-default unit proposal for an unresolved SMS transfer amount.
+  ///
+  /// In fa, this message translates to:
+  /// **'واحد پیشنهادی از پیش‌فرض برنامه: {unit}'**
+  String smsTransferDefaultUnitProposal(String unit);
+
   /// Secondary read-only disclosure for retired descriptive association evidence.
   ///
   /// In fa, this message translates to:

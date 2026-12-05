@@ -1173,43 +1173,40 @@ class _InboxPageState extends State<InboxPage> with WidgetsBindingObserver {
           }
           return Padding(
             padding: const EdgeInsets.only(bottom: PlanActSpacing.lg),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (widget.inbox.repository is SmsTransferRepository &&
-                    SmsTransferPairing.eligible(item.suggestion))
-                  TextButton.icon(
-                    key: ValueKey('transfer-counterpart:${item.suggestion.id}'),
-                    onPressed: () => _openTransfer(item.suggestion),
-                    icon: const Icon(Icons.swap_horiz),
-                    label: Text(planActL10n(context).smsTransferManual),
-                  ),
-                _ReviewCard(
-                  key: ValueKey(item.suggestion.id),
-                  item: item,
-                  selected: _selected.containsKey(item.suggestion.id),
-                  onSelection:
-                      !BulkInboxReject.eligible(item.suggestion) ||
-                          _pending.contains(item.suggestion.id) ||
-                          _bulk != null ||
-                          _bulkConfirming
-                      ? null
-                      : (value) => setState(() {
-                          if (value == true) {
-                            _selected[item.suggestion.id] = item.suggestion;
-                          } else {
-                            _selected.remove(item.suggestion.id);
-                          }
-                        }),
-                  busy: _pending.contains(item.suggestion.id),
-                  onConfirm: () => _reviewSequence(item),
-                  onEdit: () => _edit(item),
-                  onReject: () =>
-                      item.suggestion.status == SuggestionStatus.rejected
-                      ? _reject(item, recover: true)
-                      : _reviewSequence(item, rejectFirst: true),
-                ),
-              ],
+            child: _ReviewCard(
+              key: ValueKey(item.suggestion.id),
+              item: item,
+              selected: _selected.containsKey(item.suggestion.id),
+              onSelection:
+                  !BulkInboxReject.eligible(item.suggestion) ||
+                      _pending.contains(item.suggestion.id) ||
+                      _bulk != null ||
+                      _bulkConfirming
+                  ? null
+                  : (value) => setState(() {
+                      if (value == true) {
+                        _selected[item.suggestion.id] = item.suggestion;
+                      } else {
+                        _selected.remove(item.suggestion.id);
+                      }
+                    }),
+              busy: _pending.contains(item.suggestion.id),
+              onTransfer:
+                  widget.inbox.repository is SmsTransferRepository &&
+                      _allTransferSuggestions.any(
+                        (candidate) => SmsTransferPairing.counterparts(
+                          item.suggestion,
+                          candidate,
+                        ),
+                      )
+                  ? () => _openTransfer(item.suggestion)
+                  : null,
+              onConfirm: () => _reviewSequence(item),
+              onEdit: () => _edit(item),
+              onReject: () =>
+                  item.suggestion.status == SuggestionStatus.rejected
+                  ? _reject(item, recover: true)
+                  : _reviewSequence(item, rejectFirst: true),
             ),
           );
         },
@@ -1608,6 +1605,7 @@ class _ReviewCard extends StatefulWidget {
     required this.onReject,
     required this.selected,
     this.onSelection,
+    this.onTransfer,
   });
 
   final bool selected;
@@ -1617,6 +1615,7 @@ class _ReviewCard extends StatefulWidget {
   final VoidCallback onConfirm;
   final VoidCallback onEdit;
   final VoidCallback onReject;
+  final VoidCallback? onTransfer;
 
   @override
   State<_ReviewCard> createState() => _ReviewCardState();
@@ -1837,6 +1836,15 @@ class _ReviewCardState extends State<_ReviewCard> {
                     icon: const Icon(Icons.close),
                     label: Text(planActL10n(context).inboxPageBuildLabel6),
                   ),
+                  if (widget.onTransfer != null)
+                    TextButton.icon(
+                      key: ValueKey(
+                        'transfer-counterpart:${widget.item.suggestion.id}',
+                      ),
+                      onPressed: widget.busy ? null : widget.onTransfer,
+                      icon: const Icon(Icons.swap_horiz),
+                      label: Text(planActL10n(context).smsTransferManual),
+                    ),
                 ],
               ),
           ],

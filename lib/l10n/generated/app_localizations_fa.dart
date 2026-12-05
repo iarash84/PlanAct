@@ -10,6 +10,18 @@ class AppLocalizationsFa extends AppLocalizations {
   AppLocalizationsFa([String locale = 'fa']) : super(locale);
 
   @override
+  String get smsTransferApplyLocal => 'اعمال در بازبینی';
+
+  @override
+  String get smsTransferReceiptProposal =>
+      'اجزای ناموجود تاریخ یا ساعت از زمان دریافت همین پیامک پیشنهاد شده‌اند.';
+
+  @override
+  String smsTransferDefaultUnitProposal(String unit) {
+    return 'واحد پیشنهادی از پیش‌فرض برنامه: $unit';
+  }
+
+  @override
   String get relatedFinanceHistoricalContext => 'زمینهٔ تاریخی · فقط‌خواندنی';
 
   @override

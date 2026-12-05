@@ -89,7 +89,7 @@ abstract final class SmsTransferMetadata {
             entry['transfer_group_id'] != data['groupId'] ||
             entry['reference_id'] != item.stagedImportId.value ||
             entry['occurred_at'] !=
-                SmsTransferPairing.sourceTime(item)!.millisecondsSinceEpoch ~/
+                SmsTransferPairing.reviewedTime(item)!.millisecondsSinceEpoch ~/
                     1000) {
           throw const FormatException('Transfer durable evidence mismatch');
         }
