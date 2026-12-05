@@ -10969,6 +10969,18 @@ abstract class AppLocalizations {
   /// In fa, this message translates to:
   /// **'نمایش بقیهٔ برچسب‌ها'**
   String get reportsDirectTagRemaining;
+
+  /// Reveal the next bounded batch of bank balance history reports.
+  ///
+  /// In fa, this message translates to:
+  /// **'نمایش گزارش‌های بیشتر'**
+  String get bankBalanceHistoryMore;
+
+  /// Account secondary menu including bank report history and account lifecycle actions.
+  ///
+  /// In fa, this message translates to:
+  /// **'عملیات حساب'**
+  String get financeAccountActions;
 }
 
 class _AppLocalizationsDelegate

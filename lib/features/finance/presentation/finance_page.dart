@@ -141,6 +141,7 @@ class FinancePageState extends State<FinancePage> {
   int _summaryRevision = 0;
   bool _summaryFailed = false;
   Map<String, BankBalanceSnapshot> _bankBalances = {};
+  final _bankPanels = <String, GlobalKey<BankBalancePanelState>>{};
   static const _entriesPerPage = 20;
   int _entryPage = 0;
   final _transactionsKey = GlobalKey();
@@ -1198,6 +1199,10 @@ class FinancePageState extends State<FinancePage> {
     bankBalance: _bankBalances[account.id.value] == null
         ? null
         : BankBalancePanel(
+            key: _bankPanels.putIfAbsent(
+              account.id.value,
+              () => GlobalKey<BankBalancePanelState>(),
+            ),
             snapshot: _bankBalances[account.id.value]!,
             repository: widget.repository as BankBalanceRepository,
             enabled: account.status == FinancialAccountStatus.active,
@@ -1223,18 +1228,24 @@ class FinancePageState extends State<FinancePage> {
         ),
         PopupMenuButton<String>(
           key: ValueKey('account-menu:${account.id.value}'),
-          tooltip: account.status == FinancialAccountStatus.active
-              ? planActL10n(context).financeArchivedAccountAction
-              : planActL10n(context).financeRestoreAccountAction,
+          tooltip: planActL10n(context).financeAccountActions,
           enabled: !_pendingAccounts.contains(account.id),
           onSelected: (action) {
-            if (action == 'delete') {
+            if (action == 'bank-history') {
+              _bankPanels[account.id.value]?.currentState?.showHistory();
+            } else if (action == 'delete') {
               _deleteAccount(account);
             } else {
               _changeAccountStatus(account);
             }
           },
           itemBuilder: (context) => [
+            if (_bankBalances[account.id.value]?.observations.isNotEmpty ??
+                false)
+              PopupMenuItem(
+                value: 'bank-history',
+                child: Text(planActL10n(context).bankBalanceHistory),
+              ),
             PopupMenuItem(
               value: 'status',
               child: Text(

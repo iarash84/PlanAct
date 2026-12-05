@@ -6515,4 +6515,10 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get reportsDirectTagRemaining => 'نمایش بقیهٔ برچسب‌ها';
+
+  @override
+  String get bankBalanceHistoryMore => 'نمایش گزارش‌های بیشتر';
+
+  @override
+  String get financeAccountActions => 'عملیات حساب';
 }

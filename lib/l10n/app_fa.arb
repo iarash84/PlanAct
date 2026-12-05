@@ -10338,5 +10338,9 @@
   "@reportsDirectTagRemaining": {
     "description": "Direct transaction tag amount report; groups can overlap.",
     "x-planact-introduced": "reports-2026-12-01"
-  }
+  },
+  "bankBalanceHistoryMore": "نمایش گزارش‌های بیشتر",
+  "@bankBalanceHistoryMore": {"description": "Reveal the next bounded batch of bank balance history reports."},
+  "financeAccountActions": "عملیات حساب",
+  "@financeAccountActions": {"description": "Account secondary menu including bank report history and account lifecycle actions."}
 }

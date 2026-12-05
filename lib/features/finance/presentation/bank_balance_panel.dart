@@ -25,10 +25,10 @@ class BankBalancePanel extends StatefulWidget {
   final Future<void> Function() onChanged;
   final bool enabled;
   @override
-  State<BankBalancePanel> createState() => _BankBalancePanelState();
+  State<BankBalancePanel> createState() => BankBalancePanelState();
 }
 
-class _BankBalancePanelState extends State<BankBalancePanel> {
+class BankBalancePanelState extends State<BankBalancePanel> {
   bool _busy = false;
   String _money(int amount) => PersianMoneyText.money(
     Money(minorUnits: amount, currency: 'IRR'),
@@ -81,7 +81,8 @@ class _BankBalancePanelState extends State<BankBalancePanel> {
     }
   }
 
-  Future<void> _history() async {
+  Future<void> showHistory() async {
+    if (_busy) return;
     final l10n = planActL10n(context);
     setState(() => _busy = true);
     try {
@@ -91,6 +92,17 @@ class _BankBalancePanelState extends State<BankBalancePanel> {
       if (!mounted) return;
       setState(() => _busy = false);
       var refreshing = false;
+      var visibleCount = 20;
+      List<BankBalanceObservation> ordered() =>
+          [...snapshot.observations]..sort((a, b) {
+            final at = a.transactionTime;
+            final bt = b.transactionTime;
+            if (at == null) return bt == null ? a.id.compareTo(b.id) : 1;
+            if (bt == null) return -1;
+            final time = bt.compareTo(at);
+            return time != 0 ? time : a.id.compareTo(b.id);
+          });
+      var observations = ordered();
       await showDialog<void>(
         context: context,
         builder: (historyContext) => StatefulBuilder(
@@ -103,10 +115,22 @@ class _BankBalancePanelState extends State<BankBalancePanel> {
                 ),
               ),
               body: ListView.builder(
-                itemCount: snapshot.observations.length,
+                itemCount: visibleCount < observations.length
+                    ? visibleCount + 1
+                    : observations.length,
                 itemBuilder: (context, index) {
-                  final evidence = snapshot.observations[index];
+                  if (index == visibleCount) {
+                    return TextButton(
+                      key: const ValueKey('bank-history-more'),
+                      onPressed: refreshing
+                          ? null
+                          : () => update(() => visibleCount += 20),
+                      child: Text(l10n.bankBalanceHistoryMore),
+                    );
+                  }
+                  final evidence = observations[index];
                   return ListTile(
+                    key: ValueKey('bank-report:${evidence.id}'),
                     title: Text(
                       evidence.active
                           ? evidence.complete
@@ -135,7 +159,10 @@ class _BankBalancePanelState extends State<BankBalancePanel> {
                                 final fresh = await widget.repository
                                     .bankBalance(widget.snapshot.accountId);
                                 if (historyContext.mounted) {
-                                  update(() => snapshot = fresh);
+                                  update(() {
+                                    snapshot = fresh;
+                                    observations = ordered();
+                                  });
                                 }
                               } catch (_) {
                                 if (mounted) {
@@ -333,12 +360,6 @@ class _BankBalancePanelState extends State<BankBalancePanel> {
             snapshot.observations.any((o) => o.active && !o.complete)
                 ? l10n.bankEvidenceIncomplete
                 : l10n.bankBalanceAmbiguous,
-          ),
-        if (snapshot.observations.isNotEmpty)
-          TextButton.icon(
-            onPressed: _busy ? null : _history,
-            icon: const Icon(Icons.history_outlined),
-            label: Text(l10n.bankBalanceHistory),
           ),
         Text(l10n.bankBalanceComparisonHelp),
         if (snapshot.latest != null && !snapshot.ambiguous) ...[

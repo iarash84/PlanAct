@@ -226,6 +226,7 @@ void main() {
         );
         await BankBalanceStore(db).observe(original);
         var snapshot = await repo.bankBalance(account.id.value);
+        final panelKey = GlobalKey<BankBalancePanelState>();
         await tester.pumpWidget(
           MaterialApp(
             theme: ThemeData(brightness: brightness),
@@ -235,6 +236,7 @@ void main() {
                 body: StatefulBuilder(
                   builder: (context, update) => SingleChildScrollView(
                     child: BankBalancePanel(
+                      key: panelKey,
                       snapshot: snapshot,
                       repository: repo,
                       enabled: true,
@@ -250,7 +252,7 @@ void main() {
           ),
         );
         expect(find.textContaining('گزارش موجودی ناقص است'), findsOneWidget);
-        await tester.tap(find.text('تاریخچهٔ گزارش‌های موجودی'));
+        panelKey.currentState!.showHistory();
         await tester.pumpAndSettle();
         await tester.tap(find.byTooltip('بررسی گزارش موجودی').first);
         await tester.pumpAndSettle();

@@ -91,7 +91,25 @@ void main() {
       );
     }
     final before = await finance.bankBalance(account.id.value);
+    // Both complete reports are immediately usable: no evidence-review command
+    // was issued, and the later-confirmed older report must not replace the new.
+    expect(before.observations, hasLength(2));
+    expect(
+      before.observations.every((o) => o.revision == 0 && o.complete),
+      isTrue,
+    );
     expect(before.latest!.irr, 12345678);
+    expect(
+      before.latest!.transactionTime,
+      before.observations
+          .map((o) => o.transactionTime!)
+          .reduce((a, b) => a.isAfter(b) ? a : b),
+    );
+    expect(
+      (await finance.listEntries()).map((e) => e.type),
+      unorderedEquals([AccountEntryType.expense, AccountEntryType.income]),
+    );
+    expect(before.activeReconciliation, isFalse);
     expect(before.ambiguous, isFalse);
     expect(
       rebuildBalance(account, await finance.listEntries()).minorUnits,
