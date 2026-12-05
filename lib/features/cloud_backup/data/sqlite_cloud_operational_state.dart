@@ -7,10 +7,12 @@ import 'package:planact/core/database/database_admission.dart';
 import '../application/cloud_backup_contracts.dart';
 import '../domain/cloud_format.dart';
 import '../application/cloud_operational_state.dart';
+import '../application/cloud_retry_coordinator.dart';
 
 /// Private operational DB only. Callers must supply a path outside the portable
 /// personal DB and Android OS backup. Never silently recreate a rejected file.
-class SqliteCloudOperationalState implements CloudOperationalState {
+class SqliteCloudOperationalState
+    implements CloudOperationalState, CloudRetryState {
   SqliteCloudOperationalState._(this._db, this.clock);
   final Database _db;
   final DateTime Function() clock;
@@ -95,9 +97,17 @@ class SqliteCloudOperationalState implements CloudOperationalState {
             observed_at INTEGER NOT NULL, PRIMARY KEY(provider,account_ref,object_id))''',
           );
           db.execute('PRAGMA user_version = 1');
-        } else if (version != 1) {
+        } else if (version != 1 && version != 2) {
           throw const CloudBackupFailure(CloudFailure.corruptState);
         }
+        if (!existed || version == 1) {
+          db.execute('''CREATE TABLE retries(
+            backup_id TEXT PRIMARY KEY REFERENCES operations(backup_id),
+            attempt INTEGER NOT NULL CHECK(attempt>0),
+            due_at INTEGER NOT NULL)''');
+          db.execute('PRAGMA user_version = 2');
+        }
+        db.select('SELECT backup_id,attempt,due_at FROM retries LIMIT 0');
         if (db.select('PRAGMA quick_check').single.values.single != 'ok') {
           throw const CloudBackupFailure(CloudFailure.corruptState);
         }
@@ -118,6 +128,69 @@ class SqliteCloudOperationalState implements CloudOperationalState {
       throw const CloudBackupFailure(CloudFailure.corruptState);
     }
   }
+
+  @override
+  int retryCount(String backupId) {
+    final rows = _db.select('SELECT attempt FROM retries WHERE backup_id=?', [
+      backupId,
+    ]);
+    return rows.isEmpty ? 0 : rows.single['attempt'] as int;
+  }
+
+  @override
+  CloudPendingRetry? pendingRetry(String backupId, DateTime now) {
+    final config = readConfiguration();
+    final op = operation(backupId);
+    if (!config.enabled ||
+        op == null ||
+        op.generation != config.generation ||
+        (op.stage != 'prepared' && op.stage != 'verified') ||
+        now.isBefore(op.startedAt) ||
+        !now.isBefore(op.startedAt.add(cloudOperationLifetime))) {
+      return null;
+    }
+    final rows = _db.select(
+      'SELECT attempt,due_at FROM retries WHERE backup_id=?',
+      [backupId],
+    );
+    if (rows.isEmpty) return null;
+    return CloudPendingRetry(
+      backupId: backupId,
+      generation: op.generation,
+      attempt: rows.single['attempt'] as int,
+      dueAt: DateTime.fromMillisecondsSinceEpoch(
+        rows.single['due_at'] as int,
+        isUtc: true,
+      ),
+      unmeteredOnly: config.unmeteredOnly,
+    );
+  }
+
+  @override
+  void saveRetry({
+    required String backupId,
+    required int generation,
+    required String owner,
+    required int expectedRetries,
+    required DateTime now,
+    required DateTime dueAt,
+  }) => _transaction(() {
+    final op = _owned(backupId, generation, owner, now);
+    final pending = pendingRetry(backupId, now);
+    if ((pending != null && now.isBefore(pending.dueAt)) ||
+        (op.stage != 'prepared' && op.stage != 'verified') ||
+        retryCount(backupId) != expectedRetries ||
+        expectedRetries < 0 ||
+        !dueAt.isAfter(now) ||
+        dueAt.difference(now) > const Duration(hours: 6) ||
+        !dueAt.isBefore(op.startedAt.add(cloudOperationLifetime))) {
+      _stale();
+    }
+    _db.execute(
+      'INSERT INTO retries VALUES(?,?,?) ON CONFLICT(backup_id) DO UPDATE SET attempt=excluded.attempt,due_at=excluded.due_at',
+      [backupId, expectedRetries + 1, _time(dueAt)],
+    );
+  });
 
   void close() => _db.close();
   T _transaction<T>(T Function() action) {

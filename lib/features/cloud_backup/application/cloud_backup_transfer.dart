@@ -5,6 +5,7 @@ import 'package:crypto/crypto.dart' as crypto;
 import '../domain/cloud_format.dart';
 import 'cloud_backup_contracts.dart';
 import 'cloud_operational_state.dart';
+import 'cloud_retry_coordinator.dart';
 
 /// Private encrypted staging only. Implementations must reject traversal and
 /// symlinks and never resolve references inside the portable personal database.
@@ -24,14 +25,18 @@ class CloudTransferResult {
 class CloudBackupTransfer {
   CloudBackupTransfer({
     required this.state,
+    required this.retries,
     required this.files,
     required this.provider,
+    this.retryCoordinator,
     DateTime Function()? clock,
   }) : clock = clock ?? (() => DateTime.now().toUtc());
 
   final CloudOperationalState state;
+  final CloudRetryState retries;
   final CloudStagedFiles files;
   final CloudBackupProvider provider;
+  final CloudRetryCoordinator? retryCoordinator;
   final DateTime Function() clock;
 
   Future<CloudTransferResult> send({
@@ -59,6 +64,10 @@ class CloudBackupTransfer {
     }
 
     check();
+    final pending = retries.pendingRetry(backupId, clock());
+    if (pending != null && clock().isBefore(pending.dueAt)) {
+      throw const CloudBackupFailure(CloudFailure.stale);
+    }
     final operation = state.operation(backupId)!;
     final configuration = state.readConfiguration();
     if (configuration.provider != provider.provider ||
@@ -162,6 +171,15 @@ class CloudBackupTransfer {
         owner: owner,
         now: clock(),
       );
+    } on CloudBackupFailure catch (failure) {
+      await retryCoordinator?.failed(
+        backupId: backupId,
+        generation: generation,
+        owner: owner,
+        failure: failure,
+        now: clock(),
+      );
+      rethrow;
     } finally {
       timer.cancel();
     }

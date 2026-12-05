@@ -4,6 +4,7 @@ import 'package:crypto/crypto.dart' as crypto;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:planact/features/cloud_backup/application/cloud_backup_contracts.dart';
 import 'package:planact/features/cloud_backup/application/cloud_backup_transfer.dart';
+import 'package:planact/features/cloud_backup/application/cloud_retry_coordinator.dart';
 import 'package:planact/features/cloud_backup/data/sqlite_cloud_operational_state.dart';
 import 'package:planact/features/cloud_backup/domain/cloud_format.dart';
 
@@ -77,6 +78,12 @@ class Provider implements CloudBackupProvider {
   ) async {}
 }
 
+class RetryScheduler implements CloudRetryScheduler {
+  final queued = <CloudPendingRetry>[];
+  @override
+  Future<void> enqueueRetry(CloudPendingRetry retry) async => queued.add(retry);
+}
+
 void main() {
   late Directory directory;
   late SqliteCloudOperationalState state;
@@ -85,8 +92,10 @@ void main() {
   late CloudBackupTransfer transfer;
   late int generation;
   final now = DateTime.utc(2026, 12, 5);
+  late DateTime currentTime;
 
   setUp(() async {
+    currentTime = now;
     directory = Directory.systemTemp.createTempSync('cloud-transfer-');
     state = SqliteCloudOperationalState.open(
       file: File('${directory.path}/cloud.sqlite'),
@@ -138,9 +147,10 @@ void main() {
     provider = Provider();
     transfer = CloudBackupTransfer(
       state: state,
+      retries: state,
       files: files,
       provider: provider,
-      clock: () => now,
+      clock: () => currentTime,
     );
   });
   tearDown(() {
@@ -150,6 +160,25 @@ void main() {
   Future<CloudTransferResult> send() =>
       transfer.send(backupId: id(4), generation: generation, owner: 'worker');
 
+  test('durable provider wait blocks transfer until exact due time', () async {
+    final due = now.add(const Duration(seconds: 30));
+    state.saveRetry(
+      backupId: id(4),
+      generation: generation,
+      owner: 'worker',
+      expectedRetries: 0,
+      now: now,
+      dueAt: due,
+    );
+    currentTime = due.subtract(const Duration(milliseconds: 1));
+    await expectLater(send(), throwsA(isA<CloudBackupFailure>()));
+    expect(provider.uploads, 0);
+    expect(provider.publications, 0);
+    currentTime = due;
+    await send();
+    expect(provider.uploads, 1);
+    expect(state.operation(id(4))!.stage, 'completed');
+  });
   test('full verification precedes publication and durable success', () async {
     final result = await send();
     expect(provider.uploaded, [1, 2, 3]);
@@ -159,6 +188,39 @@ void main() {
     expect(files.deleted, true);
     expect(result.cleanupPending, false);
   });
+  test(
+    'transfer failure persists retry and reuses verified bytes at due time',
+    () async {
+      final scheduler = RetryScheduler();
+      transfer = CloudBackupTransfer(
+        state: state,
+        retries: state,
+        files: files,
+        provider: provider,
+        clock: () => currentTime,
+        retryCoordinator: CloudRetryCoordinator(
+          operations: state,
+          retries: state,
+          scheduler: scheduler,
+        ),
+      );
+      provider.failPublish = true;
+      await expectLater(send(), throwsA(isA<CloudBackupFailure>()));
+      expect(state.retryCount(id(4)), 1);
+      expect(
+        scheduler.queued.single.dueAt,
+        now.add(const Duration(seconds: 30)),
+      );
+      provider.failPublish = false;
+      await expectLater(send(), throwsA(isA<CloudBackupFailure>()));
+      expect(state.retryCount(id(4)), 1);
+      currentTime = scheduler.queued.single.dueAt;
+      await send();
+      expect(provider.uploads, 1);
+      expect(state.operation(id(4))!.stage, 'completed');
+      expect(state.pendingRetry(id(4), currentTime), isNull);
+    },
+  );
   test('changed staging never uploads', () async {
     files.bytes = [1, 2, 4];
     await expectLater(send(), throwsA(isA<CloudBackupFailure>()));
