@@ -340,12 +340,16 @@ class SqliteBackupStorage implements BackupStorage, BackupPayloadValidation {
 
   @override
   Future<void> validatePayload(Uint8List payload) async {
-    final file = File('${live.path}.restore-validation');
+    // Candidate validation can run before exclusive replacement admission.
+    // Give each caller its own file so concurrent previews cannot overwrite or
+    // delete one another's candidate (including SQLite sidecar files).
+    final directory = await live.parent.createTemp('.restore-validation-');
+    final file = File.fromUri(directory.uri.resolve('candidate.sqlite'));
     try {
       await file.writeAsBytes(payload, flush: true);
       validateFile(file);
     } finally {
-      if (await file.exists()) await file.delete();
+      await directory.delete(recursive: true);
     }
   }
 

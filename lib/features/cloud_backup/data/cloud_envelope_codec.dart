@@ -15,14 +15,9 @@ class SecureCloudRandom implements CloudRandomSource {
   );
 }
 
-class CloudDecryptedCandidate {
-  const CloudDecryptedCandidate(this.header, this.plaintext);
-  final CloudHeader header;
-  final Uint8List plaintext;
-}
-
 /// Authenticated envelope only: successful decryption is NOT SQLite validation.
-class CloudEnvelopeCodec {
+class CloudEnvelopeCodec
+    implements CloudPackageEncryption, CloudPackageDecryption {
   CloudEnvelopeCodec({
     required int validatorMaxPayloadBytes,
     required this.registry,
@@ -49,6 +44,25 @@ class CloudEnvelopeCodec {
   }
 
   Future<Uint8List> encrypt({
+    required Uint8List plaintext,
+    required Uint8List rootKey,
+    required String collectionId,
+    required String keyId,
+    required int schemaVersion,
+    required String appVersion,
+    required DateTime createdAt,
+  }) async => (await encryptPackage(
+    plaintext: plaintext,
+    rootKey: rootKey,
+    collectionId: collectionId,
+    keyId: keyId,
+    schemaVersion: schemaVersion,
+    appVersion: appVersion,
+    createdAt: createdAt,
+  )).wire;
+
+  @override
+  Future<CloudEncryptedPackage> encryptPackage({
     required Uint8List plaintext,
     required Uint8List rootKey,
     required String collectionId,
@@ -93,9 +107,38 @@ class CloudEnvelopeCodec {
       ),
     );
     if (wire.length > cloudWireLimit) throw const CloudFormatException();
-    return wire;
+    return CloudEncryptedPackage(header, wire);
   }
 
+  @override
+  Future<void> verifyPreparedPackage(
+    CloudEncryptedPackage package,
+    Uint8List rootKey,
+    Uint8List expectedPlaintext,
+  ) async {
+    final candidate = await decrypt(package.wire, rootKey);
+    try {
+      final expectedHeader = package.header.encode();
+      final actualHeader = candidate.header.encode();
+      if (!_equal(expectedHeader, actualHeader) ||
+          !_equal(candidate.plaintext, expectedPlaintext)) {
+        throw const CloudFormatException();
+      }
+    } finally {
+      candidate.plaintext.fillRange(0, candidate.plaintext.length, 0);
+    }
+  }
+
+  bool _equal(List<int> first, List<int> second) {
+    if (first.length != second.length) return false;
+    var difference = 0;
+    for (var index = 0; index < first.length; index++) {
+      difference |= first[index] ^ second[index];
+    }
+    return difference == 0;
+  }
+
+  @override
   Future<CloudDecryptedCandidate> decrypt(
     Uint8List wire,
     Uint8List rootKey,

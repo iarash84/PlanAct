@@ -10,6 +10,27 @@ import 'package:planact/features/backup/data/sqlite_backup_storage.dart';
 import 'package:planact/features/backup/domain/backup_encryption.dart';
 import 'package:planact/features/backup/domain/backup_package.dart';
 import 'package:sqlite3/sqlite3.dart';
+import 'package:planact/features/cloud_backup/application/cloud_backup_contracts.dart';
+import 'package:planact/features/cloud_backup/data/sqlite_cloud_snapshot.dart';
+import 'package:planact/features/cloud_backup/domain/cloud_format.dart';
+
+class SnapshotBoundary implements CloudDatabaseBoundary {
+  bool exclusive = false;
+  @override
+  Future<T> withExclusiveSnapshotBoundary<T>(
+    Future<T> Function(int) action,
+  ) async {
+    exclusive = true;
+    try {
+      return await action(1);
+    } finally {
+      exclusive = false;
+    }
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 class Keys implements BackupKeyStorage {
   Keys([this.value = 1]);
@@ -100,6 +121,93 @@ void main() {
       db.close();
     }
   }
+
+  test(
+    'concurrent candidate validation owns isolated temporary files',
+    () async {
+      await Future.wait([
+        storage.validatePayload(original),
+        storage.validatePayload(original),
+        storage.validatePayload(original),
+      ]);
+      expect(state(), 'original');
+      expect(
+        await directory
+            .list()
+            .where((entry) => entry.path.contains('.restore-validation-'))
+            .toList(),
+        isEmpty,
+      );
+    },
+  );
+
+  test(
+    'shared authenticated restore still validates before replacement',
+    () async {
+      await expectLater(
+        service.restoreValidatedPayload(Uint8List.fromList([1, 2, 3])),
+        throwsA(anything),
+      );
+      expect(state(), 'original');
+      expect(rebuild.calls, 0);
+      expect(await File('${live.path}.restore-marker').exists(), isFalse);
+    },
+  );
+
+  test('shared authenticated restore rolls back a failed rebuild', () async {
+    final bytes = await changed(
+      (db) => db.execute(
+        "UPDATE schema_metadata SET value='candidate' WHERE key='test_state'",
+      ),
+    );
+    rebuild.failOnce = true;
+    await expectLater(
+      service.restoreValidatedPayload(bytes),
+      throwsA(anything),
+    );
+    expect(state(), 'original');
+    expect(rebuild.calls, 2);
+    expect(await File('${live.path}.restore-marker').exists(), isFalse);
+  });
+
+  test(
+    'cloud adapter validates real SQLite and shares safe replacement',
+    () async {
+      final boundary = SnapshotBoundary();
+      final adapter = SqliteCloudSnapshot(
+        boundary: boundary,
+        validation: storage,
+        service: service,
+        redactedSnapshot: () async {
+          expect(boundary.exclusive, isTrue);
+          return Uint8List.fromList(original);
+        },
+      );
+      final bytes = await adapter.createValidatedRedactedSnapshot();
+      expect(boundary.exclusive, isFalse);
+      final header = CloudHeader(
+        backupId: cloudEncode(List.filled(16, 1)),
+        collectionId: cloudEncode(List.filled(16, 2)),
+        keyId: cloudEncode(List.filled(16, 3)),
+        salt: cloudEncode(List.filled(32, 4)),
+        nonce: cloudEncode(List.filled(12, 5)),
+        schemaVersion: version,
+        appVersion: '0.3.1',
+        createdAt: DateTime.utc(2026, 12, 5),
+        payloadBytes: bytes.length,
+      );
+      await adapter.validateCandidate(bytes, header);
+      final replacement = await changed(
+        (db) => db.execute(
+          "UPDATE schema_metadata SET value='cloud' WHERE key='test_state'",
+        ),
+      );
+      await adapter.replaceValidated(replacement);
+      expect(state(), 'cloud');
+      expect(rebuild.calls, 1);
+      expect(await File('${live.path}.restore-marker').exists(), isFalse);
+    },
+  );
 
   test('real file encrypted restore repeated and cold reopen', () async {
     final bytes = await changed(

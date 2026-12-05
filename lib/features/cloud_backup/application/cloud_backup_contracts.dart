@@ -128,6 +128,45 @@ abstract interface class CloudSnapshotPort {
   Future<void> validateCandidate(Uint8List plaintext, CloudHeader header);
 }
 
+class CloudDecryptedCandidate {
+  const CloudDecryptedCandidate(this.header, this.plaintext);
+  final CloudHeader header;
+  final Uint8List plaintext;
+}
+
+abstract interface class CloudPackageDecryption {
+  Future<CloudDecryptedCandidate> decrypt(Uint8List wire, Uint8List rootKey);
+}
+
+abstract interface class CloudRestorePort {
+  Future<void> replaceValidated(Uint8List plaintext);
+}
+
+class CloudEncryptedPackage {
+  const CloudEncryptedPackage(this.header, this.wire);
+  final CloudHeader header;
+  final Uint8List wire;
+}
+
+abstract interface class CloudPackageEncryption {
+  Future<CloudEncryptedPackage> encryptPackage({
+    required Uint8List plaintext,
+    required Uint8List rootKey,
+    required String collectionId,
+    required String keyId,
+    required int schemaVersion,
+    required String appVersion,
+    required DateTime createdAt,
+  });
+
+  /// Authenticate the entire package and compare its plaintext to the snapshot.
+  Future<void> verifyPreparedPackage(
+    CloudEncryptedPackage package,
+    Uint8List rootKey,
+    Uint8List expectedPlaintext,
+  );
+}
+
 abstract interface class CloudRandomSource {
   Uint8List bytes(int length);
 }

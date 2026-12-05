@@ -129,6 +129,16 @@ class BackupService {
       throw const ValidationError('Decrypted backup payload is invalid');
     }
 
+    await restoreValidatedPayload(plaintext);
+  }
+
+  /// Shared replacement engine for already authenticated manual/cloud payloads.
+  /// Production callers must hold the exclusive application/native boundary.
+  /// This method still validates SQLite before any live-state mutation.
+  Future<void> restoreValidatedPayload(Uint8List plaintext) async {
+    if (plaintext.isEmpty || plaintext.length > validator.maxPayloadBytes) {
+      throw const ValidationError('Decrypted backup payload is invalid');
+    }
     if (storage case final BackupPayloadValidation validation) {
       await validation.validatePayload(plaintext);
     }

@@ -59,6 +59,9 @@ abstract interface class CloudOperationalState
 
   /// Untrusted browsing cache only, never a successful-backup authority.
   List<CloudRemoteObject> cachedObjects(CloudAccount account);
+
+  /// Atomically replace this account's complete cache, including empty results.
+  /// Callers must finish pagination first; failures preserve the previous list.
   void cacheObjects(
     CloudAccount account,
     List<CloudRemoteObject> objects, {

@@ -245,6 +245,10 @@ class SqliteCloudOperationalState implements CloudOperationalState {
     )) {
       _stale();
     }
+    _db.execute('DELETE FROM remote_cache WHERE provider=? AND account_ref=?', [
+      account.provider.name,
+      account.accountRef,
+    ]);
     for (final object in objects) {
       cloudId(object.backupId);
       cloudId(object.collectionId);
@@ -287,7 +291,11 @@ class SqliteCloudOperationalState implements CloudOperationalState {
             previous.single['account_ref'] == account.accountRef) {
           return;
         }
-        _pause();
+        final configuration = readConfiguration();
+        if (configuration.provider == account.provider &&
+            configuration.accountRef != account.accountRef) {
+          _pause();
+        }
         _db.execute('INSERT OR REPLACE INTO accounts VALUES(?,?)', [
           account.provider.name,
           account.accountRef,
@@ -297,7 +305,7 @@ class SqliteCloudOperationalState implements CloudOperationalState {
   void disconnect(CloudProvider provider, {required int expectedGeneration}) =>
       _transaction(() {
         _generation(expectedGeneration);
-        _pause();
+        if (readConfiguration().provider == provider) _pause();
         _db.execute('DELETE FROM accounts WHERE provider=?', [provider.name]);
       });
   @override
