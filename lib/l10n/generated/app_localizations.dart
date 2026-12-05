@@ -10580,6 +10580,12 @@ abstract class AppLocalizations {
   /// **'ثبت انجام نشد؛ پیش‌نویس حفظ شد. اطلاعات را تازه‌سازی و دوباره بررسی کنید.'**
   String get smsTransferRetry;
 
+  /// Heading above the source SMS summary in the manual transfer counterpart picker; not a bank or account identity.
+  ///
+  /// In fa, this message translates to:
+  /// **'پیامک آغازکنندهٔ بررسی'**
+  String get smsTransferSourceMessage;
+
   /// Own-account SMS transfer pairing review and validation copy.
   ///
   /// In fa, this message translates to:

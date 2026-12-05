@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:planact/app/theme/commitment_identity_palette.dart';
+import 'package:planact/app/theme/planact_spacing.dart';
 import 'package:planact/core/ids/stable_id.dart';
 import 'package:planact/core/localization/planact_localizations.dart';
 import 'package:planact/core/localization/persian_date_formatter.dart';
@@ -113,6 +114,7 @@ class _CalendarNoteEditorState extends State<CalendarNoteEditor> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
+            spacing: PlanActSpacing.lg,
             children: [
               TextField(
                 key: const ValueKey('calendar-note-title'),

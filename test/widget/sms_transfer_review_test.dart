@@ -358,14 +358,22 @@ void main() {
         await tester.pumpAndSettle();
       }
       expect(find.byType(SimpleDialogOption), findsNWidgets(3));
-      // Options carry their complete source timestamp, including the delayed one.
-      final option = find.byWidgetPredicate(
-        (w) =>
-            w is SimpleDialogOption &&
-            w.child is Text &&
-            (w.child as Text).data!.contains(
-              smsReviewTimestamp(SmsTransferPairing.sourceTime(delayed)!),
-            ),
+      // The candidate card carries source time; its separate action selects it.
+      final delayedCard = find.byKey(
+        ValueKey('transfer-candidate:${delayed.id}'),
+      );
+      expect(
+        find.descendant(
+          of: delayedCard,
+          matching: find.textContaining(
+            smsReviewTimestamp(SmsTransferPairing.sourceTime(delayed)!),
+          ),
+        ),
+        findsOneWidget,
+      );
+      final option = find.descendant(
+        of: delayedCard,
+        matching: find.byType(SimpleDialogOption),
       );
       expect(option, findsOneWidget);
       await _tap(tester, option);
@@ -556,7 +564,21 @@ void main() {
             .join('\n');
         expect(
           text,
-          isNot(contains(smsReviewTimestamp(unknown.draft.occurredAt))),
+          contains('تاریخ تراکنش و منشأ تاریخ ذخیره‌شده نامشخص است.'),
+        );
+        expect(
+          text,
+          contains(
+            'دریافت پیامک: ${smsReviewTimestamp(unknown.draft.receivedAt!)}',
+          ),
+        );
+        expect(
+          text,
+          isNot(
+            contains(
+              'تاریخ استخراج‌شدهٔ تراکنش: ${smsReviewTimestamp(unknown.draft.occurredAt)}',
+            ),
+          ),
         );
         expect(text, contains('زمان دریافت جای زمان منبع نیست.'));
         expect(tester.takeException(), isNull);

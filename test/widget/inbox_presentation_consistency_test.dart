@@ -5,6 +5,8 @@ import 'package:planact/app/theme/planact_theme.dart';
 import 'package:planact/l10n/generated/app_localizations_fa.dart';
 import 'package:planact/core/presentation/planact_state_message.dart';
 import 'package:planact/features/finance/application/finance_use_cases.dart';
+import 'package:planact/features/finance/domain/finance.dart';
+import 'package:planact/core/ids/stable_id.dart';
 import 'package:planact/features/inbox/application/inbox_use_cases.dart';
 import 'package:planact/features/inbox/domain/inbox.dart';
 import 'package:planact/features/inbox/presentation/inbox_page.dart';
@@ -68,6 +70,95 @@ Future<List<InboxSuggestion>> _populate(InboxUseCases inbox) async {
 }
 
 void main() {
+  for (final source in TransactionDateSource.values) {
+    testWidgets('summary preserves timestamp provenance: ${source.name}', (
+      tester,
+    ) async {
+      final repository = InMemoryInboxRepository();
+      final inbox = InboxUseCases(repository);
+      final finance = InMemoryFinanceRepository();
+      await finance.saveAccount(
+        FinancialAccount(
+          id: StableId.generate(),
+          name: 'حساب روزمره',
+          currency: 'IRR',
+          type: FinancialAccountType.cash,
+        ),
+      );
+      final original = await inbox.stageSms(
+        rawText: 'برداشت مبلغ 250000 ریال',
+        sourceKey: 'timestamp-${source.name}',
+        currency: 'IRR',
+      );
+      final transactionTime = DateTime(2026, 12, 4, 10, 30);
+      final receivedAt = DateTime(2026, 12, 5, 11, 42);
+      final suggestion = original.withDraft(
+        TransactionDraft.fromReviewJson({
+          ...original.draft.toReviewJson(),
+          'dateSource': source.name,
+          'occurredAt': transactionTime.toIso8601String(),
+          'receivedAt': source == TransactionDateSource.unknown
+              ? null
+              : receivedAt.toIso8601String(),
+          'bank': 'بانک نمونه',
+          'sourceAddress': 'BANK-SAMPLE',
+          'type': 'transfer',
+        }),
+      );
+      await repository.saveSuggestion(suggestion);
+      await tester.pumpWidget(_app(inbox, finance));
+      await tester.pumpAndSettle();
+      final card = find.byKey(ValueKey(suggestion.id));
+      await tester.scrollUntilVisible(
+        card,
+        400,
+        scrollable: find.byType(Scrollable).first,
+      );
+      Finder inside(Finder target) =>
+          find.descendant(of: card, matching: target);
+      final l10n = AppLocalizationsFa();
+      expect(
+        inside(find.text(l10n.inboxPageBuildChildren18('حساب روزمره'))),
+        findsOneWidget,
+      );
+      expect(inside(find.text(l10n.inboxPageSaveMessage)), findsOneWidget);
+      expect(inside(find.text(l10n.inboxPageBuildChildren6)), findsNothing);
+      expect(inside(find.text(l10n.inboxPageBuildChildren13)), findsNothing);
+      if (source != TransactionDateSource.unknown) {
+        expect(
+          inside(
+            find.text(
+              l10n.inboxPageBuildChildren7(smsReviewTimestamp(receivedAt)),
+            ),
+          ),
+          findsOneWidget,
+        );
+      } else {
+        expect(inside(find.textContaining('دریافت پیامک:')), findsNothing);
+      }
+      final expectedTime = switch (source) {
+        TransactionDateSource.extracted => l10n.inboxPageBuildChildren8(
+          smsReviewTimestamp(transactionTime),
+        ),
+        TransactionDateSource.reviewer => l10n.inboxPageBuildChildren10(
+          smsReviewTimestamp(transactionTime),
+        ),
+        TransactionDateSource.receipt => l10n.inboxPageBuildChildren9,
+        TransactionDateSource.unknown => l10n.inboxPageBuildChildren11,
+      };
+      expect(inside(find.text(expectedTime)), findsOneWidget);
+      await _tap(tester, inside(find.text(l10n.inboxPageBuildLabel2)));
+      expect(inside(find.byType(SmsOriginalEvidence)), findsOneWidget);
+      if (source == TransactionDateSource.unknown) {
+        expect(inside(find.text(l10n.inboxPageBuildChildren6)), findsOneWidget);
+      }
+      expect(
+        (await repository.listSuggestions()).single.revision,
+        suggestion.revision,
+      );
+      expect(await finance.listEntries(), isEmpty);
+    });
+  }
   for (final dark in [false, true]) {
     testWidgets('populated evidence disclosure at 320 / 2x, dark=$dark', (
       tester,
@@ -99,7 +190,21 @@ void main() {
       Finder inside(Finder target) =>
           find.descendant(of: card, matching: target);
       expect(inside(find.byType(SmsOriginalEvidence)), findsNothing);
-      expect(inside(find.textContaining('BANK-SAMPLE')), findsNothing);
+      expect(inside(find.textContaining('BANK-SAMPLE')), findsOneWidget);
+      expect(
+        inside(find.textContaining('بانک نمونه برای بررسی شواهد')),
+        findsOneWidget,
+      );
+      expect(
+        inside(
+          find.text(
+            AppLocalizationsFa().inboxPageBuildChildren18(
+              AppLocalizationsFa().inboxPageBuildChildren4,
+            ),
+          ),
+        ),
+        findsNothing,
+      );
       expect(
         inside(find.text(AppLocalizationsFa().inboxDefaultUnitReviewNotice)),
         findsOneWidget,
@@ -108,7 +213,7 @@ void main() {
         inside(find.text(AppLocalizationsFa().inboxPageBuildChildren9)),
         findsOneWidget,
       );
-      expect(inside(find.textContaining('هشدار:')), findsWidgets);
+      expect(inside(find.textContaining('هشدار:')), findsNothing);
       expect(inside(find.byType(CheckboxListTile)), findsOneWidget);
       expect(
         inside(find.text(AppLocalizationsFa().inboxPageBuildLabel4)),
@@ -143,8 +248,9 @@ void main() {
       expect(inside(find.byType(SmsOriginalEvidence)), findsOneWidget);
       expect(
         inside(find.textContaining('BANK-SAMPLE-LONG-SENDER')),
-        findsOneWidget,
+        findsNWidgets(2),
       );
+      expect(inside(find.textContaining('هشدار:')), findsWidgets);
       expect(
         inside(find.text(AppLocalizationsFa().inboxPageBuildChildren20)),
         findsOneWidget,

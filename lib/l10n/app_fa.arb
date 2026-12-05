@@ -9983,6 +9983,10 @@
     "x-planact-default": true,
     "x-planact-introduced": "sms-transfer-2026-11-29"
   },
+  "smsTransferSourceMessage": "پیامک آغازکنندهٔ بررسی",
+  "@smsTransferSourceMessage": {
+    "description": "Heading above the source SMS summary in the manual transfer counterpart picker; not a bank or account identity."
+  },
   "smsTransferCounterpart": "پیامک مقابل",
   "@smsTransferCounterpart": {
     "description": "Own-account SMS transfer pairing review and validation copy.",

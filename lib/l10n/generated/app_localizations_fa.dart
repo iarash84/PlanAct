@@ -6299,6 +6299,9 @@ class AppLocalizationsFa extends AppLocalizations {
       'ثبت انجام نشد؛ پیش‌نویس حفظ شد. اطلاعات را تازه‌سازی و دوباره بررسی کنید.';
 
   @override
+  String get smsTransferSourceMessage => 'پیامک آغازکنندهٔ بررسی';
+
+  @override
   String get smsTransferCounterpart => 'پیامک مقابل';
 
   @override

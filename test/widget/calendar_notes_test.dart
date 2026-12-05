@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:planact/app/planact_app.dart';
 import 'package:planact/app/theme/commitment_identity_palette.dart';
 import 'package:planact/app/theme/planact_theme.dart';
+import 'package:planact/app/theme/planact_spacing.dart';
 import 'package:planact/core/database/app_database.dart' show AppDatabase;
 import 'package:planact/core/ids/stable_id.dart';
 import 'package:planact/core/time/jalali_date.dart';
@@ -27,6 +28,89 @@ Future<void> settleIo(WidgetTester tester) async {
 }
 
 void main() {
+  for (final brightness in Brightness.values) {
+    for (final textScale in [1.0, 2.0]) {
+      for (final editing in [false, true]) {
+        testWidgets(
+          'note form sections stay separated: $brightness scale $textScale editing $editing',
+          (tester) async {
+            await tester.binding.setSurfaceSize(const Size(320, 700));
+            addTearDown(() => tester.binding.setSurfaceSize(null));
+            final repository = InMemoryCalendarNoteRepository();
+            final note = editing
+                ? CalendarNote(
+                    id: StableId.generate(),
+                    title: 'عنوان یادداشت',
+                    description: 'توضیحات یادداشت',
+                    date: LocalDate(2026, 12, 5),
+                    color: CommitmentColor.teal,
+                    revision: 1,
+                  )
+                : null;
+            await tester.pumpWidget(
+              MaterialApp(
+                theme: brightness == Brightness.light
+                    ? PlanActTheme.light()
+                    : PlanActTheme.dark(),
+                builder: (context, child) => MediaQuery(
+                  data: MediaQuery.of(context)
+                      .copyWith(textScaler: TextScaler.linear(textScale)),
+                  child: Directionality(
+                    textDirection: TextDirection.rtl,
+                    child: child!,
+                  ),
+                ),
+                home: Builder(
+                  builder: (context) => Scaffold(
+                    body: TextButton(
+                      onPressed: () => CalendarNoteEditor.show(
+                        context,
+                        repository,
+                        note: note,
+                      ),
+                      child: const Text('open'),
+                    ),
+                  ),
+                ),
+              ),
+            );
+            await tester.tap(find.text('open'));
+            await tester.pumpAndSettle();
+            final form = tester.widget<Column>(
+              find
+                  .ancestor(
+                    of: find.byKey(const ValueKey('calendar-note-title')),
+                    matching: find.byType(Column),
+                  )
+                  .first,
+            );
+            expect(form.children, hasLength(5));
+            for (var index = 1; index < form.children.length; index++) {
+              final previous = tester.getRect(
+                find.byWidget(form.children[index - 1]),
+              );
+              final current = tester.getRect(
+                find.byWidget(form.children[index]),
+              );
+              expect(
+                current.top - previous.bottom,
+                closeTo(PlanActSpacing.lg, 0.01),
+              );
+            }
+            final lastSection = find.byWidget(form.children.last);
+            await tester.ensureVisible(lastSection);
+            await tester.pumpAndSettle();
+            expect(lastSection.hitTestable(), findsOneWidget);
+            expect(tester.takeException(), isNull);
+            await tester.tap(find.text('انصراف'));
+            await tester.pumpAndSettle();
+            expect(await repository.list(), isEmpty);
+          },
+        );
+      }
+    }
+  }
+
   testWidgets(
     'production global Add → note → month → week → edit refreshes without side effects',
     (tester) async {
