@@ -45,6 +45,34 @@ void main() {
     }
   });
 
+  test('frosted surface keeps text contrast over extreme wallpapers', () {
+    for (final preset in ThemePreset.values) {
+      final appearance = TodayWidgetAppearance.project(
+        preset,
+        ThemeMode.system,
+      );
+      for (final brightness in Brightness.values) {
+        final roles = appearance[brightness.name] as Map<String, int>;
+        for (final wallpaper in [Colors.black, Colors.white]) {
+          final surface = Color.alphaBlend(
+            Color(roles['surface']!).withAlpha(235),
+            wallpaper,
+          );
+          for (final role in ['text', 'muted', 'attention']) {
+            final a = Color(roles[role]!).computeLuminance();
+            final b = surface.computeLuminance();
+            final ratio = a > b ? (a + .05) / (b + .05) : (b + .05) / (a + .05);
+            expect(
+              ratio,
+              greaterThanOrEqualTo(4.5),
+              reason: '$preset $brightness $role $wallpaper',
+            );
+          }
+        }
+      }
+    }
+  });
+
   test(
     'appearance cannot bypass private row stripping or alter cache time/count',
     () {
@@ -81,7 +109,6 @@ void main() {
       expect(RegExp(r'widget_row_[123]"').allMatches(xml).length, 3);
       for (final id in [
         'widget_header',
-        'widget_quick_add',
         'widget_count',
         'widget_row_1',
         'widget_row_2',
@@ -102,11 +129,33 @@ void main() {
         xml,
         contains('android:contentDescription="@string/today_widget_quick_add"'),
       );
-      expect(xml, contains('@drawable/today_widget_card'));
-      expect(xml, contains('@drawable/today_widget_attention'));
+      expect(xml, isNot(contains('@drawable/today_widget_card')));
+      expect(
+        xml,
+        isNot(
+          contains('android:background="@drawable/today_widget_attention"'),
+        ),
+      );
+      expect(RegExp(r'<ImageButton ').allMatches(xml).length, 1);
+      expect(xml, contains('android:id="@+id/widget_glass"'));
+      final info = File('android/app/src/main/res/xml/today_widget_info.xml')
+          .readAsStringSync();
+      expect(info, contains('android:minHeight="140dp"'));
+      expect(info, contains('android:minResizeHeight="140dp"'));
+      expect(info, contains('android:targetCellWidth="4"'));
+      expect(info, contains('android:targetCellHeight="2"'));
+      for (final folder in ['values', 'values-night']) {
+        final colors = File(
+          'android/app/src/main/res/$folder/today_widget_colors.xml',
+        ).readAsStringSync();
+        expect(colors, contains('name="today_widget_glass_surface">#EB'));
+      }
+      final background = File(
+        'android/app/src/main/res/drawable/today_widget_background.xml',
+      ).readAsStringSync();
+      expect(background, contains('@color/today_widget_glass_surface'));
+      expect(background, contains('<stroke android:width="1dp"'));
       expect(xml, contains('@drawable/today_widget_button'));
-      expect(xml, contains('@drawable/today_widget_marker'));
-      expect(xml, contains('@drawable/today_widget_calendar'));
       expect(xml, contains('@drawable/today_widget_attention_icon'));
     },
   );

@@ -33,6 +33,23 @@ class TodayWidgetPresentationTest {
         }
     }
 
+    @Test fun frostingPreservesThemeRgbAndUsesBoundedTranslucency() {
+        for (color in listOf(0xfff7fafb.toInt(), 0xff101a1e.toInt(), 0xff76508e.toInt())) {
+            assertEquals(color and 0x00ffffff, TodayWidgetGlass.surface(color) and 0x00ffffff)
+            assertEquals(235, TodayWidgetGlass.surface(color) ushr 24)
+            assertEquals(24, TodayWidgetGlass.highlight(color) ushr 24)
+        }
+    }
+
+    @Test fun compactHeightHasSummaryAndResizingGraduallyRevealsRows() {
+        assertEquals(0, TodayWidgetLayout.capacity(320, 140, 1f))
+        assertEquals(1, TodayWidgetLayout.capacity(320, 248, 1f))
+        assertEquals(2, TodayWidgetLayout.capacity(320, 360, 1f))
+        assertEquals(3, TodayWidgetLayout.capacity(320, 472, 1f))
+        assertEquals(0, TodayWidgetLayout.capacity(180, 248, 1f))
+        assertEquals(0, TodayWidgetLayout.capacity(320, 248, 2f))
+    }
+
     @Test fun resizeBudgetNeverAddsRowsWhenSpaceShrinksOrFontGrows() {
         assertEquals(0, TodayWidgetLayout.capacity(180, 180, 1f))
         assertEquals(3, TodayWidgetLayout.capacity(400, 800, 1f))

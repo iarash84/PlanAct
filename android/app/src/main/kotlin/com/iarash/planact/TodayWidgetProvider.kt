@@ -150,15 +150,13 @@ class TodayWidgetProvider : AppWidgetProvider() {
         }
 
         private fun applyAppearance(context: Context, views: RemoteViews,
-            appearance: TodayWidgetAppearance?, attention: Boolean) {
-            // Android 12 added safe RemoteViews background tinting; older hosts keep
-            // the complete coherent native light/night palette, never mixed colors.
-            if (Build.VERSION.SDK_INT < 31) return
+            appearance: TodayWidgetAppearance?, attention: Boolean, width: Int, height: Int) {
             val systemDark = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
                 Configuration.UI_MODE_NIGHT_YES
             val roles = appearance?.roles(systemDark) ?: mapOf(
                 "surface" to context.getColor(R.color.today_widget_surface),
                 "card" to context.getColor(R.color.today_widget_card),
+                "outline" to context.getColor(R.color.today_widget_outline),
                 "text" to context.getColor(R.color.today_widget_text),
                 "muted" to context.getColor(R.color.today_widget_muted),
                 "primary" to context.getColor(R.color.today_widget_action),
@@ -169,27 +167,34 @@ class TodayWidgetProvider : AppWidgetProvider() {
                 "attentionContainer" to context.getColor(R.color.today_widget_attention_container))
             fun tint(id: Int, role: String) = views.setColorStateList(id, "setBackgroundTintList",
                 ColorStateList.valueOf(roles.getValue(role)))
-            tint(R.id.widget_root, "surface")
-            intArrayOf(R.id.widget_row_1, R.id.widget_row_2, R.id.widget_row_3)
-                .forEach { tint(it, "card") }
-            intArrayOf(R.id.widget_calendar_marker, R.id.widget_marker_1,
-                R.id.widget_marker_2, R.id.widget_marker_3)
-                .forEach { tint(it, "primaryContainer") }
-            tint(R.id.widget_count, if (attention) "attentionContainer" else "card")
-            tint(R.id.widget_quick_add, "primary")
-            tint(R.id.widget_compact_add, "primary")
-            intArrayOf(R.id.widget_calendar_icon, R.id.widget_row_icon_1,
-                R.id.widget_row_icon_2, R.id.widget_row_icon_3).forEach {
-                views.setColorStateList(it, "setImageTintList",
-                    ColorStateList.valueOf(roles.getValue("primary")))
+            // Color/geometry only: translucent frosting, never launcher backdrop blur.
+            // Fixed dp-resolution cap bounds RemoteViews bitmap IPC memory.
+            val density = 1f
+            val w = (width.coerceIn(140, 320) * density).toInt().coerceAtLeast(1)
+            val h = (height.coerceIn(140, 320) * density).toInt().coerceAtLeast(1)
+            val bitmap = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+            val canvas = android.graphics.Canvas(bitmap)
+            android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = 16 * density
+                setColor(TodayWidgetGlass.surface(roles.getValue("surface")))
+                setStroke(density.toInt().coerceAtLeast(1), roles.getValue("outline"))
+                setBounds(0, 0, w, h)
+                draw(canvas)
             }
-            views.setColorStateList(R.id.widget_count_icon, "setImageTintList",
-                ColorStateList.valueOf(roles.getValue(if (attention) "attention" else "muted")))
-            views.setColorStateList(R.id.widget_compact_add, "setImageTintList",
-                ColorStateList.valueOf(roles.getValue("onPrimary")))
-            views.setColorStateList(R.id.widget_add_icon, "setImageTintList",
-                ColorStateList.valueOf(roles.getValue("onPrimary")))
-            views.setTextColor(R.id.widget_add_label, roles.getValue("onPrimary"))
+            val highlight = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                color = TodayWidgetGlass.highlight(roles.getValue("text"))
+                strokeWidth = density
+            }
+            canvas.drawLine(16 * density, 2 * density, w - 16 * density, 2 * density, highlight)
+            views.setInt(R.id.widget_root, "setBackgroundColor", android.graphics.Color.TRANSPARENT)
+            views.setImageViewBitmap(R.id.widget_glass, bitmap)
+            if (Build.VERSION.SDK_INT >= 31) {
+                tint(R.id.widget_compact_add, "primary")
+                views.setColorStateList(R.id.widget_count_icon, "setImageTintList",
+                    ColorStateList.valueOf(roles.getValue(if (attention) "attention" else "muted")))
+                views.setColorStateList(R.id.widget_compact_add, "setImageTintList",
+                    ColorStateList.valueOf(roles.getValue("onPrimary")))
+            }
             views.setTextColor(R.id.widget_count_text,
                 roles.getValue(if (attention) "attention" else "muted"))
             intArrayOf(R.id.widget_heading, R.id.widget_title_1, R.id.widget_title_2,
@@ -219,8 +224,10 @@ class TodayWidgetProvider : AppWidgetProvider() {
                 else -> R.string.today_widget_snapshot
             }
             views.setTextViewText(R.id.widget_state, context.getString(stateResource))
+            if (fresh && (snapshot.private || snapshot.rows.isEmpty())) {
+                views.setTextViewText(R.id.widget_date, context.getString(stateResource))
+            }
             views.setOnClickPendingIntent(R.id.widget_header, launch(context, "today"))
-            views.setOnClickPendingIntent(R.id.widget_quick_add, launch(context, "quickAdd"))
             views.setOnClickPendingIntent(R.id.widget_compact_add, launch(context, "quickAdd"))
             views.setOnClickPendingIntent(R.id.widget_count, launch(context, "today"))
             views.setContentDescription(R.id.widget_header,
@@ -234,19 +241,18 @@ class TodayWidgetProvider : AppWidgetProvider() {
             val titleIds = intArrayOf(R.id.widget_title_1, R.id.widget_title_2, R.id.widget_title_3)
             val subtitleIds = intArrayOf(R.id.widget_subtitle_1, R.id.widget_subtitle_2, R.id.widget_subtitle_3)
             val options = manager.getAppWidgetOptions(id)
-            val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 180)
-            val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 180)
+            val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 140)
+            val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250)
             val scale = context.resources.configuration.fontScale.coerceAtLeast(1f)
-            val compact = height < 300 * scale || width < 240 * scale
-            views.setViewVisibility(R.id.widget_quick_add, if (compact) View.GONE else View.VISIBLE)
-            views.setViewVisibility(R.id.widget_compact_add, if (compact) View.VISIBLE else View.GONE)
-            views.setViewVisibility(R.id.widget_state, if (compact) View.GONE else View.VISIBLE)
-            views.setViewVisibility(R.id.widget_date, if (height < 240 * scale) View.GONE else View.VISIBLE)
-            views.setViewVisibility(R.id.widget_count, if (height < 160 * scale) View.GONE else View.VISIBLE)
+            // Extreme sizes keep the full context in the header's accessibility label.
+            views.setViewVisibility(R.id.widget_date, if (height < 120 * scale) View.GONE else View.VISIBLE)
+            views.setViewVisibility(R.id.widget_count, if (height < 100 * scale) View.GONE else View.VISIBLE)
+            val showState = !fresh && height >= 176 * scale
+            views.setViewVisibility(R.id.widget_state, if (showState) View.VISIBLE else View.GONE)
             val capacity = TodayWidgetLayout.capacity(width, height, scale)
             val rows = if (fresh && !snapshot.private) snapshot.rows.take(capacity) else emptyList()
             views.setViewVisibility(R.id.widget_rows, if (rows.isEmpty()) View.GONE else View.VISIBLE)
-            applyAppearance(context, views, snapshot?.appearance, snapshot != null && snapshot.attentionCount > 0)
+            applyAppearance(context, views, snapshot?.appearance, snapshot != null && snapshot.attentionCount > 0, width, height)
             containerIds.indices.forEach { index ->
                 val row = rows.getOrNull(index)
                 views.setViewVisibility(containerIds[index], if (row == null) View.GONE else View.VISIBLE)

@@ -39,14 +39,23 @@ internal data class TodayWidgetAppearance(
     }
 }
 
+/** Shared native frosting tokens; opaque source roles remain validated above. */
+internal object TodayWidgetGlass {
+    const val SURFACE_ALPHA = 235
+    const val HIGHLIGHT_ALPHA = 24
+    fun surface(color: Int): Int = (color and 0x00ffffff) or (SURFACE_ALPHA shl 24)
+    fun highlight(color: Int): Int = (color and 0x00ffffff) or (HIGHLIGHT_ALPHA shl 24)
+}
+
 /** Conservative measured text budget; never reduces system text size. */
 internal object TodayWidgetLayout {
     fun capacity(width: Int, height: Int, fontScale: Float): Int {
         val scale = fontScale.coerceAtLeast(1f)
-        // Header, date, exact count, explanatory state and primary action wrap.
+        // 12dp insets; header/date and exact attention count. Two lines per
+        // title/subtitle at system text scale, including font padding.
         val narrow = width < 280 * scale
-        val chrome = 32 + (if (narrow) 300 else 248) * scale
-        val row = 16 + (if (narrow) 116 else 100) * scale
+        val chrome = 24 + (if (narrow) 144 else 112) * scale
+        val row = 16 + 96 * scale
         return ((height - chrome) / row).toInt().coerceIn(0, 3)
     }
 }
