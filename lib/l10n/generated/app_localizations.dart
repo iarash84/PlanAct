@@ -11083,6 +11083,66 @@ abstract class AppLocalizations {
   /// In fa, this message translates to:
   /// **'{count}+'**
   String inboxPendingCountOverflow(String count);
+
+  /// Android Today home widget picker name.
+  ///
+  /// In fa, this message translates to:
+  /// **'ابزارک امروز پلن‌اکت'**
+  String get todayWidgetName;
+
+  /// Android widget heading opening Today.
+  ///
+  /// In fa, this message translates to:
+  /// **'امروز'**
+  String get todayWidgetToday;
+
+  /// Android widget quick add navigation button.
+  ///
+  /// In fa, this message translates to:
+  /// **'افزودن سریع'**
+  String get todayWidgetQuickAdd;
+
+  /// Stale widget cache; replaces obsolete date.
+  ///
+  /// In fa, this message translates to:
+  /// **'تصویر ذخیره‌شده به‌روز نیست'**
+  String get todayWidgetStale;
+
+  /// Unknown count, not zero.
+  ///
+  /// In fa, this message translates to:
+  /// **'شمار نیازمند توجه در دسترس نیست'**
+  String get todayWidgetUnknown;
+
+  /// Cached attention count, Android positional formatted Persian integer.
+  ///
+  /// In fa, this message translates to:
+  /// **'نیازمند توجه در تصویر ذخیره‌شده: %1\$s'**
+  String get todayWidgetCount;
+
+  /// Native rendering does not refresh personal data.
+  ///
+  /// In fa, this message translates to:
+  /// **'برای دیدن وضعیت تازه، برنامه را باز کنید'**
+  String get todayWidgetOpenToUpdate;
+
+  /// No personal titles in private mode.
+  ///
+  /// In fa, this message translates to:
+  /// **'نمایش خصوصی؛ فقط شمار'**
+  String get todayWidgetPrivate;
+
+  /// No projected rows, not a completion claim.
+  ///
+  /// In fa, this message translates to:
+  /// **'در این تصویر موردی برای نمایش نیست'**
+  String get todayWidgetNoRows;
+
+  /// Truthful label for cached widget rows.
+  ///
+  /// In fa, this message translates to:
+  /// **'تصویر ذخیره‌شدهٔ امروز'**
+  String get todayWidgetSnapshot;
 }
 
 class _AppLocalizationsDelegate

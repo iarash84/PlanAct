@@ -1,3 +1,4 @@
+import 'package:planact/features/today/data/android_today_widget.dart';
 import 'package:planact/core/localization/planact_localizations.dart';
 import 'package:planact/core/localization/persian_copy.g.dart';
 import 'package:planact/features/calendar/application/holiday_package_service.dart';
@@ -59,6 +60,7 @@ class _PlanActAppState extends State<PlanActApp> {
   AppSettings? _settings;
   late MoneyUnitController _moneyUnits;
   String? _moneyUnitError;
+  final _widgetEpoch = TodayWidgetRuntime.publisher.epoch;
   bool _appLockEnabled = false;
   bool _appLockSettingLoaded = false;
   String? _appLockSettingError;
@@ -114,7 +116,12 @@ class _PlanActAppState extends State<PlanActApp> {
 
   Future<void> _loadAppLockSetting() async {
     try {
+      await TodayWidgetRuntime.publisher.setPrivate(true);
       final enabled = await _settings!.readAppLockEnabled();
+      if (!mounted || _widgetEpoch != TodayWidgetRuntime.publisher.epoch) {
+        return;
+      }
+      await TodayWidgetRuntime.publisher.setPrivate(enabled);
       if (enabled) _appLockController.lock();
       if (mounted) {
         setState(() {
@@ -209,7 +216,15 @@ class _PlanActAppState extends State<PlanActApp> {
       if (settings == null) throw StateError('Persistent settings unavailable');
       await _appLockController.changeSetting(
         enabled: enabled,
-        persist: settings.writeAppLockEnabled,
+        persist: (value) async {
+          if (value) await TodayWidgetRuntime.publisher.setPrivate(true);
+          await settings.writeAppLockEnabled(value);
+          if (mounted &&
+              !value &&
+              _widgetEpoch == TodayWidgetRuntime.publisher.epoch) {
+            await TodayWidgetRuntime.publisher.setPrivate(false);
+          }
+        },
       );
       if (!mounted) return;
       setState(() => _appLockEnabled = enabled);

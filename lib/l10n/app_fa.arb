@@ -10439,5 +10439,56 @@
         "description": "Localized visual count limit, currently 99."
       }
     }
+  },
+
+  "todayWidgetName": "ابزارک امروز پلن‌اکت",
+  "@todayWidgetName": {
+    "description": "Android Today home widget picker name.",
+    "x-planact-android-resource": "today_widget_name"
+  },
+  "todayWidgetToday": "امروز",
+  "@todayWidgetToday": {
+    "description": "Android widget heading opening Today.",
+    "x-planact-android-resource": "today_widget_today"
+  },
+  "todayWidgetQuickAdd": "افزودن سریع",
+  "@todayWidgetQuickAdd": {
+    "description": "Android widget quick add navigation button.",
+    "x-planact-android-resource": "today_widget_quick_add"
+  },
+  "todayWidgetStale": "تصویر ذخیره‌شده به‌روز نیست",
+  "@todayWidgetStale": {
+    "description": "Stale widget cache; replaces obsolete date.",
+    "x-planact-android-resource": "today_widget_stale"
+  },
+  "todayWidgetUnknown": "شمار نیازمند توجه در دسترس نیست",
+  "@todayWidgetUnknown": {
+    "description": "Unknown count, not zero.",
+    "x-planact-android-resource": "today_widget_unknown"
+  },
+  "todayWidgetCount": "نیازمند توجه در تصویر ذخیره‌شده: %1$s",
+  "@todayWidgetCount": {
+    "description": "Cached attention count, Android positional formatted Persian integer.",
+    "x-planact-android-resource": "today_widget_count"
+  },
+  "todayWidgetOpenToUpdate": "برای دیدن وضعیت تازه، برنامه را باز کنید",
+  "@todayWidgetOpenToUpdate": {
+    "description": "Native rendering does not refresh personal data.",
+    "x-planact-android-resource": "today_widget_open_to_update"
+  },
+  "todayWidgetPrivate": "نمایش خصوصی؛ فقط شمار",
+  "@todayWidgetPrivate": {
+    "description": "No personal titles in private mode.",
+    "x-planact-android-resource": "today_widget_private"
+  },
+  "todayWidgetNoRows": "در این تصویر موردی برای نمایش نیست",
+  "@todayWidgetNoRows": {
+    "description": "No projected rows, not a completion claim.",
+    "x-planact-android-resource": "today_widget_no_rows"
+  },
+  "todayWidgetSnapshot": "تصویر ذخیره‌شدهٔ امروز",
+  "@todayWidgetSnapshot": {
+    "description": "Truthful label for cached widget rows.",
+    "x-planact-android-resource": "today_widget_snapshot"
   }
 }

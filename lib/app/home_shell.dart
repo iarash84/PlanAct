@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import 'package:planact/features/today/application/today_widget.dart';
+import 'package:planact/features/today/data/android_today_widget.dart';
 import 'package:planact/features/reconciliation/application/financial_relationship_reader.dart';
 import 'package:planact/features/reconciliation/application/financial_relationship_summary.dart';
 import 'package:planact/features/reconciliation/data/drift_financial_relationship_reader.dart';
@@ -298,6 +302,67 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     if (mounted) setState(() {});
   }
 
+  final _widgetEpoch = TodayWidgetRuntime.publisher.epoch;
+  Timer? _widgetDayTimer;
+  bool _widgetForeground = true;
+  late final _widgetNavigator = TodayWidgetNavigator<Commitment>(
+    platform: TodayWidgetRuntime.publisher.platform,
+    ready: () =>
+        mounted &&
+        _widgetEpoch == TodayWidgetRuntime.publisher.epoch &&
+        _widgetForeground &&
+        (!widget.appLockEnabled || widget.appLockController?.isLocked == false),
+    resolve: (id) => CommandGate.runFor(_repository, () async {
+      try {
+        return await _repository.findById(StableId.parse(id));
+      } on FormatException {
+        return null;
+      }
+    }),
+    open: (action, target) async {
+      if (action == TodayWidgetAction.details && target != null) {
+        unawaited(_openCommitmentDetails(target));
+      } else if (action == TodayWidgetAction.quickAdd) {
+        unawaited(_showQuickAdd());
+      } else {
+        setState(() => _selectedIndex = 0);
+        _pageController.jumpToPage(0);
+      }
+    },
+  );
+
+  Future<void> _checkWidgetNavigation() async {
+    try {
+      await _widgetNavigator.drain();
+    } catch (_) {
+      if (mounted) _showMessage(PersianCopy.planactAppRefreshMessage);
+    }
+  }
+
+  void _scheduleWidgetDay() {
+    _widgetDayTimer?.cancel();
+    final now = DateTime.now();
+    _widgetDayTimer = Timer(
+      DateTime(now.year, now.month, now.day + 1).difference(now),
+      () {
+        if (!mounted || !_widgetForeground) return;
+        _refresh();
+        _scheduleWidgetDay();
+      },
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant HomeShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.appLockEnabled != widget.appLockEnabled) {
+      _refresh();
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _checkWidgetNavigation(),
+      );
+    }
+  }
+
   Future<void> _refreshWithSms() async {
     await _smsSync?.refresh();
     await _refresh();
@@ -308,6 +373,12 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _calendarVisibility;
+    TodayWidgetRuntime.publisher.platform.listen(_checkWidgetNavigation);
+    widget.appLockController?.addListener(_widgetLockChanged);
+    _scheduleWidgetDay();
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _checkWidgetNavigation(),
+    );
     if (_repository is DriftCommitmentRepository) {
       _smsNotifications = SmsDetectionNotifications(
         store: DriftSmsDetectionNotificationStore(_repository.database),
@@ -330,9 +401,19 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     _maintainSchedules();
   }
 
+  void _widgetLockChanged() {
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _checkWidgetNavigation(),
+    );
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    _widgetForeground = state == AppLifecycleState.resumed;
+    if (!_widgetForeground) _widgetDayTimer?.cancel();
     if (state == AppLifecycleState.resumed) {
+      _scheduleWidgetDay();
+      _checkWidgetNavigation();
       _maintainSchedules();
       _checkNotificationTap();
     }
@@ -417,6 +498,37 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   }
 
   Future<void> _performRefresh() async {
+    if (_widgetEpoch != TodayWidgetRuntime.publisher.epoch) return;
+    final generation = TodayWidgetRuntime.publisher.generation;
+    final now = DateTime.now();
+    final repository = _repository;
+    await CommandGate.runFor(repository, () async {
+      if (repository is DriftCommitmentRepository) {
+        await repository.database.transaction(() => _readTodaySnapshot(now));
+      } else {
+        await _readTodaySnapshot(now);
+      }
+    });
+    if (!mounted ||
+        repository is! DriftCommitmentRepository ||
+        _widgetEpoch != TodayWidgetRuntime.publisher.epoch ||
+        _todayActionCenter == null) {
+      return;
+    }
+    try {
+      await TodayWidgetRuntime.publisher.publish(
+        generation: generation,
+        center: _todayActionCenter!,
+        date: now,
+        generatedAt: DateTime.now(),
+      );
+    } catch (_) {
+      // Cache delivery is separate from application refresh. Retry on the next
+      // command/resume; native freshness hides old rows in the meantime.
+    }
+  }
+
+  Future<void> _readTodaySnapshot(DateTime now) async {
     try {
       final persisted = await _repository.list();
       final allTags = await _tagRepository.list();
@@ -494,7 +606,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         }
       }
       final dashboard = _attentionEngine.build(
-        now: DateTime.now(),
+        now: now,
         commitments: items,
         plans: plans,
         expectations: expectations,
@@ -506,7 +618,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         transactionTags: transactionTags,
       );
       final actionCenter = _attentionEngine.buildActionCenter(
-        now: DateTime.now(),
+        now: now,
         commitments: items,
         plans: plans,
         expectations: expectations,
@@ -1512,6 +1624,9 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _widgetDayTimer?.cancel();
+    TodayWidgetRuntime.publisher.platform.listen(null);
+    widget.appLockController?.removeListener(_widgetLockChanged);
     WidgetsBinding.instance.removeObserver(this);
     _smsSync?.removeListener(_smsSyncChanged);
     _calendarVisibility.removeListener(_calendarVisibilityChanged);

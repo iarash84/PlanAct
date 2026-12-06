@@ -6591,4 +6591,35 @@ class AppLocalizationsFa extends AppLocalizations {
   String inboxPendingCountOverflow(String count) {
     return '$count+';
   }
+
+  @override
+  String get todayWidgetName => 'ابزارک امروز پلن‌اکت';
+
+  @override
+  String get todayWidgetToday => 'امروز';
+
+  @override
+  String get todayWidgetQuickAdd => 'افزودن سریع';
+
+  @override
+  String get todayWidgetStale => 'تصویر ذخیره‌شده به‌روز نیست';
+
+  @override
+  String get todayWidgetUnknown => 'شمار نیازمند توجه در دسترس نیست';
+
+  @override
+  String get todayWidgetCount => 'نیازمند توجه در تصویر ذخیره‌شده: %1\$s';
+
+  @override
+  String get todayWidgetOpenToUpdate =>
+      'برای دیدن وضعیت تازه، برنامه را باز کنید';
+
+  @override
+  String get todayWidgetPrivate => 'نمایش خصوصی؛ فقط شمار';
+
+  @override
+  String get todayWidgetNoRows => 'در این تصویر موردی برای نمایش نیست';
+
+  @override
+  String get todayWidgetSnapshot => 'تصویر ذخیره‌شدهٔ امروز';
 }

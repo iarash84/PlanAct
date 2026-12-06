@@ -1,0 +1,46 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:planact/features/today/application/today_widget.dart';
+
+class AndroidTodayWidget implements TodayWidgetPlatform {
+  static const channel = MethodChannel('planact/today_widget');
+  bool get _supported =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
+  @override
+  Future<void> publish(TodayWidgetSnapshot snapshot) async {
+    if (_supported) {
+      await channel.invokeMethod<void>('publish', snapshot.toMap());
+    }
+  }
+
+  @override
+  Future<void> invalidate() async {
+    if (_supported) await channel.invokeMethod<void>('invalidate');
+  }
+
+  @override
+  Future<TodayWidgetNavigation?> takeNavigation() async => _supported
+      ? TodayWidgetNavigation.parse(
+          await channel.invokeMethod('takeNavigation'),
+        )
+      : null;
+
+  @override
+  void listen(Future<void> Function()? callback) {
+    if (!_supported) return;
+    channel.setMethodCallHandler(
+      callback == null
+          ? null
+          : (call) async {
+              if (call.method == 'navigationAvailable') await callback();
+            },
+    );
+  }
+}
+
+/// Shared by the root generation, settings privacy and exclusive backup host.
+/// No personal data survives here beyond the current publication operation.
+abstract final class TodayWidgetRuntime {
+  static final publisher = TodayWidgetPublisher(AndroidTodayWidget());
+}

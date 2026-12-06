@@ -16,6 +16,9 @@ class MainActivity : FlutterFragmentActivity() {
         DatabaseAdmissionBridge(this, flutterEngine.dartExecutor.binaryMessenger)
         SmsBackgroundRuntime.bind(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         SmsDetectionNotifications.recordTap(applicationContext, intent)
+        TodayWidgetProvider.recordLaunch(applicationContext, intent)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, TodayWidgetProvider.CHANNEL)
+            .setMethodCallHandler { call, result -> TodayWidgetProvider.handle(applicationContext, call, result) }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "planact/sms-notifications")
             .setMethodCallHandler { call, result -> SmsDetectionNotifications.handle(this, call, result) }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "planact/alarms")
@@ -67,6 +70,12 @@ class MainActivity : FlutterFragmentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        if (TodayWidgetProvider.recordLaunch(applicationContext, intent)) {
+            flutterEngine?.let { engine ->
+                MethodChannel(engine.dartExecutor.binaryMessenger, TodayWidgetProvider.CHANNEL)
+                    .invokeMethod("navigationAvailable", null)
+            }
+        }
         SmsDetectionNotifications.recordTap(applicationContext, intent)
         flutterEngine?.let { engine ->
             MethodChannel(engine.dartExecutor.binaryMessenger, "planact/sms-notifications")

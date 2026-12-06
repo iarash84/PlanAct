@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:layoutDirection="rtl"
+    android:padding="16dp" android:background="@drawable/today_widget_background">
+<LinearLayout android:id="@+id/widget_header" android:layout_width="match_parent"
+    android:layout_height="wrap_content" android:minHeight="48dp" android:orientation="vertical"
+    android:background="?android:attr/selectableItemBackground">
+<TextView android:id="@+id/widget_heading" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/today_widget_today" android:textSize="18sp" android:textColor="@color/today_widget_text" android:maxLines="2" android:ellipsize="end" />
+<TextView android:id="@+id/widget_date" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/today_widget_stale" android:textSize="14sp" android:textColor="@color/today_widget_text" android:maxLines="2" android:ellipsize="end" />
+</LinearLayout>
+<TextView android:id="@+id/widget_count" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/today_widget_unknown" android:textSize="16sp" android:textColor="@color/today_widget_text" android:maxLines="2" android:ellipsize="end" />
+<TextView android:id="@+id/widget_state" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/today_widget_open_to_update" android:textSize="14sp" android:textColor="@color/today_widget_text" android:maxLines="2" android:ellipsize="end" />
+<LinearLayout android:id="@+id/widget_row_1" android:layout_width="match_parent"
+    android:layout_height="wrap_content" android:minHeight="48dp" android:paddingTop="4dp"
+    android:orientation="vertical" android:visibility="gone" android:background="?android:attr/selectableItemBackground">
+<TextView android:id="@+id/widget_title_1" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="" android:textSize="16sp" android:textColor="@color/today_widget_text" android:maxLines="2" android:ellipsize="end" />
+<TextView android:id="@+id/widget_subtitle_1" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="" android:textSize="14sp" android:textColor="@color/today_widget_text" android:maxLines="2" android:ellipsize="end" />
+</LinearLayout>
+<LinearLayout android:id="@+id/widget_row_2" android:layout_width="match_parent"
+    android:layout_height="wrap_content" android:minHeight="48dp" android:paddingTop="4dp"
+    android:orientation="vertical" android:visibility="gone" android:background="?android:attr/selectableItemBackground">
+<TextView android:id="@+id/widget_title_2" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="" android:textSize="16sp" android:textColor="@color/today_widget_text" android:maxLines="2" android:ellipsize="end" />
+<TextView android:id="@+id/widget_subtitle_2" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="" android:textSize="14sp" android:textColor="@color/today_widget_text" android:maxLines="2" android:ellipsize="end" />
+</LinearLayout>
+<LinearLayout android:id="@+id/widget_row_3" android:layout_width="match_parent"
+    android:layout_height="wrap_content" android:minHeight="48dp" android:paddingTop="4dp"
+    android:orientation="vertical" android:visibility="gone" android:background="?android:attr/selectableItemBackground">
+<TextView android:id="@+id/widget_title_3" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="" android:textSize="16sp" android:textColor="@color/today_widget_text" android:maxLines="2" android:ellipsize="end" />
+<TextView android:id="@+id/widget_subtitle_3" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="" android:textSize="14sp" android:textColor="@color/today_widget_text" android:maxLines="2" android:ellipsize="end" />
+</LinearLayout>
+<TextView android:id="@+id/widget_quick_add" android:layout_width="match_parent"
+    android:layout_height="wrap_content" android:minHeight="48dp" android:gravity="center_vertical"
+    android:text="@string/today_widget_quick_add" android:textSize="16sp"
+    android:textColor="@color/today_widget_action" android:background="?android:attr/selectableItemBackground" />
+</LinearLayout>

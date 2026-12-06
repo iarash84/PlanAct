@@ -1,3 +1,4 @@
+import 'package:planact/features/today/data/android_today_widget.dart';
 import 'package:planact/core/localization/planact_localizations.dart';
 import 'package:planact/features/cloud_backup/application/cloud_backup_contracts.dart';
 import 'package:flutter/foundation.dart';
@@ -371,7 +372,11 @@ class _BackupApplicationScopeState extends State<BackupApplicationScope>
     var smsSuspended = false;
     DatabaseLease? lease;
     try {
-      await WidgetsBinding.instance.endOfFrame;
+      // Retire publication before snapshot/replacement work. Failure blocks the
+      // boundary rather than retaining pre-restore titles in a native cache.
+      final frameEnded = WidgetsBinding.instance.endOfFrame;
+      await TodayWidgetRuntime.publisher.retire();
+      await frameEnded;
       await drained;
       await widget.smsRuntime.suspend();
       smsSuspended = true;

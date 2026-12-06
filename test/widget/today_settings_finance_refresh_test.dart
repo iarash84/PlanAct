@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,6 +19,20 @@ import 'package:planact/features/settings/presentation/settings_page.dart';
 import 'package:planact/features/today/presentation/today_page.dart';
 
 void main() {
+  setUp(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('planact/today_widget'),
+          (_) async => null,
+        );
+  });
+  tearDown(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('planact/today_widget'),
+          null,
+        );
+  });
   testWidgets('pushed settings immediately selects each display mode', (
     tester,
   ) async {
@@ -44,17 +59,29 @@ void main() {
       );
     }
     expect(find.byType(SettingsPage), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
   });
 
   testWidgets(
     'pulling short empty Today rereads newly persisted transactions',
-    (tester) async {
+    (tester) async => tester.runAsync(() async {
       final database = AppDatabase.forTesting(NativeDatabase.memory());
       addTearDown(database.close);
       final finance = DriftFinanceRepository(database);
       await tester.pumpWidget(
         PlanActApp(repository: DriftCommitmentRepository(database)),
       );
+      for (var i = 0; i < 200; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        await tester.pump();
+        if (find
+            .text('همه‌چیز مرتب است؛ موردی نیاز به توجه ندارد.')
+            .evaluate()
+            .isNotEmpty) {
+          break;
+        }
+      }
       await tester.pumpAndSettle();
       expect(
         find.text('همه‌چیز مرتب است؛ موردی نیاز به توجه ندارد.'),
@@ -102,7 +129,7 @@ void main() {
       expect(find.text('#خرید'), findsNothing);
       expect(find.text('#خرید خانه'), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
-    },
+    }),
   );
 
   for (final dark in [false, true]) {

@@ -43,6 +43,20 @@ class _SmsRuntime extends SmsBackgroundRuntime {
 }
 
 void main() {
+  setUp(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('planact/today_widget'),
+          (_) async => null,
+        );
+  });
+  tearDown(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('planact/today_widget'),
+          null,
+        );
+  });
   testWidgets(
     'startup stays loading while SMS worker owns database then opens automatically',
     (tester) async => tester.runAsync(() async {
