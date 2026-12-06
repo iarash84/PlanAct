@@ -49,6 +49,7 @@ import 'package:planact/core/localization/persian_numbers.dart';
 import 'package:planact/core/time/jalali_date.dart';
 import 'package:planact/core/ids/stable_id.dart';
 import 'package:planact/app/theme/planact_radius.dart';
+import 'package:planact/app/theme/planact_status_colors.dart';
 import 'package:planact/app/theme/planact_spacing.dart';
 import 'package:planact/features/commitments/application/commitment_repository.dart';
 import 'package:planact/features/commitments/application/checklist_repository.dart';
@@ -239,6 +240,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   Map<String, List<Occurrence>> _calendarOccurrences = {};
   Map<StableId, CommitmentChecklist> _checklistSnapshots = {};
   List<ReminderRule> _calendarReminderRules = [];
+  int _pendingInboxCount = 0;
   TodayDashboard? _todayDashboard;
   TodayActionCenter? _todayActionCenter;
   String? _todayError;
@@ -526,6 +528,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
           _scheduledDates
             ..clear()
             ..addAll(schedules);
+          _pendingInboxCount = inboxSuggestions.length;
           _todayDashboard = dashboard;
           _todayActionCenter = actionCenter;
           _todayError = null;
@@ -1795,6 +1798,42 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             tooltip: planActL10n(context).searchTitle,
             onPressed: _openSearch,
             icon: const Icon(Icons.search),
+          ),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: PlanActSpacing.sm),
+            child: IconButton(
+              key: const ValueKey('shell-inbox'),
+              tooltip: _pendingInboxCount == 0
+                  ? planActL10n(context).planactAppOpenInboxTitle
+                  : planActL10n(context).inboxPendingActionLabel(
+                      PersianNumbers.format(_pendingInboxCount),
+                    ),
+              onPressed: _openInbox,
+              icon: Badge(
+                key: const ValueKey('shell-inbox-badge'),
+                isLabelVisible: _pendingInboxCount > 0,
+                backgroundColor: PlanActStatusColors.of(context)
+                    .attentionContainer,
+                textColor: PlanActStatusColors.of(context).attention,
+                label: ExcludeSemantics(
+                  child: Text(
+                    _pendingInboxCount > 99
+                        ? planActL10n(
+                            context,
+                          ).inboxPendingCountOverflow(PersianNumbers.format(99))
+                        : PersianNumbers.format(_pendingInboxCount),
+                  ),
+                ),
+                child: Icon(
+                  Icons.inbox_outlined,
+                  semanticLabel: _pendingInboxCount == 0
+                      ? planActL10n(context).planactAppOpenInboxTitle
+                      : planActL10n(context).inboxPendingActionLabel(
+                          PersianNumbers.format(_pendingInboxCount),
+                        ),
+                ),
+              ),
+            ),
           ),
         ],
       ),

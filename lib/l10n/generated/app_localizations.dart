@@ -11071,6 +11071,18 @@ abstract class AppLocalizations {
   /// In fa, this message translates to:
   /// **'عملیات حساب'**
   String get financeAccountActions;
+
+  /// Tooltip and accessible label for the root Inbox action, including the exact localized pending and edited suggestion count.
+  ///
+  /// In fa, this message translates to:
+  /// **'صندوق ورودی، {count} پیامک در انتظار بررسی'**
+  String inboxPendingActionLabel(String count);
+
+  /// Visual Inbox badge cap; the exact count remains in the accessible action label.
+  ///
+  /// In fa, this message translates to:
+  /// **'{count}+'**
+  String inboxPendingCountOverflow(String count);
 }
 
 class _AppLocalizationsDelegate

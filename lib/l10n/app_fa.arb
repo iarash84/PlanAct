@@ -10417,5 +10417,27 @@
   "bankBalanceHistoryMore": "نمایش گزارش‌های بیشتر",
   "@bankBalanceHistoryMore": {"description": "Reveal the next bounded batch of bank balance history reports."},
   "financeAccountActions": "عملیات حساب",
-  "@financeAccountActions": {"description": "Account secondary menu including bank report history and account lifecycle actions."}
+  "@financeAccountActions": {"description": "Account secondary menu including bank report history and account lifecycle actions."},
+  "inboxPendingActionLabel": "صندوق ورودی، {count} پیامک در انتظار بررسی",
+  "@inboxPendingActionLabel": {
+    "description": "Tooltip and accessible label for the root Inbox action, including the exact localized pending and edited suggestion count.",
+    "x-planact-introduced": "inbox-top-bar-2026-12-06",
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "description": "Exact count formatted with Persian digits."
+      }
+    }
+  },
+  "inboxPendingCountOverflow": "{count}+",
+  "@inboxPendingCountOverflow": {
+    "description": "Visual Inbox badge cap; the exact count remains in the accessible action label.",
+    "x-planact-introduced": "inbox-top-bar-2026-12-06",
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "description": "Localized visual count limit, currently 99."
+      }
+    }
+  }
 }

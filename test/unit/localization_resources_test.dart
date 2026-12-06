@@ -277,6 +277,7 @@ void main() {
                     'finance-period-2026-11-29',
                     'reports-2026-12-01',
                     'monthly-horizontal-2026-12-06',
+                    'inbox-top-bar-2026-12-06',
                     'bank-history-2026-11-29',
                     'calendar-progress-2026-11-29',
                     'sms-transfer-2026-11-29',

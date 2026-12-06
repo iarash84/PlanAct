@@ -6581,4 +6581,14 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get financeAccountActions => 'عملیات حساب';
+
+  @override
+  String inboxPendingActionLabel(String count) {
+    return 'صندوق ورودی، $count پیامک در انتظار بررسی';
+  }
+
+  @override
+  String inboxPendingCountOverflow(String count) {
+    return '$count+';
+  }
 }
