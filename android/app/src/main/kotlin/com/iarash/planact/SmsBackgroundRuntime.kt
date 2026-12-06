@@ -13,10 +13,10 @@ internal object SmsBackgroundRuntime {
     const val CHANNEL = "planact/sms-background"
     const val JOB_ID = 0x50534e
     private const val PREFS = "planact_sms_runtime_v1"
-    private var foregroundOwner: BinaryMessenger? = null
+    private val ownership = SmsRuntimeOwnership()
     var running: SmsBackgroundJobService? = null
         private set
-    private var poisoned = false
+    private val poisoned get() = ownership.blocked
     private var recoveredInterruption = false
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -93,7 +93,7 @@ internal object SmsBackgroundRuntime {
 
     @Synchronized
     fun begin(context: Context, service: SmsBackgroundJobService): Boolean {
-        if (blocked(context) || running != null || foregroundOwner != null || !SmsBridge.hasAccess(context)) return false
+        if (blocked(context) || running != null || ownership.busy || !SmsBridge.hasAccess(context)) return false
         running = service
         return true
     }
@@ -105,7 +105,7 @@ internal object SmsBackgroundRuntime {
 
     @Synchronized
     fun poison(context: Context) {
-        poisoned = true
+        ownership.poison()
         val p = prefs(context)
         // Do not overwrite an explicit or legacy suspension with a recoverable one.
         if (!p.getBoolean("paused", false)) {
@@ -124,25 +124,24 @@ internal object SmsBackgroundRuntime {
                     }
                     "schedule" -> result.success(schedule(context))
                     "acquire" -> {
-                        val admitted = !blocked(context) && running == null && foregroundOwner == null
-                        if (admitted) foregroundOwner = messenger
+                        val admitted = !blocked(context) && running == null && !ownership.busy
+                        if (admitted) check(ownership.acquire(messenger))
                         result.success(admitted)
                     }
                     "release" -> {
-                        check(foregroundOwner === messenger)
-                        foregroundOwner = null
+                        ownership.release(messenger)
                         result.success(null)
                     }
                     "suspend" -> suspendForRestore(context, result)
                     "resume" -> {
-                        check(!poisoned && running == null && foregroundOwner == null)
+                        check(!poisoned && running == null && !ownership.busy)
                         val path = prefs(context).getString("path", null)
                         check(path != null && !File("$path.restore-marker").exists())
                         check(prefs(context).edit().putBoolean("paused", false).remove("pauseReason").commit())
                         result.success(schedule(context))
                     }
                     "status" -> result.success(mapOf("paused" to blocked(context),
-                        "running" to (running != null), "foregroundBusy" to (foregroundOwner != null)))
+                        "running" to (running != null), "foregroundBusy" to (ownership.busy)))
                     else -> result.notImplemented()
                 }
                 }
@@ -154,9 +153,9 @@ internal object SmsBackgroundRuntime {
 
     @Synchronized
     fun detach(messenger: BinaryMessenger) {
-        // Do not release an unknown in-flight foreground database operation.
-        // A new process resets the lease; restore must fail closed in this process.
-        if (foregroundOwner === messenger) poisoned = true
+        // Activity destruction does not prove engine death or connection closure.
+        // Only a normal release by this same engine can retire its ownership.
+        ownership.detach(messenger)
     }
 
     @Synchronized
@@ -171,7 +170,7 @@ internal object SmsBackgroundRuntime {
     fun suspendForRestore(context: Context, result: MethodChannel.Result, after: (() -> Unit)? = null) {
         // Admission and pause installation share the same monitor as acquire/begin.
         // A rejected restore has no durable side effect and cannot strand scanning.
-        if (poisoned || running != null || foregroundOwner != null) {
+        if (poisoned || running != null || ownership.busy) {
             result.error("sms_runtime_busy", "Wait for SMS work to close and retry restore", null)
             return
         }

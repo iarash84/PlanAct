@@ -29,7 +29,7 @@ class AlarmReceiver : BroadcastReceiver() {
                         AlarmPlaybackService.stopIfCurrent(context, id, at)
                     }
                     "planact.alarm.SNOOZE" -> if (id != null) {
-                        if (store.snooze(id, at)) AlarmPlaybackService.remove(context, id)
+                        if (store.snooze(id, at)) AlarmPlaybackService.remove(context, id, at)
                     }
                     Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED,
                     AlarmManagerAction -> store.rebuild()
@@ -37,7 +37,7 @@ class AlarmReceiver : BroadcastReceiver() {
             } catch (_: Exception) {
                 // No private payload/error text is logged. Durable intent is retained.
                 if (id != null) {
-                    if (intent.action == "planact.alarm.SNOOZE") AlarmPlaybackService.remove(context, id)
+                    if (intent.action == "planact.alarm.SNOOZE") AlarmPlaybackService.remove(context, id, at)
                     AlarmNotifications.failure(context, id)
                 }
             } finally { result.finish() }

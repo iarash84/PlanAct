@@ -26,6 +26,7 @@ Future<void> _waitForApp(WidgetTester tester) async {
 class _SmsRuntime extends SmsBackgroundRuntime {
   final events = <String>[];
   bool busy = false;
+  Future<void> Function()? onResume;
   @override
   Future<void> configure(String path) async => events.add('configure');
   @override
@@ -35,7 +36,10 @@ class _SmsRuntime extends SmsBackgroundRuntime {
   }
 
   @override
-  Future<void> resume() async => events.add('resume');
+  Future<void> resume() async {
+    events.add('resume');
+    await onResume?.call();
+  }
 }
 
 void main() {
@@ -49,7 +53,17 @@ void main() {
         BackupApplicationScope(
           directory: () async => directory,
           smsRuntime: runtime,
-          synchronizeReminders: (_) async => prepared = true,
+          synchronizeReminders: (database) async {
+            prepared = true;
+            runtime.onResume = () async {
+              expect(prepared, true);
+              // Startup must retain a usable connection when SMS resumes.
+              expect(
+                await database.customSelect('SELECT 1').get(),
+                hasLength(1),
+              );
+            };
+          },
           clearNotifications: () async {},
         ),
       );

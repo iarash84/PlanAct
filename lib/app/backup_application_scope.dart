@@ -134,6 +134,9 @@ class _BackupApplicationScopeState extends State<BackupApplicationScope>
         lease = null;
         if (!_failed && !_disposed) await _open();
       }
+      // Do not schedule an SMS worker behind our own exclusive startup lease.
+      // Resume only after the production shared connection has reopened.
+      if (!_failed && !_disposed) await _resumeSms();
     } catch (_) {
       await _close();
       _failed = true;
@@ -216,7 +219,6 @@ class _BackupApplicationScopeState extends State<BackupApplicationScope>
       // Also resolves a crash after the safety marker was removed but before
       // the admission commit; the reopened database and rebuild succeeded.
       await DatabaseAdmission.current?.commitReplacement();
-      await _resumeSms();
       const keys = SecureBackupKeys();
       final service = BackupService(
         storage: storage,

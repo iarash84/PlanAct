@@ -167,7 +167,11 @@ internal class AlarmStore(private val context: Context, private val admissionPar
         }
     }
 
-    fun clearRing(id: String) { check(prefs.edit().remove("ring:$id").commit()) }
+    fun clearRing(id: String, expectedAt: Long? = null) = synchronized(lock) {
+        if (expectedAt == null || prefs.getLong("ring:$id", -1) == expectedAt) {
+            check(prefs.edit().remove("ring:$id").commit())
+        }
+    }
 
     fun cancel(id: String) = synchronized(lock) {
         manager.cancel(pending(id))
