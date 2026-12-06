@@ -48,6 +48,14 @@ class HelpFaqPage extends StatelessWidget {
             question: l10n.helpFaqOutcomeQuestion,
             answer: l10n.helpFaqOutcomeAnswer,
           ),
+          _FaqItem(
+            question: l10n.helpFaqCyclesQuestion,
+            answer: l10n.helpFaqCyclesAnswer,
+          ),
+          _FaqItem(
+            question: l10n.helpFaqEvidenceQuestion,
+            answer: l10n.helpFaqEvidenceAnswer,
+          ),
         ],
       ),
       _accountsCategory(context),
@@ -107,6 +115,14 @@ class HelpFaqPage extends StatelessWidget {
             question: l10n.helpFaqSmsRejectQuestion,
             answer: l10n.helpFaqSmsRejectAnswer,
           ),
+          _FaqItem(
+            question: l10n.helpFaqSmsTransferQuestion,
+            answer: l10n.helpFaqSmsTransferAnswer,
+          ),
+          _FaqItem(
+            question: l10n.helpFaqSmsCounterpartQuestion,
+            answer: l10n.helpFaqSmsCounterpartAnswer,
+          ),
         ],
       ),
       _FaqCategory(
@@ -140,6 +156,19 @@ class HelpFaqPage extends StatelessWidget {
         ],
       ),
       _FaqCategory(
+        title: l10n.planactAppBuildTitle3,
+        items: [
+          _FaqItem(
+            question: l10n.helpFaqReportsQuestion,
+            answer: l10n.helpFaqReportsAnswer,
+          ),
+          _FaqItem(
+            question: l10n.helpFaqTemporalQuestion,
+            answer: l10n.helpFaqTemporalAnswer,
+          ),
+        ],
+      ),
+      _FaqCategory(
         title: l10n.helpFaqBackupTitle,
         items: [
           _FaqItem(
@@ -157,6 +186,10 @@ class HelpFaqPage extends StatelessWidget {
           _FaqItem(
             question: l10n.helpFaqRecoveryKeyQuestion,
             answer: l10n.helpFaqRecoveryKeyAnswer,
+          ),
+          _FaqItem(
+            question: l10n.helpFaqCloudQuestion,
+            answer: l10n.helpFaqCloudAnswer,
           ),
         ],
       ),
