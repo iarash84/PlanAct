@@ -12,11 +12,13 @@
     <string name="today_widget_schedule">برنامهٔ امروز</string>
     <string name="today_widget_today">امروز</string>
     <string name="today_widget_quick_add">افزودن سریع</string>
-    <string name="today_widget_stale">تصویر ذخیره‌شده به‌روز نیست</string>
-    <string name="today_widget_unknown">شمار در دسترس نیست</string>
-    <string name="today_widget_count">نیازمند توجه: %1$s</string>
+    <string name="today_widget_stale">اطلاعات نیاز به تازه‌سازی دارد</string>
+    <string name="today_widget_unknown">تعداد موارد نیازمند توجه مشخص نیست</string>
+    <string name="today_widget_count">%1$s مورد نیازمند توجه</string>
     <string name="today_widget_open_to_update">برای دیدن وضعیت تازه، برنامه را باز کنید</string>
-    <string name="today_widget_private">نمایش خصوصی؛ فقط شمار</string>
-    <string name="today_widget_no_rows">در این تصویر موردی برای نمایش نیست</string>
-    <string name="today_widget_snapshot">تصویر ذخیره‌شدهٔ امروز</string>
+    <string name="today_widget_private">برای دیدن برنامه، قفل برنامه را باز کنید</string>
+    <string name="today_widget_no_rows">در آخرین بررسی، رخدادی برای امروز نبود</string>
+    <string name="today_widget_snapshot">برای دیدن رخدادها، ابزارک را بزرگ‌تر کنید</string>
+    <string name="today_widget_previous_count">آخرین بررسی: %1$s مورد نیازمند توجه</string>
+    <string name="today_widget_rows">رخدادهای امروز در آخرین بررسی</string>
 </resources>

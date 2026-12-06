@@ -6605,24 +6605,30 @@ class AppLocalizationsFa extends AppLocalizations {
   String get todayWidgetQuickAdd => 'افزودن سریع';
 
   @override
-  String get todayWidgetStale => 'تصویر ذخیره‌شده به‌روز نیست';
+  String get todayWidgetStale => 'اطلاعات نیاز به تازه‌سازی دارد';
 
   @override
-  String get todayWidgetUnknown => 'شمار در دسترس نیست';
+  String get todayWidgetUnknown => 'تعداد موارد نیازمند توجه مشخص نیست';
 
   @override
-  String get todayWidgetCount => 'نیازمند توجه: %1\$s';
+  String get todayWidgetCount => '%1\$s مورد نیازمند توجه';
 
   @override
   String get todayWidgetOpenToUpdate =>
       'برای دیدن وضعیت تازه، برنامه را باز کنید';
 
   @override
-  String get todayWidgetPrivate => 'نمایش خصوصی؛ فقط شمار';
+  String get todayWidgetPrivate => 'برای دیدن برنامه، قفل برنامه را باز کنید';
 
   @override
-  String get todayWidgetNoRows => 'در این تصویر موردی برای نمایش نیست';
+  String get todayWidgetNoRows => 'در آخرین بررسی، رخدادی برای امروز نبود';
 
   @override
-  String get todayWidgetSnapshot => 'تصویر ذخیره‌شدهٔ امروز';
+  String get todayWidgetSnapshot => 'برای دیدن رخدادها، ابزارک را بزرگ‌تر کنید';
+
+  @override
+  String get todayWidgetPreviousCount => 'آخرین بررسی: %1\$s مورد نیازمند توجه';
+
+  @override
+  String get todayWidgetRows => 'رخدادهای امروز در آخرین بررسی';
 }

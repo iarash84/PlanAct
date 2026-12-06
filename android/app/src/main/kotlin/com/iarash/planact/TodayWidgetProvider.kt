@@ -232,7 +232,7 @@ class TodayWidgetProvider : AppWidgetProvider() {
                 roles.getValue(if (attention) "attention" else "muted"))
             intArrayOf(R.id.widget_schedule_heading, R.id.widget_heading, R.id.widget_title_1, R.id.widget_title_2,
                 R.id.widget_title_3).forEach { views.setTextColor(it, roles.getValue("text")) }
-            intArrayOf(R.id.widget_date, R.id.widget_state, R.id.widget_subtitle_1,
+            intArrayOf(R.id.widget_date, R.id.widget_state, R.id.widget_compact_state, R.id.widget_subtitle_1,
                 R.id.widget_subtitle_2, R.id.widget_subtitle_3).forEach {
                 views.setTextColor(it, roles.getValue("muted")) }
         }
@@ -243,18 +243,27 @@ class TodayWidgetProvider : AppWidgetProvider() {
             val views = RemoteViews(context.packageName, R.layout.today_widget)
             views.setTextViewText(R.id.widget_date, if (fresh) snapshot.dateLabel
                 else context.getString(R.string.today_widget_stale))
+            val options = manager.getAppWidgetOptions(id)
+            val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 240)
+            val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250)
+            val scale = context.resources.configuration.fontScale.coerceAtLeast(1f)
+            val capacity = TodayWidgetLayout.capacity(width, height, scale)
+            val state = TodayWidgetState.resolve(snapshot != null, fresh,
+                snapshot?.private != false, snapshot?.rows?.size ?: 0, capacity)
             val attentionText = if (snapshot == null)
                 context.getString(R.string.today_widget_unknown)
-                else context.getString(R.string.today_widget_count,
+                else context.getString(if (fresh) R.string.today_widget_count
+                    else R.string.today_widget_previous_count,
                     NumberFormat.getIntegerInstance(Locale.forLanguageTag("fa"))
                         .format(snapshot.attentionCount))
             views.setTextViewText(R.id.widget_count_text, attentionText)
             views.setContentDescription(R.id.widget_count, attentionText)
-            val stateResource = when {
-                !fresh -> R.string.today_widget_open_to_update
-                snapshot.private -> R.string.today_widget_private
-                snapshot.rows.isEmpty() -> R.string.today_widget_no_rows
-                else -> R.string.today_widget_snapshot
+            val stateResource = when (state) {
+                TodayWidgetState.UNAVAILABLE, TodayWidgetState.STALE -> R.string.today_widget_open_to_update
+                TodayWidgetState.PRIVATE -> R.string.today_widget_private
+                TodayWidgetState.EMPTY -> R.string.today_widget_no_rows
+                TodayWidgetState.COMPACT -> R.string.today_widget_snapshot
+                TodayWidgetState.ROWS -> R.string.today_widget_rows
             }
             views.setTextViewText(R.id.widget_state, context.getString(stateResource))
             views.setOnClickPendingIntent(R.id.widget_header, launch(context, "today"))
@@ -265,16 +274,10 @@ class TodayWidgetProvider : AppWidgetProvider() {
                 context.getString(R.string.today_widget_today) + ". " +
                     (if (fresh) snapshot.dateLabel else context.getString(R.string.today_widget_stale)) + ". " +
                     context.getString(stateResource) + ". " +
-                    (if (snapshot == null) context.getString(R.string.today_widget_unknown)
-                    else context.getString(R.string.today_widget_count,
-                        NumberFormat.getIntegerInstance(Locale.forLanguageTag("fa")).format(snapshot.attentionCount))))
+                    attentionText)
             val containerIds = intArrayOf(R.id.widget_row_1, R.id.widget_row_2, R.id.widget_row_3)
             val titleIds = intArrayOf(R.id.widget_title_1, R.id.widget_title_2, R.id.widget_title_3)
             val subtitleIds = intArrayOf(R.id.widget_subtitle_1, R.id.widget_subtitle_2, R.id.widget_subtitle_3)
-            val options = manager.getAppWidgetOptions(id)
-            val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 140)
-            val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250)
-            val scale = context.resources.configuration.fontScale.coerceAtLeast(1f)
             val parts = if (fresh) snapshot.dateParts else emptyMap()
             views.setTextViewText(R.id.widget_heading,
                 parts["day"] ?: context.getString(R.string.today_widget_today))
@@ -284,11 +287,16 @@ class TodayWidgetProvider : AppWidgetProvider() {
                     if (width >= 320 * scale) "، " + parts.getValue("year") else "")
             }
             // Full context remains available in the header's accessibility label.
-            views.setViewVisibility(R.id.widget_date, if (height < 180 * scale) View.GONE else View.VISIBLE)
+            val showSchedule = height >= 208 * scale
+            views.setViewVisibility(R.id.widget_heading, if (showSchedule) View.VISIBLE else View.GONE)
+            views.setViewVisibility(R.id.widget_date, if (!showSchedule) View.GONE else View.VISIBLE)
             views.setViewVisibility(R.id.widget_count, View.VISIBLE)
-            views.setViewVisibility(R.id.widget_schedule, if (height < 208 * scale) View.GONE else View.VISIBLE)
-            val capacity = TodayWidgetLayout.capacity(width, height, scale)
-            val rows = if (fresh && !snapshot.private) snapshot.rows.take(capacity) else emptyList()
+            views.setViewVisibility(R.id.widget_schedule, if (showSchedule) View.VISIBLE else View.GONE)
+            // Even the smallest layout explains why rows are absent, rather than
+            // silently resembling an empty schedule. No title is exposed here.
+            views.setViewVisibility(R.id.widget_compact_state, if (showSchedule) View.GONE else View.VISIBLE)
+            views.setTextViewText(R.id.widget_compact_state, context.getString(stateResource))
+            val rows = if (state == TodayWidgetState.ROWS) snapshot!!.rows.take(capacity) else emptyList()
             views.setViewVisibility(R.id.widget_rows, if (rows.isEmpty()) View.GONE else View.VISIBLE)
             views.setViewVisibility(R.id.widget_state, if (rows.isEmpty()) View.VISIBLE else View.GONE)
             applyAppearance(context, views, snapshot?.appearance, snapshot != null && snapshot.attentionCount > 0, width, height)

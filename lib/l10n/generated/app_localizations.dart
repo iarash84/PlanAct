@@ -11111,19 +11111,19 @@ abstract class AppLocalizations {
   /// Stale widget cache; replaces obsolete date.
   ///
   /// In fa, this message translates to:
-  /// **'تصویر ذخیره‌شده به‌روز نیست'**
+  /// **'اطلاعات نیاز به تازه‌سازی دارد'**
   String get todayWidgetStale;
 
   /// Unknown count, not zero.
   ///
   /// In fa, this message translates to:
-  /// **'شمار در دسترس نیست'**
+  /// **'تعداد موارد نیازمند توجه مشخص نیست'**
   String get todayWidgetUnknown;
 
   /// Cached attention count, Android positional formatted Persian integer.
   ///
   /// In fa, this message translates to:
-  /// **'نیازمند توجه: %1\$s'**
+  /// **'%1\$s مورد نیازمند توجه'**
   String get todayWidgetCount;
 
   /// Native rendering does not refresh personal data.
@@ -11135,20 +11135,32 @@ abstract class AppLocalizations {
   /// No personal titles in private mode.
   ///
   /// In fa, this message translates to:
-  /// **'نمایش خصوصی؛ فقط شمار'**
+  /// **'برای دیدن برنامه، قفل برنامه را باز کنید'**
   String get todayWidgetPrivate;
 
   /// No projected rows, not a completion claim.
   ///
   /// In fa, this message translates to:
-  /// **'در این تصویر موردی برای نمایش نیست'**
+  /// **'در آخرین بررسی، رخدادی برای امروز نبود'**
   String get todayWidgetNoRows;
 
-  /// Truthful label for cached widget rows.
+  /// Insufficient widget space for existing rows; never implies an empty schedule.
   ///
   /// In fa, this message translates to:
-  /// **'تصویر ذخیره‌شدهٔ امروز'**
+  /// **'برای دیدن رخدادها، ابزارک را بزرگ‌تر کنید'**
   String get todayWidgetSnapshot;
+
+  /// Exact cached attention item count when stale, explicitly qualified as the previous check.
+  ///
+  /// In fa, this message translates to:
+  /// **'آخرین بررسی: %1\$s مورد نیازمند توجه'**
+  String get todayWidgetPreviousCount;
+
+  /// Accessible context for visible rows; does not claim complete background refresh.
+  ///
+  /// In fa, this message translates to:
+  /// **'رخدادهای امروز در آخرین بررسی'**
+  String get todayWidgetRows;
 }
 
 class _AppLocalizationsDelegate

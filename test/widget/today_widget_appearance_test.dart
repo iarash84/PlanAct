@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -100,6 +101,31 @@ void main() {
       for (final row in [1, 2, 3]) {
         expect(xml, contains('@+id/widget_row_${row}_surface'));
       }
+    },
+  );
+
+  test(
+    'widget copy explains attention and distinguishes absent rows honestly',
+    () {
+      final catalog = jsonDecode(
+        File('lib/l10n/app_fa.arb').readAsStringSync(),
+      ) as Map<String, dynamic>;
+      for (final entry in catalog.entries.where(
+        (entry) => entry.key.startsWith('todayWidget'),
+      )) {
+        expect(entry.value, isNot(contains('تصویر')), reason: entry.key);
+        expect(entry.value, isNot(contains('شمار')), reason: entry.key);
+      }
+      expect(catalog['todayWidgetCount'], '%1\$s مورد نیازمند توجه');
+      expect(catalog['todayWidgetPreviousCount'], contains('آخرین بررسی'));
+      expect(catalog['todayWidgetUnknown'], contains('مشخص نیست'));
+      expect(catalog['todayWidgetPrivate'], contains('قفل برنامه'));
+      expect(catalog['todayWidgetNoRows'], contains('آخرین بررسی'));
+      expect(catalog['todayWidgetSnapshot'], contains('بزرگ‌تر کنید'));
+      expect(
+        catalog['todayWidgetOpenToUpdate'],
+        contains('برنامه را باز کنید'),
+      );
     },
   );
 

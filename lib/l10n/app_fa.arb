@@ -10461,17 +10461,17 @@
     "description": "Android widget quick add navigation button.",
     "x-planact-android-resource": "today_widget_quick_add"
   },
-  "todayWidgetStale": "تصویر ذخیره‌شده به‌روز نیست",
+  "todayWidgetStale": "اطلاعات نیاز به تازه‌سازی دارد",
   "@todayWidgetStale": {
     "description": "Stale widget cache; replaces obsolete date.",
     "x-planact-android-resource": "today_widget_stale"
   },
-  "todayWidgetUnknown": "شمار در دسترس نیست",
+  "todayWidgetUnknown": "تعداد موارد نیازمند توجه مشخص نیست",
   "@todayWidgetUnknown": {
     "description": "Unknown count, not zero.",
     "x-planact-android-resource": "today_widget_unknown"
   },
-  "todayWidgetCount": "نیازمند توجه: %1$s",
+  "todayWidgetCount": "%1$s مورد نیازمند توجه",
   "@todayWidgetCount": {
     "description": "Cached attention count, Android positional formatted Persian integer.",
     "x-planact-android-resource": "today_widget_count"
@@ -10481,19 +10481,29 @@
     "description": "Native rendering does not refresh personal data.",
     "x-planact-android-resource": "today_widget_open_to_update"
   },
-  "todayWidgetPrivate": "نمایش خصوصی؛ فقط شمار",
+  "todayWidgetPrivate": "برای دیدن برنامه، قفل برنامه را باز کنید",
   "@todayWidgetPrivate": {
     "description": "No personal titles in private mode.",
     "x-planact-android-resource": "today_widget_private"
   },
-  "todayWidgetNoRows": "در این تصویر موردی برای نمایش نیست",
+  "todayWidgetNoRows": "در آخرین بررسی، رخدادی برای امروز نبود",
   "@todayWidgetNoRows": {
     "description": "No projected rows, not a completion claim.",
     "x-planact-android-resource": "today_widget_no_rows"
   },
-  "todayWidgetSnapshot": "تصویر ذخیره‌شدهٔ امروز",
+  "todayWidgetSnapshot": "برای دیدن رخدادها، ابزارک را بزرگ‌تر کنید",
   "@todayWidgetSnapshot": {
-    "description": "Truthful label for cached widget rows.",
+    "description": "Insufficient widget space for existing rows; never implies an empty schedule.",
     "x-planact-android-resource": "today_widget_snapshot"
+  },
+  "todayWidgetPreviousCount": "آخرین بررسی: %1$s مورد نیازمند توجه",
+  "@todayWidgetPreviousCount": {
+    "description": "Exact cached attention item count when stale, explicitly qualified as the previous check.",
+    "x-planact-android-resource": "today_widget_previous_count"
+  },
+  "todayWidgetRows": "رخدادهای امروز در آخرین بررسی",
+  "@todayWidgetRows": {
+    "description": "Accessible context for visible rows; does not claim complete background refresh.",
+    "x-planact-android-resource": "today_widget_rows"
   }
 }

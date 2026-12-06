@@ -52,11 +52,30 @@ internal object TodayWidgetTonal {
 internal object TodayWidgetLayout {
     fun capacity(width: Int, height: Int, fontScale: Float): Int {
         val scale = fontScale.coerceAtLeast(1f)
-        // 12dp insets; header/date and exact attention count. Two lines per
-        // title/subtitle at system text scale, including font padding.
-        val narrow = width < 280 * scale
-        val chrome = 96 + (if (narrow) 176 else 144) * scale
-        val row = 24 + 96 * scale
+        // Matches XML: 24dp outer insets, two 4dp card gaps, 16dp schedule
+        // insets, 60sp date header, 24sp heading and a >=48dp attention target.
+        // Rows use one title and one subtitle line, with full spoken context.
+        val narrow = width < 240 * scale
+        val attention = maxOf(48f, 16 + (if (narrow) 40 else 20) * scale)
+        val chrome = 48 + 84 * scale + attention
+        val row = 16 + 42 * scale
         return ((height - chrome) / row).toInt().coerceIn(0, 3)
+    }
+}
+
+/** Presentation state only; privacy takes precedence over freshness and space. */
+internal enum class TodayWidgetState {
+    UNAVAILABLE, PRIVATE, STALE, EMPTY, COMPACT, ROWS;
+
+    companion object {
+        fun resolve(available: Boolean, fresh: Boolean, private: Boolean,
+            rowCount: Int, capacity: Int): TodayWidgetState = when {
+            !available -> UNAVAILABLE
+            private -> PRIVATE
+            !fresh -> STALE
+            rowCount == 0 -> EMPTY
+            capacity == 0 -> COMPACT
+            else -> ROWS
+        }
     }
 }

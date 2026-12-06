@@ -52,17 +52,36 @@ class TodayWidgetPresentationTest {
 
     @Test fun compactHeightHasSummaryAndResizingGraduallyRevealsRows() {
         assertEquals(0, TodayWidgetLayout.capacity(320, 140, 1f))
-        assertEquals(1, TodayWidgetLayout.capacity(320, 360, 1f))
-        assertEquals(2, TodayWidgetLayout.capacity(320, 480, 1f))
+        assertEquals(1, TodayWidgetLayout.capacity(250, 240, 1f))
+        assertEquals(1, TodayWidgetLayout.capacity(320, 240, 1f))
+        assertTrue(TodayWidgetLayout.capacity(320, 360, 1f) >= 2)
+        assertEquals(3, TodayWidgetLayout.capacity(320, 480, 1f))
         assertEquals(3, TodayWidgetLayout.capacity(320, 600, 1f))
-        assertEquals(0, TodayWidgetLayout.capacity(180, 248, 1f))
+        assertEquals(1, TodayWidgetLayout.capacity(180, 248, 1f))
         assertEquals(0, TodayWidgetLayout.capacity(320, 248, 2f))
+    }
+
+    @Test fun privacyStalenessEmptyAndLackOfSpaceAreDistinct() {
+        assertEquals(TodayWidgetState.UNAVAILABLE,
+            TodayWidgetState.resolve(false, false, true, 0, 0))
+        assertEquals(TodayWidgetState.PRIVATE,
+            TodayWidgetState.resolve(true, false, true, 3, 3))
+        assertEquals(TodayWidgetState.STALE,
+            TodayWidgetState.resolve(true, false, false, 3, 3))
+        assertEquals(TodayWidgetState.EMPTY,
+            TodayWidgetState.resolve(true, true, false, 0, 0))
+        assertEquals(TodayWidgetState.COMPACT,
+            TodayWidgetState.resolve(true, true, false, 3, 0))
+        assertEquals(TodayWidgetState.ROWS,
+            TodayWidgetState.resolve(true, true, false, 3,
+                TodayWidgetLayout.capacity(250, 240, 1f)))
     }
 
     @Test fun resizeBudgetNeverAddsRowsWhenSpaceShrinksOrFontGrows() {
         assertEquals(0, TodayWidgetLayout.capacity(180, 180, 1f))
         assertEquals(3, TodayWidgetLayout.capacity(400, 800, 1f))
-        assertEquals(0, TodayWidgetLayout.capacity(320, 400, 2f))
+        assertTrue(TodayWidgetLayout.capacity(320, 400, 2f) < TodayWidgetLayout.capacity(320, 400, 1f))
+        assertTrue(TodayWidgetLayout.capacity(320, 480, 2f) >= 1)
         for (width in listOf(180, 240, 320, 600)) {
             for (height in 180..1000 step 20) {
                 val capacity = TodayWidgetLayout.capacity(width, height, 1f)
