@@ -276,6 +276,7 @@ void main() {
                     'relationship-history-2026-11-29',
                     'finance-period-2026-11-29',
                     'reports-2026-12-01',
+                    'monthly-horizontal-2026-12-06',
                     'bank-history-2026-11-29',
                     'calendar-progress-2026-11-29',
                     'sms-transfer-2026-11-29',
@@ -333,6 +334,7 @@ void main() {
 
   test('new feature copy has explicit introduction metadata', () {
     final groups = {
+      'monthly-horizontal-2026-12-06': {'reportsMonthlyCashEmpty'},
       'relationship-history-2026-11-29': {
         'relatedTransactionsTitle',
         'relatedCommitmentsTitle',

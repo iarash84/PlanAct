@@ -1,4 +1,9 @@
 {
+  "reportsMonthlyCashEmpty": "در این بازه و با فیلترهای انتخاب‌شده، تراکنش درآمد یا هزینه‌ای وجود ندارد.",
+  "@reportsMonthlyCashEmpty": {
+    "description": "Empty monthly cash chart for the selected report range, currency and filters.",
+    "x-planact-introduced": "monthly-horizontal-2026-12-06"
+  },
   "smsTransferApplyLocal": "اعمال در بازبینی",
   "@smsTransferApplyLocal": {"description": "Apply local SMS edits to transfer review without persisting them."},
   "smsTransferReceiptProposal": "اجزای ناموجود تاریخ یا ساعت از زمان دریافت همین پیامک پیشنهاد شده‌اند.",

@@ -1,5 +1,6 @@
 import 'package:planact/core/localization/planact_localizations.dart';
 import 'package:planact/features/reports/presentation/report_chart_axes.dart';
+import 'package:planact/features/reports/presentation/report_grouped_horizontal_chart.dart';
 import 'package:planact/features/reports/presentation/report_bar_chart.dart';
 
 import 'dart:math' as math;
@@ -28,18 +29,29 @@ class FinancialReportChart extends StatelessWidget {
     required this.format,
     required this.style,
     this.positions,
+    this.horizontalGrouped = false,
   });
   final String title;
   final List<String> labels;
   final List<FinancialChartSeries> series;
   final String Function(int) format;
   final FinancialChartStyle style;
+  final bool horizontalGrouped;
 
   /// Optional ordered civil-day/month coordinates, preserving gaps in line data.
   final List<int>? positions;
 
   @override
   Widget build(BuildContext context) {
+    if (horizontalGrouped) {
+      return ReportGroupedHorizontalChart(
+        title: title,
+        labels: labels,
+        seriesLabels: series.map((s) => s.label).toList(),
+        values: series.map((s) => s.values).toList(),
+        format: format,
+      );
+    }
     if (labels.isEmpty || series.isEmpty) return const SizedBox.shrink();
     assert(series.every((s) => s.values.length == labels.length));
     assert(positions == null || positions!.length == labels.length);

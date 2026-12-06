@@ -136,6 +136,8 @@ void main() {
           .widgetList<FinancialReportChart>(find.byType(FinancialReportChart))
           .first;
       expect(chart.style, FinancialChartStyle.grouped);
+      expect(chart.horizontalGrouped, isTrue);
+      expect(chart.labels, ['مهر ۱۴۰۵']);
       expect(chart.series[1].values.reduce((a, b) => a + b), 100);
       await tester.scrollUntilVisible(
         find.byType(ReportActivityHeatmap),

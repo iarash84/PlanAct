@@ -10,6 +10,10 @@ class AppLocalizationsFa extends AppLocalizations {
   AppLocalizationsFa([String locale = 'fa']) : super(locale);
 
   @override
+  String get reportsMonthlyCashEmpty =>
+      'در این بازه و با فیلترهای انتخاب‌شده، تراکنش درآمد یا هزینه‌ای وجود ندارد.';
+
+  @override
   String get smsTransferApplyLocal => 'اعمال در بازبینی';
 
   @override

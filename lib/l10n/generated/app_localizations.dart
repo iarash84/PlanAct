@@ -94,6 +94,12 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('fa')];
 
+  /// Empty monthly cash chart for the selected report range, currency and filters.
+  ///
+  /// In fa, this message translates to:
+  /// **'در این بازه و با فیلترهای انتخاب‌شده، تراکنش درآمد یا هزینه‌ای وجود ندارد.'**
+  String get reportsMonthlyCashEmpty;
+
   /// Apply local SMS edits to transfer review without persisting them.
   ///
   /// In fa, this message translates to:
