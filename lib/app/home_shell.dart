@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:planact/features/today/application/today_widget.dart';
+import 'package:planact/features/today/presentation/today_widget_appearance.dart';
+import 'package:planact/app/theme/theme_preset_controller.dart';
+import 'package:planact/app/theme/theme_preset.dart';
 import 'package:planact/features/today/data/android_today_widget.dart';
 import 'package:planact/features/reconciliation/application/financial_relationship_reader.dart';
 import 'package:planact/features/reconciliation/application/financial_relationship_summary.dart';
@@ -355,6 +358,13 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   @override
   void didUpdateWidget(covariant HomeShell oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.themeMode != widget.themeMode) {
+      _widgetAppearance = TodayWidgetAppearance.project(
+        ThemePresetScope.maybeOf(context)?.preset ?? ThemePreset.original,
+        widget.themeMode,
+      );
+      _publishWidget();
+    }
     if (oldWidget.appLockEnabled != widget.appLockEnabled) {
       _refresh();
       WidgetsBinding.instance.addPostFrameCallback(
@@ -497,6 +507,23 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     } while (_refreshAgain);
   }
 
+  Map<String, Object>? _widgetAppearance;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final next = TodayWidgetAppearance.project(
+      ThemePresetScope.maybeOf(context)?.preset ?? ThemePreset.original,
+      widget.themeMode,
+    );
+    if (_widgetAppearance.toString() == next.toString()) return;
+    _widgetAppearance = next;
+    // Presentation changes reuse the already loaded center, never extra SQL.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _publishWidget();
+    });
+  }
+
   Future<void> _performRefresh() async {
     if (_widgetEpoch != TodayWidgetRuntime.publisher.epoch) return;
     final generation = TodayWidgetRuntime.publisher.generation;
@@ -515,12 +542,28 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         _todayActionCenter == null) {
       return;
     }
+    _widgetSnapshotDate = now;
+    _widgetSnapshotGeneration = generation;
+    await _publishWidget(generation: generation);
+  }
+
+  DateTime? _widgetSnapshotDate;
+  int? _widgetSnapshotGeneration;
+
+  Future<void> _publishWidget({int? generation}) async {
+    if (_widgetSnapshotGeneration != TodayWidgetRuntime.publisher.generation ||
+        _widgetSnapshotDate == null ||
+        _todayActionCenter == null ||
+        _widgetEpoch != TodayWidgetRuntime.publisher.epoch) {
+      return;
+    }
     try {
       await TodayWidgetRuntime.publisher.publish(
-        generation: generation,
+        generation: generation ?? TodayWidgetRuntime.publisher.generation,
         center: _todayActionCenter!,
-        date: now,
-        generatedAt: DateTime.now(),
+        date: _widgetSnapshotDate!,
+        generatedAt: _widgetSnapshotDate!,
+        appearance: _widgetAppearance,
       );
     } catch (_) {
       // Cache delivery is separate from application refresh. Retry on the next

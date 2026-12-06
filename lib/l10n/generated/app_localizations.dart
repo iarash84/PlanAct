@@ -11111,13 +11111,13 @@ abstract class AppLocalizations {
   /// Unknown count, not zero.
   ///
   /// In fa, this message translates to:
-  /// **'شمار نیازمند توجه در دسترس نیست'**
+  /// **'شمار در دسترس نیست'**
   String get todayWidgetUnknown;
 
   /// Cached attention count, Android positional formatted Persian integer.
   ///
   /// In fa, this message translates to:
-  /// **'نیازمند توجه در تصویر ذخیره‌شده: %1\$s'**
+  /// **'نیازمند توجه: %1\$s'**
   String get todayWidgetCount;
 
   /// Native rendering does not refresh personal data.

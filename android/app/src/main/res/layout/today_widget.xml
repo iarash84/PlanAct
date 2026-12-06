@@ -1,36 +1,106 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:layoutDirection="rtl"
-    android:padding="16dp" android:background="@drawable/today_widget_background">
-<LinearLayout android:id="@+id/widget_header" android:layout_width="match_parent"
-    android:layout_height="wrap_content" android:minHeight="48dp" android:orientation="vertical"
-    android:background="?android:attr/selectableItemBackground">
-<TextView android:id="@+id/widget_heading" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/today_widget_today" android:textSize="18sp" android:textColor="@color/today_widget_text" android:maxLines="2" android:ellipsize="end" />
-<TextView android:id="@+id/widget_date" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/today_widget_stale" android:textSize="14sp" android:textColor="@color/today_widget_text" android:maxLines="2" android:ellipsize="end" />
-</LinearLayout>
-<TextView android:id="@+id/widget_count" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/today_widget_unknown" android:textSize="16sp" android:textColor="@color/today_widget_text" android:maxLines="2" android:ellipsize="end" />
-<TextView android:id="@+id/widget_state" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/today_widget_open_to_update" android:textSize="14sp" android:textColor="@color/today_widget_text" android:maxLines="2" android:ellipsize="end" />
-<LinearLayout android:id="@+id/widget_row_1" android:layout_width="match_parent"
-    android:layout_height="wrap_content" android:minHeight="48dp" android:paddingTop="4dp"
-    android:orientation="vertical" android:visibility="gone" android:background="?android:attr/selectableItemBackground">
-<TextView android:id="@+id/widget_title_1" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="" android:textSize="16sp" android:textColor="@color/today_widget_text" android:maxLines="2" android:ellipsize="end" />
-<TextView android:id="@+id/widget_subtitle_1" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="" android:textSize="14sp" android:textColor="@color/today_widget_text" android:maxLines="2" android:ellipsize="end" />
-</LinearLayout>
-<LinearLayout android:id="@+id/widget_row_2" android:layout_width="match_parent"
-    android:layout_height="wrap_content" android:minHeight="48dp" android:paddingTop="4dp"
-    android:orientation="vertical" android:visibility="gone" android:background="?android:attr/selectableItemBackground">
-<TextView android:id="@+id/widget_title_2" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="" android:textSize="16sp" android:textColor="@color/today_widget_text" android:maxLines="2" android:ellipsize="end" />
-<TextView android:id="@+id/widget_subtitle_2" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="" android:textSize="14sp" android:textColor="@color/today_widget_text" android:maxLines="2" android:ellipsize="end" />
-</LinearLayout>
-<LinearLayout android:id="@+id/widget_row_3" android:layout_width="match_parent"
-    android:layout_height="wrap_content" android:minHeight="48dp" android:paddingTop="4dp"
-    android:orientation="vertical" android:visibility="gone" android:background="?android:attr/selectableItemBackground">
-<TextView android:id="@+id/widget_title_3" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="" android:textSize="16sp" android:textColor="@color/today_widget_text" android:maxLines="2" android:ellipsize="end" />
-<TextView android:id="@+id/widget_subtitle_3" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="" android:textSize="14sp" android:textColor="@color/today_widget_text" android:maxLines="2" android:ellipsize="end" />
-</LinearLayout>
-<TextView android:id="@+id/widget_quick_add" android:layout_width="match_parent"
-    android:layout_height="wrap_content" android:minHeight="48dp" android:gravity="center_vertical"
-    android:text="@string/today_widget_quick_add" android:textSize="16sp"
-    android:textColor="@color/today_widget_action" android:background="?android:attr/selectableItemBackground" />
+    android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:layoutDirection="rtl" android:padding="16dp"
+    android:background="@drawable/today_widget_background">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+        <LinearLayout android:id="@+id/widget_header" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:minHeight="48dp" android:gravity="center_vertical"
+            android:background="?android:attr/selectableItemBackground">
+            <FrameLayout android:id="@+id/widget_calendar_marker" android:layout_width="44dp"
+                android:layout_height="44dp" android:background="@drawable/today_widget_marker">
+                <ImageView android:id="@+id/widget_calendar_icon" android:layout_width="24dp" android:layout_height="24dp"
+                    android:layout_gravity="center" android:src="@drawable/today_widget_calendar"
+                    android:importantForAccessibility="no" />
+            </FrameLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:layout_marginStart="12dp" android:orientation="vertical" android:gravity="center_vertical">
+                <TextView android:id="@+id/widget_heading" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="@string/today_widget_today" android:textSize="20sp" android:textStyle="bold"
+                    android:textColor="@color/today_widget_text" />
+                <TextView android:id="@+id/widget_date" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="@string/today_widget_stale" android:textSize="14sp" android:textColor="@color/today_widget_muted" />
+            </LinearLayout>
+        </LinearLayout>
+        <ImageButton android:id="@+id/widget_compact_add" android:layout_width="48dp" android:layout_height="48dp"
+            android:layout_marginStart="8dp" android:background="@drawable/today_widget_button" android:padding="12dp"
+            android:src="@drawable/today_widget_add" android:contentDescription="@string/today_widget_quick_add" android:visibility="gone" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/widget_count" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:minHeight="48dp" android:gravity="center_vertical" android:layout_marginTop="12dp"
+        android:padding="12dp" android:orientation="horizontal" android:background="@drawable/today_widget_attention">
+        <ImageView android:id="@+id/widget_count_icon" android:layout_width="24dp" android:layout_height="24dp"
+            android:layout_marginEnd="8dp" android:src="@drawable/today_widget_attention_icon"
+            android:importantForAccessibility="no" />
+        <TextView android:id="@+id/widget_count_text" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:text="@string/today_widget_unknown" android:textSize="14sp"
+            android:textStyle="bold" android:textColor="@color/today_widget_attention" />
+    </LinearLayout>
+    <TextView android:id="@+id/widget_state" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" android:text="@string/today_widget_open_to_update" android:textSize="14sp"
+        android:textColor="@color/today_widget_muted" />
+    <LinearLayout android:id="@+id/widget_rows" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:layout_marginTop="12dp" android:visibility="gone">
+        <LinearLayout android:id="@+id/widget_row_1" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:minHeight="64dp" android:padding="12dp" android:orientation="horizontal" android:gravity="center_vertical"
+            android:layout_marginBottom="8dp" android:visibility="gone" android:background="@drawable/today_widget_card">
+            <FrameLayout android:id="@+id/widget_marker_1" android:layout_width="40dp" android:layout_height="40dp"
+                android:background="@drawable/today_widget_marker">
+                <ImageView android:id="@+id/widget_row_icon_1" android:layout_width="22dp" android:layout_height="22dp"
+                    android:layout_gravity="center" android:src="@drawable/today_widget_calendar"
+                    android:importantForAccessibility="no" />
+            </FrameLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:layout_marginStart="12dp" android:orientation="vertical">
+                <TextView android:id="@+id/widget_title_1" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:textSize="16sp" android:textStyle="bold" android:textColor="@color/today_widget_text" android:maxLines="2" android:ellipsize="end" />
+                <TextView android:id="@+id/widget_subtitle_1" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp" android:textSize="14sp" android:textColor="@color/today_widget_muted" android:maxLines="2" android:ellipsize="end" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/widget_row_2" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:minHeight="64dp" android:padding="12dp" android:orientation="horizontal" android:gravity="center_vertical"
+            android:layout_marginBottom="8dp" android:visibility="gone" android:background="@drawable/today_widget_card">
+            <FrameLayout android:id="@+id/widget_marker_2" android:layout_width="40dp" android:layout_height="40dp"
+                android:background="@drawable/today_widget_marker">
+                <ImageView android:id="@+id/widget_row_icon_2" android:layout_width="22dp" android:layout_height="22dp"
+                    android:layout_gravity="center" android:src="@drawable/today_widget_calendar"
+                    android:importantForAccessibility="no" />
+            </FrameLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:layout_marginStart="12dp" android:orientation="vertical">
+                <TextView android:id="@+id/widget_title_2" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:textSize="16sp" android:textStyle="bold" android:textColor="@color/today_widget_text" android:maxLines="2" android:ellipsize="end" />
+                <TextView android:id="@+id/widget_subtitle_2" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp" android:textSize="14sp" android:textColor="@color/today_widget_muted" android:maxLines="2" android:ellipsize="end" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/widget_row_3" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:minHeight="64dp" android:padding="12dp" android:orientation="horizontal" android:gravity="center_vertical"
+            android:visibility="gone" android:background="@drawable/today_widget_card">
+            <FrameLayout android:id="@+id/widget_marker_3" android:layout_width="40dp" android:layout_height="40dp"
+                android:background="@drawable/today_widget_marker">
+                <ImageView android:id="@+id/widget_row_icon_3" android:layout_width="22dp" android:layout_height="22dp"
+                    android:layout_gravity="center" android:src="@drawable/today_widget_calendar"
+                    android:importantForAccessibility="no" />
+            </FrameLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:layout_marginStart="12dp" android:orientation="vertical">
+                <TextView android:id="@+id/widget_title_3" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:textSize="16sp" android:textStyle="bold" android:textColor="@color/today_widget_text" android:maxLines="2" android:ellipsize="end" />
+                <TextView android:id="@+id/widget_subtitle_3" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp" android:textSize="14sp" android:textColor="@color/today_widget_muted" android:maxLines="2" android:ellipsize="end" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/widget_quick_add" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:minHeight="48dp" android:gravity="center" android:layout_marginTop="12dp"
+        android:padding="12dp" android:background="@drawable/today_widget_button"
+        android:contentDescription="@string/today_widget_quick_add">
+        <ImageView android:id="@+id/widget_add_icon" android:layout_width="24dp" android:layout_height="24dp"
+            android:src="@drawable/today_widget_add" android:importantForAccessibility="no" />
+        <TextView android:id="@+id/widget_add_label" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginStart="8dp" android:text="@string/today_widget_quick_add" android:textSize="14sp"
+            android:textStyle="bold" android:textColor="@color/today_widget_on_action" android:importantForAccessibility="no" />
+    </LinearLayout>
 </LinearLayout>

@@ -12,8 +12,8 @@
     <string name="today_widget_today">امروز</string>
     <string name="today_widget_quick_add">افزودن سریع</string>
     <string name="today_widget_stale">تصویر ذخیره‌شده به‌روز نیست</string>
-    <string name="today_widget_unknown">شمار نیازمند توجه در دسترس نیست</string>
-    <string name="today_widget_count">نیازمند توجه در تصویر ذخیره‌شده: %1$s</string>
+    <string name="today_widget_unknown">شمار در دسترس نیست</string>
+    <string name="today_widget_count">نیازمند توجه: %1$s</string>
     <string name="today_widget_open_to_update">برای دیدن وضعیت تازه، برنامه را باز کنید</string>
     <string name="today_widget_private">نمایش خصوصی؛ فقط شمار</string>
     <string name="today_widget_no_rows">در این تصویر موردی برای نمایش نیست</string>

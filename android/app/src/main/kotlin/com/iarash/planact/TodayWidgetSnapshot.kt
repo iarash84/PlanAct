@@ -14,6 +14,7 @@ internal data class TodayWidgetSnapshot(
     val attentionCount: Int,
     val private: Boolean,
     val rows: List<TodayWidgetRow>,
+    val appearance: TodayWidgetAppearance? = null,
 ) {
     fun isFresh(now: Long, zone: ZoneId): Boolean =
         generatedAt <= now && now - generatedAt <= MAX_AGE &&
@@ -46,7 +47,8 @@ internal data class TodayWidgetSnapshot(
                     title.length > 500 || subtitle.length > 500) return null
                 TodayWidgetRow(id, title, subtitle)
             }
-            TodayWidgetSnapshot(dateKey, label, generated, count.toInt(), private, rows)
+            TodayWidgetSnapshot(dateKey, label, generated, count.toInt(), private, rows,
+                TodayWidgetAppearance.parse(map["appearance"]))
         }.getOrNull()
 
         private fun integer(value: Any?): Long? = when (value) {

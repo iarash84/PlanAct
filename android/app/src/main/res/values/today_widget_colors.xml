@@ -1,2 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources><color name="today_widget_text">#18262B</color><color name="today_widget_action">#087443</color></resources>
+<resources>
+    <color name="today_widget_surface">#F7FAFB</color>
+    <color name="today_widget_card">#FFFFFF</color>
+    <color name="today_widget_text">#18262B</color>
+    <color name="today_widget_muted">#495B63</color>
+    <color name="today_widget_outline">#C4CDD0</color>
+    <color name="today_widget_action">#087443</color>
+    <color name="today_widget_on_action">#FFFFFF</color>
+    <color name="today_widget_primary_container">#D9F3E5</color>
+    <color name="today_widget_on_primary_container">#00391E</color>
+    <color name="today_widget_attention">#744900</color>
+    <color name="today_widget_attention_container">#FFEDC2</color>
+</resources>

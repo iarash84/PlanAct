@@ -12,6 +12,7 @@ class TodayWidgetSnapshot {
     required this.attentionCount,
     required this.private,
     required this.rows,
+    this.appearance,
   });
 
   factory TodayWidgetSnapshot.project({
@@ -19,7 +20,9 @@ class TodayWidgetSnapshot {
     required DateTime date,
     required DateTime generatedAt,
     required bool private,
+    Map<String, Object>? appearance,
   }) => TodayWidgetSnapshot(
+    appearance: appearance,
     date: date,
     generatedAt: generatedAt,
     attentionCount: center.attention.length,
@@ -48,6 +51,7 @@ class TodayWidgetSnapshot {
   final int attentionCount;
   final bool private;
   final List<Map<String, String>> rows;
+  final Map<String, Object>? appearance;
 
   Map<String, Object> toMap() {
     final jalali = JalaliDate.fromDateTime(date);
@@ -61,6 +65,7 @@ class TodayWidgetSnapshot {
       'attentionCount': attentionCount,
       'private': private,
       'rows': private ? const <Map<String, String>>[] : rows,
+      'appearance': ?appearance,
     };
   }
 }
@@ -145,6 +150,7 @@ class TodayWidgetPublisher {
     required TodayActionCenter center,
     required DateTime date,
     required DateTime generatedAt,
+    Map<String, Object>? appearance,
   }) => _enqueue(() async {
     if (generation != _generation) return;
     await platform.publish(
@@ -153,6 +159,7 @@ class TodayWidgetPublisher {
         date: date,
         generatedAt: generatedAt,
         private: _private,
+        appearance: appearance,
       ),
     );
   });

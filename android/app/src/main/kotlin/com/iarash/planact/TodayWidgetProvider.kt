@@ -8,6 +8,9 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.os.Build
+import android.content.res.ColorStateList
+import android.content.res.Configuration
 import android.view.View
 import android.widget.RemoteViews
 import io.flutter.plugin.common.MethodCall
@@ -96,6 +99,7 @@ class TodayWidgetProvider : AppWidgetProvider() {
             put("generatedAt", snapshot.generatedAt)
             put("attentionCount", snapshot.attentionCount)
             put("private", snapshot.private)
+            snapshot.appearance?.let { put("appearance", JSONObject(it.toMap())) }
             put("rows", JSONArray().apply {
                 snapshot.rows.forEach { row -> put(JSONObject().apply {
                     put("commitmentId", row.commitmentId)
@@ -112,6 +116,13 @@ class TodayWidgetProvider : AppWidgetProvider() {
             TodayWidgetSnapshot.parse(mapOf(
                 "dateKey" to json.get("dateKey"), "dateLabel" to json.get("dateLabel"),
                 "generatedAt" to json.get("generatedAt"), "attentionCount" to json.get("attentionCount"),
+                "appearance" to json.optJSONObject("appearance")?.let { appearance ->
+                    mapOf("mode" to appearance.optString("mode"),
+                        "light" to appearance.optJSONObject("light")?.let { palette ->
+                            TodayWidgetAppearance.KEYS.associateWith { palette.opt(it) } },
+                        "dark" to appearance.optJSONObject("dark")?.let { palette ->
+                            TodayWidgetAppearance.KEYS.associateWith { palette.opt(it) } })
+                },
                 "private" to json.get("private"), "rows" to (0 until rows.length()).map { index ->
                     val row = rows.getJSONObject(index)
                     mapOf("commitmentId" to row.get("commitmentId"), "title" to row.get("title"),
@@ -138,38 +149,110 @@ class TodayWidgetProvider : AppWidgetProvider() {
                 .forEach { render(context, manager, it) }
         }
 
+        private fun applyAppearance(context: Context, views: RemoteViews,
+            appearance: TodayWidgetAppearance?, attention: Boolean) {
+            // Android 12 added safe RemoteViews background tinting; older hosts keep
+            // the complete coherent native light/night palette, never mixed colors.
+            if (Build.VERSION.SDK_INT < 31) return
+            val systemDark = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
+                Configuration.UI_MODE_NIGHT_YES
+            val roles = appearance?.roles(systemDark) ?: mapOf(
+                "surface" to context.getColor(R.color.today_widget_surface),
+                "card" to context.getColor(R.color.today_widget_card),
+                "text" to context.getColor(R.color.today_widget_text),
+                "muted" to context.getColor(R.color.today_widget_muted),
+                "primary" to context.getColor(R.color.today_widget_action),
+                "onPrimary" to context.getColor(R.color.today_widget_on_action),
+                "primaryContainer" to context.getColor(R.color.today_widget_primary_container),
+                "onPrimaryContainer" to context.getColor(R.color.today_widget_on_primary_container),
+                "attention" to context.getColor(R.color.today_widget_attention),
+                "attentionContainer" to context.getColor(R.color.today_widget_attention_container))
+            fun tint(id: Int, role: String) = views.setColorStateList(id, "setBackgroundTintList",
+                ColorStateList.valueOf(roles.getValue(role)))
+            tint(R.id.widget_root, "surface")
+            intArrayOf(R.id.widget_row_1, R.id.widget_row_2, R.id.widget_row_3)
+                .forEach { tint(it, "card") }
+            intArrayOf(R.id.widget_calendar_marker, R.id.widget_marker_1,
+                R.id.widget_marker_2, R.id.widget_marker_3)
+                .forEach { tint(it, "primaryContainer") }
+            tint(R.id.widget_count, if (attention) "attentionContainer" else "card")
+            tint(R.id.widget_quick_add, "primary")
+            tint(R.id.widget_compact_add, "primary")
+            intArrayOf(R.id.widget_calendar_icon, R.id.widget_row_icon_1,
+                R.id.widget_row_icon_2, R.id.widget_row_icon_3).forEach {
+                views.setColorStateList(it, "setImageTintList",
+                    ColorStateList.valueOf(roles.getValue("primary")))
+            }
+            views.setColorStateList(R.id.widget_count_icon, "setImageTintList",
+                ColorStateList.valueOf(roles.getValue(if (attention) "attention" else "muted")))
+            views.setColorStateList(R.id.widget_compact_add, "setImageTintList",
+                ColorStateList.valueOf(roles.getValue("onPrimary")))
+            views.setColorStateList(R.id.widget_add_icon, "setImageTintList",
+                ColorStateList.valueOf(roles.getValue("onPrimary")))
+            views.setTextColor(R.id.widget_add_label, roles.getValue("onPrimary"))
+            views.setTextColor(R.id.widget_count_text,
+                roles.getValue(if (attention) "attention" else "muted"))
+            intArrayOf(R.id.widget_heading, R.id.widget_title_1, R.id.widget_title_2,
+                R.id.widget_title_3).forEach { views.setTextColor(it, roles.getValue("text")) }
+            intArrayOf(R.id.widget_date, R.id.widget_state, R.id.widget_subtitle_1,
+                R.id.widget_subtitle_2, R.id.widget_subtitle_3).forEach {
+                views.setTextColor(it, roles.getValue("muted")) }
+        }
+
         private fun render(context: Context, manager: AppWidgetManager, id: Int) {
             val snapshot = read(context)
             val fresh = snapshot?.isFresh(System.currentTimeMillis(), ZoneId.systemDefault()) == true
             val views = RemoteViews(context.packageName, R.layout.today_widget)
             views.setTextViewText(R.id.widget_date, if (fresh) snapshot.dateLabel
                 else context.getString(R.string.today_widget_stale))
-            views.setTextViewText(R.id.widget_count, if (snapshot == null)
+            val attentionText = if (snapshot == null)
                 context.getString(R.string.today_widget_unknown)
                 else context.getString(R.string.today_widget_count,
                     NumberFormat.getIntegerInstance(Locale.forLanguageTag("fa"))
-                        .format(snapshot.attentionCount)))
-            views.setTextViewText(R.id.widget_state, context.getString(when {
+                        .format(snapshot.attentionCount))
+            views.setTextViewText(R.id.widget_count_text, attentionText)
+            views.setContentDescription(R.id.widget_count, attentionText)
+            val stateResource = when {
                 !fresh -> R.string.today_widget_open_to_update
                 snapshot.private -> R.string.today_widget_private
                 snapshot.rows.isEmpty() -> R.string.today_widget_no_rows
                 else -> R.string.today_widget_snapshot
-            }))
+            }
+            views.setTextViewText(R.id.widget_state, context.getString(stateResource))
             views.setOnClickPendingIntent(R.id.widget_header, launch(context, "today"))
             views.setOnClickPendingIntent(R.id.widget_quick_add, launch(context, "quickAdd"))
+            views.setOnClickPendingIntent(R.id.widget_compact_add, launch(context, "quickAdd"))
+            views.setOnClickPendingIntent(R.id.widget_count, launch(context, "today"))
+            views.setContentDescription(R.id.widget_header,
+                context.getString(R.string.today_widget_today) + ". " +
+                    (if (fresh) snapshot.dateLabel else context.getString(R.string.today_widget_stale)) + ". " +
+                    context.getString(stateResource) + ". " +
+                    (if (snapshot == null) context.getString(R.string.today_widget_unknown)
+                    else context.getString(R.string.today_widget_count,
+                        NumberFormat.getIntegerInstance(Locale.forLanguageTag("fa")).format(snapshot.attentionCount))))
             val containerIds = intArrayOf(R.id.widget_row_1, R.id.widget_row_2, R.id.widget_row_3)
             val titleIds = intArrayOf(R.id.widget_title_1, R.id.widget_title_2, R.id.widget_title_3)
             val subtitleIds = intArrayOf(R.id.widget_subtitle_1, R.id.widget_subtitle_2, R.id.widget_subtitle_3)
-            // Reserve scaled space for the heading, count, state and Quick Add before rows.
-            val height = manager.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 180)
+            val options = manager.getAppWidgetOptions(id)
+            val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 180)
+            val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 180)
             val scale = context.resources.configuration.fontScale.coerceAtLeast(1f)
-            val capacity = ((height - 32 - 200 * scale) / (88 * scale)).toInt().coerceIn(0, 3)
+            val compact = height < 300 * scale || width < 240 * scale
+            views.setViewVisibility(R.id.widget_quick_add, if (compact) View.GONE else View.VISIBLE)
+            views.setViewVisibility(R.id.widget_compact_add, if (compact) View.VISIBLE else View.GONE)
+            views.setViewVisibility(R.id.widget_state, if (compact) View.GONE else View.VISIBLE)
+            views.setViewVisibility(R.id.widget_date, if (height < 240 * scale) View.GONE else View.VISIBLE)
+            views.setViewVisibility(R.id.widget_count, if (height < 160 * scale) View.GONE else View.VISIBLE)
+            val capacity = TodayWidgetLayout.capacity(width, height, scale)
             val rows = if (fresh && !snapshot.private) snapshot.rows.take(capacity) else emptyList()
+            views.setViewVisibility(R.id.widget_rows, if (rows.isEmpty()) View.GONE else View.VISIBLE)
+            applyAppearance(context, views, snapshot?.appearance, snapshot != null && snapshot.attentionCount > 0)
             containerIds.indices.forEach { index ->
                 val row = rows.getOrNull(index)
                 views.setViewVisibility(containerIds[index], if (row == null) View.GONE else View.VISIBLE)
                 views.setTextViewText(titleIds[index], row?.title ?: "")
                 views.setTextViewText(subtitleIds[index], row?.subtitle ?: "")
+                views.setContentDescription(containerIds[index], row?.let { it.title + ". " + it.subtitle } ?: "")
                 if (row != null) views.setOnClickPendingIntent(containerIds[index],
                     launch(context, "details", row.commitmentId))
             }

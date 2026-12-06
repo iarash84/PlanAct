@@ -6605,10 +6605,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get todayWidgetStale => 'تصویر ذخیره‌شده به‌روز نیست';
 
   @override
-  String get todayWidgetUnknown => 'شمار نیازمند توجه در دسترس نیست';
+  String get todayWidgetUnknown => 'شمار در دسترس نیست';
 
   @override
-  String get todayWidgetCount => 'نیازمند توجه در تصویر ذخیره‌شده: %1\$s';
+  String get todayWidgetCount => 'نیازمند توجه: %1\$s';
 
   @override
   String get todayWidgetOpenToUpdate =>

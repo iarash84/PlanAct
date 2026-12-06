@@ -10461,12 +10461,12 @@
     "description": "Stale widget cache; replaces obsolete date.",
     "x-planact-android-resource": "today_widget_stale"
   },
-  "todayWidgetUnknown": "شمار نیازمند توجه در دسترس نیست",
+  "todayWidgetUnknown": "شمار در دسترس نیست",
   "@todayWidgetUnknown": {
     "description": "Unknown count, not zero.",
     "x-planact-android-resource": "today_widget_unknown"
   },
-  "todayWidgetCount": "نیازمند توجه در تصویر ذخیره‌شده: %1$s",
+  "todayWidgetCount": "نیازمند توجه: %1$s",
   "@todayWidgetCount": {
     "description": "Cached attention count, Android positional formatted Persian integer.",
     "x-planact-android-resource": "today_widget_count"
