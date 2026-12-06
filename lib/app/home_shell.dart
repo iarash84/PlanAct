@@ -388,7 +388,17 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _calendarVisibility;
-    TodayWidgetRuntime.publisher.platform.listen(_checkWidgetNavigation);
+    TodayWidgetRuntime.publisher.platform.listen(
+      _checkWidgetNavigation,
+      onRefresh: () async {
+        if (!mounted ||
+            !_widgetForeground ||
+            _widgetEpoch != TodayWidgetRuntime.publisher.epoch) {
+          return;
+        }
+        await _refresh();
+      },
+    );
     widget.appLockController?.addListener(_widgetLockChanged);
     _scheduleWidgetDay();
     WidgetsBinding.instance.addPostFrameCallback(

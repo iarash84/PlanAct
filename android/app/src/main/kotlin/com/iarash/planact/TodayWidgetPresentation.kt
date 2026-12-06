@@ -5,11 +5,12 @@ internal data class TodayWidgetAppearance(
     val mode: String,
     val light: Map<String, Int>,
     val dark: Map<String, Int>,
+    val cornerRadius: Float = 16f,
 ) {
     fun roles(systemDark: Boolean): Map<String, Int> =
         if (mode == "dark" || (mode == "system" && systemDark)) dark else light
 
-    fun toMap(): Map<String, Any> = mapOf("mode" to mode,
+    fun toMap(): Map<String, Any> = mapOf("mode" to mode, "cornerRadius" to cornerRadius,
         "light" to light.mapValues { it.value.toLong() and 0xffffffffL },
         "dark" to dark.mapValues { it.value.toLong() and 0xffffffffL })
 
@@ -33,8 +34,10 @@ internal data class TodayWidgetAppearance(
                     number.toInt()
                 }
             }
+            val radius = (map["cornerRadius"] as? Number)?.toFloat()
+                ?.takeIf { it.isFinite() && it in 0f..32f } ?: 16f
             return TodayWidgetAppearance(mode, palette(map["light"]) ?: return null,
-                palette(map["dark"]) ?: return null)
+                palette(map["dark"]) ?: return null, radius)
         }
     }
 }
@@ -52,8 +55,8 @@ internal object TodayWidgetLayout {
         // 12dp insets; header/date and exact attention count. Two lines per
         // title/subtitle at system text scale, including font padding.
         val narrow = width < 280 * scale
-        val chrome = 64 + (if (narrow) 176 else 144) * scale
-        val row = 16 + 96 * scale
+        val chrome = 96 + (if (narrow) 176 else 144) * scale
+        val row = 24 + 96 * scale
         return ((height - chrome) / row).toInt().coerceIn(0, 3)
     }
 }

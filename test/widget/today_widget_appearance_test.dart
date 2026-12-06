@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:planact/app/theme/planact_colors.dart';
+import 'package:planact/app/theme/planact_theme.dart';
+import 'package:planact/app/theme/planact_radius.dart';
 import 'package:planact/app/theme/planact_status_colors.dart';
 import 'package:planact/app/theme/theme_preset.dart';
 import 'package:planact/features/today/application/today_widget.dart';
@@ -14,6 +16,7 @@ void main() {
       for (final mode in ThemeMode.values) {
         final appearance = TodayWidgetAppearance.project(preset, mode);
         expect(appearance['mode'], mode.name);
+        expect(appearance['cornerRadius'], PlanActRadius.card.topLeft.x);
         for (final brightness in Brightness.values) {
           final colors = appearance[brightness.name] as Map<String, int>;
           final scheme = PlanActColors.scheme(brightness, preset: preset);
@@ -44,6 +47,61 @@ void main() {
       }
     }
   });
+
+  test(
+    'rounded native cards match actual root FAB rather than filled button',
+    () {
+      for (final preset in ThemePreset.values) {
+        for (final brightness in Brightness.values) {
+          final theme = brightness == Brightness.light
+              ? PlanActTheme.light(preset: preset)
+              : PlanActTheme.dark(preset: preset);
+          final roles =
+              TodayWidgetAppearance.project(
+                    preset,
+                    ThemeMode.system,
+                  )[brightness.name]
+                  as Map<String, int>;
+          expect(
+            roles['primaryContainer'],
+            theme.floatingActionButtonTheme.backgroundColor!.toARGB32(),
+          );
+          expect(
+            roles['onPrimaryContainer'],
+            theme.floatingActionButtonTheme.foregroundColor!.toARGB32(),
+          );
+          expect(
+            (theme.floatingActionButtonTheme.shape! as RoundedRectangleBorder)
+                .borderRadius,
+            PlanActRadius.card,
+          );
+        }
+      }
+      final provider = File(
+        'android/app/src/main/kotlin/com/iarash/planact/TodayWidgetProvider.kt',
+      ).readAsStringSync();
+      expect(provider, isNot(contains('setBackgroundTintList')));
+      expect(
+        provider,
+        isNot(contains('else views.setInt(id, "setBackgroundColor"')),
+      );
+      expect(
+        provider,
+        contains(
+          'background(R.id.widget_add_surface, "primaryContainer", 48, 48)',
+        ),
+      );
+      expect(
+        provider,
+        contains('R.drawable.today_widget_add, "onPrimaryContainer"'),
+      );
+      final xml = File('android/app/src/main/res/layout/today_widget.xml')
+          .readAsStringSync();
+      for (final row in [1, 2, 3]) {
+        expect(xml, contains('@+id/widget_row_${row}_surface'));
+      }
+    },
+  );
 
   test('tonal surface keeps text contrast over extreme wallpapers', () {
     for (final preset in ThemePreset.values) {
@@ -129,17 +187,15 @@ void main() {
         xml,
         contains('android:contentDescription="@string/today_widget_quick_add"'),
       );
-      expect(xml, contains('@drawable/today_widget_card'));
-      expect(
-        xml,
-        contains('android:background="@drawable/today_widget_attention"'),
-      );
+      expect(xml, contains('@+id/widget_schedule_surface'));
+      expect(xml, contains('@+id/widget_count_surface'));
       expect(RegExp(r'<ImageButton ').allMatches(xml).length, 1);
       expect(xml, contains('android:id="@+id/widget_surface"'));
       final info = File('android/app/src/main/res/xml/today_widget_info.xml')
           .readAsStringSync();
       expect(info, contains('android:minHeight="240dp"'));
-      expect(info, contains('android:minResizeHeight="240dp"'));
+      expect(info, contains('android:minResizeHeight="140dp"'));
+      expect(info, contains('android:resizeMode="horizontal|vertical"'));
       expect(info, contains('android:targetCellWidth="4"'));
       expect(info, contains('android:targetCellHeight="3"'));
       for (final folder in ['values', 'values-night']) {
@@ -153,7 +209,7 @@ void main() {
       ).readAsStringSync();
       expect(background, contains('@color/today_widget_tonal_surface'));
       expect(background, contains('<stroke android:width="1dp"'));
-      expect(xml, contains('@drawable/today_widget_button'));
+      expect(xml, contains('@+id/widget_add_surface'));
       expect(xml, contains('@drawable/today_widget_attention_icon'));
     },
   );

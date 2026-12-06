@@ -83,7 +83,23 @@ class MainActivity : FlutterFragmentActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        TodayWidgetRefresh.bind(this) {
+            flutterEngine?.let { engine ->
+                MethodChannel(engine.dartExecutor.binaryMessenger, TodayWidgetProvider.CHANNEL)
+                    .invokeMethod("refreshRequested", null)
+            }
+        }
+    }
+
+    override fun onPause() {
+        TodayWidgetRefresh.unbind(this)
+        super.onPause()
+    }
+
     override fun onDestroy() {
+        TodayWidgetRefresh.unbind(this)
         flutterEngine?.let { SmsBackgroundRuntime.detach(it.dartExecutor.binaryMessenger) }
         SmsDetectionNotifications.detach()
         SmsBridge.onActivityDestroyed(this)

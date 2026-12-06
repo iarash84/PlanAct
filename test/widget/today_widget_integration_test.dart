@@ -70,6 +70,23 @@ void main() {
     fail('Widget navigation did not open $finder; calls: $calls');
   }
 
+  Future<void> requestRefresh(WidgetTester tester) async {
+    final completer = Completer<void>();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .handlePlatformMessage(
+          AndroidTodayWidget.channel.name,
+          const StandardMethodCodec().encodeMethodCall(
+            const MethodCall('refreshRequested'),
+          ),
+          (_) => completer.complete(),
+        );
+    for (var i = 0; i < 200 && !completer.isCompleted; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      await tester.pump();
+    }
+    await completer.future;
+  }
+
   Future<void> warm(WidgetTester tester) async {
     final completer = Completer<void>();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -193,8 +210,15 @@ void main() {
         plan.commitment.id.value,
       );
       expect(snapshot['attentionCount'], 0);
-      final publications = calls.where((c) => c.method == 'publish').length;
+      // A host update must repair a missing native cache through the same root
+      // snapshot, even without a command or lifecycle transition.
+      var publications = calls.where((c) => c.method == 'publish').length;
+      await requestRefresh(tester);
+      await waitForPublication(tester, publications);
+      publications = calls.where((c) => c.method == 'publish').length;
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await requestRefresh(tester);
+      expect(calls.where((c) => c.method == 'publish').length, publications);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pumpAndSettle();
       await waitForPublication(tester, publications);

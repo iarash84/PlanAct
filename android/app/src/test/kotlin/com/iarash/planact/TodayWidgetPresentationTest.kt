@@ -24,6 +24,16 @@ class TodayWidgetPresentationTest {
         assertEquals(appearance.dark, TodayWidgetAppearance.parse(input("dark"))!!.roles(false))
     }
 
+    @Test fun sharedRadiusRoundTripsAndOldCachesHaveSafeFallback() {
+        assertEquals(16f, TodayWidgetAppearance.parse(input())!!.cornerRadius)
+        val appearance = TodayWidgetAppearance.parse(input() + ("cornerRadius" to 20.0))!!
+        assertEquals(20f, appearance.cornerRadius)
+        assertEquals(appearance, TodayWidgetAppearance.parse(appearance.toMap()))
+        for (invalid in listOf(-1.0, 100.0, Double.NaN, "wrong")) {
+            assertEquals(16f, TodayWidgetAppearance.parse(input() + ("cornerRadius" to invalid))!!.cornerRadius)
+        }
+    }
+
     @Test fun malformedPresentationNeverBecomesPartiallyAppliedPalette() {
         assertNull(TodayWidgetAppearance.parse(null))
         assertNull(TodayWidgetAppearance.parse(input("other")))
@@ -42,9 +52,9 @@ class TodayWidgetPresentationTest {
 
     @Test fun compactHeightHasSummaryAndResizingGraduallyRevealsRows() {
         assertEquals(0, TodayWidgetLayout.capacity(320, 140, 1f))
-        assertEquals(1, TodayWidgetLayout.capacity(320, 320, 1f))
-        assertEquals(2, TodayWidgetLayout.capacity(320, 432, 1f))
-        assertEquals(3, TodayWidgetLayout.capacity(320, 544, 1f))
+        assertEquals(1, TodayWidgetLayout.capacity(320, 360, 1f))
+        assertEquals(2, TodayWidgetLayout.capacity(320, 480, 1f))
+        assertEquals(3, TodayWidgetLayout.capacity(320, 600, 1f))
         assertEquals(0, TodayWidgetLayout.capacity(180, 248, 1f))
         assertEquals(0, TodayWidgetLayout.capacity(320, 248, 2f))
     }

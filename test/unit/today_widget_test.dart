@@ -30,7 +30,10 @@ class FakeWidgetPlatform implements TodayWidgetPlatform {
   }
 
   @override
-  void listen(Future<void> Function()? callback) {}
+  void listen(
+    Future<void> Function()? callback, {
+    Future<void> Function()? onRefresh,
+  }) {}
 }
 
 TodayActionItem occurrence(String title) => TodayActionItem(

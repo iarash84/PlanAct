@@ -4,64 +4,57 @@
     android:layoutDirection="rtl" android:background="@drawable/today_widget_background">
     <ImageView android:id="@+id/widget_surface" android:layout_width="match_parent" android:layout_height="match_parent"
         android:scaleType="fitXY" android:importantForAccessibility="no" />
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="vertical" android:padding="12dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="12dp">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
-            <LinearLayout android:id="@+id/widget_header" android:layout_width="0dp" android:layout_weight="1"
-                android:layout_height="wrap_content" android:minHeight="48dp" android:orientation="vertical"
-                android:gravity="center_vertical" android:background="?android:attr/selectableItemBackground">
+            <LinearLayout android:id="@+id/widget_header" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:minHeight="48dp" android:orientation="vertical" android:gravity="center_vertical" android:background="?android:attr/selectableItemBackground">
                 <TextView android:id="@+id/widget_heading" android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:text="@string/today_widget_today" android:textSize="28sp" android:textStyle="bold"
-                    android:textColor="@color/today_widget_text" />
+                    android:text="@string/today_widget_today" android:textSize="28sp" android:textStyle="bold" android:textColor="@color/today_widget_text" />
                 <TextView android:id="@+id/widget_date" android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:text="@string/today_widget_stale" android:textSize="14sp" android:textColor="@color/today_widget_muted" />
             </LinearLayout>
-            <ImageButton android:id="@+id/widget_compact_add" android:layout_width="48dp" android:layout_height="48dp"
-                android:layout_marginStart="8dp" android:background="@drawable/today_widget_button" android:padding="12dp"
-                android:src="@drawable/today_widget_add" android:contentDescription="@string/today_widget_quick_add" />
+            <FrameLayout android:layout_width="48dp" android:layout_height="48dp" android:layout_marginStart="8dp">
+                <ImageView android:id="@+id/widget_add_surface" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:importantForAccessibility="no" />
+                <ImageButton android:id="@+id/widget_compact_add" android:layout_width="48dp" android:layout_height="48dp" android:padding="12dp"
+                    android:background="@android:color/transparent" android:src="@drawable/today_widget_add" android:contentDescription="@string/today_widget_quick_add" />
+            </FrameLayout>
         </LinearLayout>
-        <LinearLayout android:id="@+id/widget_schedule" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:orientation="vertical" android:padding="8dp" android:layout_marginTop="8dp" android:background="@drawable/today_widget_card">
-        <TextView android:id="@+id/widget_schedule_heading" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/today_widget_schedule" android:textSize="16sp" android:textStyle="bold" android:textColor="@color/today_widget_text"/>
-        <TextView android:id="@+id/widget_state" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:text="@string/today_widget_open_to_update" android:textSize="14sp"
-            android:textColor="@color/today_widget_muted" />
-        <LinearLayout android:id="@+id/widget_rows" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:orientation="vertical" android:visibility="gone">
-            <LinearLayout android:id="@+id/widget_row_1" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:minHeight="48dp" android:paddingTop="8dp" android:paddingBottom="8dp"
-                android:orientation="vertical" android:visibility="gone" android:background="?android:attr/selectableItemBackground">
-                <TextView android:id="@+id/widget_title_1" android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:textSize="16sp" android:textStyle="bold" android:maxLines="2" android:ellipsize="end" android:textColor="@color/today_widget_text" />
-                <TextView android:id="@+id/widget_subtitle_1" android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:textSize="14sp" android:maxLines="2" android:ellipsize="end" android:textColor="@color/today_widget_muted" />
+        <FrameLayout android:id="@+id/widget_schedule" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:layout_marginTop="16dp">
+            <ImageView android:id="@+id/widget_schedule_surface" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:importantForAccessibility="no" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="12dp">
+                <TextView android:id="@+id/widget_schedule_heading" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/today_widget_schedule" android:textSize="16sp" android:textStyle="bold" android:textColor="@color/today_widget_text" />
+                <TextView android:id="@+id/widget_state" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/today_widget_open_to_update" android:textSize="14sp" android:textColor="@color/today_widget_muted" />
+                <LinearLayout android:id="@+id/widget_rows" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                    <FrameLayout android:id="@+id/widget_row_1" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:layout_marginTop="8dp" android:visibility="gone">
+                        <ImageView android:id="@+id/widget_row_1_surface" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:importantForAccessibility="no" />
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="8dp">
+                            <TextView android:id="@+id/widget_title_1" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="16sp" android:textStyle="bold" android:maxLines="2" android:ellipsize="end" android:textColor="@color/today_widget_text" />
+                            <TextView android:id="@+id/widget_subtitle_1" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="14sp" android:maxLines="2" android:ellipsize="end" android:textColor="@color/today_widget_muted" />
+                        </LinearLayout>
+                    </FrameLayout>
+                    <FrameLayout android:id="@+id/widget_row_2" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:layout_marginTop="8dp" android:visibility="gone">
+                        <ImageView android:id="@+id/widget_row_2_surface" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:importantForAccessibility="no" />
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="8dp">
+                            <TextView android:id="@+id/widget_title_2" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="16sp" android:textStyle="bold" android:maxLines="2" android:ellipsize="end" android:textColor="@color/today_widget_text" />
+                            <TextView android:id="@+id/widget_subtitle_2" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="14sp" android:maxLines="2" android:ellipsize="end" android:textColor="@color/today_widget_muted" />
+                        </LinearLayout>
+                    </FrameLayout>
+                    <FrameLayout android:id="@+id/widget_row_3" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:layout_marginTop="8dp" android:visibility="gone">
+                        <ImageView android:id="@+id/widget_row_3_surface" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:importantForAccessibility="no" />
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="8dp">
+                            <TextView android:id="@+id/widget_title_3" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="16sp" android:textStyle="bold" android:maxLines="2" android:ellipsize="end" android:textColor="@color/today_widget_text" />
+                            <TextView android:id="@+id/widget_subtitle_3" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="14sp" android:maxLines="2" android:ellipsize="end" android:textColor="@color/today_widget_muted" />
+                        </LinearLayout>
+                    </FrameLayout>
+                </LinearLayout>
             </LinearLayout>
-            <LinearLayout android:id="@+id/widget_row_2" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:minHeight="48dp" android:paddingTop="8dp" android:paddingBottom="8dp"
-                android:orientation="vertical" android:visibility="gone" android:background="?android:attr/selectableItemBackground">
-                <TextView android:id="@+id/widget_title_2" android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:textSize="16sp" android:textStyle="bold" android:maxLines="2" android:ellipsize="end" android:textColor="@color/today_widget_text" />
-                <TextView android:id="@+id/widget_subtitle_2" android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:textSize="14sp" android:maxLines="2" android:ellipsize="end" android:textColor="@color/today_widget_muted" />
+        </FrameLayout>
+        <FrameLayout android:id="@+id/widget_count" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:layout_marginTop="16dp">
+            <ImageView android:id="@+id/widget_count_surface" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:importantForAccessibility="no" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:gravity="center_vertical" android:orientation="horizontal" android:padding="12dp">
+                <ImageView android:id="@+id/widget_count_icon" android:layout_width="20dp" android:layout_height="20dp" android:layout_marginEnd="8dp" android:src="@drawable/today_widget_attention_icon" android:importantForAccessibility="no" />
+                <TextView android:id="@+id/widget_count_text" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="@string/today_widget_unknown" android:textSize="14sp" android:textStyle="bold" android:textColor="@color/today_widget_attention" />
             </LinearLayout>
-            <LinearLayout android:id="@+id/widget_row_3" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:minHeight="48dp" android:paddingTop="8dp" android:paddingBottom="8dp"
-                android:orientation="vertical" android:visibility="gone" android:background="?android:attr/selectableItemBackground">
-                <TextView android:id="@+id/widget_title_3" android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:textSize="16sp" android:textStyle="bold" android:maxLines="2" android:ellipsize="end" android:textColor="@color/today_widget_text" />
-                <TextView android:id="@+id/widget_subtitle_3" android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:textSize="14sp" android:maxLines="2" android:ellipsize="end" android:textColor="@color/today_widget_muted" />
-            </LinearLayout>
-        </LinearLayout>
-        </LinearLayout>
-        <LinearLayout android:id="@+id/widget_count" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:minHeight="48dp" android:gravity="center_vertical" android:orientation="horizontal"
-            android:padding="8dp" android:layout_marginTop="8dp" android:background="@drawable/today_widget_attention">
-            <ImageView android:id="@+id/widget_count_icon" android:layout_width="20dp" android:layout_height="20dp"
-                android:layout_marginEnd="8dp" android:src="@drawable/today_widget_attention_icon"
-                android:tint="@color/today_widget_attention" android:importantForAccessibility="no" />
-            <TextView android:id="@+id/widget_count_text" android:layout_width="0dp" android:layout_weight="1"
-                android:layout_height="wrap_content" android:text="@string/today_widget_unknown" android:textSize="14sp"
-                android:textStyle="bold" android:textColor="@color/today_widget_attention" />
-        </LinearLayout>
+        </FrameLayout>
     </LinearLayout>
 </FrameLayout>

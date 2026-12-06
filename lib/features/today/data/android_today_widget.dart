@@ -27,13 +27,17 @@ class AndroidTodayWidget implements TodayWidgetPlatform {
       : null;
 
   @override
-  void listen(Future<void> Function()? callback) {
+  void listen(
+    Future<void> Function()? callback, {
+    Future<void> Function()? onRefresh,
+  }) {
     if (!_supported) return;
     channel.setMethodCallHandler(
       callback == null
           ? null
           : (call) async {
               if (call.method == 'navigationAvailable') await callback();
+              if (call.method == 'refreshRequested') await onRefresh?.call();
             },
     );
   }

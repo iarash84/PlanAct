@@ -8,8 +8,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.os.Build
-import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.view.View
 import android.widget.RemoteViews
@@ -25,10 +23,14 @@ import java.util.Locale
 class TodayWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         ids.forEach { render(context, manager, it) }
+        TodayWidgetRefresh.request()
     }
 
     override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager,
-        id: Int, options: Bundle) = render(context, manager, id)
+        id: Int, options: Bundle) {
+        render(context, manager, id)
+        TodayWidgetRefresh.request()
+    }
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
@@ -121,6 +123,7 @@ class TodayWidgetProvider : AppWidgetProvider() {
                 "generatedAt" to json.get("generatedAt"), "attentionCount" to json.get("attentionCount"),
                 "appearance" to json.optJSONObject("appearance")?.let { appearance ->
                     mapOf("mode" to appearance.optString("mode"),
+                        "cornerRadius" to appearance.optDouble("cornerRadius", 16.0),
                         "light" to appearance.optJSONObject("light")?.let { palette ->
                             TodayWidgetAppearance.KEYS.associateWith { palette.opt(it) } },
                         "dark" to appearance.optJSONObject("dark")?.let { palette ->
@@ -168,8 +171,7 @@ class TodayWidgetProvider : AppWidgetProvider() {
                 "onPrimaryContainer" to context.getColor(R.color.today_widget_on_primary_container),
                 "attention" to context.getColor(R.color.today_widget_attention),
                 "attentionContainer" to context.getColor(R.color.today_widget_attention_container))
-            fun tint(id: Int, role: String) = views.setColorStateList(id, "setBackgroundTintList",
-                ColorStateList.valueOf(roles.getValue(role)))
+            val radius = appearance?.cornerRadius ?: 16f
             // Color/geometry only; native text remains scalable, never rasterized.
             // Fixed dp-resolution cap bounds RemoteViews bitmap IPC memory.
             val density = 1f
@@ -178,7 +180,7 @@ class TodayWidgetProvider : AppWidgetProvider() {
             val bitmap = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
             val canvas = android.graphics.Canvas(bitmap)
             android.graphics.drawable.GradientDrawable().apply {
-                cornerRadius = 16 * density
+                cornerRadius = radius * density
                 setColor(TodayWidgetTonal.surface(roles.getValue("surface")))
                 setStroke(density.toInt().coerceAtLeast(1), roles.getValue("outline"))
                 setBounds(0, 0, w, h)
@@ -186,9 +188,20 @@ class TodayWidgetProvider : AppWidgetProvider() {
             }
             views.setInt(R.id.widget_root, "setBackgroundColor", android.graphics.Color.TRANSPARENT)
             views.setImageViewBitmap(R.id.widget_surface, bitmap)
-            fun background(id: Int, role: String) {
-                if (Build.VERSION.SDK_INT >= 31) tint(id, role)
-                else views.setInt(id, "setBackgroundColor", roles.getValue(role))
+            // Geometry-only images work on API 30 too: setBackgroundColor would
+            // replace the rounded drawable, and RemoteViews tint requires API 31.
+            fun background(id: Int, role: String, imageWidth: Int, imageHeight: Int,
+                outlined: Boolean = false) {
+                val image = android.graphics.Bitmap.createBitmap(imageWidth.coerceIn(1, 512),
+                    imageHeight.coerceIn(1, 512), android.graphics.Bitmap.Config.ARGB_8888)
+                android.graphics.drawable.GradientDrawable().apply {
+                    cornerRadius = radius
+                    setColor(roles.getValue(role))
+                    if (outlined) setStroke(1, roles.getValue("outline"))
+                    setBounds(0, 0, image.width, image.height)
+                    draw(android.graphics.Canvas(image))
+                }
+                views.setImageViewBitmap(id, image)
             }
             // Tint vector icons as icons (not text) on older RemoteViews hosts too.
             fun icon(id: Int, resource: Int, role: String) {
@@ -200,10 +213,19 @@ class TodayWidgetProvider : AppWidgetProvider() {
                 drawable.draw(android.graphics.Canvas(image))
                 views.setImageViewBitmap(id, image)
             }
-            background(R.id.widget_schedule, "card")
-            background(R.id.widget_count, if (attention) "attentionContainer" else "card")
-            background(R.id.widget_compact_add, "primary")
-            icon(R.id.widget_compact_add, R.drawable.today_widget_add, "onPrimary")
+            val contentWidth = (width - 24).coerceAtLeast(48)
+            val scale = context.resources.configuration.fontScale.coerceAtLeast(1f)
+            val capacity = TodayWidgetLayout.capacity(width, height, scale)
+            background(R.id.widget_schedule_surface, "card", contentWidth,
+                64 + capacity * 80, outlined = true)
+            background(R.id.widget_count_surface, if (attention) "attentionContainer" else "card",
+                contentWidth, 48, outlined = !attention)
+            intArrayOf(R.id.widget_row_1_surface, R.id.widget_row_2_surface,
+                R.id.widget_row_3_surface).forEach {
+                background(it, "surface", contentWidth - 24, 72)
+            }
+            background(R.id.widget_add_surface, "primaryContainer", 48, 48)
+            icon(R.id.widget_compact_add, R.drawable.today_widget_add, "onPrimaryContainer")
             icon(R.id.widget_count_icon, R.drawable.today_widget_attention_icon,
                 if (attention) "attention" else "muted")
             views.setTextColor(R.id.widget_count_text,

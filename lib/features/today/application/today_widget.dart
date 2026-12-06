@@ -107,7 +107,10 @@ abstract interface class TodayWidgetPlatform {
   Future<void> publish(TodayWidgetSnapshot snapshot);
   Future<void> invalidate();
   Future<TodayWidgetNavigation?> takeNavigation();
-  void listen(Future<void> Function()? callback);
+  void listen(
+    Future<void> Function()? callback, {
+    Future<void> Function()? onRefresh,
+  });
 }
 
 /// Orders channel writes. Retiring is synchronous even when a native write is
