@@ -48,6 +48,7 @@ class TodayPage extends StatefulWidget {
     this.onOpenRelationshipQueue,
     this.onOpenInbox,
     this.bottomContentPadding = 0,
+    this.attentionFocusRequest = 0,
   });
 
   final FinancialRelationshipSummaryReader? summaryReader;
@@ -78,6 +79,7 @@ class TodayPage extends StatefulWidget {
   final VoidCallback? onOpenRelationshipQueue;
   final VoidCallback? onOpenInbox;
   final double bottomContentPadding;
+  final int attentionFocusRequest;
 
   @override
   State<TodayPage> createState() => _TodayPageState();
@@ -87,16 +89,44 @@ class _TodayPageState extends State<TodayPage> {
   FinancialRelationshipSummaries? _summaries;
   int _revision = 0;
   bool _summaryError = false;
+  final _scrollController = ScrollController();
+  final _attentionKey = GlobalKey();
+
+  void _focusAttention() {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted || !_scrollController.hasClients) return;
+      _scrollController.jumpTo(0);
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted) return;
+      final target = _attentionKey.currentContext;
+      if (target != null && target.mounted) {
+        await Scrollable.ensureVisible(target);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
     super.initState();
     _loadSummaries();
+    if (widget.attentionFocusRequest > 0) _focusAttention();
   }
 
   @override
   void didUpdateWidget(covariant TodayPage oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.attentionFocusRequest != widget.attentionFocusRequest ||
+        (widget.attentionFocusRequest > 0 &&
+            oldWidget.actionCenter == null &&
+            widget.actionCenter != null)) {
+      _focusAttention();
+    }
     if (oldWidget.actionCenter != widget.actionCenter ||
         oldWidget.summaryReader != widget.summaryReader) {
       _loadSummaries();
@@ -172,6 +202,7 @@ class _TodayPageState extends State<TodayPage> {
     final today = JalaliDate.now();
     final center = actionCenter;
     final content = ListView(
+      controller: _scrollController,
       physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.fromLTRB(
         PlanActSpacing.page,
@@ -238,7 +269,10 @@ class _TodayPageState extends State<TodayPage> {
           _EmptyState(onAdd: onAdd)
         else ...[
           if (center.attention.isNotEmpty) ...[
-            _AttentionSummary(items: center.attention),
+            KeyedSubtree(
+              key: _attentionKey,
+              child: _AttentionSummary(items: center.attention),
+            ),
             const SizedBox(height: PlanActSpacing.sm),
             _AttentionGroups(
               items: center.attention,

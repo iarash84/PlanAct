@@ -83,7 +83,17 @@ class TodayWidgetSnapshotTest {
         assertTrue(parse("private" to true, "rows" to listOf("sensitive")).rows.isEmpty())
     }
 
+    @Test fun structuredDateIsOptionalBoundedAndIndependentOfPrivacy() {
+        val parts = mapOf("day" to "۱۵", "month" to "آذر", "weekday" to "یکشنبه", "year" to "۱۴۰۵")
+        assertEquals(parts, parse("dateParts" to parts).dateParts)
+        assertEquals(parts, parse("dateParts" to parts, "private" to true).dateParts)
+        assertTrue(parse().dateParts.isEmpty())
+        assertNull(TodayWidgetSnapshot.parse(input("dateParts" to (parts - "year"))))
+        assertNull(TodayWidgetSnapshot.parse(input("dateParts" to (parts + ("day" to "a".repeat(41))))))
+    }
+
     @Test fun onlySupportedNavigationIsAdmitted() {
+        assertEquals(mapOf("action" to "attention"), TodayWidgetNavigation.parse("attention", null)!!.toMap())
         assertEquals(mapOf("action" to "today"), TodayWidgetNavigation.parse("today", "ignored")!!.toMap())
         assertEquals(mapOf("action" to "quickAdd"), TodayWidgetNavigation.parse("quickAdd", null)!!.toMap())
         assertEquals(mapOf("action" to "details", "commitmentId" to "id"),

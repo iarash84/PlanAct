@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:planact/core/localization/persian_date_formatter.dart';
+import 'package:planact/core/localization/persian_numbers.dart';
 import 'package:planact/core/time/jalali_date.dart';
 import 'package:planact/features/today/application/attention_engine.dart';
 
@@ -61,6 +62,12 @@ class TodayWidgetSnapshot {
           '${date.month.toString().padLeft(2, '0')}-'
           '${date.day.toString().padLeft(2, '0')}',
       'dateLabel': PersianDateFormatter.date(jalali),
+      'dateParts': <String, String>{
+        'day': PersianNumbers.format(jalali.day),
+        'month': PersianDateFormatter.monthNames[jalali.month - 1],
+        'weekday': PersianDateFormatter.weekdayNames[jalali.weekDay - 1],
+        'year': PersianNumbers.format(jalali.year),
+      },
       'generatedAt': generatedAt.millisecondsSinceEpoch,
       'attentionCount': attentionCount,
       'private': private,
@@ -70,7 +77,7 @@ class TodayWidgetSnapshot {
   }
 }
 
-enum TodayWidgetAction { today, details, quickAdd }
+enum TodayWidgetAction { today, attention, details, quickAdd }
 
 class TodayWidgetNavigation {
   const TodayWidgetNavigation(this.action, [this.commitmentId]);
@@ -81,6 +88,7 @@ class TodayWidgetNavigation {
     if (value is! Map) return null;
     final action = switch (value['action']) {
       'today' => TodayWidgetAction.today,
+      'attention' => TodayWidgetAction.attention,
       'details' => TodayWidgetAction.details,
       'quickAdd' => TodayWidgetAction.quickAdd,
       _ => null,

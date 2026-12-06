@@ -75,6 +75,12 @@ void main() {
       private: false,
     ).toMap();
     expect(map['dateKey'], '2026-12-06');
+    expect(map['dateParts'], {
+      'day': '۱۵',
+      'month': 'آذر',
+      'weekday': 'یکشنبه',
+      'year': '۱۴۰۵',
+    });
     expect(map['dateLabel'], contains('آذر'));
     expect(map['generatedAt'], day.millisecondsSinceEpoch);
     expect(map['attentionCount'], 117);
@@ -193,6 +199,10 @@ void main() {
   );
 
   test('navigation rejects malformed actions and degrades absent detail IDs to Today', () {
+    expect(
+      TodayWidgetNavigation.parse({'action': 'attention'})!.action,
+      TodayWidgetAction.attention,
+    );
     expect(TodayWidgetNavigation.parse(null), isNull);
     expect(TodayWidgetNavigation.parse({'action': 'confirm'}), isNull);
     expect(

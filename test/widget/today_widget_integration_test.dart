@@ -124,7 +124,7 @@ void main() {
       await waitForRoute(tester, find.byType(CommitmentDetailsPage));
       expect(find.byType(CommitmentDetailsPage), findsOneWidget);
       expect(hint, isNull);
-      // Today selects the root tab, but must not destructively pop retained routes.
+      // Today is deferred while Details is retained; no draft is popped.
       final detailsElement = tester.element(find.byType(CommitmentDetailsPage));
       hint = {'action': 'today'};
       await warm(tester);
@@ -142,16 +142,21 @@ void main() {
       expect(find.byType(QuickAddSheet), findsNothing);
       await lock.unlock();
       await tester.pumpAndSettle();
+      expect(find.byType(QuickAddSheet), findsNothing);
+      expect(hint, isNotNull);
+      Navigator.of(detailsElement).pop();
+      await tester.pumpAndSettle();
       await waitForRoute(tester, find.byType(QuickAddSheet));
       expect(find.byType(QuickAddSheet), findsOneWidget);
       final routeContext = tester.element(find.byType(QuickAddSheet));
-      hint = {'action': 'today'};
+      hint = {'action': 'attention'};
       await warm(tester);
       expect(tester.element(find.byType(QuickAddSheet)), same(routeContext));
       expect(ModalRoute.of(routeContext)!.isCurrent, isTrue);
       expect((await repository.list()).length, 1);
       Navigator.of(routeContext).pop();
       await tester.pumpAndSettle();
+      expect(hint, isNull);
       expect((await repository.list()).length, 1);
       expect(
         (await DriftCommitmentPlanRepository(database)

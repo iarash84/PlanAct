@@ -39,12 +39,10 @@ internal data class TodayWidgetAppearance(
     }
 }
 
-/** Shared native frosting tokens; opaque source roles remain validated above. */
-internal object TodayWidgetGlass {
-    const val SURFACE_ALPHA = 235
-    const val HIGHLIGHT_ALPHA = 24
+/** Nearly opaque tonal surface, independent of wallpaper colors. */
+internal object TodayWidgetTonal {
+    const val SURFACE_ALPHA = 250
     fun surface(color: Int): Int = (color and 0x00ffffff) or (SURFACE_ALPHA shl 24)
-    fun highlight(color: Int): Int = (color and 0x00ffffff) or (HIGHLIGHT_ALPHA shl 24)
 }
 
 /** Conservative measured text budget; never reduces system text size. */
@@ -54,7 +52,7 @@ internal object TodayWidgetLayout {
         // 12dp insets; header/date and exact attention count. Two lines per
         // title/subtitle at system text scale, including font padding.
         val narrow = width < 280 * scale
-        val chrome = 24 + (if (narrow) 144 else 112) * scale
+        val chrome = 64 + (if (narrow) 176 else 144) * scale
         val row = 16 + 96 * scale
         return ((height - chrome) / row).toInt().coerceIn(0, 3)
     }

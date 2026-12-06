@@ -15,6 +15,7 @@ internal data class TodayWidgetSnapshot(
     val private: Boolean,
     val rows: List<TodayWidgetRow>,
     val appearance: TodayWidgetAppearance? = null,
+    val dateParts: Map<String, String> = emptyMap(),
 ) {
     fun isFresh(now: Long, zone: ZoneId): Boolean =
         generatedAt <= now && now - generatedAt <= MAX_AGE &&
@@ -48,7 +49,13 @@ internal data class TodayWidgetSnapshot(
                 TodayWidgetRow(id, title, subtitle)
             }
             TodayWidgetSnapshot(dateKey, label, generated, count.toInt(), private, rows,
-                TodayWidgetAppearance.parse(map["appearance"]))
+                TodayWidgetAppearance.parse(map["appearance"]),
+                (map["dateParts"] as? Map<*, *>)?.let { parts ->
+                    listOf("day", "month", "weekday", "year").associateWith { key ->
+                        (parts[key] as? String)?.takeIf { it.isNotBlank() && it.length <= 40 }
+                            ?: return null
+                    }
+                } ?: emptyMap())
         }.getOrNull()
 
         private fun integer(value: Any?): Long? = when (value) {
@@ -65,7 +72,7 @@ internal data class TodayWidgetNavigation(val action: String, val commitmentId: 
 
     companion object {
         fun parse(action: String?, id: String?): TodayWidgetNavigation? = when (action) {
-            "today", "quickAdd" -> TodayWidgetNavigation(action)
+            "today", "attention", "quickAdd" -> TodayWidgetNavigation(action)
             "details" -> id?.takeIf { it.isNotBlank() && it.length <= 256 }
                 ?.let { TodayWidgetNavigation(action, it) }
             else -> null

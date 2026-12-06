@@ -6596,6 +6596,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get todayWidgetName => 'ابزارک امروز پلن‌اکت';
 
   @override
+  String get todayWidgetSchedule => 'برنامهٔ امروز';
+
+  @override
   String get todayWidgetToday => 'امروز';
 
   @override

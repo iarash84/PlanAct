@@ -11090,6 +11090,12 @@ abstract class AppLocalizations {
   /// **'ابزارک امروز پلن‌اکت'**
   String get todayWidgetName;
 
+  /// Heading of the single Android widget schedule card; opens existing Today page.
+  ///
+  /// In fa, this message translates to:
+  /// **'برنامهٔ امروز'**
+  String get todayWidgetSchedule;
+
   /// Android widget heading opening Today.
   ///
   /// In fa, this message translates to:

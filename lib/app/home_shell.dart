@@ -308,12 +308,14 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   final _widgetEpoch = TodayWidgetRuntime.publisher.epoch;
   Timer? _widgetDayTimer;
   bool _widgetForeground = true;
+  int _attentionFocusRequest = 0;
   late final _widgetNavigator = TodayWidgetNavigator<Commitment>(
     platform: TodayWidgetRuntime.publisher.platform,
     ready: () =>
         mounted &&
         _widgetEpoch == TodayWidgetRuntime.publisher.epoch &&
         _widgetForeground &&
+        ModalRoute.isCurrentOf(context) != false &&
         (!widget.appLockEnabled || widget.appLockController?.isLocked == false),
     resolve: (id) => CommandGate.runFor(_repository, () async {
       try {
@@ -328,7 +330,10 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       } else if (action == TodayWidgetAction.quickAdd) {
         unawaited(_showQuickAdd());
       } else {
-        setState(() => _selectedIndex = 0);
+        setState(() {
+          _selectedIndex = 0;
+          if (action == TodayWidgetAction.attention) _attentionFocusRequest++;
+        });
         _pageController.jumpToPage(0);
       }
     },
@@ -512,6 +517,13 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // Register the route-current dependency, including modal overlays. A pending
+    // widget hint resumes after natural Back, never by popping a user's draft.
+    if (ModalRoute.isCurrentOf(context) != false) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _checkWidgetNavigation();
+      });
+    }
     final next = TodayWidgetAppearance.project(
       ThemePresetScope.maybeOf(context)?.preset ?? ThemePreset.original,
       widget.themeMode,
@@ -1798,6 +1810,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final pages = <Widget>[
       TodayPage(
+        attentionFocusRequest: _attentionFocusRequest,
         summaryReader: _relationshipSummaries,
         bottomContentPadding: _quickAddScrollClearance,
         onOpenRelationshipQueue:

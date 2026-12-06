@@ -10446,6 +10446,11 @@
     "description": "Android Today home widget picker name.",
     "x-planact-android-resource": "today_widget_name"
   },
+  "todayWidgetSchedule": "برنامهٔ امروز",
+  "@todayWidgetSchedule": {
+    "description": "Heading of the single Android widget schedule card; opens existing Today page.",
+    "x-planact-android-resource": "today_widget_schedule"
+  },
   "todayWidgetToday": "امروز",
   "@todayWidgetToday": {
     "description": "Android widget heading opening Today.",
