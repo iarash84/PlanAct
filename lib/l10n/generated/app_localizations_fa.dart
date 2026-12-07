@@ -10,6 +10,22 @@ class AppLocalizationsFa extends AppLocalizations {
   AppLocalizationsFa([String locale = 'fa']) : super(locale);
 
   @override
+  String get licensesTitle => 'مجوزهای نرم‌افزاری';
+
+  @override
+  String get licensesIntroduction =>
+      'برای خواندن متن مجوز، نام برنامه یا کتابخانه را انتخاب کنید.';
+
+  @override
+  String get licensesLoading => 'در حال خواندن مجوزها…';
+
+  @override
+  String get licensesLoadError => 'خواندن مجوزها انجام نشد. دوباره تلاش کنید.';
+
+  @override
+  String get licensesEmpty => 'مجوزی برای نمایش وجود ندارد.';
+
+  @override
   String get reportsMonthlyCashEmpty =>
       'در این بازه و با فیلترهای انتخاب‌شده، تراکنش درآمد یا هزینه‌ای وجود ندارد.';
 

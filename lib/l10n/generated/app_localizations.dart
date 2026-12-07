@@ -94,6 +94,36 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('fa')];
 
+  /// Title of the bundled software license list.
+  ///
+  /// In fa, this message translates to:
+  /// **'مجوزهای نرم‌افزاری'**
+  String get licensesTitle;
+
+  /// Brief guidance above the bundled license list.
+  ///
+  /// In fa, this message translates to:
+  /// **'برای خواندن متن مجوز، نام برنامه یا کتابخانه را انتخاب کنید.'**
+  String get licensesIntroduction;
+
+  /// Accessible loading status for the bundled license registry.
+  ///
+  /// In fa, this message translates to:
+  /// **'در حال خواندن مجوزها…'**
+  String get licensesLoading;
+
+  /// Retryable failure while reading bundled license notices.
+  ///
+  /// In fa, this message translates to:
+  /// **'خواندن مجوزها انجام نشد. دوباره تلاش کنید.'**
+  String get licensesLoadError;
+
+  /// Empty bundled software license list.
+  ///
+  /// In fa, this message translates to:
+  /// **'مجوزی برای نمایش وجود ندارد.'**
+  String get licensesEmpty;
+
   /// Empty monthly cash chart for the selected report range, currency and filters.
   ///
   /// In fa, this message translates to:

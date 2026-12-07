@@ -1,4 +1,14 @@
 {
+  "licensesTitle": "مجوزهای نرم‌افزاری",
+  "@licensesTitle": {"description": "Title of the bundled software license list."},
+  "licensesIntroduction": "برای خواندن متن مجوز، نام برنامه یا کتابخانه را انتخاب کنید.",
+  "@licensesIntroduction": {"description": "Brief guidance above the bundled license list."},
+  "licensesLoading": "در حال خواندن مجوزها…",
+  "@licensesLoading": {"description": "Accessible loading status for the bundled license registry."},
+  "licensesLoadError": "خواندن مجوزها انجام نشد. دوباره تلاش کنید.",
+  "@licensesLoadError": {"description": "Retryable failure while reading bundled license notices."},
+  "licensesEmpty": "مجوزی برای نمایش وجود ندارد.",
+  "@licensesEmpty": {"description": "Empty bundled software license list."},
   "reportsMonthlyCashEmpty": "در این بازه و با فیلترهای انتخاب‌شده، تراکنش درآمد یا هزینه‌ای وجود ندارد.",
   "@reportsMonthlyCashEmpty": {
     "description": "Empty monthly cash chart for the selected report range, currency and filters.",
