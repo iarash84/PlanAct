@@ -130,6 +130,7 @@ class _OccurrenceActionRowState extends State<OccurrenceActionRow> {
           builder: (context) => ActualTextDialog(
             title: action.label,
             optional: true,
+            confirmBeforeSave: outcome != ActualOutcome.completed,
             onSave: (note) async {
               try {
                 _updated = await executor.recordResult(

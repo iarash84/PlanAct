@@ -11,6 +11,7 @@ import 'package:planact/features/inbox/application/sms_ingestion.dart';
 import 'package:planact/features/inbox/data/drift_inbox_repository.dart';
 import 'package:planact/features/inbox/presentation/inbox_page.dart';
 import 'package:planact/features/today/application/attention_engine.dart';
+import 'package:planact/features/today/data/android_today_widget.dart';
 import 'package:planact/features/today/presentation/today_page.dart';
 
 import '../fixtures/sms_provider.dart';
@@ -27,6 +28,29 @@ Future<void> settle(WidgetTester tester) async {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  setUp(() {
+    // Root readiness waits for native widget privacy invalidation. Widget tests
+    // have no Android host; acknowledge that boundary without bypassing it.
+    messenger.setMockMethodCallHandler(AndroidTodayWidget.channel, (
+      call,
+    ) async {
+      switch (call.method) {
+        case 'invalidate':
+        case 'publish':
+        case 'takeNavigation':
+          return null;
+        default:
+          throw StateError('Unexpected Today widget call: ${call.method}');
+      }
+    });
+  });
+  tearDown(() {
+    messenger.setMockMethodCallHandler(AndroidTodayWidget.channel, null);
+  });
+
   testWidgets(
     'Today transaction review retains disclosure across tabs, Inbox and refresh',
     (tester) async {

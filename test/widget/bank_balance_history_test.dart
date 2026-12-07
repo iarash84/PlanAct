@@ -8,7 +8,7 @@ import 'package:planact/features/finance/data/bank_balance_store.dart';
 import 'package:planact/features/finance/data/drift_finance_repository.dart';
 import 'package:planact/features/finance/domain/bank_balance.dart';
 import 'package:planact/features/finance/domain/finance.dart';
-import 'package:planact/features/finance/presentation/bank_balance_panel.dart';
+import 'package:planact/features/finance/presentation/finance_page.dart';
 
 void main() {
   for (final dark in [false, true]) {
@@ -40,11 +40,9 @@ void main() {
                 irr: i,
                 sourceAmount: i,
                 sourceUnit: 'rial',
-                transactionTime: DateTime.utc(
-                  2026,
-                  1,
-                  1,
-                ).add(Duration(minutes: i)),
+                transactionTime: i == 0
+                    ? null
+                    : DateTime.utc(2026, 1, 1).add(Duration(minutes: i)),
               ),
             );
           }
@@ -62,29 +60,68 @@ void main() {
               ),
             ),
             home: Scaffold(
-              body: SingleChildScrollView(
-                child: BankBalancePanel(
-                  snapshot: snapshot,
-                  repository: repo,
-                  onChanged: () async {},
-                  enabled: true,
-                ),
-              ),
+              body: FinancePage(repository: repo, manageAccounts: true),
             ),
           ),
         );
+        await tester.pumpAndSettle();
         expect(snapshot.latest!.irr, 999);
-        expect(find.byType(ListTile), findsNothing);
-        expect(find.byIcon(Icons.edit_outlined), findsNothing);
+        expect(find.byTooltip('بررسی گزارش موجودی'), findsNothing);
+        expect(find.text('تاریخچهٔ گزارش‌های موجودی'), findsNothing);
+        final menu = find.byKey(ValueKey('account-menu:${account.id.value}'));
+        await tester.ensureVisible(menu);
+        await tester.tap(menu);
+        await tester.pumpAndSettle();
         await tester.tap(find.text('تاریخچهٔ گزارش‌های موجودی'));
         await tester.pumpAndSettle();
-        expect(find.byType(ListTile), findsWidgets);
+        expect(find.byTooltip('بررسی گزارش موجودی'), findsWidgets);
+        expect(find.byKey(const ValueKey('bank-report:999')), findsOneWidget);
         expect(find.byType(ListTile).evaluate().length, lessThan(30));
-        await tester.drag(find.byType(ListView), const Offset(0, -500));
+        final list = find.byType(ListView).last;
+        final builder =
+            tester.widget<ListView>(list).childrenDelegate
+                as SliverChildBuilderDelegate;
+        expect(builder.childCount, 21); // 20 reports plus explicit next batch.
+        final listContext = tester.element(list);
+        expect(
+          builder.builder(listContext, 19)!.key,
+          const ValueKey('bank-report:980'),
+        );
+        await tester.scrollUntilVisible(
+          find.byKey(const ValueKey('bank-history-more')),
+          500,
+          scrollable: find.descendant(
+            of: list,
+            matching: find.byType(Scrollable),
+          ),
+        );
+        await tester.tap(find.byKey(const ValueKey('bank-history-more')));
         await tester.pumpAndSettle();
+        expect(
+          (tester.widget<ListView>(list).childrenDelegate
+                  as SliverChildBuilderDelegate)
+              .childCount,
+          41,
+        );
+        for (var visible = 40; visible < 1000; visible += 20) {
+          final delegate =
+              tester.widget<ListView>(list).childrenDelegate
+                  as SliverChildBuilderDelegate;
+          final more = delegate.builder(listContext, visible)! as TextButton;
+          more.onPressed!();
+          await tester.pump();
+        }
+        final all =
+            tester.widget<ListView>(list).childrenDelegate
+                as SliverChildBuilderDelegate;
+        expect(all.childCount, 1000);
+        expect(
+          all.builder(listContext, 999)!.key,
+          const ValueKey('bank-report:0'),
+        ); // Unknown source time last.
         await tester.tap(find.byType(CloseButton));
         await tester.pumpAndSettle();
-        expect(find.byType(ListTile), findsNothing);
+        expect(find.byTooltip('بررسی گزارش موجودی'), findsNothing);
         expect(
           (await repo.bankBalance(account.id.value)).token,
           snapshot.token,

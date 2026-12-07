@@ -56,6 +56,61 @@ void main() {
     }
   });
 
+  test('widget labels retain explicit app and native translation contexts', () {
+    final copy = AppLocalizationsFa();
+    expect(copy.commonToday, 'امروز');
+    expect(copy.todayWidgetToday, copy.commonToday);
+    expect(PersianCopy.commonToday, copy.commonToday);
+    expect(copy.commonQuickAdd, 'افزودن سریع');
+    expect(copy.todayWidgetQuickAdd, copy.commonQuickAdd);
+    for (final key in [
+      'commonToday',
+      'todayWidgetToday',
+      'commonQuickAdd',
+      'todayWidgetQuickAdd',
+    ]) {
+      final metadata = catalog['@$key'] as Map;
+      expect(
+        metadata['x-planact-distinct-context'],
+        allOf(contains('in-app'), contains('native home-widget')),
+        reason: key,
+      );
+    }
+    for (final key in ['commonToday', 'commonQuickAdd']) {
+      expect(
+        (catalog['@$key'] as Map)['x-planact-introduced'],
+        isNull,
+        reason: 'Existing shared copy must remain in the migration baseline',
+      );
+    }
+    expect(
+      (catalog['@todayWidgetToday'] as Map)['x-planact-android-resource'],
+      'today_widget_today',
+    );
+    expect(
+      (catalog['@todayWidgetQuickAdd'] as Map)['x-planact-android-resource'],
+      'today_widget_quick_add',
+    );
+  });
+
+  test('background gallery copy is separate from migrated templates', () {
+    final copy = AppLocalizationsFa();
+    final messages = {
+      'settingsBackgroundMistyMountains': copy.settingsBackgroundMistyMountains,
+      'settingsBackgroundSilkDunes': copy.settingsBackgroundSilkDunes,
+      'settingsBackgroundIndigoGarden': copy.settingsBackgroundIndigoGarden,
+      'settingsBackgroundQuietDawn': copy.settingsBackgroundQuietDawn,
+    };
+    expect(messages.values.toSet(), hasLength(4));
+    for (final entry in messages.entries) {
+      expect(catalog[entry.key], entry.value);
+      expect(
+        (catalog['@${entry.key}'] as Map)['x-planact-introduced'],
+        'background-gallery-2026-12-07',
+      );
+    }
+  });
+
   test('shared pagination messages preserve the existing Persian labels', () {
     final copy = AppLocalizationsFa();
     expect(copy.commonPreviousPage, 'صفحهٔ قبل');
@@ -246,6 +301,7 @@ void main() {
                     'compact-tags-2026-11-08',
                     'inbox-tags-2026-11-08',
                     'theme-presets-2026-11-09',
+                    'background-gallery-2026-12-07',
                     'reports-cards-2026-11-10',
                     'today-relationship-preview-2026-11-11',
                     'today-inbox-preview-2026-11-11',
@@ -265,6 +321,7 @@ void main() {
                     'finance-correction-history-2026-11-21',
                     'today-transaction-preview-2026-11-21',
                     'help-faq-refresh-2026-11-21',
+                    'help-faq-refresh-2026-12-05',
                     'commitment-cycles-2026-11-24',
                     'schedule-edit-2026-11-24',
                     'commitment-association-2026-11-24',
@@ -275,6 +332,12 @@ void main() {
                     'relationship-history-2026-11-29',
                     'finance-period-2026-11-29',
                     'reports-2026-12-01',
+                    'monthly-horizontal-2026-12-06',
+                    'inbox-top-bar-2026-12-06',
+                    'today-widget-2026-12-06',
+                    'licenses-page-2026-12-07',
+                    'bank-history-2026-12-05',
+                    'sms-transfer-review-2026-12-05',
                     'bank-history-2026-11-29',
                     'calendar-progress-2026-11-29',
                     'sms-transfer-2026-11-29',
@@ -332,6 +395,39 @@ void main() {
 
   test('new feature copy has explicit introduction metadata', () {
     final groups = {
+      'bank-history-2026-12-05': {
+        'bankBalanceHistoryMore',
+        'financeAccountActions',
+      },
+      'sms-transfer-review-2026-12-05': {
+        'smsTransferReceiptProposal',
+        'smsTransferDefaultUnitProposal',
+        'smsTransferSourceMessage',
+        'smsTransferApplyLocal',
+      },
+      'today-widget-2026-12-06': {
+        'todayWidgetName',
+        'todayWidgetSchedule',
+        'todayWidgetToday',
+        'todayWidgetQuickAdd',
+        'todayWidgetStale',
+        'todayWidgetUnknown',
+        'todayWidgetCount',
+        'todayWidgetOpenToUpdate',
+        'todayWidgetPrivate',
+        'todayWidgetNoRows',
+        'todayWidgetSnapshot',
+        'todayWidgetPreviousCount',
+        'todayWidgetRows',
+      },
+      'licenses-page-2026-12-07': {
+        'licensesTitle',
+        'licensesIntroduction',
+        'licensesLoading',
+        'licensesLoadError',
+        'licensesEmpty',
+      },
+      'monthly-horizontal-2026-12-06': {'reportsMonthlyCashEmpty'},
       'relationship-history-2026-11-29': {
         'relatedTransactionsTitle',
         'relatedCommitmentsTitle',

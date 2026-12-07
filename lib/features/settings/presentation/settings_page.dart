@@ -282,7 +282,7 @@ class _SettingsPageState extends State<SettingsPage> {
             child: ListTile(
               leading: const Icon(Icons.label_outline),
               title: Text(planActL10n(context).tagControlsContentChildren),
-              trailing: const Icon(Icons.chevron_left),
+              trailing: const Icon(Icons.chevron_right),
               onTap: widget.onManageTags,
             ),
           ),
@@ -429,7 +429,7 @@ class _SettingsPageState extends State<SettingsPage> {
             leading: const Icon(Icons.info_outline),
             title: Text(planActL10n(context).settingsAboutApp),
             subtitle: Text(planActL10n(context).settingsPageBuildSubtitle),
-            trailing: const Icon(Icons.chevron_left),
+            trailing: const Icon(Icons.chevron_right),
             onTap: widget.onAbout,
           ),
         ),

@@ -1,3 +1,10 @@
+import 'dart:async';
+
+import 'package:planact/features/today/application/today_widget.dart';
+import 'package:planact/features/today/presentation/today_widget_appearance.dart';
+import 'package:planact/app/theme/theme_preset_controller.dart';
+import 'package:planact/app/theme/theme_preset.dart';
+import 'package:planact/features/today/data/android_today_widget.dart';
 import 'package:planact/features/reconciliation/application/financial_relationship_reader.dart';
 import 'package:planact/features/reconciliation/application/financial_relationship_summary.dart';
 import 'package:planact/features/reconciliation/data/drift_financial_relationship_reader.dart';
@@ -49,6 +56,7 @@ import 'package:planact/core/localization/persian_numbers.dart';
 import 'package:planact/core/time/jalali_date.dart';
 import 'package:planact/core/ids/stable_id.dart';
 import 'package:planact/app/theme/planact_radius.dart';
+import 'package:planact/app/theme/planact_status_colors.dart';
 import 'package:planact/app/theme/planact_spacing.dart';
 import 'package:planact/features/commitments/application/commitment_repository.dart';
 import 'package:planact/features/commitments/application/checklist_repository.dart';
@@ -239,6 +247,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   Map<String, List<Occurrence>> _calendarOccurrences = {};
   Map<StableId, CommitmentChecklist> _checklistSnapshots = {};
   List<ReminderRule> _calendarReminderRules = [];
+  int _pendingInboxCount = 0;
   TodayDashboard? _todayDashboard;
   TodayActionCenter? _todayActionCenter;
   String? _todayError;
@@ -296,6 +305,79 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     if (mounted) setState(() {});
   }
 
+  final _widgetEpoch = TodayWidgetRuntime.publisher.epoch;
+  Timer? _widgetDayTimer;
+  bool _widgetForeground = true;
+  int _attentionFocusRequest = 0;
+  late final _widgetNavigator = TodayWidgetNavigator<Commitment>(
+    platform: TodayWidgetRuntime.publisher.platform,
+    ready: () =>
+        mounted &&
+        _widgetEpoch == TodayWidgetRuntime.publisher.epoch &&
+        _widgetForeground &&
+        ModalRoute.isCurrentOf(context) != false &&
+        (!widget.appLockEnabled || widget.appLockController?.isLocked == false),
+    resolve: (id) => CommandGate.runFor(_repository, () async {
+      try {
+        return await _repository.findById(StableId.parse(id));
+      } on FormatException {
+        return null;
+      }
+    }),
+    open: (action, target) async {
+      if (action == TodayWidgetAction.details && target != null) {
+        unawaited(_openCommitmentDetails(target));
+      } else if (action == TodayWidgetAction.quickAdd) {
+        unawaited(_showQuickAdd());
+      } else {
+        setState(() {
+          _selectedIndex = 0;
+          if (action == TodayWidgetAction.attention) _attentionFocusRequest++;
+        });
+        _pageController.jumpToPage(0);
+      }
+    },
+  );
+
+  Future<void> _checkWidgetNavigation() async {
+    try {
+      await _widgetNavigator.drain();
+    } catch (_) {
+      if (mounted) _showMessage(PersianCopy.planactAppRefreshMessage);
+    }
+  }
+
+  void _scheduleWidgetDay() {
+    _widgetDayTimer?.cancel();
+    final now = DateTime.now();
+    _widgetDayTimer = Timer(
+      DateTime(now.year, now.month, now.day + 1).difference(now),
+      () {
+        if (!mounted || !_widgetForeground) return;
+        _refresh();
+        _scheduleWidgetDay();
+      },
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant HomeShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.themeMode != widget.themeMode) {
+      _widgetAppearance = TodayWidgetAppearance.project(
+        ThemePresetScope.maybeOf(context)?.preset ?? ThemePreset.original,
+        widget.themeMode,
+      );
+      _publishWidget();
+    }
+    if (oldWidget.appLockEnabled != widget.appLockEnabled) {
+      _refresh();
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _checkWidgetNavigation(),
+      );
+    }
+  }
+
   Future<void> _refreshWithSms() async {
     await _smsSync?.refresh();
     await _refresh();
@@ -306,6 +388,22 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _calendarVisibility;
+    TodayWidgetRuntime.publisher.platform.listen(
+      _checkWidgetNavigation,
+      onRefresh: () async {
+        if (!mounted ||
+            !_widgetForeground ||
+            _widgetEpoch != TodayWidgetRuntime.publisher.epoch) {
+          return;
+        }
+        await _refresh();
+      },
+    );
+    widget.appLockController?.addListener(_widgetLockChanged);
+    _scheduleWidgetDay();
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _checkWidgetNavigation(),
+    );
     if (_repository is DriftCommitmentRepository) {
       _smsNotifications = SmsDetectionNotifications(
         store: DriftSmsDetectionNotificationStore(_repository.database),
@@ -328,9 +426,19 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     _maintainSchedules();
   }
 
+  void _widgetLockChanged() {
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _checkWidgetNavigation(),
+    );
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    _widgetForeground = state == AppLifecycleState.resumed;
+    if (!_widgetForeground) _widgetDayTimer?.cancel();
     if (state == AppLifecycleState.resumed) {
+      _scheduleWidgetDay();
+      _checkWidgetNavigation();
       _maintainSchedules();
       _checkNotificationTap();
     }
@@ -414,7 +522,78 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     } while (_refreshAgain);
   }
 
+  Map<String, Object>? _widgetAppearance;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Register the route-current dependency, including modal overlays. A pending
+    // widget hint resumes after natural Back, never by popping a user's draft.
+    if (ModalRoute.isCurrentOf(context) != false) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _checkWidgetNavigation();
+      });
+    }
+    final next = TodayWidgetAppearance.project(
+      ThemePresetScope.maybeOf(context)?.preset ?? ThemePreset.original,
+      widget.themeMode,
+    );
+    if (_widgetAppearance.toString() == next.toString()) return;
+    _widgetAppearance = next;
+    // Presentation changes reuse the already loaded center, never extra SQL.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _publishWidget();
+    });
+  }
+
   Future<void> _performRefresh() async {
+    if (_widgetEpoch != TodayWidgetRuntime.publisher.epoch) return;
+    final generation = TodayWidgetRuntime.publisher.generation;
+    final now = DateTime.now();
+    final repository = _repository;
+    await CommandGate.runFor(repository, () async {
+      if (repository is DriftCommitmentRepository) {
+        await repository.database.transaction(() => _readTodaySnapshot(now));
+      } else {
+        await _readTodaySnapshot(now);
+      }
+    });
+    if (!mounted ||
+        repository is! DriftCommitmentRepository ||
+        _widgetEpoch != TodayWidgetRuntime.publisher.epoch ||
+        _todayActionCenter == null) {
+      return;
+    }
+    _widgetSnapshotDate = now;
+    _widgetSnapshotGeneration = generation;
+    await _publishWidget(generation: generation);
+  }
+
+  DateTime? _widgetSnapshotDate;
+  int? _widgetSnapshotGeneration;
+
+  Future<void> _publishWidget({int? generation}) async {
+    if (_widgetSnapshotGeneration != TodayWidgetRuntime.publisher.generation ||
+        _widgetSnapshotDate == null ||
+        _todayActionCenter == null ||
+        _widgetEpoch != TodayWidgetRuntime.publisher.epoch) {
+      return;
+    }
+    try {
+      await TodayWidgetRuntime.publisher.publish(
+        generation: generation ?? TodayWidgetRuntime.publisher.generation,
+        center: _todayActionCenter!,
+        date: _widgetSnapshotDate!,
+        generatedAt: _widgetSnapshotDate!,
+        appearance: _widgetAppearance,
+      );
+    } catch (_) {
+      // Cache delivery is separate from application refresh. Retry on the next
+      // command/resume; native freshness hides old rows in the meantime.
+    }
+  }
+
+  Future<void> _readTodaySnapshot(DateTime now) async {
     try {
       final persisted = await _repository.list();
       final allTags = await _tagRepository.list();
@@ -492,7 +671,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         }
       }
       final dashboard = _attentionEngine.build(
-        now: DateTime.now(),
+        now: now,
         commitments: items,
         plans: plans,
         expectations: expectations,
@@ -504,7 +683,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         transactionTags: transactionTags,
       );
       final actionCenter = _attentionEngine.buildActionCenter(
-        now: DateTime.now(),
+        now: now,
         commitments: items,
         plans: plans,
         expectations: expectations,
@@ -526,6 +705,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
           _scheduledDates
             ..clear()
             ..addAll(schedules);
+          _pendingInboxCount = inboxSuggestions.length;
           _todayDashboard = dashboard;
           _todayActionCenter = actionCenter;
           _todayError = null;
@@ -1509,6 +1689,9 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _widgetDayTimer?.cancel();
+    TodayWidgetRuntime.publisher.platform.listen(null);
+    widget.appLockController?.removeListener(_widgetLockChanged);
     WidgetsBinding.instance.removeObserver(this);
     _smsSync?.removeListener(_smsSyncChanged);
     _calendarVisibility.removeListener(_calendarVisibilityChanged);
@@ -1637,6 +1820,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final pages = <Widget>[
       TodayPage(
+        attentionFocusRequest: _attentionFocusRequest,
         summaryReader: _relationshipSummaries,
         bottomContentPadding: _quickAddScrollClearance,
         onOpenRelationshipQueue:
@@ -1795,6 +1979,42 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             tooltip: planActL10n(context).searchTitle,
             onPressed: _openSearch,
             icon: const Icon(Icons.search),
+          ),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: PlanActSpacing.sm),
+            child: IconButton(
+              key: const ValueKey('shell-inbox'),
+              tooltip: _pendingInboxCount == 0
+                  ? planActL10n(context).planactAppOpenInboxTitle
+                  : planActL10n(context).inboxPendingActionLabel(
+                      PersianNumbers.format(_pendingInboxCount),
+                    ),
+              onPressed: _openInbox,
+              icon: Badge(
+                key: const ValueKey('shell-inbox-badge'),
+                isLabelVisible: _pendingInboxCount > 0,
+                backgroundColor: PlanActStatusColors.of(context)
+                    .attentionContainer,
+                textColor: PlanActStatusColors.of(context).attention,
+                label: ExcludeSemantics(
+                  child: Text(
+                    _pendingInboxCount > 99
+                        ? planActL10n(
+                            context,
+                          ).inboxPendingCountOverflow(PersianNumbers.format(99))
+                        : PersianNumbers.format(_pendingInboxCount),
+                  ),
+                ),
+                child: Icon(
+                  Icons.inbox_outlined,
+                  semanticLabel: _pendingInboxCount == 0
+                      ? planActL10n(context).planactAppOpenInboxTitle
+                      : planActL10n(context).inboxPendingActionLabel(
+                          PersianNumbers.format(_pendingInboxCount),
+                        ),
+                ),
+              ),
+            ),
           ),
         ],
       ),
@@ -2121,7 +2341,7 @@ class _MorePage extends StatelessWidget {
             leading: const Icon(Icons.analytics_outlined),
             title: Text(planActL10n(context).planactAppBuildTitle3),
             subtitle: Text(planActL10n(context).planactAppBuildSubtitle2),
-            trailing: const Icon(Icons.chevron_left),
+            trailing: const Icon(Icons.chevron_right),
             onTap: onReports,
           ),
         ),
@@ -2133,7 +2353,7 @@ class _MorePage extends StatelessWidget {
             leading: const Icon(Icons.inbox_outlined),
             title: Text(planActL10n(context).planactAppOpenInboxTitle),
             subtitle: Text(planActL10n(context).planactAppBuildSubtitle3),
-            trailing: const Icon(Icons.chevron_left),
+            trailing: const Icon(Icons.chevron_right),
             onTap: onInbox,
           ),
         ),
@@ -2145,7 +2365,7 @@ class _MorePage extends StatelessWidget {
             leading: const Icon(Icons.help_outline),
             title: Text(planActL10n(context).helpFaqPageTitle),
             subtitle: Text(planActL10n(context).helpFaqPageSubtitle),
-            trailing: const Icon(Icons.chevron_left),
+            trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const HelpFaqPage()),
             ),
@@ -2159,7 +2379,7 @@ class _MorePage extends StatelessWidget {
             leading: const Icon(Icons.settings_outlined),
             title: Text(planActL10n(context).planactAppBuildTitle6),
             subtitle: Text(planActL10n(context).planactAppBuildSubtitle4),
-            trailing: const Icon(Icons.chevron_left),
+            trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
                 builder: (_) => Scaffold(

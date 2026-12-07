@@ -11,6 +11,7 @@ class ActualTextDialog extends StatefulWidget {
     this.initialValue = '',
     this.optional = false,
     this.discard = false,
+    this.confirmBeforeSave = true,
     this.onReload,
   });
 
@@ -18,6 +19,7 @@ class ActualTextDialog extends StatefulWidget {
   final String initialValue;
   final bool optional;
   final bool discard;
+  final bool confirmBeforeSave;
   final Future<void> Function(String? value) onSave;
   final Future<String?> Function()? onReload;
 
@@ -38,31 +40,34 @@ class _ActualTextDialogState extends State<ActualTextDialog> {
   }
 
   Future<void> _save() async {
-    final l10n = planActL10n(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.actualTextConfirmTitle),
-        content: SingleChildScrollView(
-          child: Text(
-            widget.discard
-                ? l10n.actualTextDiscardMessage
-                : l10n.actualTextConfirmMessage,
+    if (_busy) return;
+    if (widget.confirmBeforeSave || widget.discard) {
+      final l10n = planActL10n(context);
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(l10n.actualTextConfirmTitle),
+          content: SingleChildScrollView(
+            child: Text(
+              widget.discard
+                  ? l10n.actualTextDiscardMessage
+                  : l10n.actualTextConfirmMessage,
+            ),
           ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(l10n.commonCancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(l10n.commonSave),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.commonCancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.commonSave),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
+      );
+      if (confirmed != true || !mounted) return;
+    }
     setState(() => _busy = true);
     try {
       final value = _text.text.trim();

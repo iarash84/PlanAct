@@ -26,6 +26,7 @@ Future<void> _waitForApp(WidgetTester tester) async {
 class _SmsRuntime extends SmsBackgroundRuntime {
   final events = <String>[];
   bool busy = false;
+  Future<void> Function()? onResume;
   @override
   Future<void> configure(String path) async => events.add('configure');
   @override
@@ -35,10 +36,27 @@ class _SmsRuntime extends SmsBackgroundRuntime {
   }
 
   @override
-  Future<void> resume() async => events.add('resume');
+  Future<void> resume() async {
+    events.add('resume');
+    await onResume?.call();
+  }
 }
 
 void main() {
+  setUp(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('planact/today_widget'),
+          (_) async => null,
+        );
+  });
+  tearDown(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('planact/today_widget'),
+          null,
+        );
+  });
   testWidgets(
     'startup stays loading while SMS worker owns database then opens automatically',
     (tester) async => tester.runAsync(() async {
@@ -49,7 +67,17 @@ void main() {
         BackupApplicationScope(
           directory: () async => directory,
           smsRuntime: runtime,
-          synchronizeReminders: (_) async => prepared = true,
+          synchronizeReminders: (database) async {
+            prepared = true;
+            runtime.onResume = () async {
+              expect(prepared, true);
+              // Startup must retain a usable connection when SMS resumes.
+              expect(
+                await database.customSelect('SELECT 1').get(),
+                hasLength(1),
+              );
+            };
+          },
           clearNotifications: () async {},
         ),
       );
@@ -259,9 +287,9 @@ void main() {
         final backup = actions.exclusive(() async {
           operationStarted = true;
           expect(oldState.mounted, false);
-          expect(
-            await oldRepository.database.readMetadata('in_flight'),
-            'persisted',
+          await expectLater(
+            oldRepository.database.readMetadata('in_flight'),
+            throwsStateError,
           );
           return false; // Picker cancellation must also create a fresh generation.
         });

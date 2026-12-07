@@ -51,7 +51,7 @@ void main() {
     ]);
   });
 
-  test('monthly cash uses Jalali boundaries, includes empty months and excludes transfers', () {
+  test('monthly cash uses Jalali boundaries, omits empty months and excludes transfers', () {
     final before = entry(100, DateTime(2026, 3, 20));
     final after = entry(
       40,
@@ -76,11 +76,58 @@ void main() {
       'IRR',
       f,
     );
-    expect(months.keys, ['1404-12', '1405-01', '1405-02']);
+    expect(months.keys, ['1404-12', '1405-01']);
     expect(months['1404-12']!.incoming, 100);
     expect(months['1405-01']!.outgoing, 40);
-    expect(months['1405-02']!.net, 0);
+    expect(months['1404-12']!.outgoing, 0);
+    expect(months['1405-01']!.incoming, 0);
   });
+
+  test(
+    'monthly presence retains zero sums, signed reversals and exact shares',
+    () {
+      final original = entry(100, DateTime(2026, 2, 1));
+      final reversal = entry(
+        -100,
+        DateTime(2026, 3, 25),
+        type: AccountEntryType.reversal,
+      );
+      final income = entry(100, DateTime(2026, 3, 26));
+      final refund = entry(
+        9,
+        DateTime(2026, 4, 25),
+        type: AccountEntryType.refund,
+      );
+      final expense = entry(
+        999,
+        DateTime(2026, 4, 26),
+        type: AccountEntryType.expense,
+      );
+      final other = entry(999, DateTime(2026, 5, 26), currency: 'USD');
+      final months = monthlyCashTotals(
+        [
+          ReportMovement(
+            reversal,
+            -100,
+            AccountEntryType.income,
+            original: original,
+          ),
+          ReportMovement(income, 100, income.type),
+          ReportMovement(refund, 9, refund.type),
+          ReportMovement(expense, 7, expense.type),
+          ReportMovement(other, 999, other.type),
+          ReportMovement(original, 100, original.type),
+        ],
+        'IRR',
+        ReportFilter(from: DateTime(2026, 3, 21), to: DateTime(2026, 6, 1)),
+      );
+      expect(months.keys, ['1405-01', '1405-02']);
+      expect(months['1405-01']!.incoming, 0);
+      expect(months['1405-01']!.outgoing, 0);
+      expect(months['1405-02']!.incoming, 9);
+      expect(months['1405-02']!.outgoing, 7);
+    },
+  );
 
   test(
     'preceding inclusive civil-day range retains financial and tag dimensions',

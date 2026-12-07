@@ -62,6 +62,7 @@ class SmsBackgroundJobService : JobService() {
             val flutter = FlutterEngine(applicationContext)
             engine = flutter
             val messenger = flutter.dartExecutor.binaryMessenger
+            DatabaseAdmissionBridge(applicationContext, messenger)
             MethodChannel(messenger, "planact/sms").setMethodCallHandler { call, result ->
                 SmsBridge.configureMethods(applicationContext, call, result)
             }

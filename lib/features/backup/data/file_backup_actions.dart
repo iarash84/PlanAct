@@ -51,10 +51,16 @@ class FileBackupActions implements RecoveryBackupActions {
         final key = await BackupRecoveryKey.generate();
         try {
           if (!await confirm(key.text)) return false;
-          return await exclusive(() async {
+          late Uint8List payload;
+          await exclusive(() async {
+            payload = await exportPayload();
+            return true;
+          });
+          // Encryption, verification and the system save picker own no database lock.
+          {
             final info = await PackageInfo.fromPlatform();
             final package = await service.create(
-              payload: await exportPayload(),
+              payload: payload,
               appVersion: '${info.version}+${info.buildNumber}',
               createdAt: DateTime.now().toUtc(),
               recoveryKey: key.bytes,
@@ -86,7 +92,7 @@ class FileBackupActions implements RecoveryBackupActions {
               await File(path).writeAsBytes(bytes, flush: true);
             }
             return true;
-          });
+          }
         } finally {
           key.dispose();
         }

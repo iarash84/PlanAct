@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:planact/core/database/app_database.dart';
+import 'package:planact/core/database/app_database_lifecycle.dart';
 import 'package:planact/features/inbox/application/android_sms_source.dart';
 import 'package:planact/features/inbox/application/inbox_use_cases.dart';
 import 'package:planact/features/inbox/application/sms_detection_notifications.dart';
@@ -29,6 +30,7 @@ Future<void> runSmsBackgroundWorker({
   DateTime Function()? now,
 }) async {
   AppDatabase? database;
+  AppDatabaseLifecycle? owner;
   SmsIngestion? ingestion;
   var stopped = false;
   var retry = false;
@@ -60,7 +62,18 @@ Future<void> runSmsBackgroundWorker({
           await File('${file.path}.restore-marker').exists()) {
         return;
       }
-      database = AppDatabase(NativeDatabase(file));
+      owner = await AppDatabaseLifecycle.openAdmitted(
+        file.path,
+        () => NativeDatabase(file),
+        beforeOpen: () async {
+          // Recheck after kernel admission and before SQLite can create/migrate.
+          if (!await file.exists() ||
+              await File('${file.path}.restore-marker').exists()) {
+            throw StateError('SMS database unavailable after admission');
+          }
+        },
+      );
+      database = owner.database;
     }
     final repository = DriftInboxRepository(database);
     final store = AutomaticSmsScanAdapter(repository);
@@ -131,7 +144,11 @@ Future<void> runSmsBackgroundWorker({
     retry = !stopped;
   } finally {
     elapsed.stop();
-    await database?.close();
+    if (owner != null) {
+      await owner.close();
+    } else {
+      await database?.close();
+    }
     worker.setMethodCallHandler(null);
     await worker.invokeMethod<void>('complete', {'retry': retry && !stopped});
   }

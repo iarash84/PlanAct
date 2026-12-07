@@ -1,20 +1,63 @@
 package com.iarash.planact
 
 import android.content.Intent
+import android.content.Context
 import android.net.Uri
 import android.provider.Settings
+import android.os.Bundle
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.embedding.engine.FlutterEngineCache
+import io.flutter.embedding.engine.dart.DartExecutor
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
 
+/** The engine owns live database connections, not an individual Activity.
+ * Destroying an Activity cannot prove those connections have closed. Keep the
+ * foreground engine until process death, which also releases its OS locks.
+ * The background SMS engine remains separately owned by its job service.
+ */
+internal object ForegroundEngine {
+    private var engine: FlutterEngine? = null
+
+    @Synchronized
+    fun obtain(context: Context): FlutterEngine = engine ?: FlutterEngine(
+        context.applicationContext
+    ).also {
+        DatabaseAdmissionBridge(context.applicationContext, it.dartExecutor.binaryMessenger)
+        engine = it
+    }
+}
+
 class MainActivity : FlutterFragmentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        // A restored FlutterFragment resolves its cached engine during super.
+        // Process death clears the cache even when Android retains the task.
+        getCachedEngineId()
+        super.onCreate(savedInstanceState)
+    }
+
+    override fun getCachedEngineId(): String {
+        // Use the cached-engine Fragment builder as well: the new-engine
+        // builder otherwise defaults to destroying even a provided engine.
+        val id = "planact-foreground"
+        FlutterEngineCache.getInstance().put(id, ForegroundEngine.obtain(this))
+        return id
+    }
+
+    override fun shouldDestroyEngineWithHost(): Boolean = false
+
     private var notificationSettingsResult: MethodChannel.Result? = null
     private val notificationSettingsRequestCode = 4102
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // Admission is bound once by ForegroundEngine: rebinding would lose the
+        // token ownership set while the retained engine still holds connections.
         SmsBackgroundRuntime.bind(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         SmsDetectionNotifications.recordTap(applicationContext, intent)
+        TodayWidgetProvider.recordLaunch(applicationContext, intent)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, TodayWidgetProvider.CHANNEL)
+            .setMethodCallHandler { call, result -> TodayWidgetProvider.handle(applicationContext, call, result) }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "planact/sms-notifications")
             .setMethodCallHandler { call, result -> SmsDetectionNotifications.handle(this, call, result) }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "planact/alarms")
@@ -52,6 +95,9 @@ class MainActivity : FlutterFragmentActivity() {
                 override fun onListen(arguments: Any?, events: EventChannel.EventSink) { SmsBridge.attach(events) }
                 override fun onCancel(arguments: Any?) { }
             })
+        if (!flutterEngine.dartExecutor.isExecutingDart) {
+            flutterEngine.dartExecutor.executeDartEntrypoint(DartExecutor.DartEntrypoint.createDefault())
+        }
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -66,6 +112,12 @@ class MainActivity : FlutterFragmentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        if (TodayWidgetProvider.recordLaunch(applicationContext, intent)) {
+            flutterEngine?.let { engine ->
+                MethodChannel(engine.dartExecutor.binaryMessenger, TodayWidgetProvider.CHANNEL)
+                    .invokeMethod("navigationAvailable", null)
+            }
+        }
         SmsDetectionNotifications.recordTap(applicationContext, intent)
         flutterEngine?.let { engine ->
             MethodChannel(engine.dartExecutor.binaryMessenger, "planact/sms-notifications")
@@ -73,7 +125,23 @@ class MainActivity : FlutterFragmentActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        TodayWidgetRefresh.bind(this) {
+            flutterEngine?.let { engine ->
+                MethodChannel(engine.dartExecutor.binaryMessenger, TodayWidgetProvider.CHANNEL)
+                    .invokeMethod("refreshRequested", null)
+            }
+        }
+    }
+
+    override fun onPause() {
+        TodayWidgetRefresh.unbind(this)
+        super.onPause()
+    }
+
     override fun onDestroy() {
+        TodayWidgetRefresh.unbind(this)
         flutterEngine?.let { SmsBackgroundRuntime.detach(it.dartExecutor.binaryMessenger) }
         SmsDetectionNotifications.detach()
         SmsBridge.onActivityDestroyed(this)

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="today_widget_surface">#101A1E</color>
+    <color name="today_widget_tonal_surface">#FA101A1E</color>
+    <color name="today_widget_card">#18262B</color>
+    <color name="today_widget_text">#E1E9EB</color>
+    <color name="today_widget_muted">#BECBD1</color>
+    <color name="today_widget_outline">#3F4A4E</color>
+    <color name="today_widget_action">#75D9A2</color>
+    <color name="today_widget_on_action">#00391E</color>
+    <color name="today_widget_primary_container">#173B2C</color>
+    <color name="today_widget_on_primary_container">#B4F2CE</color>
+    <color name="today_widget_attention">#FFD58C</color>
+    <color name="today_widget_attention_container">#493510</color>
+</resources>

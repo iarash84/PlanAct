@@ -138,6 +138,104 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 }
 
 void main() {
+  for (final scenario in ['alone', 'same-direction', 'rejected', 'unknown']) {
+    testWidgets('manual transfer action is absent with $scenario counterpart', (
+      tester,
+    ) async {
+      final database = AppDatabase.forTesting(NativeDatabase.memory());
+      addTearDown(database.close);
+      final repository = DriftInboxRepository(database);
+      final commands = InboxUseCases(repository);
+      await commands.stageSms(
+        rawText: 'برداشت مبلغ ۲۵۰۰ rial',
+        sourceKey: 'visibility:source',
+        currency: 'IRR',
+        importedAt: DateTime(2026, 9, 20, 12),
+      );
+      if (scenario != 'alone') {
+        final other = await commands.stageSms(
+          rawText:
+              '${scenario == 'same-direction' ? 'برداشت' : 'واریز'} مبلغ ۲۵۰۰ rial',
+          sourceKey: 'visibility:other',
+          currency: 'IRR',
+          importedAt: DateTime(2026, 9, 21, 12),
+        );
+        if (scenario == 'rejected') await commands.reject(other);
+        if (scenario == 'unknown') {
+          await commands.edit(
+            other,
+            TransactionDraft.fromReviewJson({
+              ...other.draft.toReviewJson(),
+              'direction': 'unknown',
+            }),
+          );
+        }
+      }
+      await _route(tester, database);
+      expect(find.text(_manual), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final dark in [false, true]) {
+    testWidgets(
+      'manual action stays inside card for delayed unresolved SMS $dark',
+      (tester) async {
+        final database = AppDatabase.forTesting(NativeDatabase.memory());
+        addTearDown(database.close);
+        final repository = DriftInboxRepository(database);
+        final commands = InboxUseCases(repository);
+        final source = await commands.stageSms(
+          rawText: 'برداشت مبلغ ۲۵۰۰ rial',
+          sourceKey: 'visibility:source',
+          currency: 'IRR',
+          importedAt: DateTime(2026, 9, 20, 12),
+        );
+        final other = await commands.stageSms(
+          rawText: 'واریز مبلغ ۳۰۰۰',
+          sourceKey: 'visibility:delayed',
+          currency: 'IRR',
+          importedAt: DateTime(2026, 9, 23, 12),
+        );
+        expect(other.draft.currencyEvidence!.requiresSelection, isTrue);
+        final before = (await repository.listSuggestions())
+            .map(SmsTransferPairing.snapshot)
+            .toList();
+        await _route(tester, database, dark: dark, width: 320, scale: 2);
+        final action = find.byKey(
+          ValueKey('transfer-counterpart:${source.id}'),
+        );
+        await _tap(tester, action);
+        await _tap(tester, find.text('انصراف'));
+        final card = find
+            .ancestor(of: action, matching: find.byType(Card))
+            .first;
+        expect(card, findsOneWidget);
+        final actions = find
+            .ancestor(of: action, matching: find.byType(Wrap))
+            .first;
+        expect(
+          find.descendant(of: actions, matching: find.text('ویرایش')),
+          findsOneWidget,
+        );
+        expect(
+          (await repository.listSuggestions()).map(SmsTransferPairing.snapshot),
+          before,
+        );
+        expect(await DriftFinanceRepository(database).listEntries(), isEmpty);
+        expect(await repository.dismissedTransferPairs(), isEmpty);
+        await commands.reject(other);
+        final refresh = tester.widget<RefreshIndicator>(
+          find.byType(RefreshIndicator).first,
+        );
+        await refresh.onRefresh();
+        await tester.pumpAndSettle();
+        expect(find.text(_manual), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
   testWidgets(
     'explicit unit and Jalali date/time UI edits unblock real pairing',
     (tester) async {
@@ -288,11 +386,8 @@ void main() {
       expect(find.text(_review), findsOneWidget);
       expect(find.text(_manual), findsNothing);
       await _tap(tester, find.text(_review));
-      expect(
-        find.byKey(ValueKey('from:${pair.fromAccountId}')),
-        findsOneWidget,
-      );
-      expect(find.byKey(ValueKey('to:${pair.toAccountId}')), findsOneWidget);
+      expect(find.byKey(const ValueKey('from:null')), findsOneWidget);
+      expect(find.byKey(const ValueKey('to:null')), findsOneWidget);
       expect(await DriftFinanceRepository(database).listEntries(), isEmpty);
       await _tap(tester, find.text('انصراف'));
       expect(await DriftFinanceRepository(database).listEntries(), isEmpty);
@@ -301,6 +396,7 @@ void main() {
         isTrue,
       );
       await _tap(tester, find.text(_review));
+      await _selectAccounts(tester);
       await _tap(tester, find.text(_confirm));
       final entries = await DriftFinanceRepository(database).listEntries();
       expect(entries, hasLength(2));
@@ -358,14 +454,22 @@ void main() {
         await tester.pumpAndSettle();
       }
       expect(find.byType(SimpleDialogOption), findsNWidgets(3));
-      // Options carry their complete source timestamp, including the delayed one.
-      final option = find.byWidgetPredicate(
-        (w) =>
-            w is SimpleDialogOption &&
-            w.child is Text &&
-            (w.child as Text).data!.contains(
-              smsReviewTimestamp(SmsTransferPairing.sourceTime(delayed)!),
-            ),
+      // The candidate card carries source time; its separate action selects it.
+      final delayedCard = find.byKey(
+        ValueKey('transfer-candidate:${delayed.id}'),
+      );
+      expect(
+        find.descendant(
+          of: delayedCard,
+          matching: find.textContaining(
+            smsReviewTimestamp(SmsTransferPairing.sourceTime(delayed)!),
+          ),
+        ),
+        findsOneWidget,
+      );
+      final option = find.descendant(
+        of: delayedCard,
+        matching: find.byType(SimpleDialogOption),
       );
       expect(option, findsOneWidget);
       await _tap(tester, option);
@@ -375,6 +479,7 @@ void main() {
       expect(review.outgoing.id, pair.outgoing.id);
       expect(review.incoming.id, delayed.id);
       expect(await DriftFinanceRepository(database).listEntries(), isEmpty);
+      await _selectAccounts(tester);
       await _tap(tester, find.text(_confirm));
       expect(
         await DriftFinanceRepository(database).listEntries(),
@@ -501,6 +606,7 @@ void main() {
       );
       await _route(tester, database);
       await _tap(tester, find.text(_review));
+      await _selectAccounts(tester);
       await FinanceUseCases(finance).archive(account);
       await _tap(tester, find.text(_confirm));
       expect(find.text(_refresh), findsOneWidget);
@@ -518,6 +624,7 @@ void main() {
       await tester.pumpWidget(const SizedBox());
       await _route(tester, database);
       await _tap(tester, find.text(_review));
+      await _selectAccounts(tester);
       await _tap(tester, find.text(_confirm));
       expect(await finance.listEntries(), hasLength(2));
       expect(tester.takeException(), isNull);
@@ -556,7 +663,21 @@ void main() {
             .join('\n');
         expect(
           text,
-          isNot(contains(smsReviewTimestamp(unknown.draft.occurredAt))),
+          contains('تاریخ تراکنش و منشأ تاریخ ذخیره‌شده نامشخص است.'),
+        );
+        expect(
+          text,
+          contains(
+            'دریافت پیامک: ${smsReviewTimestamp(unknown.draft.receivedAt!)}',
+          ),
+        );
+        expect(
+          text,
+          isNot(
+            contains(
+              'تاریخ استخراج‌شدهٔ تراکنش: ${smsReviewTimestamp(unknown.draft.occurredAt)}',
+            ),
+          ),
         );
         expect(text, contains('زمان دریافت جای زمان منبع نیست.'));
         expect(tester.takeException(), isNull);
@@ -688,4 +809,11 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+}
+
+Future<void> _selectAccounts(WidgetTester tester) async {
+  await _tap(tester, find.byKey(const ValueKey('from:null')));
+  await _tap(tester, find.text('مبدأ').last);
+  await _tap(tester, find.byKey(const ValueKey('to:null')));
+  await _tap(tester, find.text('مقصد').last);
 }

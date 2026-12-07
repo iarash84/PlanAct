@@ -7,6 +7,7 @@ import 'package:planact/app/theme/planact_radius.dart';
 import 'package:planact/app/theme/planact_spacing.dart';
 
 import 'app_version_info.dart';
+import 'licenses_page.dart';
 
 class AboutPage extends StatefulWidget {
   const AboutPage({super.key, this.loadPackageInfo = PackageInfo.fromPlatform});
@@ -103,9 +104,8 @@ class _AboutPageState extends State<AboutPage> {
               text: planActL10n(context).aboutPageBuildText6,
             ),
             OutlinedButton.icon(
-              onPressed: () => showLicensePage(
-                context: context,
-                applicationName: planActL10n(context).appName,
+              onPressed: () => Navigator.of(context).push<void>(
+                MaterialPageRoute(builder: (context) => const LicensesPage()),
               ),
               icon: const Icon(Icons.description_outlined),
               label: Text(planActL10n(context).aboutPageBuildLabel),

@@ -53,11 +53,10 @@ void main() {
         final repo = DriftFinanceRepository(db);
         final a = account('حساب شاهد');
         await chain(db, repo, a);
-        final observation = (await repo.bankBalance(a.id.value))
-            .observations
-            .first;
+        final observation = (await repo.bankBalance(a.id.value)).latest!;
         await tester.pumpWidget(host(FinancePage(repository: repo), dark));
         await tap(tester, find.byKey(const ValueKey('finance-accounts-entry')));
+        await tap(tester, find.byKey(ValueKey('account-menu:${a.id.value}')));
         await tap(tester, find.text('تاریخچهٔ گزارش‌های موجودی'));
         await tap(tester, find.byTooltip('بررسی گزارش موجودی').first);
         await tester.enterText(
@@ -99,7 +98,9 @@ void main() {
         expect(find.byType(BankObservationReview), findsOneWidget);
         expect((await repo.listEntries()).length, 4);
         expect(
-          (await repo.bankBalance(a.id.value)).observations.first.revision,
+          (await repo.bankBalance(a.id.value)).observations
+              .firstWhere((o) => o.id == observation.id)
+              .revision,
           0,
         );
         expect(
@@ -123,9 +124,23 @@ void main() {
           find.widgetWithText(FilledButton, 'تأیید بررسی گزارش موجودی').last,
         );
         expect(
-          (await repo.bankBalance(a.id.value)).observations.first.sourceAmount,
+          (await repo.bankBalance(a.id.value)).observations
+              .firstWhere((o) => o.id == observation.id)
+              .sourceAmount,
           350,
         );
+        final fresh = await repo.bankBalance(a.id.value);
+        expect(fresh.latest!.sourceAmount, 350);
+        final historyRow = find.byKey(
+          ValueKey('bank-report:${observation.id}'),
+        );
+        expect(
+          find.descendant(of: historyRow, matching: find.textContaining('۳۵۰')),
+          findsOneWidget,
+        );
+        await tap(tester, find.byType(CloseButton));
+        expect(find.textContaining('۳۵۰'), findsWidgets);
+        expect(find.text('تاریخچهٔ گزارش‌های موجودی'), findsNothing);
         expect(tester.takeException(), isNull);
       },
     );

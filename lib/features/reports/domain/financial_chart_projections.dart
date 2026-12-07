@@ -60,12 +60,7 @@ Map<String, ReportCashTotal> monthlyCashTotals(
   ReportFilter filter,
 ) {
   final months = <String, ReportCashTotal>{};
-  final first = JalaliDate.fromDateTime(filter.from);
-  var month = JalaliDate(first.year, first.month, 1);
-  while (!month.toDateTime().isAfter(filter.to)) {
-    months[jalaliReportMonth(month.toDateTime())] = ReportCashTotal();
-    month = month.addMonths(1);
-  }
+  // Presence follows eligible records, never their possibly zero signed sum.
   for (final m in movements) {
     if (!filter.dateMatches(m.entry.occurredAt) ||
         m.entry.amount.currency != currency ||

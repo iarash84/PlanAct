@@ -693,6 +693,23 @@ class ReportsContent {
       now: now,
     );
     final result = <Widget>[];
+    if (report.cashTotals.isEmpty && previous.cashTotals.isEmpty) {
+      result.add(
+        FinancialReportChart(
+          title: PersianCopy.reportsPageCashChartsTitle2(
+            filter.currency ?? 'IRR',
+          ),
+          style: FinancialChartStyle.grouped,
+          horizontalGrouped: true,
+          labels: const [],
+          series: const [
+            FinancialChartSeries(PersianCopy.financePageBuildFiltersItems2, []),
+            FinancialChartSeries(PersianCopy.financePageBuildFiltersItems3, []),
+          ],
+          format: (value) => _money(context, value, filter.currency ?? 'IRR'),
+        ),
+      );
+    }
     for (final currency in {
       ...report.cashTotals.keys,
       ...previous.cashTotals.keys,
@@ -703,7 +720,13 @@ class ReportsContent {
         FinancialReportChart(
           title: PersianCopy.reportsPageCashChartsTitle2((currency).toString()),
           style: FinancialChartStyle.grouped,
-          labels: keys.map(PersianNumbers.format).toList(),
+          horizontalGrouped: true,
+          labels: keys.map((key) {
+            final parts = key.split('-').map(int.parse).toList();
+            return PersianDateFormatter.month(
+              JalaliDate(parts[0], parts[1], 1),
+            );
+          }).toList(),
           series: [
             FinancialChartSeries(
               PersianCopy.financePageBuildFiltersItems2,

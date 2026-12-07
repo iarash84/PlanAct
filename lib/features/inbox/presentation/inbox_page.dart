@@ -15,9 +15,7 @@ import 'package:planact/features/finance/domain/bank_balance.dart';
 import 'package:planact/features/finance/presentation/bank_recovery_dialog.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:planact/app/theme/planact_spacing.dart';
-import 'package:planact/core/localization/persian_date_formatter.dart';
 import 'package:planact/core/localization/persian_numbers.dart';
-import 'package:planact/core/time/jalali_date.dart';
 import 'package:planact/core/presentation/planact_form_sheet.dart';
 import 'package:planact/core/presentation/planact_state_message.dart';
 import 'package:planact/core/presentation/persian_money_text.dart';
@@ -40,6 +38,7 @@ import 'package:planact/features/inbox/domain/sms_currency_evidence.dart';
 import 'package:planact/features/inbox/domain/sms_transfer_pair.dart';
 
 import 'sms_transfer_review.dart';
+import 'sms_transfer_counterpart_picker.dart';
 
 class InboxPage extends StatefulWidget {
   const InboxPage({
@@ -93,23 +92,8 @@ class _InboxPageState extends State<InboxPage> with WidgetsBindingObserver {
         .toList();
     counterpart ??= await showDialog<InboxSuggestion>(
       context: context,
-      builder: (context) => SimpleDialog(
-        title: Text(planActL10n(context).smsTransferCounterpart),
-        children: [
-          if (candidates.isEmpty)
-            Padding(
-              padding: const EdgeInsets.all(PlanActSpacing.md),
-              child: Text(planActL10n(context).smsTransferNoCounterpart),
-            ),
-          for (final candidate in candidates)
-            SimpleDialogOption(
-              onPressed: () => Navigator.of(context).pop(candidate),
-              child: Text(
-                '${PersianMoneyText.money(candidate.draft.amount, unit: MoneyUnitScope.of(context))}\n${SmsTransferPairing.sourceTime(candidate) == null ? planActL10n(context).smsTransferResolvedRequired : smsReviewTimestamp(SmsTransferPairing.sourceTime(candidate)!)}\n${maskedSmsEvidence(candidate.draft.accountHint)}',
-              ),
-            ),
-        ],
-      ),
+      builder: (context) =>
+          SmsTransferCounterpartPicker(source: item, candidates: candidates),
     );
     if (counterpart == null || !mounted) return;
     final outgoing = item.draft.direction == TransactionDirection.outgoing
@@ -1189,43 +1173,40 @@ class _InboxPageState extends State<InboxPage> with WidgetsBindingObserver {
           }
           return Padding(
             padding: const EdgeInsets.only(bottom: PlanActSpacing.lg),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (widget.inbox.repository is SmsTransferRepository &&
-                    SmsTransferPairing.eligible(item.suggestion))
-                  TextButton.icon(
-                    key: ValueKey('transfer-counterpart:${item.suggestion.id}'),
-                    onPressed: () => _openTransfer(item.suggestion),
-                    icon: const Icon(Icons.swap_horiz),
-                    label: Text(planActL10n(context).smsTransferManual),
-                  ),
-                _ReviewCard(
-                  key: ValueKey(item.suggestion.id),
-                  item: item,
-                  selected: _selected.containsKey(item.suggestion.id),
-                  onSelection:
-                      !BulkInboxReject.eligible(item.suggestion) ||
-                          _pending.contains(item.suggestion.id) ||
-                          _bulk != null ||
-                          _bulkConfirming
-                      ? null
-                      : (value) => setState(() {
-                          if (value == true) {
-                            _selected[item.suggestion.id] = item.suggestion;
-                          } else {
-                            _selected.remove(item.suggestion.id);
-                          }
-                        }),
-                  busy: _pending.contains(item.suggestion.id),
-                  onConfirm: () => _reviewSequence(item),
-                  onEdit: () => _edit(item),
-                  onReject: () =>
-                      item.suggestion.status == SuggestionStatus.rejected
-                      ? _reject(item, recover: true)
-                      : _reviewSequence(item, rejectFirst: true),
-                ),
-              ],
+            child: _ReviewCard(
+              key: ValueKey(item.suggestion.id),
+              item: item,
+              selected: _selected.containsKey(item.suggestion.id),
+              onSelection:
+                  !BulkInboxReject.eligible(item.suggestion) ||
+                      _pending.contains(item.suggestion.id) ||
+                      _bulk != null ||
+                      _bulkConfirming
+                  ? null
+                  : (value) => setState(() {
+                      if (value == true) {
+                        _selected[item.suggestion.id] = item.suggestion;
+                      } else {
+                        _selected.remove(item.suggestion.id);
+                      }
+                    }),
+              busy: _pending.contains(item.suggestion.id),
+              onTransfer:
+                  widget.inbox.repository is SmsTransferRepository &&
+                      _allTransferSuggestions.any(
+                        (candidate) => SmsTransferPairing.counterparts(
+                          item.suggestion,
+                          candidate,
+                        ),
+                      )
+                  ? () => _openTransfer(item.suggestion)
+                  : null,
+              onConfirm: () => _reviewSequence(item),
+              onEdit: () => _edit(item),
+              onReject: () =>
+                  item.suggestion.status == SuggestionStatus.rejected
+                  ? _reject(item, recover: true)
+                  : _reviewSequence(item, rejectFirst: true),
             ),
           );
         },
@@ -1624,6 +1605,7 @@ class _ReviewCard extends StatefulWidget {
     required this.onReject,
     required this.selected,
     this.onSelection,
+    this.onTransfer,
   });
 
   final bool selected;
@@ -1633,6 +1615,7 @@ class _ReviewCard extends StatefulWidget {
   final VoidCallback onConfirm;
   final VoidCallback onEdit;
   final VoidCallback onReject;
+  final VoidCallback? onTransfer;
 
   @override
   State<_ReviewCard> createState() => _ReviewCardState();
@@ -1657,9 +1640,13 @@ class _ReviewCardState extends State<_ReviewCard> {
             draft.amount,
             unit: MoneyUnitScope.of(context),
           );
-    final date = PersianDateFormatter.date(
-      JalaliDate.fromDateTime(draft.occurredAt),
-    );
+    final accountWarnings = {
+      PersianCopy.inboxReviewProjectionItemMessage6,
+      PersianCopy.inboxReviewProjectionItemMessage7,
+    };
+    final hasTransferEvidence =
+        widget.item.suggestion.extractedEvidence?.isTransfer == true ||
+        draft.type == 'transfer';
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(PlanActSpacing.md),
@@ -1674,10 +1661,21 @@ class _ReviewCardState extends State<_ReviewCard> {
             const SizedBox(height: PlanActSpacing.xs),
             Text(amount, style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: PlanActSpacing.sm),
+            if (draft.bank case final bank? when bank.trim().isNotEmpty)
+              Text(planActL10n(context).inboxPageBuildChildren12(bank)),
+            if (draft.sourceAddress case final sender?
+                when sender.trim().isNotEmpty)
+              Text(planActL10n(context).inboxPageSmsSenderLabel(sender)),
+            if (draft.receivedAt case final receivedAt?)
+              Text(
+                planActL10n(context)
+                    .inboxPageBuildChildren7(smsReviewTimestamp(receivedAt)),
+              ),
             Text(
               draft.dateSource == TransactionDateSource.extracted
-                  ? planActL10n(context)
-                        .inboxPageBuildChildren8((date).toString())
+                  ? planActL10n(context).inboxPageBuildChildren8(
+                      smsReviewTimestamp(draft.occurredAt),
+                    )
                   : draft.dateSource == TransactionDateSource.receipt
                   ? planActL10n(context).inboxPageBuildChildren9
                   : draft.dateSource == TransactionDateSource.reviewer
@@ -1686,31 +1684,26 @@ class _ReviewCardState extends State<_ReviewCard> {
                     )
                   : planActL10n(context).inboxPageBuildChildren11,
             ),
-            Text(
-              draft.currencyEvidence == null
-                  ? planActL10n(context).inboxPageBuildChildren13
-                  : draft.currencyEvidence!.requiresSelection
-                  ? planActL10n(context).inboxDefaultUnitReviewNotice
-                  : planActL10n(context).inboxPageBuildChildren17(
-                      (draft.currencyEvidence!.effectiveUnit!.label).toString(),
-                      (draft.currencyEvidence!.selectedUnit == null
-                              ? planActL10n(context).inboxPageBuildChildren16
-                              : planActL10n(context).inboxPageBuildChildren15)
-                          .toString(),
-                    ),
-            ),
+            if (draft.currencyEvidence == null)
+              Text(planActL10n(context).inboxPageBuildChildren13)
+            else if (draft.currencyEvidence!.requiresSelection)
+              Text(planActL10n(context).inboxDefaultUnitReviewNotice),
+            if (hasTransferEvidence)
+              Text(
+                planActL10n(context).inboxPageSaveMessage,
+                style: TextStyle(
+                  color: PlanActStatusColors.of(context).attention,
+                ),
+              ),
             if (widget.busy)
               Text(
                 planActL10n(context).financialExpectationEditorBuildChildren,
               ),
-            Text(
-              planActL10n(context).inboxPageBuildChildren18(
-                (widget.item.account?.name ??
-                        planActL10n(context).inboxPageBuildChildren4)
-                    .toString(),
-              ),
-            ),
-            for (final warning in widget.item.warnings)
+            if (widget.item.account case final account?)
+              Text(planActL10n(context).inboxPageBuildChildren18(account.name)),
+            for (final warning in widget.item.warnings.where(
+              (warning) => !accountWarnings.contains(warning),
+            ))
               Text(
                 planActL10n(context)
                     .inboxPageBuildChildren19((warning).toString()),
@@ -1738,15 +1731,28 @@ class _ReviewCardState extends State<_ReviewCard> {
               Text(
                 widget.item.sourceLabel ?? planActL10n(context).commonUnknown,
               ),
-              Text(
-                draft.receivedAt == null
-                    ? planActL10n(context).inboxPageBuildChildren6
-                    : planActL10n(context).inboxPageBuildChildren7(
-                        PersianDateFormatter.date(
-                          JalaliDate.fromDateTime(draft.receivedAt!),
-                        ),
-                      ),
-              ),
+              if (draft.receivedAt == null)
+                Text(planActL10n(context).inboxPageBuildChildren6),
+              if (draft.currencyEvidence != null &&
+                  !draft.currencyEvidence!.requiresSelection)
+                Text(
+                  planActL10n(context).inboxPageBuildChildren17(
+                    draft.currencyEvidence!.effectiveUnit!.label,
+                    draft.currencyEvidence!.selectedUnit == null
+                        ? planActL10n(context).inboxPageBuildChildren16
+                        : planActL10n(context).inboxPageBuildChildren15,
+                  ),
+                ),
+              if (widget.item.account == null)
+                Text(
+                  planActL10n(context).inboxPageBuildChildren18(
+                    planActL10n(context).inboxPageBuildChildren4,
+                  ),
+                ),
+              for (final warning in widget.item.warnings.where(
+                accountWarnings.contains,
+              ))
+                Text(planActL10n(context).inboxPageBuildChildren19(warning)),
               const SizedBox(height: PlanActSpacing.sm),
               SmsOriginalEvidence(suggestion: widget.item.suggestion),
               const SizedBox(height: PlanActSpacing.md),
@@ -1830,6 +1836,15 @@ class _ReviewCardState extends State<_ReviewCard> {
                     icon: const Icon(Icons.close),
                     label: Text(planActL10n(context).inboxPageBuildLabel6),
                   ),
+                  if (widget.onTransfer != null)
+                    TextButton.icon(
+                      key: ValueKey(
+                        'transfer-counterpart:${widget.item.suggestion.id}',
+                      ),
+                      onPressed: widget.busy ? null : widget.onTransfer,
+                      icon: const Icon(Icons.swap_horiz),
+                      label: Text(planActL10n(context).smsTransferManual),
+                    ),
                 ],
               ),
           ],

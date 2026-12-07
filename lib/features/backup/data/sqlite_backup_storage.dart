@@ -25,8 +25,12 @@ class SqliteBackupStorage implements BackupStorage, BackupPayloadValidation {
     required this.expectedSchema,
     required this.snapshot,
     required this.closeLive,
+    this.beforeReplace,
+    this.afterCommit,
   });
 
+  final Future<void> Function()? beforeReplace;
+  final Future<void> Function()? afterCommit;
   final File live;
   final int schemaVersion;
   final List<String> expectedSchema;
@@ -336,12 +340,16 @@ class SqliteBackupStorage implements BackupStorage, BackupPayloadValidation {
 
   @override
   Future<void> validatePayload(Uint8List payload) async {
-    final file = File('${live.path}.restore-validation');
+    // Candidate validation can run before exclusive replacement admission.
+    // Give each caller its own file so concurrent previews cannot overwrite or
+    // delete one another's candidate (including SQLite sidecar files).
+    final directory = await live.parent.createTemp('.restore-validation-');
+    final file = File.fromUri(directory.uri.resolve('candidate.sqlite'));
     try {
       await file.writeAsBytes(payload, flush: true);
       validateFile(file);
     } finally {
-      if (await file.exists()) await file.delete();
+      await directory.delete(recursive: true);
     }
   }
 
@@ -380,6 +388,7 @@ class SqliteBackupStorage implements BackupStorage, BackupPayloadValidation {
 
   Future<void> _replace(File source) async {
     await closeLive();
+    await beforeReplace?.call();
     // No SQLite connection may retain a journal for the replaced database.
     for (final suffix in ['-wal', '-shm', '-journal']) {
       final sidecar = File('${live.path}$suffix');
@@ -410,6 +419,7 @@ class SqliteBackupStorage implements BackupStorage, BackupPayloadValidation {
   @override
   Future<void> clearRecoveryMarker() async {
     if (await marker.exists()) await marker.delete();
+    await afterCommit?.call();
   }
 
   @override

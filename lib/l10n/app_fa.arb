@@ -1,4 +1,29 @@
 {
+  "licensesTitle": "مجوزهای نرم‌افزاری",
+  "@licensesTitle": {"x-planact-introduced": "licenses-page-2026-12-07", "description": "Title of the bundled software license list."},
+  "licensesIntroduction": "برای خواندن متن مجوز، نام برنامه یا کتابخانه را انتخاب کنید.",
+  "@licensesIntroduction": {"x-planact-introduced": "licenses-page-2026-12-07", "description": "Brief guidance above the bundled license list."},
+  "licensesLoading": "در حال خواندن مجوزها…",
+  "@licensesLoading": {"x-planact-introduced": "licenses-page-2026-12-07", "description": "Accessible loading status for the bundled license registry."},
+  "licensesLoadError": "خواندن مجوزها انجام نشد. دوباره تلاش کنید.",
+  "@licensesLoadError": {"x-planact-introduced": "licenses-page-2026-12-07", "description": "Retryable failure while reading bundled license notices."},
+  "licensesEmpty": "مجوزی برای نمایش وجود ندارد.",
+  "@licensesEmpty": {"x-planact-introduced": "licenses-page-2026-12-07", "description": "Empty bundled software license list."},
+  "reportsMonthlyCashEmpty": "در این بازه و با فیلترهای انتخاب‌شده، تراکنش درآمد یا هزینه‌ای وجود ندارد.",
+  "@reportsMonthlyCashEmpty": {
+    "description": "Empty monthly cash chart for the selected report range, currency and filters.",
+    "x-planact-introduced": "monthly-horizontal-2026-12-06"
+  },
+  "smsTransferApplyLocal": "اعمال در بازبینی",
+  "@smsTransferApplyLocal": {
+    "x-planact-introduced": "sms-transfer-review-2026-12-05","description": "Apply local SMS edits to transfer review without persisting them."},
+  "smsTransferReceiptProposal": "اجزای ناموجود تاریخ یا ساعت از زمان دریافت همین پیامک پیشنهاد شده‌اند.",
+  "@smsTransferReceiptProposal": {
+    "x-planact-introduced": "sms-transfer-review-2026-12-05","description": "Receipt fallback provenance for missing timestamp components in transfer review."},
+  "smsTransferDefaultUnitProposal": "واحد پیشنهادی از پیش‌فرض برنامه: {unit}",
+  "@smsTransferDefaultUnitProposal": {
+    "x-planact-introduced": "sms-transfer-review-2026-12-05","description": "Pinned app-default unit proposal for an unresolved SMS transfer amount.", "placeholders": {"unit": {"type": "String", "description": "Displayed proposed money unit."}}},
+
   "relatedFinanceHistoricalContext": "زمینهٔ تاریخی · فقط‌خواندنی",
   "@relatedFinanceHistoricalContext": {
     "description": "Secondary read-only disclosure for retired descriptive association evidence.",
@@ -738,6 +763,7 @@
   },
   "commonToday": "امروز",
   "@commonToday": {
+    "x-planact-distinct-context": "The shared in-app current-day label and the native home-widget navigation heading have separate translation contexts and platform resource contracts.",
     "description": "Application copy. Original usage: lib/app/planact_app.dart:1163.",
     "x-planact-default": true
   },
@@ -772,6 +798,7 @@
   },
   "commonQuickAdd": "افزودن سریع",
   "@commonQuickAdd": {
+    "x-planact-distinct-context": "The shared in-app quick-add action and the native home-widget navigation button have separate translation contexts and platform resource contracts.",
     "description": "Application copy. Original usage: lib/app/planact_app.dart:1252.",
     "x-planact-default": true
   },
@@ -7378,6 +7405,26 @@
   "@settingsBackgroundPersianWaves": {
     "description": "Application copy for the Persian waves background option."
   },
+  "settingsBackgroundMistyMountains": "مه کوهستان",
+  "@settingsBackgroundMistyMountains": {
+    "description": "Name of the bundled misty mountain landscape background.",
+    "x-planact-introduced": "background-gallery-2026-12-07"
+  },
+  "settingsBackgroundSilkDunes": "کویر ابریشمی",
+  "@settingsBackgroundSilkDunes": {
+    "description": "Name of the bundled soft sand dune background.",
+    "x-planact-introduced": "background-gallery-2026-12-07"
+  },
+  "settingsBackgroundIndigoGarden": "باغ نیلی",
+  "@settingsBackgroundIndigoGarden": {
+    "description": "Name of the bundled indigo foliage background.",
+    "x-planact-introduced": "background-gallery-2026-12-07"
+  },
+  "settingsBackgroundQuietDawn": "سپیدهٔ آرام",
+  "@settingsBackgroundQuietDawn": {
+    "description": "Name of the bundled pastel dawn landscape background.",
+    "x-planact-introduced": "background-gallery-2026-12-07"
+  },
   "settingsBackgroundNightWaves": "موج شب",
   "@settingsBackgroundNightWaves": {
     "description": "Application copy for the night waves background option."
@@ -8825,7 +8872,7 @@
     "description": "Account help: BalanceQuestion. Describes existing explicit account operations and privacy boundaries.",
     "x-planact-introduced": "account-help-2026-11-18"
   },
-  "helpAccountsBalanceAnswer": "موجودی دفتر از ثبت‌های مالی حساب محاسبه می‌شود. گزارش موجودی، مبلغ اعلام‌شده در پیامک بانک است و به‌تنهایی موجودی دفتر را عوض نمی‌کند. تازه‌ترین گزارش با زمان کامل وقوع تراکنش در منبع مشخص می‌شود، نه زمان دریافت پیامک یا تأیید آن. زمان نامعلوم یا برابر می‌تواند مانع تطبیق شود؛ گزارش ناقص را ابتدا بررسی کنید.",
+  "helpAccountsBalanceAnswer": "موجودی دفتر از ثبت‌های مالی حساب محاسبه می‌شود؛ گزارش بانک شاهد مستقلی است و دفتر را خودکار عوض نمی‌کند. پس از تأیید پیامک، گزارش کامل همراه همان ثبت ذخیره می‌شود و تأیید دوباره لازم ندارد. تازه‌ترین گزارش معتبر بر اساس زمان واقعی منبع انتخاب می‌شود، نه دریافت یا تأیید پیامک؛ گزارش قدیمی‌تر جای جدیدتر را نمی‌گیرد. گزارش‌های هم‌زمان با مبلغ یکسان پس از تبدیل دقیق واحد با هم سازگارند؛ مبلغ‌های متفاوت در تازه‌ترین زمان، زمان نامعلوم یا واحد نامعلوم نباید حدس زده شوند.",
   "@helpAccountsBalanceAnswer": {
     "description": "Account help: BalanceAnswer. Describes existing explicit account operations and privacy boundaries.",
     "x-planact-introduced": "account-help-2026-11-18"
@@ -8835,7 +8882,7 @@
     "description": "Account help: ReviewQuestion. Describes existing explicit account operations and privacy boundaries.",
     "x-planact-introduced": "account-help-2026-11-18"
   },
-  "helpAccountsReviewAnswer": "از کارت حساب، «بررسی گزارش موجودی» را باز کنید و حساب، مبلغ، واحد و تاریخ و ساعت گزارش را بررسی کنید. واحد معلوم گزارش مستقل از تنظیم نمایش ریال یا تومان حفظ می‌شود. اگر واحد نامعلوم باشد، واحد تنظیمات به‌صورت پیشنهاد قابل تغییر برای همان فرم ثابت می‌ماند؛ فقط تأیید نهایی آن را ذخیره می‌کند. تأیید بررسی فقط نسخهٔ بررسی‌شدهٔ گزارش را ذخیره می‌کند؛ تراکنش یا موجودی دفتر تغییر نمی‌کند. گزارش اصلی و تاریخچه حفظ می‌شوند. بی‌اعتبارکردن یا معتبرکردن دوبارهٔ گزارش نیز با تأیید شما انجام می‌شود. بستن فرم بدون تأیید، تغییری ثبت نمی‌کند.",
+  "helpAccountsReviewAnswer": "در مالی ← حساب‌ها، منوی حساب ← «تاریخچهٔ گزارش‌های موجودی» را باز کنید و برای گزارش مورد نظر، «بررسی گزارش موجودی» را بزنید. گزارش‌ها از تازه‌ترین زمان منبع، ابتدا ۲۰ مورد و سپس با «نمایش گزارش‌های بیشتر» نشان داده می‌شوند؛ بی‌زمان‌ها پس از زمان‌های معلوم‌اند. حساب، مبلغ، واحد و تاریخ و ساعت را بررسی کنید. واحد معلوم مستقل از تنظیم ریال یا تومان حفظ می‌شود؛ برای واحد نامعلوم، پیشنهاد قابل تغییر تنظیمات تا پایان فرم ثابت است و فقط تأیید نهایی آن را ذخیره می‌کند. بررسی، بی‌اعتبارکردن یا معتبرکردن دوباره، فقط شواهد و تاریخچهٔ گزارش را تغییر می‌دهد؛ تراکنش یا موجودی دفتر تغییر نمی‌کند. گزارش اصلی حفظ می‌شود و بستن بدون تأیید چیزی ثبت نمی‌کند.",
   "@helpAccountsReviewAnswer": {
     "description": "Account help: ReviewAnswer. Describes existing explicit account operations and privacy boundaries.",
     "x-planact-introduced": "account-help-2026-11-18"
@@ -9047,7 +9094,7 @@
     "description": "Help FAQ question for the local read-only help page.",
     "x-planact-introduced": "help-faq-refresh-2026-11-21"
   },
-  "helpFaqPurposeAnswer": "پلن‌اکت برای برنامه‌ریزی تعهدها، زمان‌بندی جلسات، پیگیری یادآوری‌ها و هم‌زمان‌سازی وضعیت واقعی با وضعیت برنامه‌ریزی‌شده استفاده می‌شود. این برنامه بیشتر به‌صورت محلی و آفلاین کار می‌کند و داده‌ها روی دستگاه شما نگهداری می‌شوند.",
+  "helpFaqPurposeAnswer": "پلن‌اکت کمک می‌کند بدانید چه کاری قرار بوده انجام شود، چه اتفاقی افتاده و چه چیزی به پیگیری نیاز دارد. تعهدها، نوبت‌ها، یادآوری‌ها و ثبت‌های مالی را کنار هم نگه می‌دارد؛ انجام کار و پرداخت را یکی نمی‌داند. قابلیت‌های اصلی محلی و آفلاین‌اند و داده‌های اصلی روی دستگاه شما نگهداری می‌شوند.",
   "@helpFaqPurposeAnswer": {
     "description": "Help FAQ answer for the local read-only help page.",
     "x-planact-introduced": "help-faq-refresh-2026-11-21"
@@ -9122,7 +9169,7 @@
     "description": "Help FAQ question for the local read-only help page.",
     "x-planact-introduced": "help-faq-refresh-2026-11-21"
   },
-  "helpFaqOutcomeAnswer": "از جزئیات تعهد یا اقدام‌های نوبت، گزینهٔ موجود برای انجام، لغو یا تغییر زمان را انتخاب کنید و تأیید لازم را انجام دهید. سابقه حفظ می‌شود؛ یادآوری‌های آینده با زمان و وضعیت جدید هماهنگ می‌شوند و اعلان غیرضروری نوبت انجام‌شده یا لغوشده نباید فعال بماند. بازگشایی نوبت به معنی برگشت خودکار پول یا اعتبار نیست.",
+  "helpFaqOutcomeAnswer": "از جزئیات تعهد یا اقدام‌های نوبت، انجام، حضور، لغو یا تغییر زمان را انتخاب کنید. برای انجام یا حضور عادی، در فرم یادداشت اختیاری «ذخیره» را بزنید؛ همان اقدام نتیجه را ثبت می‌کند و تأیید دوم ندارد. سایر نتیجه‌ها تأیید مربوط به خود را دارند. سابقه حفظ می‌شود و یادآوری‌های آینده هماهنگ می‌شوند؛ اعلان غیرضروری نوبت انجام‌شده یا لغوشده نباید فعال بماند. هنگام ذخیره منتظر نتیجه بمانید؛ در خطا پیش‌نویس برای تلاش مجدد حفظ می‌شود. بازگشایی نوبت برگشت خودکار پول یا اعتبار نیست.",
   "@helpFaqOutcomeAnswer": {
     "description": "Help FAQ answer for the local read-only help page.",
     "x-planact-introduced": "help-faq-refresh-2026-11-21"
@@ -9187,7 +9234,7 @@
     "description": "Help FAQ question for the local read-only help page.",
     "x-planact-introduced": "help-faq-refresh-2026-11-21"
   },
-  "helpFaqSmsConfirmAnswer": "زیرا دادهٔ پیامک ممکن است نامشخص، ناقص یا دارای واحد پول مبهم باشد. پیش‌نمایش پیامک فقط پیشنهاد است و ثبت نهایی فقط با تأیید و بررسی کاربر انجام می‌شود.",
+  "helpFaqSmsConfirmAnswer": "مبلغ، جهت، حساب پیشنهادی، واحد و تاریخ و ساعت تراکنش را بررسی کنید؛ حساب پیشنهادی به معنی شناسایی قطعی نیست. کارت پیامک زمان دریافت را جدا از زمان استخراج‌شده یا انتخاب‌شدهٔ تراکنش نشان می‌دهد. زمان دریافت را زمان واقعی تراکنش فرض نکنید؛ تاریخ یا ساعت ناقص و هشدار تکراری‌بودن را پیش از ثبت بررسی کنید. جزئیات و شواهد اصلی قابل بازکردن‌اند. هشتگ‌های اختیاری نیز پیش‌نویس‌اند و همراه تأیید نهایی ثبت می‌شوند، نه با بازکردن فرم. پیامک دارای شاهد انتقال را به‌عنوان درآمد یا هزینه تأیید نکنید.",
   "@helpFaqSmsConfirmAnswer": {
     "description": "Help FAQ answer for the local read-only help page.",
     "x-planact-introduced": "help-faq-refresh-2026-11-21"
@@ -9292,7 +9339,7 @@
     "description": "Help FAQ question about Correction in the current local app.",
     "x-planact-introduced": "help-faq-refresh-2026-11-21"
   },
-  "helpFaqCorrectionAnswer": "اگر فقط شرح درآمد یا هزینه را تغییر دهید، همان تراکنش با حفظ مبلغ، حساب، هشتگ‌ها و ارتباط‌ها به‌روزرسانی می‌شود و سابقهٔ ویرایش شرح می‌ماند. تغییر اطلاعات مالی مسیر تأیید اصلاح دارد: اصل با ثبت برگشت خنثی و جایگزین ساخته می‌شود. هشتگ‌ها و دستهٔ نسخهٔ جاری حفظ می‌شوند مگر دسته را عوض کنید؛ تخصیص پرداخت و منشأ پیامک خودکار به جایگزین منتقل نمی‌شوند. لغو نیز با ثبت برگشت انجام می‌شود، نه پاک‌کردن تاریخچه.",
+  "helpFaqCorrectionAnswer": "اگر فقط شرح درآمد یا هزینه را تغییر دهید، همان تراکنش با حفظ مبلغ، حساب، هشتگ‌ها و ارتباط‌ها به‌روزرسانی می‌شود و سابقهٔ ویرایش شرح می‌ماند. تغییر اطلاعات مالی تأیید اصلاح دارد: اصل با ثبت برگشت خنثی و جایگزین ساخته می‌شود. می‌توانید حساب فعال دیگری با همان ارز انتخاب کنید؛ اثر اصل در حساب قبلی برگشت می‌خورد و جایگزین در حساب انتخابی ثبت می‌شود، نه به شکل انتقال. هشتگ‌ها و دستهٔ نسخهٔ جاری حفظ می‌شوند مگر دسته را عوض کنید؛ تخصیص پرداخت، تصمیم بررسی ارتباط و منشأ پیامک خودکار به جایگزین منتقل نمی‌شوند. لغو نیز ثبت برگشت است، نه پاک‌کردن تاریخچه.",
   "@helpFaqCorrectionAnswer": {
     "description": "Help FAQ answer about Correction in the current local app.",
     "x-planact-introduced": "help-faq-refresh-2026-11-21"
@@ -9312,7 +9359,7 @@
     "description": "Help FAQ question about Relationship in the current local app.",
     "x-planact-introduced": "help-faq-refresh-2026-11-21"
   },
-  "helpFaqRelationshipAnswer": "تطبیق پرداخت، مبلغ تراکنش را به تعهد یا نوبت مربوط می‌کند و می‌تواند جزئی باشد. تعیین ارتباط برای بررسی مبلغ بدون ارتباط است؛ تنها تأیید صریح مستقل‌بودن، آن مانده را از صف بررسی خارج می‌کند. بازکردن یا بستن صفحه تصمیم نیست و بازکردن دوبارهٔ بررسی، پول یا تطبیق‌های قبلی را برنمی‌گرداند.",
+  "helpFaqRelationshipAnswer": "در مالی، «تعیین ارتباط» برای تخصیص مبلغ به نوبت یا بررسی مستقل‌بودن مانده است. تخصیص می‌تواند جزئی باشد و از ماندهٔ تراکنش و ظرفیت مالی نوبت بیشتر نمی‌شود. اگر نوبت مبلغ مورد انتظار ندارد، می‌توانید کل همان نوبت را جداگانه بررسی و صریحاً تأیید کنید؛ پیشنهاد مبلغ کل از اصل تراکنش است، نه مانده، و با مبلغ تخصیص فرق دارد. فقط تأیید صریح مستقل‌بودن، مانده را از صف بررسی خارج می‌کند. ارتباط‌های توصیفی قدیمی فقط سابقهٔ خواندنی‌اند؛ ساخت، تغییر یا قطع آن‌ها دیگر در رابط موجود نیست و پرداخت محسوب نمی‌شوند. بازکردن یا بستن صفحه تصمیم نیست؛ بازگشایی بررسی پول یا تخصیص قبلی را برنمی‌گرداند.",
   "@helpFaqRelationshipAnswer": {
     "description": "Help FAQ answer about Relationship in the current local app.",
     "x-planact-introduced": "help-faq-refresh-2026-11-21"
@@ -9346,6 +9393,76 @@
   "@helpFaqNotesChecklistAnswer": {
     "description": "Help FAQ answer about NotesChecklist in the current local app.",
     "x-planact-introduced": "help-faq-refresh-2026-11-21"
+  },
+  "helpFaqCyclesQuestion": "چگونه دورهٔ فعلی تعهد را تمام و دورهٔ بعد را شروع کنم؟",
+  "@helpFaqCyclesQuestion": {
+    "description": "Help question about successive independent commitment cycles.",
+    "x-planact-introduced": "help-faq-refresh-2026-12-05"
+  },
+  "helpFaqCyclesAnswer": "در جزئیات تعهد، دورهٔ مورد نظر را انتخاب کنید. برای پایان دورهٔ فعال باید نوبت‌های ثبت‌شده تعیین‌وضعیت شده باشند و تاریخ واقعی پایان را صریحاً انتخاب کنید. سپس می‌توانید دورهٔ بعد را جداگانه زیر همان تعهد بسازید؛ دورهٔ تازه نباید با سابقهٔ قبلی هم‌پوشانی داشته باشد. پول، اعتبار، نتیجه‌ها و قواعد یادآوری خودکار به دورهٔ جدید منتقل نمی‌شوند. دورهٔ پایان‌یافته فقط خواندنی است و بایگانی یا بازگردانی تعهد آن را فعال نمی‌کند.",
+  "@helpFaqCyclesAnswer": {
+    "description": "Help answer describing explicit completion and independent next-cycle creation.",
+    "x-planact-introduced": "help-faq-refresh-2026-12-05"
+  },
+  "helpFaqEvidenceQuestion": "یادداشت نتیجه با شاهد متنی چه فرقی دارد؟",
+  "@helpFaqEvidenceQuestion": {
+    "description": "Help question distinguishing a recorded result note from revisioned text evidence.",
+    "x-planact-introduced": "help-faq-refresh-2026-12-05"
+  },
+  "helpFaqEvidenceAnswer": "یادداشت نتیجه هنگام ثبت همان نتیجه نگه داشته می‌شود. شاهد متنی از مسیر صریح شواهد نتیجه ایجاد، ویرایش یا کنار گذاشته می‌شود و تاریخچهٔ نسخه‌هایش باقی می‌ماند. تا وقتی دوره فعال است، شواهد نتیجه‌های قبلی، حتی پس از بازگشایی نوبت یا توقف و بایگانی تعهد، قابل مدیریت‌اند؛ دورهٔ پایان‌یافته فقط خواندنی است. بازگشایی نوبت شاهد را به نتیجهٔ تازه منتقل یا حذف نمی‌کند. شاهد متنی به‌تنهایی وضعیت، پرداخت یا اعتبار را تغییر نمی‌دهد.",
+  "@helpFaqEvidenceAnswer": {
+    "description": "Help answer explaining ownership, history and active-cycle restrictions for text evidence.",
+    "x-planact-introduced": "help-faq-refresh-2026-12-05"
+  },
+  "helpFaqSmsTransferQuestion": "دو پیامک انتقال بین حساب‌های خودم را چگونه ثبت کنم؟",
+  "@helpFaqSmsTransferQuestion": {
+    "description": "Help question about explicitly confirming an own-account SMS transfer pair.",
+    "x-planact-introduced": "help-faq-refresh-2026-12-05"
+  },
+  "helpFaqSmsTransferAnswer": "در صندوق ورودی، پیشنهاد انتقال یا در صورت وجود پیامک مقابل، «بررسی انتقال» را باز کنید و دو پیامک برداشت و واریز را انتخاب کنید. مبلغ دقیق دو سمت پس از تعیین واحد باید برابر باشد؛ حساب مبدأ و مقصد را خودتان از دو حساب فعال، متفاوت و هم‌ارز انتخاب کنید. مبلغ، واحد و زمان هر سمت قابل بررسی است. اجزای معتبر زمان و انتخاب قبلی حفظ می‌شوند؛ فقط اجزای مفقود از زمان دریافت همان پیامک پیشنهاد می‌شوند و واحد نامعلوم از تنظیمات پیشنهاد می‌شود. منشأ پیشنهاد را بررسی کنید؛ تأیید نهایی همان مقادیر نمایش‌داده‌شده را می‌پذیرد و ویرایش یا تأیید جداگانه لازم نیست. تا آن لحظه ویرایش‌ها محلی‌اند و انصراف چیزی ذخیره نمی‌کند. ثبت نهایی یک انتقال است، نه درآمد و هزینه؛ کارمزد از اختلاف مبلغ حدس زده نمی‌شود. خطا پیش‌نویس را نگه می‌دارد؛ اگر داده تغییر کرده، صریحاً تازه‌سازی و دوباره بررسی کنید.",
+  "@helpFaqSmsTransferAnswer": {
+    "description": "Help answer covering local review, receipt proposals, explicit accounts and atomic transfer confirmation.",
+    "x-planact-introduced": "help-faq-refresh-2026-12-05"
+  },
+  "helpFaqSmsCounterpartQuestion": "چرا پیامک مقابل انتقال پیشنهاد نمی‌شود؟",
+  "@helpFaqSmsCounterpartQuestion": {
+    "description": "Help question distinguishing automatic SMS pairing from manual counterpart selection.",
+    "x-planact-introduced": "help-faq-refresh-2026-12-05"
+  },
+  "helpFaqSmsCounterpartAnswer": "پیشنهاد خودکار فقط برای دو پیامک بدون ابهام با جهت مخالف، مبلغ دقیق برابر، واحد معلوم، شواهد کامل و یکتای دو حساب متفاوت و فاصلهٔ زمان واقعی منبع حداکثر ۱۰ دقیقه ساخته می‌شود؛ زمان دریافت جای زمان منبع نیست. پیشنهاد خودکار هم ثبت مالی نیست و تأیید شما را می‌خواهد. انتخاب دستی می‌تواند پیامک دیررس، با مبلغ متفاوت یا واحد و زمان حل‌نشده را برای بررسی نشان دهد؛ پیش از ثبت باید مبلغ دو سمت برابر و اطلاعات لازم روشن شوند. «بررسی انتقال» در کارت عادی فقط وقتی پیامک مقابل در پیشنهادهای بارگذاری‌شده وجود دارد دیده می‌شود. رد پیشنهادِ جفت‌شدن با رد خود پیامک فرق دارد.",
+  "@helpFaqSmsCounterpartAnswer": {
+    "description": "Help answer explaining strict automatic candidates and broader manual review without inferred fees.",
+    "x-planact-introduced": "help-faq-refresh-2026-12-05"
+  },
+  "helpFaqReportsQuestion": "گزارش برچسب‌ها و نقشهٔ سالانه چه چیزی را نشان می‌دهند؟",
+  "@helpFaqReportsQuestion": {
+    "description": "Help question about direct-tag amount reports and annual heatmap semantics.",
+    "x-planact-introduced": "help-faq-refresh-2026-12-05"
+  },
+  "helpFaqReportsAnswer": "از «بیشتر ← گزارش‌ها» وارد شوید. بازهٔ پیش‌فرض سال شمسی جاری است؛ ارزها جدا و فیلترها بر نتیجه اعمال می‌شوند. گزارش درآمد و هزینه مبلغ برچسب‌های مستقیم تراکنش را با میله‌های مستقل نشان می‌دهد، نه سهم درصدی یا برچسب اصلی. پنج گروه مثبت با بیشترین مبلغ ابتدا و بقیه جداگانه در بخش بازشونده‌اند؛ بدون برچسب جداست و صفر و منفی حذف نمی‌شوند. یک تراکنش می‌تواند در چند برچسب باشد، پس ردیف‌ها جمع‌پذیر نیستند؛ جمع کل یکتای تراکنش‌ها جدا نشان داده می‌شود. برگشت‌ها در تاریخ خودشان با برچسب‌های اصل محاسبه می‌شوند. نقشهٔ سالانه تعداد رکوردهای مالیِ فیلترشده را در تاریخ تراکنش نشان می‌دهد، نه مبلغ، زمان ثبت در برنامه یا میزان استفاده؛ انتقال بین حساب‌های خود در شمارش آن نیست. روز آینده، بیرون بازه و بدون رکورد یک معنی ندارند.",
+  "@helpFaqReportsAnswer": {
+    "description": "Help answer describing overlapping bars, unique totals and financial-record heatmap limits.",
+    "x-planact-introduced": "help-faq-refresh-2026-12-05"
+  },
+  "helpFaqTemporalQuestion": "در تحلیل زمانی، «بازهٔ ماه» و میانگین روزانه یعنی چه؟",
+  "@helpFaqTemporalQuestion": {
+    "description": "Help question about observed-day temporal financial analysis and month-position periods.",
+    "x-planact-introduced": "help-faq-refresh-2026-12-05"
+  },
+  "helpFaqTemporalAnswer": "در بخش تحلیل زمانی گزارش‌ها، درآمد و هزینهٔ هر ارز را بر اساس روز هفته، بازهٔ ماه، روز ماه، ماه و فصل بررسی کنید. «بازهٔ ماه» چهار بخش روزهای ۱ تا ۷، ۸ تا ۱۴، ۱۵ تا ۲۱ و ۲۲ تا پایان ماه است، نه هفته‌های تقویمی. روزهای گذشتهٔ داخل بازه تا دیروز، حتی روزهای بدون تراکنش، در میانگین روزانه حساب می‌شوند؛ روز ناموجود نمونه ندارد. دورهٔ ناقص و تعداد روز مشاهده‌شده مشخص‌اند. میانگین روزانه با جمع مبلغ فرق دارد و مقایسه با سایر روزها فقط با مبنای مثبت معنا دارد. نبود رکورد، کامل‌بودن پیامک‌ها یا منابع را ثابت نمی‌کند.",
+  "@helpFaqTemporalAnswer": {
+    "description": "Help answer explaining four fixed month-position periods and zero-record observed days.",
+    "x-planact-introduced": "help-faq-refresh-2026-12-05"
+  },
+  "helpFaqCloudQuestion": "آیا پشتیبان ابری یا همگام‌سازی بین دستگاه‌ها در دسترس است؟",
+  "@helpFaqCloudQuestion": {
+    "description": "Help question separating current manual backups from the unimplemented cloud design.",
+    "x-planact-introduced": "help-faq-refresh-2026-12-05"
+  },
+  "helpFaqCloudAnswer": "در نسخهٔ فعلی، پشتیبان‌گیری و بازیابی دستیِ فایل رمزگذاری‌شده در دسترس است؛ پشتیبان‌گیری زمان‌بندی‌شده در Google Drive یا OneDrive هنوز پیاده‌سازی نشده است. طراحی پشتیبان ابری به معنی وجود آن در برنامه نیست و همگام‌سازی چنددستگاهی هم ارائه نمی‌شود. برای حفاظت از داده‌ها اکنون خودتان فایل پشتیبان تهیه کنید و فایل و کلید همان خروجی را در دو جای امن جداگانه نگه دارید.",
+  "@helpFaqCloudAnswer": {
+    "description": "Help answer explicitly limiting current availability to manual encrypted file backups.",
+    "x-planact-introduced": "help-faq-refresh-2026-12-05"
   },
   "helpFaqCalendarTitle": "تقویم و فهرست کارها",
   "@helpFaqCalendarTitle": {
@@ -9983,6 +10100,11 @@
     "x-planact-default": true,
     "x-planact-introduced": "sms-transfer-2026-11-29"
   },
+  "smsTransferSourceMessage": "پیامک آغازکنندهٔ بررسی",
+  "@smsTransferSourceMessage": {
+    "x-planact-introduced": "sms-transfer-review-2026-12-05",
+    "description": "Heading above the source SMS summary in the manual transfer counterpart picker; not a bank or account identity."
+  },
   "smsTransferCounterpart": "پیامک مقابل",
   "@smsTransferCounterpart": {
     "description": "Own-account SMS transfer pairing review and validation copy.",
@@ -10327,5 +10449,114 @@
   "@reportsDirectTagRemaining": {
     "description": "Direct transaction tag amount report; groups can overlap.",
     "x-planact-introduced": "reports-2026-12-01"
+  },
+  "bankBalanceHistoryMore": "نمایش گزارش‌های بیشتر",
+  "@bankBalanceHistoryMore": {
+    "x-planact-introduced": "bank-history-2026-12-05","description": "Reveal the next bounded batch of bank balance history reports."},
+  "financeAccountActions": "عملیات حساب",
+  "@financeAccountActions": {
+    "x-planact-introduced": "bank-history-2026-12-05","description": "Account secondary menu including bank report history and account lifecycle actions."},
+  "inboxPendingActionLabel": "صندوق ورودی، {count} پیامک در انتظار بررسی",
+  "@inboxPendingActionLabel": {
+    "description": "Tooltip and accessible label for the root Inbox action, including the exact localized pending and edited suggestion count.",
+    "x-planact-introduced": "inbox-top-bar-2026-12-06",
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "description": "Exact count formatted with Persian digits."
+      }
+    }
+  },
+  "inboxPendingCountOverflow": "{count}+",
+  "@inboxPendingCountOverflow": {
+    "description": "Visual Inbox badge cap; the exact count remains in the accessible action label.",
+    "x-planact-introduced": "inbox-top-bar-2026-12-06",
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "description": "Localized visual count limit, currently 99."
+      }
+    }
+  },
+
+  "todayWidgetName": "ابزارک امروز پلن‌اکت",
+  "@todayWidgetName": {
+    "x-planact-introduced": "today-widget-2026-12-06",
+    "description": "Android Today home widget picker name.",
+    "x-planact-android-resource": "today_widget_name"
+  },
+  "todayWidgetSchedule": "برنامهٔ امروز",
+  "@todayWidgetSchedule": {
+    "x-planact-introduced": "today-widget-2026-12-06",
+    "description": "Heading of the single Android widget schedule card; opens existing Today page.",
+    "x-planact-android-resource": "today_widget_schedule"
+  },
+  "todayWidgetToday": "امروز",
+  "@todayWidgetToday": {
+    "x-planact-distinct-context": "The shared in-app current-day label and the native home-widget navigation heading have separate translation contexts and platform resource contracts.",
+    "x-planact-introduced": "today-widget-2026-12-06",
+    "description": "Android widget heading opening Today.",
+    "x-planact-android-resource": "today_widget_today"
+  },
+  "todayWidgetQuickAdd": "افزودن سریع",
+  "@todayWidgetQuickAdd": {
+    "x-planact-distinct-context": "The shared in-app quick-add action and the native home-widget navigation button have separate translation contexts and platform resource contracts.",
+    "x-planact-introduced": "today-widget-2026-12-06",
+    "description": "Android widget quick add navigation button.",
+    "x-planact-android-resource": "today_widget_quick_add"
+  },
+  "todayWidgetStale": "اطلاعات نیاز به تازه‌سازی دارد",
+  "@todayWidgetStale": {
+    "x-planact-introduced": "today-widget-2026-12-06",
+    "description": "Stale widget cache; replaces obsolete date.",
+    "x-planact-android-resource": "today_widget_stale"
+  },
+  "todayWidgetUnknown": "تعداد موارد نیازمند توجه مشخص نیست",
+  "@todayWidgetUnknown": {
+    "x-planact-introduced": "today-widget-2026-12-06",
+    "description": "Unknown count, not zero.",
+    "x-planact-android-resource": "today_widget_unknown"
+  },
+  "todayWidgetCount": "%1$s مورد نیازمند توجه",
+  "@todayWidgetCount": {
+    "x-planact-introduced": "today-widget-2026-12-06",
+    "description": "Cached attention count, Android positional formatted Persian integer.",
+    "x-planact-android-resource": "today_widget_count"
+  },
+  "todayWidgetOpenToUpdate": "برای دیدن وضعیت تازه، برنامه را باز کنید",
+  "@todayWidgetOpenToUpdate": {
+    "x-planact-introduced": "today-widget-2026-12-06",
+    "description": "Native rendering does not refresh personal data.",
+    "x-planact-android-resource": "today_widget_open_to_update"
+  },
+  "todayWidgetPrivate": "برای دیدن برنامه، قفل برنامه را باز کنید",
+  "@todayWidgetPrivate": {
+    "x-planact-introduced": "today-widget-2026-12-06",
+    "description": "No personal titles in private mode.",
+    "x-planact-android-resource": "today_widget_private"
+  },
+  "todayWidgetNoRows": "در آخرین بررسی، رخدادی برای امروز نبود",
+  "@todayWidgetNoRows": {
+    "x-planact-introduced": "today-widget-2026-12-06",
+    "description": "No projected rows, not a completion claim.",
+    "x-planact-android-resource": "today_widget_no_rows"
+  },
+  "todayWidgetSnapshot": "برای دیدن رخدادها، ابزارک را بزرگ‌تر کنید",
+  "@todayWidgetSnapshot": {
+    "x-planact-introduced": "today-widget-2026-12-06",
+    "description": "Insufficient widget space for existing rows; never implies an empty schedule.",
+    "x-planact-android-resource": "today_widget_snapshot"
+  },
+  "todayWidgetPreviousCount": "آخرین بررسی: %1$s مورد نیازمند توجه",
+  "@todayWidgetPreviousCount": {
+    "x-planact-introduced": "today-widget-2026-12-06",
+    "description": "Exact cached attention item count when stale, explicitly qualified as the previous check.",
+    "x-planact-android-resource": "today_widget_previous_count"
+  },
+  "todayWidgetRows": "رخدادهای امروز در آخرین بررسی",
+  "@todayWidgetRows": {
+    "x-planact-introduced": "today-widget-2026-12-06",
+    "description": "Accessible context for visible rows; does not claim complete background refresh.",
+    "x-planact-android-resource": "today_widget_rows"
   }
 }

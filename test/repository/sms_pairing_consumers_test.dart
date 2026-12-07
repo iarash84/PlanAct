@@ -266,73 +266,123 @@ void main() {
     );
   }
 
-  test('explicit unit and reviewer time resolution uses exact amounts while original missing evidence stays unknown', () async {
-    final db = AppDatabase.forTesting(NativeDatabase.memory());
-    addTearDown(db.close);
-    final accounts = await stagePair(db);
-    final repository = DriftInboxRepository(db);
-    final inbox = InboxUseCases(repository);
-    final outgoing = await inbox.stageSms(
-      rawText: 'برداشت مبلغ ۲۵۰',
-      sourceKey: 'unresolved:out',
-      currency: 'IRR',
-      importedAt: DateTime.utc(2026, 11, 30),
-    );
-    final incoming = await inbox.stageSms(
-      rawText: 'واریز مبلغ ۲۵۰۰ rial',
-      sourceKey: 'unresolved:in',
-      currency: 'IRR',
-      importedAt: DateTime.utc(2026, 11, 30),
-    );
-    SmsTransferRequest request(InboxSuggestion a, InboxSuggestion b) =>
-        SmsTransferRequest(
-          outgoing: a,
-          incoming: b,
-          fromAccountId: accounts.fromAccountId,
-          toAccountId: accounts.toAccountId,
+  for (final reviewerTime in [false, true]) {
+    test(
+      'local unit and ${reviewerTime ? 'reviewer' : 'receipt'} time proposals write only on final confirmation and preserve unknown source evidence',
+      () async {
+        final db = AppDatabase.forTesting(NativeDatabase.memory());
+        addTearDown(db.close);
+        final accounts = await stagePair(db);
+        final repository = DriftInboxRepository(db);
+        final inbox = InboxUseCases(repository);
+        final outgoing = await inbox.stageSms(
+          rawText: 'برداشت مبلغ ۲۵۰',
+          sourceKey: 'unresolved:out',
+          currency: 'IRR',
+          importedAt: DateTime.utc(2026, 11, 30, 8, 15),
         );
-    final original = outgoing.extractedEvidence!.toJson();
-    await expectLater(
-      repository.confirmTransferPair(request(outgoing, incoming)),
-      throwsA(isA<ValidationError>()),
+        final incoming = await inbox.stageSms(
+          rawText: 'واریز مبلغ ۲۵۰۰ rial',
+          sourceKey: 'unresolved:in',
+          currency: 'IRR',
+          importedAt: DateTime.utc(2026, 12, 1, 9, 20),
+        );
+        SmsTransferRequest request(InboxSuggestion a, InboxSuggestion b) =>
+            SmsTransferRequest(
+              outgoing: a,
+              incoming: b,
+              expectedOutgoing: outgoing,
+              expectedIncoming: incoming,
+              fromAccountId: accounts.fromAccountId,
+              toAccountId: accounts.toAccountId,
+            );
+        Future<List<Map<String, Object?>>> metadata() async =>
+            (await db
+                    .customSelect('SELECT * FROM schema_metadata ORDER BY key')
+                    .get())
+                .map((row) => row.data)
+                .toList();
+        final beforeMetadata = await metadata();
+        final beforeSuggestions = (await repository.listSuggestions())
+            .map(SmsTransferPairing.snapshot)
+            .toList();
+        Future<void> expectNoWrites() async {
+          expect(
+            (await repository.listSuggestions()).map(
+              SmsTransferPairing.snapshot,
+            ),
+            beforeSuggestions,
+          );
+          expect(await metadata(), beforeMetadata);
+          expect(await DriftFinanceRepository(db).listEntries(), isEmpty);
+          expect(await BankBalanceStore(db).observations(), isEmpty);
+        }
+
+        await expectLater(
+          repository.confirmTransferPair(request(outgoing, incoming)),
+          throwsA(isA<ValidationError>()),
+        );
+        // Opening and cancelling a proposed review has no persistence command.
+        final cancelled = request(
+          SmsTransferReviewDraft.propose(outgoing, SmsMoneyUnit.toman),
+          SmsTransferReviewDraft.propose(incoming, SmsMoneyUnit.toman),
+        );
+        expect(cancelled.outgoing.draft.amount.minorUnits, 2500);
+        expect(cancelled.incoming.draft.amount.minorUnits, 2500);
+        await expectNoWrites();
+        // Reopening can propose another unit, but unequal exact amounts fail.
+        await expectLater(
+          repository.confirmTransferPair(
+            request(
+              SmsTransferReviewDraft.propose(outgoing, SmsMoneyUnit.rial),
+              SmsTransferReviewDraft.propose(incoming, SmsMoneyUnit.rial),
+            ),
+          ),
+          throwsA(isA<ValidationError>()),
+        );
+        await expectNoWrites();
+        var a = SmsTransferReviewDraft.propose(outgoing, SmsMoneyUnit.toman);
+        var b = SmsTransferReviewDraft.propose(incoming, SmsMoneyUnit.toman);
+        if (reviewerTime) {
+          InboxSuggestion time(InboxSuggestion item, String at) =>
+              SmsTransferReviewDraft.withDraft(
+                item,
+                TransactionDraft.fromReviewJson({
+                  ...item.draft.toReviewJson(),
+                  'occurredAt': at,
+                  'dateSource': 'reviewer',
+                }),
+              );
+          a = time(a, '2026-09-20T12:00:00Z');
+          b = time(b, '2026-09-20T12:02:00Z');
+        }
+        await expectNoWrites();
+        final entries = await repository.confirmTransferPair(request(a, b));
+        expect(entries.map((e) => e.amount.minorUnits), [2500, 2500]);
+        expect(
+          entries.map((e) => e.occurredAt.toUtc().toIso8601String()),
+          reviewerTime
+              ? ['2026-09-20T12:00:00.000Z', '2026-09-20T12:02:00.000Z']
+              : ['2026-11-30T08:15:00.000Z', '2026-12-01T09:20:00.000Z'],
+        );
+        final saved = await repository.listSuggestions();
+        for (final (original, reviewed) in [(outgoing, a), (incoming, b)]) {
+          final item = saved.singleWhere((s) => s.id == original.id);
+          expect(item.status, SuggestionStatus.confirmed);
+          expect(item.revision, original.revision + 1);
+          expect(item.draft.toReviewJson(), reviewed.draft.toReviewJson());
+          expect(
+            item.extractedEvidence!.toJson(),
+            original.extractedEvidence!.toJson(),
+          );
+          expect(item.extractedEvidence!.occurredAt, isNull);
+          expect(
+            item.extractedEvidence!.draft.currencyEvidence!.effectiveUnit,
+            original == outgoing ? isNull : SmsMoneyUnit.rial,
+          );
+        }
+        expect(await BankBalanceStore(db).observations(), isEmpty);
+      },
     );
-    final unitResolved = await inbox.edit(
-      outgoing,
-      outgoing.draft.selectUnresolvedCurrency(SmsMoneyUnit.toman),
-    );
-    await expectLater(
-      repository.confirmTransferPair(request(unitResolved, incoming)),
-      throwsA(isA<ValidationError>()),
-    );
-    Future<InboxSuggestion> time(InboxSuggestion item, String at) => inbox.edit(
-      item,
-      TransactionDraft.fromReviewJson({
-        ...item.draft.toReviewJson(),
-        'occurredAt': at,
-        'dateSource': 'reviewer',
-      }),
-    );
-    final a = await time(unitResolved, '2026-09-20T12:00:00Z');
-    final b = await time(incoming, '2026-09-20T12:02:00Z');
-    await expectLater(
-      repository.confirmTransferPair(request(outgoing, incoming)),
-      throwsA(isA<ValidationError>()),
-    );
-    expect(await DriftFinanceRepository(db).listEntries(), isEmpty);
-    final entries = await repository.confirmTransferPair(request(a, b));
-    expect(entries.map((e) => e.amount.minorUnits), [2500, 2500]);
-    expect(entries.map((e) => e.occurredAt.toUtc().toIso8601String()), [
-      '2026-09-20T12:00:00.000Z',
-      '2026-09-20T12:02:00.000Z',
-    ]);
-    expect(
-      (await repository.listSuggestions())
-          .singleWhere((s) => s.id == outgoing.id)
-          .extractedEvidence!
-          .toJson(),
-      original,
-    );
-    expect(outgoing.extractedEvidence!.occurredAt, isNull);
-    expect(await BankBalanceStore(db).observations(), isEmpty);
-  });
+  }
 }
