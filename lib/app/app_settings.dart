@@ -7,7 +7,16 @@ import 'package:planact/core/money/iranian_money_unit.dart';
 import 'package:planact/core/database/app_database.dart';
 import 'package:planact/features/reminders/domain/morning_reminder.dart';
 
-enum AppBackground { none, botanicalPaper, persianWaves, nightWaves }
+enum AppBackground {
+  none,
+  botanicalPaper,
+  persianWaves,
+  nightWaves,
+  mistyMountains,
+  silkDunes,
+  indigoGarden,
+  quietDawn,
+}
 
 extension AppBackgroundAsset on AppBackground {
   String? get assetPath => switch (this) {
@@ -15,6 +24,10 @@ extension AppBackgroundAsset on AppBackground {
     AppBackground.botanicalPaper => 'assets/backgrounds/botanical-paper.png',
     AppBackground.persianWaves => 'assets/backgrounds/persian-waves.png',
     AppBackground.nightWaves => 'assets/backgrounds/night-waves.png',
+    AppBackground.mistyMountains => 'assets/backgrounds/misty-mountains.png',
+    AppBackground.silkDunes => 'assets/backgrounds/silk-dunes.png',
+    AppBackground.indigoGarden => 'assets/backgrounds/indigo-garden.png',
+    AppBackground.quietDawn => 'assets/backgrounds/quiet-dawn.png',
   };
 
   String get storageValue => switch (this) {
@@ -22,12 +35,21 @@ extension AppBackgroundAsset on AppBackground {
     AppBackground.botanicalPaper => 'botanical_paper',
     AppBackground.persianWaves => 'persian_waves',
     AppBackground.nightWaves => 'night_waves',
+    AppBackground.mistyMountains => 'misty_mountains',
+    AppBackground.silkDunes => 'silk_dunes',
+    AppBackground.indigoGarden => 'indigo_garden',
+    AppBackground.quietDawn => 'quiet_dawn',
   };
 
   static AppBackground fromStorageValue(String? value) => switch (value) {
     'botanical_paper' => AppBackground.botanicalPaper,
     'persian_waves' => AppBackground.persianWaves,
     'night_waves' => AppBackground.nightWaves,
+    'misty_mountains' => AppBackground.mistyMountains,
+    'silk_dunes' => AppBackground.silkDunes,
+    'indigo_garden' => AppBackground.indigoGarden,
+    'quiet_dawn' => AppBackground.quietDawn,
+    null => AppBackground.persianWaves,
     _ => AppBackground.none,
   };
 }

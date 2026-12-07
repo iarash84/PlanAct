@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:planact/features/today/data/android_today_widget.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:planact/app/app_settings.dart';
 import 'package:planact/app/planact_app.dart';
@@ -43,6 +44,27 @@ double contrast(Color a, Color b) {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  setUp(() {
+    messenger.setMockMethodCallHandler(AndroidTodayWidget.channel, (
+      call,
+    ) async {
+      switch (call.method) {
+        case 'invalidate':
+        case 'publish':
+        case 'takeNavigation':
+          return null;
+        default:
+          throw StateError('Unexpected Today widget call: ${call.method}');
+      }
+    });
+  });
+  tearDown(() {
+    messenger.setMockMethodCallHandler(AndroidTodayWidget.channel, null);
+  });
+
   test('all eight palettes retain semantic colors and readable role pairs', () {
     for (final brightness in Brightness.values) {
       final primaries = <Color>{};

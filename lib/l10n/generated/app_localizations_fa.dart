@@ -4704,6 +4704,18 @@ class AppLocalizationsFa extends AppLocalizations {
   String get settingsBackgroundPersianWaves => 'موج ایرانی';
 
   @override
+  String get settingsBackgroundMistyMountains => 'مه کوهستان';
+
+  @override
+  String get settingsBackgroundSilkDunes => 'کویر ابریشمی';
+
+  @override
+  String get settingsBackgroundIndigoGarden => 'باغ نیلی';
+
+  @override
+  String get settingsBackgroundQuietDawn => 'سپیدهٔ آرام';
+
+  @override
   String get settingsBackgroundNightWaves => 'موج شب';
 
   @override

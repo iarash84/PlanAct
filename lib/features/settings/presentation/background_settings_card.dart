@@ -55,17 +55,24 @@ class _BackgroundSettingsCardState extends State<BackgroundSettingsCard> {
             const SizedBox(height: PlanActSpacing.xs),
             Text(l10n.settingsBackgroundDescription),
             const SizedBox(height: PlanActSpacing.md),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final background in AppBackground.values)
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 2),
-                      child: _option(background, l10n),
-                    ),
-                  ),
-              ],
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+                final columns = (constraints.maxWidth / (112 * scale))
+                    .floor()
+                    .clamp(1, 4);
+                final width =
+                    (constraints.maxWidth - PlanActSpacing.sm * (columns - 1)) /
+                    columns;
+                return Wrap(
+                  spacing: PlanActSpacing.sm,
+                  runSpacing: PlanActSpacing.sm,
+                  children: [
+                    for (final background in AppBackground.values)
+                      SizedBox(width: width, child: _option(background, l10n)),
+                  ],
+                );
+              },
             ),
             if (_saving) const LinearProgressIndicator(),
             if (_saveFailed)
@@ -153,9 +160,7 @@ class _BackgroundSettingsCardState extends State<BackgroundSettingsCard> {
               Text(
                 label,
                 textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelSmall?.copyWith(
+                style: theme.textTheme.labelMedium?.copyWith(
                   color: selected
                       ? theme.colorScheme.primary
                       : theme.colorScheme.onSurface,
@@ -196,6 +201,10 @@ class _BackgroundSettingsCardState extends State<BackgroundSettingsCard> {
         AppBackground.botanicalPaper => l10n.settingsBackgroundBotanical,
         AppBackground.persianWaves => l10n.settingsBackgroundPersianWaves,
         AppBackground.nightWaves => l10n.settingsBackgroundNightWaves,
+        AppBackground.mistyMountains => l10n.settingsBackgroundMistyMountains,
+        AppBackground.silkDunes => l10n.settingsBackgroundSilkDunes,
+        AppBackground.indigoGarden => l10n.settingsBackgroundIndigoGarden,
+        AppBackground.quietDawn => l10n.settingsBackgroundQuietDawn,
       };
 
   Future<void> _select(AppBackground? background) async {

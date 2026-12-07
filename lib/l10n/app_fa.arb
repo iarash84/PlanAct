@@ -7400,6 +7400,26 @@
   "@settingsBackgroundPersianWaves": {
     "description": "Application copy for the Persian waves background option."
   },
+  "settingsBackgroundMistyMountains": "مه کوهستان",
+  "@settingsBackgroundMistyMountains": {
+    "description": "Name of the bundled misty mountain landscape background.",
+    "x-planact-introduced": "background-gallery-2026-12-07"
+  },
+  "settingsBackgroundSilkDunes": "کویر ابریشمی",
+  "@settingsBackgroundSilkDunes": {
+    "description": "Name of the bundled soft sand dune background.",
+    "x-planact-introduced": "background-gallery-2026-12-07"
+  },
+  "settingsBackgroundIndigoGarden": "باغ نیلی",
+  "@settingsBackgroundIndigoGarden": {
+    "description": "Name of the bundled indigo foliage background.",
+    "x-planact-introduced": "background-gallery-2026-12-07"
+  },
+  "settingsBackgroundQuietDawn": "سپیدهٔ آرام",
+  "@settingsBackgroundQuietDawn": {
+    "description": "Name of the bundled pastel dawn landscape background.",
+    "x-planact-introduced": "background-gallery-2026-12-07"
+  },
   "settingsBackgroundNightWaves": "موج شب",
   "@settingsBackgroundNightWaves": {
     "description": "Application copy for the night waves background option."

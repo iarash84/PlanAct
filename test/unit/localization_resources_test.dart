@@ -56,6 +56,24 @@ void main() {
     }
   });
 
+  test('background gallery copy is separate from migrated templates', () {
+    final copy = AppLocalizationsFa();
+    final messages = {
+      'settingsBackgroundMistyMountains': copy.settingsBackgroundMistyMountains,
+      'settingsBackgroundSilkDunes': copy.settingsBackgroundSilkDunes,
+      'settingsBackgroundIndigoGarden': copy.settingsBackgroundIndigoGarden,
+      'settingsBackgroundQuietDawn': copy.settingsBackgroundQuietDawn,
+    };
+    expect(messages.values.toSet(), hasLength(4));
+    for (final entry in messages.entries) {
+      expect(catalog[entry.key], entry.value);
+      expect(
+        (catalog['@${entry.key}'] as Map)['x-planact-introduced'],
+        'background-gallery-2026-12-07',
+      );
+    }
+  });
+
   test('shared pagination messages preserve the existing Persian labels', () {
     final copy = AppLocalizationsFa();
     expect(copy.commonPreviousPage, 'صفحهٔ قبل');
@@ -246,6 +264,7 @@ void main() {
                     'compact-tags-2026-11-08',
                     'inbox-tags-2026-11-08',
                     'theme-presets-2026-11-09',
+                    'background-gallery-2026-12-07',
                     'reports-cards-2026-11-10',
                     'today-relationship-preview-2026-11-11',
                     'today-inbox-preview-2026-11-11',

@@ -7883,6 +7883,30 @@ abstract class AppLocalizations {
   /// **'موج ایرانی'**
   String get settingsBackgroundPersianWaves;
 
+  /// Name of the bundled misty mountain landscape background.
+  ///
+  /// In fa, this message translates to:
+  /// **'مه کوهستان'**
+  String get settingsBackgroundMistyMountains;
+
+  /// Name of the bundled soft sand dune background.
+  ///
+  /// In fa, this message translates to:
+  /// **'کویر ابریشمی'**
+  String get settingsBackgroundSilkDunes;
+
+  /// Name of the bundled indigo foliage background.
+  ///
+  /// In fa, this message translates to:
+  /// **'باغ نیلی'**
+  String get settingsBackgroundIndigoGarden;
+
+  /// Name of the bundled pastel dawn landscape background.
+  ///
+  /// In fa, this message translates to:
+  /// **'سپیدهٔ آرام'**
+  String get settingsBackgroundQuietDawn;
+
   /// Application copy for the night waves background option.
   ///
   /// In fa, this message translates to:
