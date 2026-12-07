@@ -2341,7 +2341,7 @@ class _MorePage extends StatelessWidget {
             leading: const Icon(Icons.analytics_outlined),
             title: Text(planActL10n(context).planactAppBuildTitle3),
             subtitle: Text(planActL10n(context).planactAppBuildSubtitle2),
-            trailing: const Icon(Icons.chevron_left),
+            trailing: const Icon(Icons.chevron_right),
             onTap: onReports,
           ),
         ),
@@ -2353,7 +2353,7 @@ class _MorePage extends StatelessWidget {
             leading: const Icon(Icons.inbox_outlined),
             title: Text(planActL10n(context).planactAppOpenInboxTitle),
             subtitle: Text(planActL10n(context).planactAppBuildSubtitle3),
-            trailing: const Icon(Icons.chevron_left),
+            trailing: const Icon(Icons.chevron_right),
             onTap: onInbox,
           ),
         ),
@@ -2365,7 +2365,7 @@ class _MorePage extends StatelessWidget {
             leading: const Icon(Icons.help_outline),
             title: Text(planActL10n(context).helpFaqPageTitle),
             subtitle: Text(planActL10n(context).helpFaqPageSubtitle),
-            trailing: const Icon(Icons.chevron_left),
+            trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const HelpFaqPage()),
             ),
@@ -2379,7 +2379,7 @@ class _MorePage extends StatelessWidget {
             leading: const Icon(Icons.settings_outlined),
             title: Text(planActL10n(context).planactAppBuildTitle6),
             subtitle: Text(planActL10n(context).planactAppBuildSubtitle4),
-            trailing: const Icon(Icons.chevron_left),
+            trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
                 builder: (_) => Scaffold(
