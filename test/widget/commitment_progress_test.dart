@@ -266,10 +266,9 @@ void main() {
       await tester.tap(find.text('انجام شد / حضور داشت'));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'ذخیره'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'ذخیره').last);
       await settleIo(tester);
       expect(find.byType(AlertDialog), findsNothing);
+      expect(find.widgetWithText(FilledButton, 'ذخیره'), findsNothing);
       expect(find.text('انجام‌شده: ۱ نوبت (۲۵٪)'), findsOneWidget);
       expect(find.text('بازگردانی'), findsOneWidget);
       final saved = (await plans.findByCommitmentId(plan.commitment.id))!;

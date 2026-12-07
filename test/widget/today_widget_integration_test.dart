@@ -31,6 +31,7 @@ void main() {
   setUp(() async {
     calls.clear();
     hint = null;
+    AndroidTodayWidget.supportedOverride = true;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(AndroidTodayWidget.channel, (call) async {
           calls.add(call);
@@ -45,6 +46,7 @@ void main() {
     calls.clear();
   });
   tearDown(() {
+    AndroidTodayWidget.supportedOverride = null;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(AndroidTodayWidget.channel, null);
   });

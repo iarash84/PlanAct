@@ -1,11 +1,17 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:planact/features/today/application/today_widget.dart';
 
 class AndroidTodayWidget implements TodayWidgetPlatform {
   static const channel = MethodChannel('planact/today_widget');
-  bool get _supported =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
+  @visibleForTesting
+  static bool? supportedOverride;
+
+  // UI platform overrides do not provide an Android native widget host.
+  bool get _supported => supportedOverride ?? (!kIsWeb && Platform.isAndroid);
 
   @override
   Future<void> publish(TodayWidgetSnapshot snapshot) async {
