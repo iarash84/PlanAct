@@ -1,3 +1,7 @@
+import 'package:planact/features/inbox/domain/sms_balance_acceptance.dart';
+
+import 'sms_balance_proposal.dart';
+
 import 'package:flutter/material.dart';
 import 'package:planact/app/money_unit_scope.dart';
 import 'package:planact/app/theme/planact_spacing.dart';
@@ -37,6 +41,8 @@ class _SmsTransferReviewState extends State<SmsTransferReview> {
   late InboxSuggestion _expectedOutgoing = widget.outgoing;
   late InboxSuggestion _expectedIncoming = widget.incoming;
   SmsMoneyUnit? _defaultUnit;
+  SmsBalanceAcceptance? _outgoingBalance;
+  SmsBalanceAcceptance? _incomingBalance;
   List<FinancialAccount> _accounts = [];
   StableId? _from;
   StableId? _to;
@@ -57,6 +63,8 @@ class _SmsTransferReviewState extends State<SmsTransferReview> {
         : SmsMoneyUnit.rial;
     _outgoing = SmsTransferReviewDraft.propose(_outgoing, _defaultUnit!);
     _incoming = SmsTransferReviewDraft.propose(_incoming, _defaultUnit!);
+    _outgoingBalance = SmsBalanceAcceptance.propose(_outgoing, _defaultUnit!);
+    _incomingBalance = SmsBalanceAcceptance.propose(_incoming, _defaultUnit!);
   }
 
   Future<void> _load() async {
@@ -90,6 +98,14 @@ class _SmsTransferReviewState extends State<SmsTransferReview> {
         _expectedIncoming = incoming;
         _outgoing = SmsTransferReviewDraft.propose(outgoing, _defaultUnit!);
         _incoming = SmsTransferReviewDraft.propose(incoming, _defaultUnit!);
+        _outgoingBalance = SmsBalanceAcceptance.propose(
+          _outgoing,
+          _defaultUnit!,
+        );
+        _incomingBalance = SmsBalanceAcceptance.propose(
+          _incoming,
+          _defaultUnit!,
+        );
         _error = null;
       });
       await _load();
@@ -142,6 +158,8 @@ class _SmsTransferReviewState extends State<SmsTransferReview> {
             incoming: _incoming,
             fromAccountId: _from!,
             toAccountId: _to!,
+            outgoingBalanceAcceptance: _outgoingBalance,
+            incomingBalanceAcceptance: _incomingBalance,
           ),
         );
       }
@@ -205,6 +223,13 @@ class _SmsTransferReviewState extends State<SmsTransferReview> {
               ),
             ),
             ..._provenance(_outgoing, _expectedOutgoing),
+            if (_outgoingBalance != null)
+              SmsBalanceProposal(
+                item: _outgoing,
+                value: _outgoingBalance!,
+                busy: _busy,
+                onChanged: (value) => setState(() => _outgoingBalance = value),
+              ),
             ExpansionTile(
               title: Text(l10n.smsReviewEditorBuildChildren),
               children: [SmsOriginalEvidence(suggestion: _outgoing)],
@@ -239,6 +264,13 @@ class _SmsTransferReviewState extends State<SmsTransferReview> {
               ),
             ),
             ..._provenance(_incoming, _expectedIncoming),
+            if (_incomingBalance != null)
+              SmsBalanceProposal(
+                item: _incoming,
+                value: _incomingBalance!,
+                busy: _busy,
+                onChanged: (value) => setState(() => _incomingBalance = value),
+              ),
             ExpansionTile(
               title: Text(l10n.smsReviewEditorBuildChildren),
               children: [SmsOriginalEvidence(suggestion: _incoming)],

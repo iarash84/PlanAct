@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:planact/features/finance/data/bank_comparison_metadata.dart';
+
 import 'package:planact/features/inbox/data/sms_transfer_metadata.dart';
 
 import 'package:planact/core/ids/stable_id.dart';
@@ -265,6 +267,16 @@ class SqliteBackupStorage implements BackupStorage, BackupPayloadValidation {
         imports: {
           for (final row in db.select('SELECT * FROM staged_imports'))
             row['id'] as String: Map<String, Object?>.from(row),
+        },
+      );
+      BankComparisonMetadata.validate(
+        metadata: {
+          for (final row in db.select('SELECT key, value FROM schema_metadata'))
+            row['key'] as String: row['value'] as String,
+        },
+        accountIds: {
+          for (final row in db.select('SELECT id FROM financial_accounts'))
+            row['id'] as String,
         },
       );
       final metadata = db.select(

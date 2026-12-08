@@ -75,10 +75,7 @@ void main() {
         ),
       );
       final compare = find.widgetWithText(TextButton, 'مقایسه با موجودی بانک');
-      expect(
-        tester.widget<TextButton>(compare).onPressed,
-        state == 'higher' ? isNotNull : isNull,
-      );
+      expect(tester.widget<TextButton>(compare).onPressed, isNotNull);
       expect(
         find.text('بررسی تطبیق‌های قبلی'),
         state == 'active' ? findsOneWidget : findsNothing,
@@ -87,6 +84,8 @@ void main() {
         expect(find.textContaining('بیشتر از دفتر است'), findsOneWidget);
         await tester.ensureVisible(compare);
         await tester.tap(compare);
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(FilledButton, 'تأیید ثبت اختلاف'));
         await tester.pumpAndSettle();
         await tester.ensureVisible(
           find.byType(DropdownButton<BankReconciliationReason>),
@@ -142,6 +141,8 @@ void main() {
         );
         await tester.tap(find.text('مقایسه با موجودی بانک'));
         await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(FilledButton, 'تأیید ثبت اختلاف'));
+        await tester.pumpAndSettle();
         expect(
           tester
               .widget<FilledButton>(
@@ -166,6 +167,8 @@ void main() {
         await tester.pumpAndSettle();
         expect(repository.writes, 0);
         await tester.tap(find.text('مقایسه با موجودی بانک'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(FilledButton, 'تأیید ثبت اختلاف'));
         await tester.pumpAndSettle();
         await tester.tap(find.byType(DropdownButton<BankReconciliationReason>));
         await tester.pumpAndSettle();

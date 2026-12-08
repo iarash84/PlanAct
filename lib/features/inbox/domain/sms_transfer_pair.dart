@@ -1,3 +1,5 @@
+import 'sms_balance_acceptance.dart';
+
 import 'dart:convert';
 
 import 'package:planact/core/errors/app_error.dart';
@@ -170,9 +172,13 @@ class SmsTransferRequest {
     required this.toAccountId,
     this.expectedOutgoing,
     this.expectedIncoming,
+    this.outgoingBalanceAcceptance,
+    this.incomingBalanceAcceptance,
   });
   // Original durable snapshots are compared after writer admission; reviewed
   // snapshots are local proposals, committed only with both transfer legs.
+  final SmsBalanceAcceptance? outgoingBalanceAcceptance;
+  final SmsBalanceAcceptance? incomingBalanceAcceptance;
   final InboxSuggestion? expectedOutgoing;
   final InboxSuggestion? expectedIncoming;
   final InboxSuggestion outgoing;

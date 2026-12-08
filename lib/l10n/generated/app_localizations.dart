@@ -11215,6 +11215,96 @@ abstract class AppLocalizations {
   /// In fa, this message translates to:
   /// **'رخدادهای امروز در آخرین بررسی'**
   String get todayWidgetRows;
+
+  /// Inbox final confirmation independent bank balance evidence proposal and acceptance.
+  ///
+  /// In fa, this message translates to:
+  /// **'شاهد مستقل ماندهٔ بانک'**
+  String get smsBalanceTitle;
+
+  /// Inbox final confirmation independent bank balance evidence proposal and acceptance.
+  ///
+  /// In fa, this message translates to:
+  /// **'تأیید نهایی، مانده و پیشنهادهای نمایان زیر را نیز ذخیره می‌کند؛ دفتر مالی مستقل می‌ماند.'**
+  String get smsBalanceAcceptance;
+
+  /// Inbox final confirmation independent bank balance evidence proposal and acceptance.
+  ///
+  /// In fa, this message translates to:
+  /// **'واحد مانده در پیامک مشخص نیست؛ پیشنهاد از تنظیمات برنامه است و قابل تغییر است.'**
+  String get smsBalanceUnitProposal;
+
+  /// Inbox final confirmation independent bank balance evidence proposal and acceptance.
+  ///
+  /// In fa, this message translates to:
+  /// **'زمان دریافت فقط پیشنهاد ثبت مالی است، نه زمان واقعی گزارش بانک؛ تا انتخاب صریح زمان واقعی، شاهد مانده ناقص می‌ماند.'**
+  String get smsBalanceReceiptProposal;
+
+  /// Inbox final confirmation independent bank balance evidence proposal and acceptance.
+  ///
+  /// In fa, this message translates to:
+  /// **'انتخاب تاریخ و ساعت واقعی گزارش بانک'**
+  String get smsBalanceActualTime;
+
+  /// Inbox final confirmation independent bank balance evidence proposal and acceptance.
+  ///
+  /// In fa, this message translates to:
+  /// **'مانده: {amount} {unit}'**
+  String smsBalanceAmount(String amount, String unit);
+
+  /// Provenance label for the independent balance original complete source time.
+  ///
+  /// In fa, this message translates to:
+  /// **'زمان استخراج‌شده از پیامک'**
+  String get smsBalanceSourceTime;
+
+  /// Provenance label for explicitly reviewer-selected actual bank report time.
+  ///
+  /// In fa, this message translates to:
+  /// **'زمان واقعی انتخاب‌شده توسط شما'**
+  String get smsBalanceReviewerTime;
+
+  /// Explicit account action to preview a new comparison period.
+  ///
+  /// In fa, this message translates to:
+  /// **'شروع دورهٔ جدید مقایسهٔ موجودی'**
+  String get bankPeriodStart;
+
+  /// New period preview disclosure; never implies a money reset.
+  ///
+  /// In fa, this message translates to:
+  /// **'گزارش‌ها و پیشنهادهای موجود از مقایسهٔ جدید کنار گذاشته می‌شوند، اما همهٔ سوابق حفظ می‌شوند. موجودی دفتر و تطبیق‌های قبلی تغییر نمی‌کنند. فقط گزارش تازه با زمان واقعی پس از آخرین زمان شناخته‌شده وارد مقایسه می‌شود؛ گزارش تازهٔ ناقص همچنان نیاز به بررسی دارد.'**
+  String get bankPeriodDisclosure;
+
+  /// Separate final confirmation of previewed comparison boundary.
+  ///
+  /// In fa, this message translates to:
+  /// **'تأیید شروع دورهٔ جدید'**
+  String get bankPeriodConfirm;
+
+  /// Success after durable period append.
+  ///
+  /// In fa, this message translates to:
+  /// **'دورهٔ جدید مقایسه شروع شد.'**
+  String get bankPeriodSaved;
+
+  /// No eligible new report after explicit period boundary.
+  ///
+  /// In fa, this message translates to:
+  /// **'در انتظار گزارش تازه برای این دوره؛ زمان شروع دوره، زمان گزارش بانک نیست.'**
+  String get bankPeriodWaiting;
+
+  /// History label for excluded evidence, not deleted or invalidated.
+  ///
+  /// In fa, this message translates to:
+  /// **'سابقهٔ خارج از دورهٔ فعلی مقایسه'**
+  String get bankPeriodExcluded;
+
+  /// Read-only comparison source and historical ledger disclosure.
+  ///
+  /// In fa, this message translates to:
+  /// **'این مقایسه بر پایهٔ پیامک‌ها و سوابق ذخیره‌شده است، نه دسترسی زنده به بانک. موجودی دفتر در زمان گزارش با موجودی فعلی دفتر یکسان نیست.'**
+  String get bankComparisonReadOnly;
 }
 
 class _AppLocalizationsDelegate

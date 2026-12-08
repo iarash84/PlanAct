@@ -1,5 +1,9 @@
 import 'dart:convert';
 
+import 'package:planact/features/finance/data/bank_comparison_store.dart';
+import 'package:planact/features/finance/domain/bank_comparison_period.dart';
+import 'package:planact/core/localization/persian_copy.g.dart';
+
 import 'package:planact/features/finance/data/drift_finance_page_selection.dart';
 import 'package:planact/features/finance/domain/finance_period.dart';
 import 'package:planact/features/finance/domain/finance_reports.dart';
@@ -34,6 +38,7 @@ class DriftFinanceRepository
         FinanceRepository,
         FinancePageReader,
         BankBalanceRepository,
+        BankComparisonPeriodRepository,
         BatchBankBalanceRepository,
         BankRecoveryRepository,
         BankObservationReviewRepository,
@@ -135,6 +140,35 @@ class DriftFinanceRepository
           }
         }),
       );
+
+  @override
+  Future<BankComparisonPeriodPreview> previewBankComparisonPeriod(
+    String accountId,
+  ) => CommandGate.runFor(
+    this,
+    () => database.transaction(() async {
+      final snapshot = await BankBalanceStore(database)
+          .snapshot(accountId, await listEntries());
+      return BankComparisonStore(database).preview(snapshot);
+    }),
+  );
+
+  @override
+  Future<void> startBankComparisonPeriod(
+    BankComparisonPeriodPreview expected,
+  ) => CommandGate.runFor(
+    this,
+    () => database.transaction(() async {
+      await UndoJournal(database).admitWriter();
+      final fresh = await previewBankComparisonPeriod(
+        expected.period.accountId,
+      );
+      if (fresh.token != expected.token) {
+        throw const ValidationError(PersianCopy.bankBalanceStale);
+      }
+      await BankComparisonStore(database).append(fresh);
+    }),
+  );
 
   @override
   Future<BankBalanceSnapshot> bankBalance(String accountId) =>
@@ -804,7 +838,11 @@ class DriftFinanceRepository
                 ..where((t) => t.accountId.equals(id.value)))
               .get()
               .then((rows) => rows.length);
-      if (entryCount != 0 || expectationCount != 0) {
+      final comparisonHistory = await BankComparisonStore(database)
+          .latest(id.value);
+      if (entryCount != 0 ||
+          expectationCount != 0 ||
+          comparisonHistory != null) {
         throw const ValidationError('Account has financial history');
       }
       await database.delete(database.financialAccounts).delete(row);
