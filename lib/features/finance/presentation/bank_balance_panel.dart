@@ -226,6 +226,13 @@ class BankBalancePanelState extends State<BankBalancePanel> {
     }
   }
 
+  bool get _hasIncompleteEvidence => widget.snapshot.observations.any(
+    (o) =>
+        o.active &&
+        !o.complete &&
+        !widget.snapshot.excludedObservationIds.contains(o.id),
+  );
+
   Future<void> showComparison() async {
     if (_busy) return;
     final l10n = planActL10n(context);
@@ -241,10 +248,18 @@ class BankBalancePanelState extends State<BankBalancePanel> {
             children: [
               Text(snapshot.accountName ?? snapshot.accountId),
               Text(l10n.bankComparisonReadOnly),
-              if (snapshot.periodRevision > 0 && snapshot.latest == null)
-                Text(l10n.bankPeriodWaiting),
-              if (snapshot.latest == null) Text(l10n.bankEvidenceMissing),
-              if (snapshot.ambiguous) Text(l10n.bankBalanceAmbiguous),
+              if (snapshot.latest == null && !snapshot.ambiguous)
+                Text(
+                  snapshot.periodRevision > 0
+                      ? l10n.bankPeriodWaiting
+                      : l10n.bankEvidenceMissing,
+                ),
+              if (snapshot.ambiguous)
+                Text(
+                  _hasIncompleteEvidence
+                      ? l10n.bankEvidenceIncomplete
+                      : l10n.bankBalanceAmbiguous,
+                ),
               if (snapshot.latest case final report?) ...[
                 Text('${l10n.bankBalanceReported}: ${_money(report.irr!)}'),
                 Text(_time(report.transactionTime!)),
@@ -438,15 +453,20 @@ class BankBalancePanelState extends State<BankBalancePanel> {
           Text(_money(observation.irr!)),
           Text(_time(observation.transactionTime!)),
         ],
-        if (snapshot.observations.isEmpty && snapshot.latest == null)
+        if (snapshot.observations.isEmpty &&
+            snapshot.latest == null &&
+            snapshot.periodRevision == 0 &&
+            !snapshot.ambiguous)
           Text(l10n.bankEvidenceMissing),
         if (snapshot.ambiguous)
           Text(
-            snapshot.observations.any((o) => o.active && !o.complete)
+            _hasIncompleteEvidence
                 ? l10n.bankEvidenceIncomplete
                 : l10n.bankBalanceAmbiguous,
           ),
-        if (snapshot.periodRevision > 0 && snapshot.latest == null)
+        if (snapshot.periodRevision > 0 &&
+            snapshot.latest == null &&
+            !snapshot.ambiguous)
           Text(l10n.bankPeriodWaiting),
         Text(l10n.bankBalanceComparisonHelp),
         if (snapshot.latest != null && !snapshot.ambiguous) ...[

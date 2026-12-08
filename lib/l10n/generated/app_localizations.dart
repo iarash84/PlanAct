@@ -11303,7 +11303,7 @@ abstract class AppLocalizations {
   /// Read-only comparison source and historical ledger disclosure.
   ///
   /// In fa, this message translates to:
-  /// **'این مقایسه بر پایهٔ پیامک‌ها و سوابق ذخیره‌شده است، نه دسترسی زنده به بانک. موجودی دفتر در زمان گزارش با موجودی فعلی دفتر یکسان نیست.'**
+  /// **'این مقایسه بر پایهٔ پیامک‌ها و سوابق ذخیره‌شده است، نه دسترسی زنده به بانک. گزارش بانک با ماندهٔ دفتر تا همان زمان مقایسه می‌شود؛ تراکنش‌های پس از آن می‌توانند موجودی فعلی دفتر را تغییر دهند.'**
   String get bankComparisonReadOnly;
 }
 
