@@ -336,6 +336,9 @@ void main() {
                     'inbox-top-bar-2026-12-06',
                     'today-widget-2026-12-06',
                     'licenses-page-2026-12-07',
+                    'sms-balance-acceptance-2026-12-08',
+                    'bank-comparison-period-2026-12-08',
+                    'seasonal-icons-2026-12-08',
                     'bank-history-2026-12-05',
                     'sms-transfer-review-2026-12-05',
                     'bank-history-2026-11-29',
@@ -395,6 +398,25 @@ void main() {
 
   test('new feature copy has explicit introduction metadata', () {
     final groups = {
+      'sms-balance-acceptance-2026-12-08': {
+        'smsBalanceTitle',
+        'smsBalanceAcceptance',
+        'smsBalanceUnitProposal',
+        'smsBalanceReceiptProposal',
+        'smsBalanceActualTime',
+        'smsBalanceAmount',
+        'smsBalanceSourceTime',
+        'smsBalanceReviewerTime',
+      },
+      'bank-comparison-period-2026-12-08': {
+        'bankPeriodStart',
+        'bankPeriodDisclosure',
+        'bankPeriodConfirm',
+        'bankPeriodSaved',
+        'bankPeriodWaiting',
+        'bankPeriodExcluded',
+        'bankComparisonReadOnly',
+      },
       'bank-history-2026-12-05': {
         'bankBalanceHistoryMore',
         'financeAccountActions',
@@ -507,6 +529,13 @@ void main() {
         'reportsDirectTagRemaining',
       },
       'bank-history-2026-11-29': {'bankBalanceHistory'},
+      'seasonal-icons-2026-12-08': {
+        'settingsSeasonalIconsTitle',
+        'settingsSeasonalIconsDescription',
+        'settingsSeasonalIconsLoadError',
+        'settingsSeasonalIconsSaveError',
+        'settingsSeasonalIconsApplyError',
+      },
       'calendar-progress-2026-11-29': {
         'calendarCycleProgressTitle',
         'calendarCycleProgressStart',

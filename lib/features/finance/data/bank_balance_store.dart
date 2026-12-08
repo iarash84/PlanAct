@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:planact/features/finance/data/bank_comparison_store.dart';
+
 import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart';
 import 'package:planact/core/database/app_database.dart';
@@ -224,11 +226,27 @@ class BankBalanceStore {
                   ))
                 decision,
           ];
+    final comparison = BankComparisonStore(database);
+    final period = await comparison.latest(accountId);
+    final sources = period == null
+        ? <String, String>{}
+        : await comparison.sourceIdentities();
+    final excluded = <String>{
+      if (period != null)
+        for (final observation in observations)
+          if (!period.includes(
+            observation,
+            sourceIdentity: sources[observation.id],
+          ))
+            observation.id,
+    };
     final token = sha256
         .convert(
           utf8.encode(
             jsonEncode({
               'account': account.toJson(),
+              'period': period?.toJson(),
+              'excluded': excluded.toList()..sort(),
               'observations': observations.map((o) => o.toJson()).toList(),
               'entries': [
                 for (final e in own)
@@ -245,11 +263,16 @@ class BankBalanceStore {
           ),
         )
         .toString();
-    final dated = observations.where((o) => o.active && o.complete).toList()
-      ..sort((a, b) => b.transactionTime!.compareTo(a.transactionTime!));
+    final dated =
+        observations
+            .where((o) => o.active && o.complete && !excluded.contains(o.id))
+            .toList()
+          ..sort((a, b) => b.transactionTime!.compareTo(a.transactionTime!));
     final latestTime = dated.firstOrNull?.transactionTime;
     return projectBankBalance(
       accountName: account.name,
+      periodRevision: period?.revision ?? 0,
+      excludedObservationIds: excluded,
       accountId: accountId,
       observations: observations,
       entries: entries,

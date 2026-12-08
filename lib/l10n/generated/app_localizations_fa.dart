@@ -6659,4 +6659,76 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get todayWidgetRows => 'رخدادهای امروز در آخرین بررسی';
+
+  @override
+  String get smsBalanceTitle => 'شاهد مستقل ماندهٔ بانک';
+
+  @override
+  String get smsBalanceAcceptance =>
+      'تأیید نهایی، مانده و پیشنهادهای نمایان زیر را نیز ذخیره می‌کند؛ دفتر مالی مستقل می‌ماند.';
+
+  @override
+  String get smsBalanceUnitProposal =>
+      'واحد مانده در پیامک مشخص نیست؛ پیشنهاد از تنظیمات برنامه است و قابل تغییر است.';
+
+  @override
+  String get smsBalanceReceiptProposal =>
+      'زمان دریافت فقط پیشنهاد ثبت مالی است، نه زمان واقعی گزارش بانک؛ تا انتخاب صریح زمان واقعی، شاهد مانده ناقص می‌ماند.';
+
+  @override
+  String get smsBalanceActualTime => 'انتخاب تاریخ و ساعت واقعی گزارش بانک';
+
+  @override
+  String smsBalanceAmount(String amount, String unit) {
+    return 'مانده: $amount $unit';
+  }
+
+  @override
+  String get smsBalanceSourceTime => 'زمان استخراج‌شده از پیامک';
+
+  @override
+  String get smsBalanceReviewerTime => 'زمان واقعی انتخاب‌شده توسط شما';
+
+  @override
+  String get bankPeriodStart => 'شروع دورهٔ جدید مقایسهٔ موجودی';
+
+  @override
+  String get bankPeriodDisclosure =>
+      'گزارش‌ها و پیشنهادهای موجود از مقایسهٔ جدید کنار گذاشته می‌شوند، اما همهٔ سوابق حفظ می‌شوند. موجودی دفتر و تطبیق‌های قبلی تغییر نمی‌کنند. فقط گزارش تازه با زمان واقعی پس از آخرین زمان شناخته‌شده وارد مقایسه می‌شود؛ گزارش تازهٔ ناقص همچنان نیاز به بررسی دارد.';
+
+  @override
+  String get bankPeriodConfirm => 'تأیید شروع دورهٔ جدید';
+
+  @override
+  String get bankPeriodSaved => 'دورهٔ جدید مقایسه شروع شد.';
+
+  @override
+  String get bankPeriodWaiting =>
+      'در انتظار گزارش تازه برای این دوره؛ زمان شروع دوره، زمان گزارش بانک نیست.';
+
+  @override
+  String get bankPeriodExcluded => 'سابقهٔ خارج از دورهٔ فعلی مقایسه';
+
+  @override
+  String get bankComparisonReadOnly =>
+      'این مقایسه بر پایهٔ پیامک‌ها و سوابق ذخیره‌شده است، نه دسترسی زنده به بانک. گزارش بانک با ماندهٔ دفتر تا همان زمان مقایسه می‌شود؛ تراکنش‌های پس از آن می‌توانند موجودی فعلی دفتر را تغییر دهند.';
+
+  @override
+  String get settingsSeasonalIconsTitle => 'آیکون مناسبتی';
+
+  @override
+  String get settingsSeasonalIconsDescription =>
+      'آیکون برنامه در مناسبت‌ها تغییر می‌کند؛ با خاموش‌کردن، آیکون اصلی برمی‌گردد. نمایش تغییر ممکن است با تأخیر باشد.';
+
+  @override
+  String get settingsSeasonalIconsLoadError =>
+      'خواندن تنظیم آیکون مناسبتی انجام نشد. دوباره تلاش کنید.';
+
+  @override
+  String get settingsSeasonalIconsSaveError =>
+      'ذخیرهٔ تنظیم انجام نشد؛ انتخاب قبلی حفظ شده است. دوباره تلاش کنید.';
+
+  @override
+  String get settingsSeasonalIconsApplyError =>
+      'تنظیم ذخیره شده است، اما اعمال آیکون انجام نشد. برای اعمال دوباره تلاش کنید.';
 }

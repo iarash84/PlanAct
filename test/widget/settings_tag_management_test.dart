@@ -1,5 +1,6 @@
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:planact/app/planact_app.dart';
 import 'package:planact/core/database/app_database.dart' show AppDatabase;
@@ -17,6 +18,21 @@ Future<void> tap(WidgetTester tester, Finder finder) async {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  const seasonalChannel = MethodChannel('planact/seasonal-icons');
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  setUp(() {
+    // Root startup synchronizes the Android launcher before Settings is opened.
+    messenger.setMockMethodCallHandler(seasonalChannel, (call) async {
+      expect(call.method, 'reconcile');
+      return null;
+    });
+  });
+  tearDown(() {
+    messenger.setMockMethodCallHandler(seasonalChannel, null);
+  });
+
   for (final dark in [false, true]) {
     testWidgets('Settings opens shared durable tag manager, dark=$dark', (
       tester,

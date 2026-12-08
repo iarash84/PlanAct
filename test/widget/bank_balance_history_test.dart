@@ -11,6 +11,63 @@ import 'package:planact/features/finance/domain/finance.dart';
 import 'package:planact/features/finance/presentation/finance_page.dart';
 
 void main() {
+  testWidgets(
+    'actual account menu previews and starts period without money; history labels exclusions',
+    (tester) async {
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      addTearDown(db.close);
+      final repo = DriftFinanceRepository(db);
+      final account = FinancialAccount(
+        id: StableId.generate(),
+        name: 'bank',
+        currency: 'IRR',
+        type: FinancialAccountType.bank,
+      );
+      await repo.saveAccount(account);
+      await BankBalanceStore(db).observe(
+        BankBalanceObservation(
+          id: 'old',
+          entryId: 'old',
+          accountId: account.id.value,
+          irr: null,
+          sourceAmount: 100,
+          sourceUnit: null,
+          transactionTime: null,
+        ),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: PlanActTheme.light(),
+          home: Scaffold(
+            body: FinancePage(repository: repo, manageAccounts: true),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final menu = find.byKey(ValueKey('account-menu:${account.id.value}'));
+      await tester.ensureVisible(menu);
+      await tester.tap(menu);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('شروع دورهٔ جدید مقایسهٔ موجودی'));
+      await tester.pumpAndSettle();
+      expect((await repo.bankBalance(account.id.value)).periodRevision, 0);
+      await tester.tap(find.text('تأیید شروع دورهٔ جدید'));
+      await tester.pumpAndSettle();
+      expect((await repo.bankBalance(account.id.value)).periodRevision, 1);
+      expect(await repo.listEntries(), isEmpty);
+      await tester.ensureVisible(menu);
+      await tester.tap(menu);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('تاریخچهٔ گزارش‌های موجودی'));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('سابقهٔ خارج از دورهٔ فعلی مقایسه'),
+        findsOneWidget,
+      );
+      expect(await repo.listEntries(), isEmpty);
+      expect(tester.takeException(), isNull);
+    },
+  );
   for (final dark in [false, true]) {
     testWidgets(
       '1000 reports stay off card; history browsing writes nothing $dark',

@@ -13,6 +13,7 @@ import 'package:planact/features/inbox/application/sms_detection_notifications.d
 import 'package:planact/features/inbox/data/drift_sms_detection_notification_store.dart';
 import 'package:planact/features/inbox/data/android_sms_detection_notifications.dart';
 import 'package:planact/core/localization/planact_localizations.dart';
+import 'package:planact/features/seasonal_launcher/presentation/seasonal_icons_controller.dart';
 import 'package:planact/features/calendar/presentation/calendar_visibility_controller.dart';
 import 'package:planact/features/calendar/data/drift_calendar_transaction_reader.dart';
 import 'package:planact/features/search/application/search_reader.dart';
@@ -121,6 +122,7 @@ class HomeShell extends StatefulWidget {
     this.backupActions,
     this.backupMessage,
     this.smsSource,
+    this.seasonalIcons,
     this.themeMode = ThemeMode.system,
     this.showTransactionCorrectionHistory = false,
     this.onShowTransactionCorrectionHistoryChanged,
@@ -142,6 +144,7 @@ class HomeShell extends StatefulWidget {
   final TagRepository? tagRepository;
   final CommitmentPlanRepository? planRepository;
   final AppSettings? settings;
+  final SeasonalIconsController? seasonalIcons;
   final HolidayPackageService? holidayPackages;
   final BackupActions? backupActions;
   final String? backupMessage;
@@ -1705,6 +1708,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   }
 
   SettingsPage _buildSettingsPage() => SettingsPage(
+    seasonalIcons: widget.seasonalIcons,
     smsNotifications: _smsNotifications,
     calendarVisibility: _calendarVisibility,
     holidayPackages: widget.holidayPackages,

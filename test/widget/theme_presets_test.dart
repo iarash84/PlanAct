@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:planact/features/today/data/android_today_widget.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:planact/app/app_settings.dart';
@@ -47,7 +48,12 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  const seasonalChannel = MethodChannel('planact/seasonal-icons');
   setUp(() {
+    messenger.setMockMethodCallHandler(seasonalChannel, (call) async {
+      expect(call.method, 'reconcile');
+      return null;
+    });
     messenger.setMockMethodCallHandler(AndroidTodayWidget.channel, (
       call,
     ) async {
@@ -62,6 +68,7 @@ void main() {
     });
   });
   tearDown(() {
+    messenger.setMockMethodCallHandler(seasonalChannel, null);
     messenger.setMockMethodCallHandler(AndroidTodayWidget.channel, null);
   });
 

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:planact/features/finance/domain/bank_comparison_period.dart';
+import 'package:planact/features/finance/presentation/bank_comparison_period_dialog.dart';
 import 'package:planact/features/finance/presentation/bank_recovery_dialog.dart';
 import 'package:planact/core/errors/app_error.dart';
 import 'package:planact/features/finance/application/finance_use_cases.dart';
@@ -139,9 +141,15 @@ class BankBalancePanelState extends State<BankBalancePanel> {
                           : l10n.bankEvidenceInactive,
                     ),
                     subtitle: Text(
-                      evidence.transactionTime == null
-                          ? l10n.bankEvidenceIncomplete
-                          : _time(evidence.transactionTime!),
+                      [
+                        evidence.transactionTime == null
+                            ? l10n.bankEvidenceIncomplete
+                            : _time(evidence.transactionTime!),
+                        if (snapshot.excludedObservationIds.contains(
+                          evidence.id,
+                        ))
+                          l10n.bankPeriodExcluded,
+                      ].join('\n'),
                     ),
                     trailing: IconButton(
                       tooltip: l10n.bankEvidenceReview,
@@ -196,6 +204,98 @@ class BankBalancePanelState extends State<BankBalancePanel> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Future<void> startComparisonPeriod() async {
+    final repository = widget.repository;
+    if (_busy ||
+        !widget.enabled ||
+        repository is! BankComparisonPeriodRepository) {
+      return;
+    }
+    final saved = await showBankComparisonPeriod(
+      context,
+      repository as BankComparisonPeriodRepository,
+      widget.snapshot.accountId,
+    );
+    if (saved && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(planActL10n(context).bankPeriodSaved)),
+      );
+      await widget.onChanged();
+    }
+  }
+
+  bool get _hasIncompleteEvidence => widget.snapshot.observations.any(
+    (o) =>
+        o.active &&
+        !o.complete &&
+        !widget.snapshot.excludedObservationIds.contains(o.id),
+  );
+
+  Future<void> showComparison() async {
+    if (_busy) return;
+    final l10n = planActL10n(context);
+    final snapshot = widget.snapshot;
+    final proceed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.bankBalanceReconcile),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(snapshot.accountName ?? snapshot.accountId),
+              Text(l10n.bankComparisonReadOnly),
+              if (snapshot.latest == null && !snapshot.ambiguous)
+                Text(
+                  snapshot.periodRevision > 0
+                      ? l10n.bankPeriodWaiting
+                      : l10n.bankEvidenceMissing,
+                ),
+              if (snapshot.ambiguous)
+                Text(
+                  _hasIncompleteEvidence
+                      ? l10n.bankEvidenceIncomplete
+                      : l10n.bankBalanceAmbiguous,
+                ),
+              if (snapshot.latest case final report?) ...[
+                Text('${l10n.bankBalanceReported}: ${_money(report.irr!)}'),
+                Text(_time(report.transactionTime!)),
+                Text(
+                  '${l10n.bankBalanceLedgerAtReport}: ${_money(snapshot.ledgerAtReport)}',
+                ),
+              ],
+              if (snapshot.difference case final difference?
+                  when !snapshot.ambiguous)
+                Text(
+                  difference == 0
+                      ? l10n.bankBalanceEqual
+                      : difference < 0
+                      ? l10n.bankBalanceBankLower(_money(-difference))
+                      : l10n.bankBalanceBankHigher(_money(difference)),
+                ),
+              if (snapshot.activeReconciliation)
+                Text(l10n.bankBalanceAlreadyReconciled),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.commonCancel),
+          ),
+          FilledButton(
+            onPressed: widget.enabled && snapshot.canReconcile
+                ? () => Navigator.pop(context, true)
+                : null,
+            child: Text(l10n.bankBalanceConfirm),
+          ),
+        ],
+      ),
+    );
+    if (proceed == true && mounted) await _review();
   }
 
   Future<void> _recover() async {
@@ -353,14 +453,21 @@ class BankBalancePanelState extends State<BankBalancePanel> {
           Text(_money(observation.irr!)),
           Text(_time(observation.transactionTime!)),
         ],
-        if (snapshot.observations.isEmpty && snapshot.latest == null)
+        if (snapshot.observations.isEmpty &&
+            snapshot.latest == null &&
+            snapshot.periodRevision == 0 &&
+            !snapshot.ambiguous)
           Text(l10n.bankEvidenceMissing),
         if (snapshot.ambiguous)
           Text(
-            snapshot.observations.any((o) => o.active && !o.complete)
+            _hasIncompleteEvidence
                 ? l10n.bankEvidenceIncomplete
                 : l10n.bankBalanceAmbiguous,
           ),
+        if (snapshot.periodRevision > 0 &&
+            snapshot.latest == null &&
+            !snapshot.ambiguous)
+          Text(l10n.bankPeriodWaiting),
         Text(l10n.bankBalanceComparisonHelp),
         if (snapshot.latest != null && !snapshot.ambiguous) ...[
           Text(
@@ -378,13 +485,11 @@ class BankBalancePanelState extends State<BankBalancePanel> {
         if (snapshot.activeReconciliation)
           Text(l10n.bankBalanceAlreadyReconciled),
         TextButton.icon(
-          onPressed: _busy || !widget.enabled || !snapshot.canReconcile
-              ? null
-              : _review,
+          onPressed: _busy ? null : showComparison,
           icon: const Icon(Icons.balance_outlined),
           label: Text(l10n.bankBalanceReconcile),
         ),
-        if (snapshot.activeReconciliation &&
+        if ((snapshot.activeReconciliation || snapshot.periodRevision > 0) &&
             widget.repository is BankRecoveryRepository)
           TextButton.icon(
             onPressed: _busy || !widget.enabled ? null : _recover,

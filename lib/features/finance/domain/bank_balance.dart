@@ -119,7 +119,11 @@ class BankBalanceSnapshot {
     required this.activeReconciliation,
     this.observations = const [],
     this.accountName,
+    this.periodRevision = 0,
+    this.excludedObservationIds = const {},
   });
+  final int periodRevision;
+  final Set<String> excludedObservationIds;
   final String? accountName;
   final List<BankBalanceObservation> observations;
   final String accountId;
@@ -146,9 +150,16 @@ BankBalanceSnapshot projectBankBalance({
   required String token,
   required bool activeReconciliation,
   String? accountName,
+  int periodRevision = 0,
+  Set<String> excludedObservationIds = const {},
 }) {
   final own = observations
-      .where((o) => o.accountId == accountId && o.active)
+      .where(
+        (o) =>
+            o.accountId == accountId &&
+            o.active &&
+            !excludedObservationIds.contains(o.id),
+      )
       .toList();
   final reliable = own.where((o) => o.complete).toList()
     ..sort((a, b) {
@@ -193,6 +204,8 @@ BankBalanceSnapshot projectBankBalance({
         );
   return BankBalanceSnapshot(
     accountName: accountName,
+    periodRevision: periodRevision,
+    excludedObservationIds: excludedObservationIds,
     accountId: accountId,
     observations: observations.where((o) => o.accountId == accountId).toList(),
     latest: latest,

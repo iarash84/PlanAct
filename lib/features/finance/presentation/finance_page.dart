@@ -1233,6 +1233,11 @@ class FinancePageState extends State<FinancePage> {
           onSelected: (action) {
             if (action == 'bank-history') {
               _bankPanels[account.id.value]?.currentState?.showHistory();
+            } else if (action == 'bank-compare') {
+              _bankPanels[account.id.value]?.currentState?.showComparison();
+            } else if (action == 'bank-period') {
+              _bankPanels[account.id.value]?.currentState
+                  ?.startComparisonPeriod();
             } else if (action == 'delete') {
               _deleteAccount(account);
             } else {
@@ -1240,6 +1245,17 @@ class FinancePageState extends State<FinancePage> {
             }
           },
           itemBuilder: (context) => [
+            if (_bankBalances.containsKey(account.id.value)) ...[
+              PopupMenuItem(
+                value: 'bank-compare',
+                child: Text(planActL10n(context).bankBalanceReconcile),
+              ),
+              if (account.status == FinancialAccountStatus.active)
+                PopupMenuItem(
+                  value: 'bank-period',
+                  child: Text(planActL10n(context).bankPeriodStart),
+                ),
+            ],
             if (_bankBalances[account.id.value]?.observations.isNotEmpty ??
                 false)
               PopupMenuItem(

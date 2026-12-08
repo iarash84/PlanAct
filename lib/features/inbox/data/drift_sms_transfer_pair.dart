@@ -137,26 +137,14 @@ class _SmsTransferStore {
         );
         await finance.saveEntry(entry);
         entries.add(entry);
-        final evidence = item.extractedEvidence;
-        if (evidence?.reportedBalanceAmount case final amount?) {
-          final unit = evidence!.reportedBalanceUnit;
-          await BankBalanceStore(database).observe(
-            BankBalanceObservation(
-              id: item.id.value,
-              entryId: entry.id.value,
-              accountId: account.value,
-              irr: unit == null
-                  ? null
-                  : amount == 0
-                  ? 0
-                  : unit.canonicalIrr(amount),
-              sourceAmount: amount,
-              sourceUnit: unit?.name,
-              transactionTime: evidence.occurredAt,
-            ),
-          );
-        }
+        final acceptance = item.id == request.outgoing.id
+            ? request.outgoingBalanceAcceptance
+            : request.incomingBalanceAcceptance;
+        await saveSmsBalanceConfirmation(database, item, entry, acceptance);
         final metadata = await owner._metadata(item.id.value);
+        if (acceptance != null) {
+          metadata['balanceAcceptance'] = acceptance.toJson();
+        }
         metadata['reviewed'] = item.draft.toReviewJson();
         metadata.addAll({
           'currencyEvidence': item.draft.currencyEvidence?.toJson(),

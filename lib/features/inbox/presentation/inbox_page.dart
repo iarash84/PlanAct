@@ -1,3 +1,7 @@
+import 'package:planact/features/inbox/domain/sms_balance_acceptance.dart';
+
+import 'sms_balance_proposal.dart';
+
 import 'package:planact/core/localization/planact_localizations.dart';
 import 'package:planact/core/localization/persian_copy.g.dart';
 import 'package:planact/features/classification/application/tag_repository.dart';
@@ -88,7 +92,7 @@ class _InboxPageState extends State<InboxPage> with WidgetsBindingObserver {
     final repository = widget.inbox.repository;
     if (repository is! SmsTransferRepository) return;
     final candidates = _allTransferSuggestions
-        .where((s) => SmsTransferPairing.counterparts(item, s))
+        .where((s) => SmsTransferPairing.manualCounterparts(item, s))
         .toList();
     counterpart ??= await showDialog<InboxSuggestion>(
       context: context,
@@ -1194,7 +1198,7 @@ class _InboxPageState extends State<InboxPage> with WidgetsBindingObserver {
               onTransfer:
                   widget.inbox.repository is SmsTransferRepository &&
                       _allTransferSuggestions.any(
-                        (candidate) => SmsTransferPairing.counterparts(
+                        (candidate) => SmsTransferPairing.manualCounterparts(
                           item.suggestion,
                           candidate,
                         ),
@@ -1267,6 +1271,7 @@ class _ConfirmationSheetState extends State<_ConfirmationSheet> {
         _classificationAcknowledged = false;
         _dateAcknowledged = false;
         _proposedUnit = null;
+        _balanceAcceptance = null;
       });
       _initializeProposedUnit();
     } catch (_) {
@@ -1301,6 +1306,7 @@ class _ConfirmationSheetState extends State<_ConfirmationSheet> {
   bool _dateAcknowledged = false;
   bool _classificationAcknowledged = false;
   SmsMoneyUnit? _proposedUnit;
+  SmsBalanceAcceptance? _balanceAcceptance;
   Set<String>? _recoveryAccounts;
 
   Future<void> _recover() async {
@@ -1326,6 +1332,12 @@ class _ConfirmationSheetState extends State<_ConfirmationSheet> {
   }
 
   void _initializeProposedUnit() {
+    _balanceAcceptance ??= SmsBalanceAcceptance.propose(
+      _item.suggestion,
+      MoneyUnitScope.of(context) == IranianMoneyUnit.toman
+          ? SmsMoneyUnit.toman
+          : SmsMoneyUnit.rial,
+    );
     if (_item.suggestion.draft.currencyEvidence?.requiresSelection == true) {
       _proposedUnit ??= MoneyUnitScope.of(context) == IranianMoneyUnit.toman
           ? SmsMoneyUnit.toman
@@ -1371,6 +1383,7 @@ class _ConfirmationSheetState extends State<_ConfirmationSheet> {
         account: account,
         finance: widget.finance,
         selectedUnit: _proposedUnit,
+        balanceAcceptance: _balanceAcceptance,
         tags: _tags,
       );
       if (mounted) {
@@ -1470,6 +1483,13 @@ class _ConfirmationSheetState extends State<_ConfirmationSheet> {
                 _item.suggestion.draft.amount,
                 unit: MoneyUnitScope.of(context),
               ),
+            ),
+          if (_balanceAcceptance != null)
+            SmsBalanceProposal(
+              item: _item.suggestion,
+              value: _balanceAcceptance!,
+              busy: _saving,
+              onChanged: (value) => setState(() => _balanceAcceptance = value),
             ),
           SmsOriginalEvidence(suggestion: _item.suggestion),
           const SizedBox(height: PlanActSpacing.md),

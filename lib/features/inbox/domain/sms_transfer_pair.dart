@@ -1,3 +1,5 @@
+import 'sms_balance_acceptance.dart';
+
 import 'dart:convert';
 
 import 'package:planact/core/errors/app_error.dart';
@@ -47,6 +49,14 @@ abstract final class SmsTransferPairing {
       a.draft.direction != TransactionDirection.unknown &&
       b.draft.direction != TransactionDirection.unknown &&
       a.draft.direction != b.draft.direction;
+
+  /// Manual browsing shares amount admission, but not automatic time/account rules.
+  static bool manualCounterparts(InboxSuggestion a, InboxSuggestion b) =>
+      counterparts(a, b) &&
+      resolved(a) &&
+      resolved(b) &&
+      a.draft.amount == b.draft.amount &&
+      a.draft.amount.minorUnits > 0;
 
   static FinancialAccount? exactAccount(
     InboxSuggestion item,
@@ -170,9 +180,13 @@ class SmsTransferRequest {
     required this.toAccountId,
     this.expectedOutgoing,
     this.expectedIncoming,
+    this.outgoingBalanceAcceptance,
+    this.incomingBalanceAcceptance,
   });
   // Original durable snapshots are compared after writer admission; reviewed
   // snapshots are local proposals, committed only with both transfer legs.
+  final SmsBalanceAcceptance? outgoingBalanceAcceptance;
+  final SmsBalanceAcceptance? incomingBalanceAcceptance;
   final InboxSuggestion? expectedOutgoing;
   final InboxSuggestion? expectedIncoming;
   final InboxSuggestion outgoing;

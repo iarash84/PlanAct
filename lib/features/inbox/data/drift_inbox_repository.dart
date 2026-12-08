@@ -1,8 +1,10 @@
+import 'package:planact/features/inbox/domain/sms_balance_acceptance.dart';
+
+import 'sms_balance_confirmation.dart';
+
 import 'package:planact/features/classification/application/primary_report_tag_repository.dart';
 import 'package:planact/features/classification/data/drift_primary_report_tag_repository.dart';
 import 'package:planact/features/classification/data/drift_tag_repository.dart';
-import 'package:planact/features/finance/data/bank_balance_store.dart';
-import 'package:planact/features/finance/domain/bank_balance.dart';
 import 'package:planact/features/classification/application/tag_repository.dart';
 import 'package:planact/core/localization/persian_copy.g.dart';
 
@@ -290,13 +292,15 @@ class DriftInboxRepository
     required AccountEntry entry,
     int? expectedRevision,
     SmsMoneyUnit? selectedUnit,
+    SmsBalanceAcceptance? balanceAcceptance,
     Set<String> tags = const {},
     StableId? primaryReportTagId,
   }) => CommandGate.runFor(
     this,
     () => database.transaction(() async {
       // Acquire SQLite writer admission before reading the revision or evidence.
-      if (selectedUnit != null && expectedRevision == null) {
+      if ((selectedUnit != null || balanceAcceptance != null) &&
+          expectedRevision == null) {
         throw const ValidationError(PersianCopy.inboxCurrencyRevisionRequired);
       }
       await database.customStatement(
@@ -370,25 +374,14 @@ class DriftInboxRepository
           throw StateError('Account is unavailable for this import');
         }
         await DriftFinanceRepository(database).saveEntry(entry);
-        final evidence = fresh.extractedEvidence;
-        final balanceAmount = evidence?.reportedBalanceAmount;
-        final balanceUnit = evidence?.reportedBalanceUnit;
-        if (balanceAmount != null) {
-          await BankBalanceStore(database).observe(
-            BankBalanceObservation(
-              id: suggestionId.value,
-              entryId: entry.id.value,
-              accountId: entry.accountId.value,
-              irr: balanceUnit == null
-                  ? null
-                  : balanceAmount == 0
-                  ? 0
-                  : balanceUnit.canonicalIrr(balanceAmount),
-              sourceAmount: balanceAmount,
-              sourceUnit: balanceUnit?.name,
-              transactionTime: evidence!.occurredAt,
-            ),
-          );
+        await saveSmsBalanceConfirmation(
+          database,
+          fresh,
+          entry,
+          balanceAcceptance,
+        );
+        if (balanceAcceptance != null) {
+          metadata['balanceAcceptance'] = balanceAcceptance.toJson();
         }
         final tagRepository = DriftTagRepository(database);
         for (final label in tags) {

@@ -1,3 +1,4 @@
+import 'package:planact/features/inbox/domain/sms_balance_acceptance.dart';
 import 'package:planact/core/localization/persian_copy.g.dart';
 import 'package:planact/core/application/command_gate.dart';
 
@@ -48,6 +49,7 @@ abstract interface class AtomicInboxConfirmation {
     required AccountEntry entry,
     int? expectedRevision,
     SmsMoneyUnit? selectedUnit,
+    SmsBalanceAcceptance? balanceAcceptance,
     Set<String> tags = const {},
     StableId? primaryReportTagId,
   });
@@ -695,10 +697,13 @@ class InboxUseCases {
     required FinancialAccount account,
     required FinanceRepository finance,
     SmsMoneyUnit? selectedUnit,
+    SmsBalanceAcceptance? balanceAcceptance,
     Set<String> tags = const {},
     StableId? primaryReportTagId,
   }) => CommandGate.runFor(repository, () async {
-    if ((tags.isNotEmpty || primaryReportTagId != null) &&
+    if ((tags.isNotEmpty ||
+            primaryReportTagId != null ||
+            balanceAcceptance != null) &&
         repository is! AtomicInboxConfirmation) {
       throw const ValidationError('Atomic tag confirmation is unavailable');
     }
@@ -722,6 +727,7 @@ class InboxUseCases {
         entry: entry,
         expectedRevision: suggestion.revision,
         selectedUnit: selectedUnit,
+        balanceAcceptance: balanceAcceptance,
         tags: tags,
         primaryReportTagId: primaryReportTagId,
       );

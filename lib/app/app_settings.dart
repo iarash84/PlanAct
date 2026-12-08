@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:planact/features/calendar/domain/calendar_visibility.dart';
+import 'package:planact/features/seasonal_launcher/domain/seasonal_icons_preference.dart';
 
 import 'theme/theme_preset.dart';
 
@@ -110,6 +111,15 @@ class AppSettings {
 
   Future<void> writeBackground(AppBackground background) =>
       database.writeMetadata(_backgroundKey, background.storageValue);
+
+  Future<bool> readSeasonalIconsEnabled() async =>
+      SeasonalIconsPreference.parse(
+        await database.readMetadata(SeasonalIconsPreference.metadataKey),
+      );
+
+  /// Callers must await durable success before publishing or native reconciliation.
+  Future<void> writeSeasonalIconsEnabled(bool enabled) => database
+      .writeMetadata(SeasonalIconsPreference.metadataKey, enabled.toString());
 
   Future<bool> readAppLockEnabled() async =>
       (await database.readMetadata(_appLockKey)) == 'true';

@@ -26,7 +26,16 @@ class _Repository implements BankBalanceRepository, BankRecoveryRepository {
 }
 
 void main() {
-  for (final state in ['missing', 'ambiguous', 'equal', 'active', 'higher']) {
+  for (final state in [
+    'missing',
+    'ambiguous',
+    'incomplete',
+    'period',
+    'conflict-with-excluded-incomplete',
+    'equal',
+    'active',
+    'higher',
+  ]) {
     testWidgets('bank comparison state $state at narrow RTL large text', (
       tester,
     ) async {
@@ -50,7 +59,35 @@ void main() {
               child: BankBalancePanel(
                 snapshot: BankBalanceSnapshot(
                   accountId: 'account',
-                  latest: state == 'missing'
+                  periodRevision: state == 'period' ? 1 : 0,
+                  excludedObservationIds:
+                      state == 'conflict-with-excluded-incomplete'
+                      ? {'incomplete'}
+                      : {},
+                  observations:
+                      [
+                        'incomplete',
+                        'conflict-with-excluded-incomplete',
+                      ].contains(state)
+                      ? [
+                          BankBalanceObservation(
+                            id: 'incomplete',
+                            entryId: 'old-entry',
+                            accountId: 'account',
+                            irr: null,
+                            sourceAmount: 1000,
+                            sourceUnit: null,
+                            transactionTime: null,
+                          ),
+                        ]
+                      : [],
+                  latest:
+                      [
+                        'missing',
+                        'period',
+                        'incomplete',
+                        'conflict-with-excluded-incomplete',
+                      ].contains(state)
                       ? null
                       : BankBalanceObservation(
                           id: 'sms',
@@ -61,7 +98,11 @@ void main() {
                           sourceUnit: 'rial',
                           transactionTime: DateTime(2026, 1, 1, 12),
                         ),
-                  ambiguous: state == 'ambiguous',
+                  ambiguous: [
+                    'ambiguous',
+                    'incomplete',
+                    'conflict-with-excluded-incomplete',
+                  ].contains(state),
                   ledgerAtReport: 1000,
                   token: 'token',
                   activeReconciliation: state == 'active',
@@ -75,18 +116,17 @@ void main() {
         ),
       );
       final compare = find.widgetWithText(TextButton, 'مقایسه با موجودی بانک');
-      expect(
-        tester.widget<TextButton>(compare).onPressed,
-        state == 'higher' ? isNotNull : isNull,
-      );
+      expect(tester.widget<TextButton>(compare).onPressed, isNotNull);
       expect(
         find.text('بررسی تطبیق‌های قبلی'),
-        state == 'active' ? findsOneWidget : findsNothing,
+        ['active', 'period'].contains(state) ? findsOneWidget : findsNothing,
       );
       if (state == 'higher') {
         expect(find.textContaining('بیشتر از دفتر است'), findsOneWidget);
         await tester.ensureVisible(compare);
         await tester.tap(compare);
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(FilledButton, 'تأیید ثبت اختلاف'));
         await tester.pumpAndSettle();
         await tester.ensureVisible(
           find.byType(DropdownButton<BankReconciliationReason>),
@@ -100,6 +140,68 @@ void main() {
         await tester.tap(find.text('انصراف'));
         await tester.pumpAndSettle();
       }
+      await tester.ensureVisible(compare);
+      await tester.tap(compare);
+      await tester.pumpAndSettle();
+      final dialog = find.byType(AlertDialog);
+      expect(dialog, findsOneWidget);
+      expect(
+        find.textContaining('با موجودی فعلی دفتر یکسان نیست'),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: dialog,
+          matching: find.textContaining('تراکنش‌های پس از آن'),
+        ),
+        findsOneWidget,
+      );
+      if (state == 'period') {
+        expect(
+          find.descendant(
+            of: dialog,
+            matching: find.textContaining('در انتظار گزارش تازه'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.text('گزارش مانده‌ای برای این حساب ثبت نشده است.'),
+          findsNothing,
+        );
+      }
+      if (state == 'incomplete') {
+        expect(
+          find.descendant(
+            of: dialog,
+            matching: find.textContaining('گزارش موجودی ناقص است'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.text('گزارش مانده‌ای برای این حساب ثبت نشده است.'),
+          findsNothing,
+        );
+      }
+      if (state == 'conflict-with-excluded-incomplete') {
+        expect(find.textContaining('گزارش موجودی ناقص است'), findsNothing);
+        expect(
+          find.descendant(
+            of: dialog,
+            matching: find.textContaining('مانده‌های هم‌زمان ناسازگارند'),
+          ),
+          findsOneWidget,
+        );
+      }
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.widgetWithText(FilledButton, 'تأیید ثبت اختلاف'),
+            )
+            .onPressed,
+        state == 'higher' ? isNotNull : isNull,
+      );
+      await tester.tap(find.text('انصراف'));
+      await tester.pumpAndSettle();
       expect(repository.writes, 0);
       expect(tester.takeException(), isNull);
     });
@@ -142,6 +244,8 @@ void main() {
         );
         await tester.tap(find.text('مقایسه با موجودی بانک'));
         await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(FilledButton, 'تأیید ثبت اختلاف'));
+        await tester.pumpAndSettle();
         expect(
           tester
               .widget<FilledButton>(
@@ -166,6 +270,8 @@ void main() {
         await tester.pumpAndSettle();
         expect(repository.writes, 0);
         await tester.tap(find.text('مقایسه با موجودی بانک'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(FilledButton, 'تأیید ثبت اختلاف'));
         await tester.pumpAndSettle();
         await tester.tap(find.byType(DropdownButton<BankReconciliationReason>));
         await tester.pumpAndSettle();
