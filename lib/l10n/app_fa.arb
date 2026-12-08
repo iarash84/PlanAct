@@ -10562,26 +10562,32 @@
 
   "smsBalanceTitle": "شاهد مستقل ماندهٔ بانک",
   "@smsBalanceTitle": {
+    "x-planact-introduced": "sms-balance-acceptance-2026-12-08",
     "description": "Inbox final confirmation independent bank balance evidence proposal and acceptance."
   },
   "smsBalanceAcceptance": "تأیید نهایی، مانده و پیشنهادهای نمایان زیر را نیز ذخیره می‌کند؛ دفتر مالی مستقل می‌ماند.",
   "@smsBalanceAcceptance": {
+    "x-planact-introduced": "sms-balance-acceptance-2026-12-08",
     "description": "Inbox final confirmation independent bank balance evidence proposal and acceptance."
   },
   "smsBalanceUnitProposal": "واحد مانده در پیامک مشخص نیست؛ پیشنهاد از تنظیمات برنامه است و قابل تغییر است.",
   "@smsBalanceUnitProposal": {
+    "x-planact-introduced": "sms-balance-acceptance-2026-12-08",
     "description": "Inbox final confirmation independent bank balance evidence proposal and acceptance."
   },
   "smsBalanceReceiptProposal": "زمان دریافت فقط پیشنهاد ثبت مالی است، نه زمان واقعی گزارش بانک؛ تا انتخاب صریح زمان واقعی، شاهد مانده ناقص می‌ماند.",
   "@smsBalanceReceiptProposal": {
+    "x-planact-introduced": "sms-balance-acceptance-2026-12-08",
     "description": "Inbox final confirmation independent bank balance evidence proposal and acceptance."
   },
   "smsBalanceActualTime": "انتخاب تاریخ و ساعت واقعی گزارش بانک",
   "@smsBalanceActualTime": {
+    "x-planact-introduced": "sms-balance-acceptance-2026-12-08",
     "description": "Inbox final confirmation independent bank balance evidence proposal and acceptance."
   },
   "smsBalanceAmount": "مانده: {amount} {unit}",
   "@smsBalanceAmount": {
+    "x-planact-introduced": "sms-balance-acceptance-2026-12-08",
     "description": "Inbox final confirmation independent bank balance evidence proposal and acceptance.",
     "placeholders": {
       "amount": {
@@ -10594,40 +10600,49 @@
   },
   "smsBalanceSourceTime": "زمان استخراج‌شده از پیامک",
   "@smsBalanceSourceTime": {
+    "x-planact-introduced": "sms-balance-acceptance-2026-12-08",
     "description": "Provenance label for the independent balance original complete source time."
   },
   "smsBalanceReviewerTime": "زمان واقعی انتخاب‌شده توسط شما",
   "@smsBalanceReviewerTime": {
+    "x-planact-introduced": "sms-balance-acceptance-2026-12-08",
     "description": "Provenance label for explicitly reviewer-selected actual bank report time."
   }
 ,
 
   "bankPeriodStart": "شروع دورهٔ جدید مقایسهٔ موجودی",
   "@bankPeriodStart": {
+    "x-planact-introduced": "bank-comparison-period-2026-12-08",
     "description": "Explicit account action to preview a new comparison period."
   },
   "bankPeriodDisclosure": "گزارش‌ها و پیشنهادهای موجود از مقایسهٔ جدید کنار گذاشته می‌شوند، اما همهٔ سوابق حفظ می‌شوند. موجودی دفتر و تطبیق‌های قبلی تغییر نمی‌کنند. فقط گزارش تازه با زمان واقعی پس از آخرین زمان شناخته‌شده وارد مقایسه می‌شود؛ گزارش تازهٔ ناقص همچنان نیاز به بررسی دارد.",
   "@bankPeriodDisclosure": {
+    "x-planact-introduced": "bank-comparison-period-2026-12-08",
     "description": "New period preview disclosure; never implies a money reset."
   },
   "bankPeriodConfirm": "تأیید شروع دورهٔ جدید",
   "@bankPeriodConfirm": {
+    "x-planact-introduced": "bank-comparison-period-2026-12-08",
     "description": "Separate final confirmation of previewed comparison boundary."
   },
   "bankPeriodSaved": "دورهٔ جدید مقایسه شروع شد.",
   "@bankPeriodSaved": {
+    "x-planact-introduced": "bank-comparison-period-2026-12-08",
     "description": "Success after durable period append."
   },
   "bankPeriodWaiting": "در انتظار گزارش تازه برای این دوره؛ زمان شروع دوره، زمان گزارش بانک نیست.",
   "@bankPeriodWaiting": {
+    "x-planact-introduced": "bank-comparison-period-2026-12-08",
     "description": "No eligible new report after explicit period boundary."
   },
   "bankPeriodExcluded": "سابقهٔ خارج از دورهٔ فعلی مقایسه",
   "@bankPeriodExcluded": {
+    "x-planact-introduced": "bank-comparison-period-2026-12-08",
     "description": "History label for excluded evidence, not deleted or invalidated."
   },
   "bankComparisonReadOnly": "این مقایسه بر پایهٔ پیامک‌ها و سوابق ذخیره‌شده است، نه دسترسی زنده به بانک. گزارش بانک با ماندهٔ دفتر تا همان زمان مقایسه می‌شود؛ تراکنش‌های پس از آن می‌توانند موجودی فعلی دفتر را تغییر دهند.",
   "@bankComparisonReadOnly": {
+    "x-planact-introduced": "bank-comparison-period-2026-12-08",
     "description": "Read-only comparison source and historical ledger disclosure."
   }
 }

@@ -23,13 +23,7 @@ void main() {
         try {
           final frame = await codec.getNextFrame();
           try {
-            expect(
-              frame.image.width,
-              background == AppBackground.mistyMountains ||
-                      background == AppBackground.silkDunes
-                  ? 940
-                  : 941,
-            );
+            expect(frame.image.width, 941);
             expect(frame.image.height, 1672);
             expect(codec.frameCount, 1);
           } finally {
