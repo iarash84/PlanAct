@@ -5,6 +5,7 @@ import 'package:planact/features/finance/data/drift_finance_repository.dart';
 import 'package:planact/features/finance/presentation/finance_page.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:planact/app/app_settings.dart';
 import 'package:planact/app/theme/planact_theme.dart';
@@ -21,6 +22,21 @@ import 'package:planact/features/settings/presentation/calendar_visibility_setti
 import '../unit/calendar_transaction_test.dart' show calendarEntry;
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  const seasonalChannel = MethodChannel('planact/seasonal-icons');
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  setUp(() {
+    // Root startup synchronizes the Android launcher before Settings is opened.
+    messenger.setMockMethodCallHandler(seasonalChannel, (call) async {
+      expect(call.method, 'reconcile');
+      return null;
+    });
+  });
+  tearDown(() {
+    messenger.setMockMethodCallHandler(seasonalChannel, null);
+  });
+
   testWidgets('production Settings → Calendar → Finance details and restart', (
     tester,
   ) async {

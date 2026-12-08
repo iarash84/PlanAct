@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:planact/app/app_settings.dart';
 import 'package:planact/app/planact_app.dart';
@@ -17,6 +18,21 @@ import 'package:planact/features/finance/presentation/transaction_card.dart';
 import 'package:planact/features/settings/presentation/settings_page.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  const seasonalChannel = MethodChannel('planact/seasonal-icons');
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  setUp(() {
+    // Root startup synchronizes the Android launcher before Settings is opened.
+    messenger.setMockMethodCallHandler(seasonalChannel, (call) async {
+      expect(call.method, 'reconcile');
+      return null;
+    });
+  });
+  tearDown(() {
+    messenger.setMockMethodCallHandler(seasonalChannel, null);
+  });
+
   testWidgets(
     'setting waits for persistence, retains prior value on failure and retries',
     (tester) async {
