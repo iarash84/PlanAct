@@ -138,7 +138,14 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 }
 
 void main() {
-  for (final scenario in ['alone', 'same-direction', 'rejected', 'unknown']) {
+  for (final scenario in [
+    'alone',
+    'same-direction',
+    'rejected',
+    'unknown',
+    'different-amount',
+    'unresolved-unit',
+  ]) {
     testWidgets('manual transfer action is absent with $scenario counterpart', (
       tester,
     ) async {
@@ -155,7 +162,7 @@ void main() {
       if (scenario != 'alone') {
         final other = await commands.stageSms(
           rawText:
-              '${scenario == 'same-direction' ? 'برداشت' : 'واریز'} مبلغ ۲۵۰۰ rial',
+              '${scenario == 'same-direction' ? 'برداشت' : 'واریز'} مبلغ ${scenario == 'different-amount' ? '۳۰۰۰' : '۲۵۰۰'}${scenario == 'unresolved-unit' ? '' : ' rial'}',
           sourceKey: 'visibility:other',
           currency: 'IRR',
           importedAt: DateTime(2026, 9, 21, 12),
@@ -179,7 +186,7 @@ void main() {
 
   for (final dark in [false, true]) {
     testWidgets(
-      'manual action stays inside card for delayed unresolved SMS $dark',
+      'manual action stays inside card for delayed equal-amount unknown-time SMS $dark',
       (tester) async {
         final database = AppDatabase.forTesting(NativeDatabase.memory());
         addTearDown(database.close);
@@ -192,12 +199,12 @@ void main() {
           importedAt: DateTime(2026, 9, 20, 12),
         );
         final other = await commands.stageSms(
-          rawText: 'واریز مبلغ ۳۰۰۰',
+          rawText: 'واریز مبلغ ۲۵۰۰ rial',
           sourceKey: 'visibility:delayed',
           currency: 'IRR',
           importedAt: DateTime(2026, 9, 23, 12),
         );
-        expect(other.draft.currencyEvidence!.requiresSelection, isTrue);
+        expect(other.draft.currencyEvidence!.requiresSelection, isFalse);
         final before = (await repository.listSuggestions())
             .map(SmsTransferPairing.snapshot)
             .toList();
@@ -270,18 +277,7 @@ void main() {
         isTrue,
       );
       await _route(tester, database);
-      await _tap(
-        tester,
-        find.byKey(ValueKey('transfer-counterpart:${originals.first.id}')),
-      );
-      await _tap(tester, find.byType(SimpleDialogOption));
-      expect(
-        tester
-            .widget<FilledButton>(find.widgetWithText(FilledButton, _confirm))
-            .onPressed,
-        isNull,
-      );
-      await _tap(tester, find.text('انصراف'));
+      expect(find.text(_manual), findsNothing);
       for (final original in originals) {
         // The existing editor is reached from the item's own card, not invoked directly.
         final card = find.byKey(ValueKey(original.id));

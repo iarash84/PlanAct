@@ -4,6 +4,8 @@ import 'package:planact/core/database/app_database.dart' show AppDatabase;
 import 'package:planact/core/ids/stable_id.dart';
 import 'package:planact/features/finance/domain/finance.dart';
 import 'package:planact/features/finance/domain/account_identifiers.dart';
+import 'package:planact/features/inbox/application/inbox_use_cases.dart';
+import 'package:planact/features/inbox/data/drift_inbox_repository.dart';
 import 'package:planact/features/inbox/domain/inbox.dart';
 import 'package:planact/features/inbox/domain/sms_transfer_pair.dart';
 
@@ -33,6 +35,44 @@ InboxSuggestion withHint(
 }
 
 void main() {
+  test('manual counterparts require resolved positive equal canonical amounts, not time or account hints', () async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    final commands = InboxUseCases(DriftInboxRepository(db));
+    var index = 0;
+    Future<InboxSuggestion> stage(String text) => commands.stageSms(
+      rawText: text,
+      sourceKey: 'manual:${index++}',
+      currency: 'IRR',
+      importedAt: DateTime.utc(2026, 12, 8),
+    );
+    final source = await stage('برداشت مبلغ ۲۵۰۰ rial');
+    final equal = await stage('واریز مبلغ ۲۵۰ تومان');
+    final different = await stage('واریز مبلغ ۳۰۰۰ rial');
+    final unresolved = await stage('واریز مبلغ ۲۵۰۰');
+    final sameNumberWrongUnit = await stage('واریز مبلغ ۲۵۰۰ تومان');
+    expect(SmsTransferPairing.manualCounterparts(source, equal), isTrue);
+    expect(SmsTransferPairing.manualCounterparts(equal, source), isTrue);
+    expect(SmsTransferPairing.manualCounterparts(source, different), isFalse);
+    expect(SmsTransferPairing.manualCounterparts(source, unresolved), isFalse);
+    expect(SmsTransferPairing.manualCounterparts(unresolved, source), isFalse);
+    expect(
+      SmsTransferPairing.manualCounterparts(source, sameNumberWrongUnit),
+      isFalse,
+    );
+    expect(SmsTransferPairing.manualCounterparts(source, source), isFalse);
+    InboxSuggestion zero(InboxSuggestion item) => item.withDraft(
+      TransactionDraft.fromReviewJson({
+        ...item.draft.toReviewJson(),
+        'minorUnits': 0,
+      }),
+    );
+    final zeroOut = zero(source);
+    final zeroIn = zero(equal);
+    expect(SmsTransferPairing.manualCounterparts(zeroOut, zeroIn), isFalse);
+    final missingTime = withHint(equal, '1234', missingTime: true);
+    expect(SmsTransferPairing.manualCounterparts(source, missingTime), isTrue);
+  });
   test('automatic proposals require full unique accounts, actual times, and no ambiguity', () async {
     final database = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(database.close);

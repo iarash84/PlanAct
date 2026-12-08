@@ -50,6 +50,14 @@ abstract final class SmsTransferPairing {
       b.draft.direction != TransactionDirection.unknown &&
       a.draft.direction != b.draft.direction;
 
+  /// Manual browsing shares amount admission, but not automatic time/account rules.
+  static bool manualCounterparts(InboxSuggestion a, InboxSuggestion b) =>
+      counterparts(a, b) &&
+      resolved(a) &&
+      resolved(b) &&
+      a.draft.amount == b.draft.amount &&
+      a.draft.amount.minorUnits > 0;
+
   static FinancialAccount? exactAccount(
     InboxSuggestion item,
     Iterable<FinancialAccount> accounts,

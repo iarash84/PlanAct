@@ -92,7 +92,7 @@ class _InboxPageState extends State<InboxPage> with WidgetsBindingObserver {
     final repository = widget.inbox.repository;
     if (repository is! SmsTransferRepository) return;
     final candidates = _allTransferSuggestions
-        .where((s) => SmsTransferPairing.counterparts(item, s))
+        .where((s) => SmsTransferPairing.manualCounterparts(item, s))
         .toList();
     counterpart ??= await showDialog<InboxSuggestion>(
       context: context,
@@ -1198,7 +1198,7 @@ class _InboxPageState extends State<InboxPage> with WidgetsBindingObserver {
               onTransfer:
                   widget.inbox.repository is SmsTransferRepository &&
                       _allTransferSuggestions.any(
-                        (candidate) => SmsTransferPairing.counterparts(
+                        (candidate) => SmsTransferPairing.manualCounterparts(
                           item.suggestion,
                           candidate,
                         ),
