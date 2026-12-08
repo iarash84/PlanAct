@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:planact/features/finance/data/bank_comparison_metadata.dart';
+import 'package:planact/features/seasonal_launcher/domain/seasonal_icons_preference.dart';
 
 import 'package:planact/features/inbox/data/sms_transfer_metadata.dart';
 
@@ -195,6 +196,15 @@ class SqliteBackupStorage implements BackupStorage, BackupPayloadValidation {
         _validateLegacyRows(db);
       }
       if (schemaVersion >= 22) _validatePrimaryReportTags(db);
+      final seasonalPreference = db.select(
+        'SELECT value FROM schema_metadata WHERE key = ?',
+        [SeasonalIconsPreference.metadataKey],
+      );
+      SeasonalIconsPreference.parse(
+        seasonalPreference.isEmpty
+            ? null
+            : seasonalPreference.single['value'] as String,
+      );
       final hasActualMetadata = db.select(
         'SELECT key FROM schema_metadata WHERE key = ? OR key LIKE ? OR key LIKE ?',
         [

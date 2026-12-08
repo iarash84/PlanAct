@@ -338,6 +338,7 @@ void main() {
                     'licenses-page-2026-12-07',
                     'sms-balance-acceptance-2026-12-08',
                     'bank-comparison-period-2026-12-08',
+                    'seasonal-icons-2026-12-08',
                     'bank-history-2026-12-05',
                     'sms-transfer-review-2026-12-05',
                     'bank-history-2026-11-29',
@@ -528,6 +529,13 @@ void main() {
         'reportsDirectTagRemaining',
       },
       'bank-history-2026-11-29': {'bankBalanceHistory'},
+      'seasonal-icons-2026-12-08': {
+        'settingsSeasonalIconsTitle',
+        'settingsSeasonalIconsDescription',
+        'settingsSeasonalIconsLoadError',
+        'settingsSeasonalIconsSaveError',
+        'settingsSeasonalIconsApplyError',
+      },
       'calendar-progress-2026-11-29': {
         'calendarCycleProgressTitle',
         'calendarCycleProgressStart',

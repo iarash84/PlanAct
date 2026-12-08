@@ -6712,4 +6712,23 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get bankComparisonReadOnly =>
       'این مقایسه بر پایهٔ پیامک‌ها و سوابق ذخیره‌شده است، نه دسترسی زنده به بانک. گزارش بانک با ماندهٔ دفتر تا همان زمان مقایسه می‌شود؛ تراکنش‌های پس از آن می‌توانند موجودی فعلی دفتر را تغییر دهند.';
+
+  @override
+  String get settingsSeasonalIconsTitle => 'آیکون مناسبتی';
+
+  @override
+  String get settingsSeasonalIconsDescription =>
+      'آیکون برنامه در مناسبت‌ها تغییر می‌کند؛ با خاموش‌کردن، آیکون اصلی برمی‌گردد. نمایش تغییر ممکن است با تأخیر باشد.';
+
+  @override
+  String get settingsSeasonalIconsLoadError =>
+      'خواندن تنظیم آیکون مناسبتی انجام نشد. دوباره تلاش کنید.';
+
+  @override
+  String get settingsSeasonalIconsSaveError =>
+      'ذخیرهٔ تنظیم انجام نشد؛ انتخاب قبلی حفظ شده است. دوباره تلاش کنید.';
+
+  @override
+  String get settingsSeasonalIconsApplyError =>
+      'تنظیم ذخیره شده است، اما اعمال آیکون انجام نشد. برای اعمال دوباره تلاش کنید.';
 }

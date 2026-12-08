@@ -56,6 +56,8 @@ class MainActivity : FlutterFragmentActivity() {
         SmsBackgroundRuntime.bind(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         SmsDetectionNotifications.recordTap(applicationContext, intent)
         TodayWidgetProvider.recordLaunch(applicationContext, intent)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SeasonalIconLauncher.CHANNEL)
+            .setMethodCallHandler { call, result -> SeasonalIconLauncher.handle(applicationContext, call, result) }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, TodayWidgetProvider.CHANNEL)
             .setMethodCallHandler { call, result -> TodayWidgetProvider.handle(applicationContext, call, result) }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "planact/sms-notifications")
@@ -127,6 +129,7 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun onResume() {
         super.onResume()
+        SeasonalIconLauncher.reconcileInBackground(applicationContext)
         TodayWidgetRefresh.bind(this) {
             flutterEngine?.let { engine ->
                 MethodChannel(engine.dartExecutor.binaryMessenger, TodayWidgetProvider.CHANNEL)

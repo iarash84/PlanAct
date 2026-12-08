@@ -11305,6 +11305,36 @@ abstract class AppLocalizations {
   /// In fa, this message translates to:
   /// **'این مقایسه بر پایهٔ پیامک‌ها و سوابق ذخیره‌شده است، نه دسترسی زنده به بانک. گزارش بانک با ماندهٔ دفتر تا همان زمان مقایسه می‌شود؛ تراکنش‌های پس از آن می‌توانند موجودی فعلی دفتر را تغییر دهند.'**
   String get bankComparisonReadOnly;
+
+  /// Title of the Android seasonal launcher icon preference.
+  ///
+  /// In fa, this message translates to:
+  /// **'آیکون مناسبتی'**
+  String get settingsSeasonalIconsTitle;
+
+  /// Explains seasonal launcher icons, disabling and possible launcher cache delay.
+  ///
+  /// In fa, this message translates to:
+  /// **'آیکون برنامه در مناسبت‌ها تغییر می‌کند؛ با خاموش‌کردن، آیکون اصلی برمی‌گردد. نمایش تغییر ممکن است با تأخیر باشد.'**
+  String get settingsSeasonalIconsDescription;
+
+  /// Preference is unresolved after a read failure; retry reads durable settings.
+  ///
+  /// In fa, this message translates to:
+  /// **'خواندن تنظیم آیکون مناسبتی انجام نشد. دوباره تلاش کنید.'**
+  String get settingsSeasonalIconsLoadError;
+
+  /// Durable save failed; previous effective preference remains and retry retains the requested choice.
+  ///
+  /// In fa, this message translates to:
+  /// **'ذخیرهٔ تنظیم انجام نشد؛ انتخاب قبلی حفظ شده است. دوباره تلاش کنید.'**
+  String get settingsSeasonalIconsSaveError;
+
+  /// Durable preference is saved but native icon application failed; retry does not resave the preference.
+  ///
+  /// In fa, this message translates to:
+  /// **'تنظیم ذخیره شده است، اما اعمال آیکون انجام نشد. برای اعمال دوباره تلاش کنید.'**
+  String get settingsSeasonalIconsApplyError;
 }
 
 class _AppLocalizationsDelegate

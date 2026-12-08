@@ -21,6 +21,9 @@ import 'package:planact/features/commitments/data/drift_commitment_repository.da
 
 import 'home_shell.dart';
 
+import 'package:planact/features/seasonal_launcher/data/android_seasonal_icons.dart';
+import 'package:planact/features/seasonal_launcher/presentation/seasonal_icons_controller.dart';
+
 export 'home_shell.dart' show HomeShell;
 export '../features/commitments/presentation/commitment_details_page.dart'
     show CommitmentDetailsPage;
@@ -35,7 +38,9 @@ class PlanActApp extends StatefulWidget {
     this.backupActions,
     this.backupMessage,
     this.smsSource,
+    this.seasonalIconsAdapter = const AndroidSeasonalIcons(),
   });
+  final AndroidSeasonalIcons seasonalIconsAdapter;
   final AndroidSmsSource? smsSource;
   final HolidayPackageService? holidayPackages;
   final BackupActions? backupActions;
@@ -58,6 +63,7 @@ class _PlanActAppState extends State<PlanActApp> {
   bool _backgroundLoaded = true;
   bool _backgroundLoadFailed = false;
   AppSettings? _settings;
+  SeasonalIconsController? _seasonalIcons;
   late MoneyUnitController _moneyUnits;
   String? _moneyUnitError;
   final _widgetEpoch = TodayWidgetRuntime.publisher.epoch;
@@ -82,6 +88,14 @@ class _PlanActAppState extends State<PlanActApp> {
       _loadShowArchivedAccounts();
       _loadShowTransactionCorrectionHistory();
       _loadAppLockSetting();
+    }
+    final settings = _settings;
+    if (settings != null && widget.seasonalIconsAdapter.supported) {
+      _seasonalIcons = SeasonalIconsController(
+        read: settings.readSeasonalIconsEnabled,
+        write: settings.writeSeasonalIconsEnabled,
+        adapter: widget.seasonalIconsAdapter,
+      )..start();
     }
     _themePresets = ThemePresetController(_settings)
       ..addListener(_refreshTheme)
@@ -109,6 +123,7 @@ class _PlanActAppState extends State<PlanActApp> {
 
   @override
   void dispose() {
+    _seasonalIcons?.dispose();
     _themePresets.dispose();
     _moneyUnits.dispose();
     super.dispose();
@@ -358,6 +373,7 @@ class _PlanActAppState extends State<PlanActApp> {
               tagRepository: widget.tagRepository,
               planRepository: widget.planRepository,
               settings: _settings,
+              seasonalIcons: _seasonalIcons,
               showTransactionCorrectionHistory:
                   _showTransactionCorrectionHistory,
               onShowTransactionCorrectionHistoryChanged:

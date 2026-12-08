@@ -10644,5 +10644,30 @@
   "@bankComparisonReadOnly": {
     "x-planact-introduced": "bank-comparison-period-2026-12-08",
     "description": "Read-only comparison source and historical ledger disclosure."
+  },
+  "settingsSeasonalIconsTitle": "آیکون مناسبتی",
+  "@settingsSeasonalIconsTitle": {
+    "x-planact-introduced": "seasonal-icons-2026-12-08",
+    "description": "Title of the Android seasonal launcher icon preference."
+  },
+  "settingsSeasonalIconsDescription": "آیکون برنامه در مناسبت‌ها تغییر می‌کند؛ با خاموش‌کردن، آیکون اصلی برمی‌گردد. نمایش تغییر ممکن است با تأخیر باشد.",
+  "@settingsSeasonalIconsDescription": {
+    "x-planact-introduced": "seasonal-icons-2026-12-08",
+    "description": "Explains seasonal launcher icons, disabling and possible launcher cache delay."
+  },
+  "settingsSeasonalIconsLoadError": "خواندن تنظیم آیکون مناسبتی انجام نشد. دوباره تلاش کنید.",
+  "@settingsSeasonalIconsLoadError": {
+    "x-planact-introduced": "seasonal-icons-2026-12-08",
+    "description": "Preference is unresolved after a read failure; retry reads durable settings."
+  },
+  "settingsSeasonalIconsSaveError": "ذخیرهٔ تنظیم انجام نشد؛ انتخاب قبلی حفظ شده است. دوباره تلاش کنید.",
+  "@settingsSeasonalIconsSaveError": {
+    "x-planact-introduced": "seasonal-icons-2026-12-08",
+    "description": "Durable save failed; previous effective preference remains and retry retains the requested choice."
+  },
+  "settingsSeasonalIconsApplyError": "تنظیم ذخیره شده است، اما اعمال آیکون انجام نشد. برای اعمال دوباره تلاش کنید.",
+  "@settingsSeasonalIconsApplyError": {
+    "x-planact-introduced": "seasonal-icons-2026-12-08",
+    "description": "Durable preference is saved but native icon application failed; retry does not resave the preference."
   }
 }

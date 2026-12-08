@@ -16,6 +16,8 @@ import 'package:planact/app/app_settings.dart';
 import 'package:planact/features/settings/presentation/app_lock_settings_card.dart';
 import 'package:planact/features/settings/presentation/background_settings_card.dart';
 import 'package:planact/features/settings/presentation/theme_preset_settings.dart';
+import 'package:planact/features/seasonal_launcher/presentation/seasonal_icons_controller.dart';
+import 'package:planact/features/seasonal_launcher/presentation/seasonal_icons_settings.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({
@@ -41,6 +43,7 @@ class SettingsPage extends StatefulWidget {
     this.onManageTags,
     this.enableReminders,
     this.smsNotifications,
+    this.seasonalIcons,
   });
   final HolidayPackageService? holidayPackages;
   final VoidCallback? onHolidaysChanged;
@@ -64,6 +67,7 @@ class SettingsPage extends StatefulWidget {
   final VoidCallback? onManageTags;
   final Future<bool> Function()? enableReminders;
   final SmsDetectionNotifications? smsNotifications;
+  final SeasonalIconsController? seasonalIcons;
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -276,6 +280,11 @@ class _SettingsPageState extends State<SettingsPage> {
             ],
           ),
         ),
+        if (widget.seasonalIcons case final controller?
+            when controller.supported) ...[
+          const SizedBox(height: PlanActSpacing.lg),
+          SeasonalIconsSettings(controller: controller),
+        ],
         if (widget.onManageTags != null) ...[
           const SizedBox(height: PlanActSpacing.lg),
           Card(
