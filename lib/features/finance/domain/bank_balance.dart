@@ -18,7 +18,7 @@ enum BankReportLinkViolation {
 class BankReportReviewRequired extends ValidationError {
   const BankReportReviewRequired(this.observationIds, this.violations)
     : super(
-        'زمان گزارش و تراکنش پیوندخورده سازگار نیست؛ شاهد گزارش را بررسی کنید و در صورت نیاز ابتدا وابستگی‌های تطبیق را بازیابی کنید.',
+        'زمان گزارش و تراکنش پیوندخورده سازگار نیست؛ اطلاعات گزارش را بررسی کنید و در صورت نیاز ابتدا وابستگی‌های تطبیق را بازیابی کنید.',
       );
   final Set<String> observationIds;
   final Set<BankReportLinkViolation> violations;

@@ -170,7 +170,7 @@ void main() {
       expect(find.text('تلاش دوباره برای خواندن سوابق'), findsOneWidget);
       fixture.actuals.failRead = false;
       await _tap(tester, find.text('تلاش دوباره برای خواندن سوابق'));
-      await _tap(tester, find.text('افزودن شاهد متنی'));
+      await _tap(tester, find.text('افزودن توضیحات تکمیلی'));
       await tester.enterText(
         find.byKey(const ValueKey('actual-text-input')),
         'لغو بدون ثبت',
@@ -180,7 +180,7 @@ void main() {
         (await tester.runAsync(fixture.actuals.list))!.single.evidence,
         isEmpty,
       );
-      await _tap(tester, find.text('افزودن شاهد متنی'));
+      await _tap(tester, find.text('افزودن توضیحات تکمیلی'));
       await tester.enterText(
         find.byKey(const ValueKey('actual-text-input')),
         'متن آزمون ABC 123',
@@ -206,7 +206,7 @@ void main() {
         'متن آزمون ABC 123',
       );
       expect(find.text('یادداشت اولیه'), findsOneWidget);
-      await _tap(tester, find.text('ویرایش شاهد متنی'));
+      await _tap(tester, find.text('ویرایش توضیحات تکمیلی'));
       await tester.enterText(
         find.byKey(const ValueKey('actual-text-input')),
         'نسخه دوم',
@@ -240,7 +240,7 @@ void main() {
         );
       });
       await fixture.open(tester, Brightness.light);
-      await _tap(tester, find.text('ویرایش شاهد متنی'));
+      await _tap(tester, find.text('ویرایش توضیحات تکمیلی'));
       await tester.enterText(
         find.byKey(const ValueKey('actual-text-input')),
         'پیش‌نویس من',
@@ -302,7 +302,7 @@ void main() {
       });
       await fixture.open(tester, Brightness.light);
       expect(find.text('نتیجه بازگشایی'), findsOneWidget);
-      await _tap(tester, find.text('ویرایش شاهد متنی'));
+      await _tap(tester, find.text('ویرایش توضیحات تکمیلی'));
       await tester.enterText(
         find.byKey(const ValueKey('actual-text-input')),
         'توضیح تکمیلی پیشین',
@@ -354,9 +354,9 @@ void main() {
       });
       await fixture.open(tester, Brightness.light);
       if (status == 'completed') {
-        expect(find.text('افزودن شاهد متنی'), findsNothing);
+        expect(find.text('افزودن توضیحات تکمیلی'), findsNothing);
       } else {
-        await _tap(tester, find.text('افزودن شاهد متنی'));
+        await _tap(tester, find.text('افزودن توضیحات تکمیلی'));
         await tester.enterText(
           find.byKey(const ValueKey('actual-text-input')),
           'شاهد تاریخی',
@@ -395,7 +395,7 @@ void main() {
         });
         await fixture.open(tester, brightness, scale: 2);
         expect(find.textContaining('mixed English'), findsOneWidget);
-        await _tap(tester, find.text('ویرایش شاهد متنی'));
+        await _tap(tester, find.text('ویرایش توضیحات تکمیلی'));
         expect(find.byKey(const ValueKey('actual-text-input')), findsOneWidget);
         await _tap(tester, find.widgetWithText(TextButton, 'انصراف'));
         expect(tester.takeException(), isNull);

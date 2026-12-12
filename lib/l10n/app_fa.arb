@@ -1,5 +1,5 @@
 {
-  "bankReportReviewRequired": "پیوند گزارش با تراکنش سازگار نیست. از سابقهٔ گزارش‌ها، شاهد و زمان آن را بررسی کنید؛ اگر تطبیق قبلی وابسته است، ابتدا وابستگی‌های آن را بازیابی کنید.",
+  "bankReportReviewRequired": "پیوند گزارش با تراکنش سازگار نیست. از سابقهٔ گزارش‌ها، اطلاعات گزارش و زمان آن را بررسی کنید؛ اگر تطبیق قبلی وابسته است، ابتدا وابستگی‌های آن را بازیابی کنید.",
   "@bankReportReviewRequired": {"description": "Actionable report-link validation failure; evidence review and explicit recovery remain separate commands."},
   "bankLinkMissing": "تراکنش پیوندخورده پیدا نشد یا یکتا نیست.",
   "@bankLinkMissing": {"description": "Read-only diagnostic for a missing or ambiguous linked ledger entry."},
@@ -305,7 +305,7 @@
     "description": "Error blocking a backdated financial entry that would affect an already reconciled period; reverse the reconciliation first to avoid double counting.",
     "x-planact-default": true
   },
-  "bankBalanceStale": "اطلاعات حساب تغییر کرده یا شاهد کافی نیست. صفحه را تازه کنید و دوباره بررسی کنید.",
+  "bankBalanceStale": "اطلاعات حساب تغییر کرده یا اطلاعات کافی نیست. صفحه را تازه کنید و دوباره بررسی کنید.",
   "@bankBalanceStale": {
     "x-planact-introduced": "bank-balance-2026-11-11",
     "description": "Error rejecting reconciliation because the account changed or source evidence is insufficient; refresh and review again.",
@@ -3966,7 +3966,7 @@
     "description": "Application copy. Original usage: lib/features/inbox/application/inbox_use_cases.dart:560.",
     "x-planact-default": true
   },
-  "inboxUseCasesEditMessage2": "شواهد واحد پیامک نباید حذف شود.",
+  "inboxUseCasesEditMessage2": "اطلاعات واحد پیامک نباید حذف شود.",
   "@inboxUseCasesEditMessage2": {
     "description": "Application copy. Original usage: lib/features/inbox/application/inbox_use_cases.dart:564.",
     "x-planact-default": true
@@ -4051,7 +4051,7 @@
     "description": "Application copy. Original usage: lib/features/inbox/domain/inbox.dart:213.",
     "x-planact-default": true
   },
-  "inboxMessage": "نسخهٔ شواهد پیامک پشتیبانی نمی‌شود.",
+  "inboxMessage": "نسخهٔ اطلاعات پیامک پشتیبانی نمی‌شود.",
   "@inboxMessage": {
     "description": "Application copy. Original usage: lib/features/inbox/domain/inbox.dart:287.",
     "x-planact-default": true
@@ -4061,7 +4061,7 @@
     "description": "Application copy. Original usage: lib/features/inbox/domain/sms_currency_evidence.dart:14.",
     "x-planact-default": true
   },
-  "smsCurrencyEvidenceMessage": "نسخهٔ شواهد واحد پیامک پشتیبانی نمی‌شود.",
+  "smsCurrencyEvidenceMessage": "نسخهٔ اطلاعات واحد پیامک پشتیبانی نمی‌شود.",
   "@smsCurrencyEvidenceMessage": {
     "description": "Application copy. Original usage: lib/features/inbox/domain/sms_currency_evidence.dart:49.",
     "x-planact-default": true
@@ -4547,7 +4547,7 @@
   "@inboxPageBuildChildren15": {
     "description": "Application copy. Original usage: lib/features/inbox/presentation/inbox_page.dart:1146."
   },
-  "inboxPageBuildChildren16": "شواهد پیامک",
+  "inboxPageBuildChildren16": "اطلاعات پیامک",
   "@inboxPageBuildChildren16": {
     "description": "Application copy. Original usage: lib/features/inbox/presentation/inbox_page.dart:1146."
   },
@@ -4697,11 +4697,11 @@
       }
     }
   },
-  "smsReviewEditorBuildChildren": "شواهد اصلی پیامک (بدون تغییر)",
+  "smsReviewEditorBuildChildren": "اطلاعات اصلی پیامک (بدون تغییر)",
   "@smsReviewEditorBuildChildren": {
     "description": "Application copy. Original usage: lib/features/inbox/presentation/sms_review_editor.dart:57."
   },
-  "smsReviewEditorBuildChildren2": "شواهد اصلی پیامک قدیمی در دسترس نیست.",
+  "smsReviewEditorBuildChildren2": "اطلاعات اصلی پیامک قدیمی در دسترس نیست.",
   "@smsReviewEditorBuildChildren2": {
     "description": "Application copy. Original usage: lib/features/inbox/presentation/sms_review_editor.dart:61."
   },
@@ -4877,7 +4877,7 @@
   "@smsReviewEditorBuildChildren21": {
     "description": "Application copy. Original usage: lib/features/inbox/presentation/sms_review_editor.dart:350."
   },
-  "smsReviewEditorBuildChildren22": "شواهد پیامک نشان‌دهندهٔ انتقال است؛ ثبت درآمد یا هزینه مجاز نیست. انتقال را در بخش مالی بین دو حساب ثبت کنید.",
+  "smsReviewEditorBuildChildren22": "اطلاعات پیامک نشان‌دهندهٔ انتقال است؛ ثبت درآمد یا هزینه مجاز نیست. انتقال را در بخش مالی بین دو حساب ثبت کنید.",
   "@smsReviewEditorBuildChildren22": {
     "description": "Application copy. Original usage: lib/features/inbox/presentation/sms_review_editor.dart:354."
   },
@@ -8892,7 +8892,7 @@
     "description": "Account help: BalanceQuestion. Describes existing explicit account operations and privacy boundaries.",
     "x-planact-introduced": "account-help-2026-11-18"
   },
-  "helpAccountsBalanceAnswer": "موجودی دفتر از ثبت‌های مالی حساب محاسبه می‌شود؛ گزارش بانک شاهد مستقلی است و دفتر را خودکار عوض نمی‌کند. پس از تأیید پیامک، گزارش کامل همراه همان ثبت ذخیره می‌شود و تأیید دوباره لازم ندارد. تازه‌ترین گزارش معتبر بر اساس زمان واقعی منبع انتخاب می‌شود، نه دریافت یا تأیید پیامک؛ گزارش قدیمی‌تر جای جدیدتر را نمی‌گیرد. گزارش‌های هم‌زمان با مبلغ یکسان پس از تبدیل دقیق واحد با هم سازگارند؛ مبلغ‌های متفاوت در تازه‌ترین زمان، زمان نامعلوم یا واحد نامعلوم نباید حدس زده شوند.",
+  "helpAccountsBalanceAnswer": "موجودی دفتر از ثبت‌های مالی حساب محاسبه می‌شود؛ گزارش بانک اطلاعات مستقلی دارد و دفتر را خودکار عوض نمی‌کند. پس از تأیید پیامک، گزارش کامل همراه همان ثبت ذخیره می‌شود و تأیید دوباره لازم ندارد. تازه‌ترین گزارش معتبر بر اساس زمان واقعی منبع انتخاب می‌شود، نه دریافت یا تأیید پیامک؛ گزارش قدیمی‌تر جای جدیدتر را نمی‌گیرد. گزارش‌های هم‌زمان با مبلغ یکسان پس از تبدیل دقیق واحد با هم سازگارند؛ مبلغ‌های متفاوت در تازه‌ترین زمان، زمان نامعلوم یا واحد نامعلوم نباید حدس زده شوند.",
   "@helpAccountsBalanceAnswer": {
     "description": "Account help: BalanceAnswer. Describes existing explicit account operations and privacy boundaries.",
     "x-planact-introduced": "account-help-2026-11-18"
@@ -8902,7 +8902,7 @@
     "description": "Account help: ReviewQuestion. Describes existing explicit account operations and privacy boundaries.",
     "x-planact-introduced": "account-help-2026-11-18"
   },
-  "helpAccountsReviewAnswer": "در مالی ← حساب‌ها، منوی حساب ← «تاریخچهٔ گزارش‌های موجودی» را باز کنید و برای گزارش مورد نظر، «بررسی گزارش موجودی» را بزنید. گزارش‌ها از تازه‌ترین زمان منبع، ابتدا ۲۰ مورد و سپس با «نمایش گزارش‌های بیشتر» نشان داده می‌شوند؛ بی‌زمان‌ها پس از زمان‌های معلوم‌اند. حساب، مبلغ، واحد و تاریخ و ساعت را بررسی کنید. واحد معلوم مستقل از تنظیم ریال یا تومان حفظ می‌شود؛ برای واحد نامعلوم، پیشنهاد قابل تغییر تنظیمات تا پایان فرم ثابت است و فقط تأیید نهایی آن را ذخیره می‌کند. بررسی، بی‌اعتبارکردن یا معتبرکردن دوباره، فقط شواهد و تاریخچهٔ گزارش را تغییر می‌دهد؛ تراکنش یا موجودی دفتر تغییر نمی‌کند. گزارش اصلی حفظ می‌شود و بستن بدون تأیید چیزی ثبت نمی‌کند.",
+  "helpAccountsReviewAnswer": "در مالی ← حساب‌ها، منوی حساب ← «تاریخچهٔ گزارش‌های موجودی» را باز کنید و برای گزارش مورد نظر، «بررسی گزارش موجودی» را بزنید. گزارش‌ها از تازه‌ترین زمان منبع، ابتدا ۲۰ مورد و سپس با «نمایش گزارش‌های بیشتر» نشان داده می‌شوند؛ بی‌زمان‌ها پس از زمان‌های معلوم‌اند. حساب، مبلغ، واحد و تاریخ و ساعت را بررسی کنید. واحد معلوم مستقل از تنظیم ریال یا تومان حفظ می‌شود؛ برای واحد نامعلوم، پیشنهاد قابل تغییر تنظیمات تا پایان فرم ثابت است و فقط تأیید نهایی آن را ذخیره می‌کند. بررسی، بی‌اعتبارکردن یا معتبرکردن دوباره، فقط اطلاعات و تاریخچهٔ گزارش را تغییر می‌دهد؛ تراکنش یا موجودی دفتر تغییر نمی‌کند. گزارش اصلی حفظ می‌شود و بستن بدون تأیید چیزی ثبت نمی‌کند.",
   "@helpAccountsReviewAnswer": {
     "description": "Account help: ReviewAnswer. Describes existing explicit account operations and privacy boundaries.",
     "x-planact-introduced": "account-help-2026-11-18"
@@ -9254,7 +9254,7 @@
     "description": "Help FAQ question for the local read-only help page.",
     "x-planact-introduced": "help-faq-refresh-2026-11-21"
   },
-  "helpFaqSmsConfirmAnswer": "مبلغ، جهت، حساب پیشنهادی، واحد و تاریخ و ساعت تراکنش را بررسی کنید؛ حساب پیشنهادی به معنی شناسایی قطعی نیست. کارت پیامک زمان دریافت را جدا از زمان استخراج‌شده یا انتخاب‌شدهٔ تراکنش نشان می‌دهد. زمان دریافت را زمان واقعی تراکنش فرض نکنید؛ تاریخ یا ساعت ناقص و هشدار تکراری‌بودن را پیش از ثبت بررسی کنید. جزئیات و شواهد اصلی قابل بازکردن‌اند. هشتگ‌های اختیاری نیز پیش‌نویس‌اند و همراه تأیید نهایی ثبت می‌شوند، نه با بازکردن فرم. پیامک دارای شاهد انتقال را به‌عنوان درآمد یا هزینه تأیید نکنید.",
+  "helpFaqSmsConfirmAnswer": "مبلغ، جهت، حساب پیشنهادی، واحد و تاریخ و ساعت تراکنش را بررسی کنید؛ حساب پیشنهادی به معنی شناسایی قطعی نیست. کارت پیامک زمان دریافت را جدا از زمان استخراج‌شده یا انتخاب‌شدهٔ تراکنش نشان می‌دهد. زمان دریافت را زمان واقعی تراکنش فرض نکنید؛ تاریخ یا ساعت ناقص و هشدار تکراری‌بودن را پیش از ثبت بررسی کنید. جزئیات و اطلاعات اصلی قابل بازکردن‌اند. هشتگ‌های اختیاری نیز پیش‌نویس‌اند و همراه تأیید نهایی ثبت می‌شوند، نه با بازکردن فرم. پیامک دارای نشانهٔ انتقال را به‌عنوان درآمد یا هزینه تأیید نکنید.",
   "@helpFaqSmsConfirmAnswer": {
     "description": "Help FAQ answer for the local read-only help page.",
     "x-planact-introduced": "help-faq-refresh-2026-11-21"
@@ -9424,12 +9424,12 @@
     "description": "Help answer describing explicit completion and independent next-cycle creation.",
     "x-planact-introduced": "help-faq-refresh-2026-12-05"
   },
-  "helpFaqEvidenceQuestion": "یادداشت نتیجه با شاهد متنی چه فرقی دارد؟",
+  "helpFaqEvidenceQuestion": "یادداشت نتیجه با توضیحات تکمیلی چه فرقی دارد؟",
   "@helpFaqEvidenceQuestion": {
     "description": "Help question distinguishing a recorded result note from revisioned text evidence.",
     "x-planact-introduced": "help-faq-refresh-2026-12-05"
   },
-  "helpFaqEvidenceAnswer": "یادداشت نتیجه هنگام ثبت همان نتیجه نگه داشته می‌شود. شاهد متنی از مسیر صریح شواهد نتیجه ایجاد، ویرایش یا کنار گذاشته می‌شود و تاریخچهٔ نسخه‌هایش باقی می‌ماند. تا وقتی دوره فعال است، شواهد نتیجه‌های قبلی، حتی پس از بازگشایی نوبت یا توقف و بایگانی تعهد، قابل مدیریت‌اند؛ دورهٔ پایان‌یافته فقط خواندنی است. بازگشایی نوبت شاهد را به نتیجهٔ تازه منتقل یا حذف نمی‌کند. شاهد متنی به‌تنهایی وضعیت، پرداخت یا اعتبار را تغییر نمی‌دهد.",
+  "helpFaqEvidenceAnswer": "یادداشت نتیجه هنگام ثبت همان نتیجه نگه داشته می‌شود. توضیحات تکمیلی از بخش توضیحات تکمیلی نتیجه ایجاد، ویرایش یا کنار گذاشته می‌شود و تاریخچهٔ نسخه‌هایش باقی می‌ماند. تا وقتی دوره فعال است، توضیحات تکمیلی نتیجه‌های قبلی، حتی پس از بازگشایی نوبت یا توقف و بایگانی تعهد، قابل مدیریت‌اند؛ دورهٔ پایان‌یافته فقط خواندنی است. بازگشایی نوبت توضیحات تکمیلی را به نتیجهٔ تازه منتقل یا حذف نمی‌کند. توضیحات تکمیلی به‌تنهایی وضعیت، پرداخت یا اعتبار را تغییر نمی‌دهد.",
   "@helpFaqEvidenceAnswer": {
     "description": "Help answer explaining ownership, history and active-cycle restrictions for text evidence.",
     "x-planact-introduced": "help-faq-refresh-2026-12-05"
@@ -9449,7 +9449,7 @@
     "description": "Help question distinguishing automatic SMS pairing from manual counterpart selection.",
     "x-planact-introduced": "help-faq-refresh-2026-12-05"
   },
-  "helpFaqSmsCounterpartAnswer": "پیشنهاد خودکار فقط برای دو پیامک بدون ابهام با جهت مخالف، مبلغ دقیق برابر، واحد معلوم، شواهد کامل و یکتای دو حساب متفاوت و فاصلهٔ زمان واقعی منبع حداکثر ۱۰ دقیقه ساخته می‌شود؛ زمان دریافت جای زمان منبع نیست. پیشنهاد خودکار هم ثبت مالی نیست و تأیید شما را می‌خواهد. انتخاب دستی می‌تواند پیامک دیررس، با مبلغ متفاوت یا واحد و زمان حل‌نشده را برای بررسی نشان دهد؛ پیش از ثبت باید مبلغ دو سمت برابر و اطلاعات لازم روشن شوند. «بررسی انتقال» در کارت عادی فقط وقتی پیامک مقابل در پیشنهادهای بارگذاری‌شده وجود دارد دیده می‌شود. رد پیشنهادِ جفت‌شدن با رد خود پیامک فرق دارد.",
+  "helpFaqSmsCounterpartAnswer": "پیشنهاد خودکار فقط برای دو پیامک بدون ابهام با جهت مخالف، مبلغ دقیق برابر، واحد معلوم، اطلاعات کامل و یکتای دو حساب متفاوت و فاصلهٔ زمان واقعی منبع حداکثر ۱۰ دقیقه ساخته می‌شود؛ زمان دریافت جای زمان منبع نیست. پیشنهاد خودکار هم ثبت مالی نیست و تأیید شما را می‌خواهد. انتخاب دستی می‌تواند پیامک دیررس، با مبلغ متفاوت یا واحد و زمان حل‌نشده را برای بررسی نشان دهد؛ پیش از ثبت باید مبلغ دو سمت برابر و اطلاعات لازم روشن شوند. «بررسی انتقال» در کارت عادی فقط وقتی پیامک مقابل در پیشنهادهای بارگذاری‌شده وجود دارد دیده می‌شود. رد پیشنهادِ جفت‌شدن با رد خود پیامک فرق دارد.",
   "@helpFaqSmsCounterpartAnswer": {
     "description": "Help answer explaining strict automatic candidates and broader manual review without inferred fees.",
     "x-planact-introduced": "help-faq-refresh-2026-12-05"
@@ -9565,7 +9565,7 @@
     "description": "Optional immutable note saved with a new actual result.",
     "x-planact-introduced": "actual-text-evidence-job06"
   },
-  "actualTextLabel": "شاهد متنی نتیجه",
+  "actualTextLabel": "توضیحات تکمیلی نتیجه",
   "@actualTextLabel": {
     "description": "Text evidence owned by one recorded result.",
     "x-planact-introduced": "actual-text-evidence-job06"
@@ -9590,12 +9590,12 @@
     "description": "Append a discard revision without deleting history.",
     "x-planact-introduced": "actual-text-evidence-job06"
   },
-  "actualTextAdd": "افزودن شاهد متنی",
+  "actualTextAdd": "افزودن توضیحات تکمیلی",
   "@actualTextAdd": {
     "description": "Create independent text evidence on this actual result.",
     "x-planact-introduced": "actual-text-evidence-job06"
   },
-  "actualTextEdit": "ویرایش شاهد متنی",
+  "actualTextEdit": "ویرایش توضیحات تکمیلی",
   "@actualTextEdit": {
     "description": "Edit one result-owned evidence item.",
     "x-planact-introduced": "actual-text-evidence-job06"
@@ -10580,7 +10580,7 @@
     "x-planact-android-resource": "today_widget_rows"
   },
 
-  "smsBalanceTitle": "شاهد مستقل ماندهٔ بانک",
+  "smsBalanceTitle": "گزارش موجودی بانک (مستقل از دفتر)",
   "@smsBalanceTitle": {
     "x-planact-introduced": "sms-balance-acceptance-2026-12-08",
     "description": "Inbox final confirmation independent bank balance evidence proposal and acceptance."
@@ -10595,7 +10595,7 @@
     "x-planact-introduced": "sms-balance-acceptance-2026-12-08",
     "description": "Inbox final confirmation independent bank balance evidence proposal and acceptance."
   },
-  "smsBalanceReceiptProposal": "زمان دریافت فقط پیشنهاد ثبت مالی است، نه زمان واقعی گزارش بانک؛ تا انتخاب صریح زمان واقعی، شاهد مانده ناقص می‌ماند.",
+  "smsBalanceReceiptProposal": "زمان دریافت فقط پیشنهاد ثبت مالی است، نه زمان واقعی گزارش بانک؛ تا انتخاب صریح زمان واقعی، اطلاعات گزارش موجودی ناقص می‌ماند.",
   "@smsBalanceReceiptProposal": {
     "x-planact-introduced": "sms-balance-acceptance-2026-12-08",
     "description": "Inbox final confirmation independent bank balance evidence proposal and acceptance."

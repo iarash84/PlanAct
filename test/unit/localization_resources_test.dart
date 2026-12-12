@@ -16,6 +16,44 @@ void main() {
     File('lib/l10n/app_fa.arb').readAsStringSync(),
   ) as Map<String, dynamic>;
 
+  test('evidence copy uses familiar contextual Persian terms', () {
+    final unfamiliar = RegExp(
+      r'(^|[^\u0600-\u06ff])(شاهد|شواهد)(?=$|[^\u0600-\u06ff])',
+    );
+    for (final entry in catalog.entries) {
+      if (entry.key.startsWith('@')) continue;
+      expect(
+        unfamiliar.hasMatch(entry.value as String),
+        isFalse,
+        reason: entry.key,
+      );
+    }
+    final copy = AppLocalizationsFa();
+    expect(copy.actualTextLabel, 'توضیحات تکمیلی نتیجه');
+    expect(copy.actualTextAdd, 'افزودن توضیحات تکمیلی');
+    expect(copy.actualTextEdit, 'ویرایش توضیحات تکمیلی');
+    expect(copy.inboxPageBuildChildren16, 'اطلاعات پیامک');
+    expect(
+      copy.smsReviewEditorBuildChildren,
+      'اطلاعات اصلی پیامک (بدون تغییر)',
+    );
+    expect(copy.smsBalanceTitle, 'گزارش موجودی بانک (مستقل از دفتر)');
+    expect(
+      copy.helpFaqEvidenceQuestion,
+      'یادداشت نتیجه با توضیحات تکمیلی چه فرقی دارد؟',
+    );
+    expect(
+      copy.helpFaqEvidenceAnswer,
+      contains('تاریخچهٔ نسخه‌هایش باقی می‌ماند'),
+    );
+    expect(copy.todayInboxViewAll, 'مشاهدهٔ همه در صندوق بررسی');
+    expect(PersianCopy.inboxMessage, copy.inboxMessage);
+    expect(
+      PersianCopy.smsCurrencyEvidenceMessage,
+      copy.smsCurrencyEvidenceMessage,
+    );
+  });
+
   test('catalog keys are unique and translator descriptions are English', () {
     final source = File('lib/l10n/app_fa.arb').readAsStringSync();
     // Check before decoding: JSON maps otherwise silently discard repeated keys.
@@ -369,8 +407,8 @@ void main() {
     expect(
       sha256.convert(utf8.encode(templates.join('\n'))).toString(),
       // Reviewed baseline for the current Persian catalog, including the
-      // approved help/FAQ copy now used by the More page.
-      'c56ea70e203d51818c1ab4d6a2a77244edbb1218622c0e264dadafcabdf09263',
+      // approved help/FAQ and contextual evidence terminology (2026-12-12).
+      '7981a44c9262cf263d962ae42a2709aa956117dc2d12338eb38f6a3c0976a102',
     );
     for (final entry in catalog.entries.where((e) => !e.key.startsWith('@'))) {
       final metadata = catalog['@${entry.key}'] as Map<String, dynamic>;

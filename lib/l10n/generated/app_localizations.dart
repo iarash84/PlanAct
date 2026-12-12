@@ -97,7 +97,7 @@ abstract class AppLocalizations {
   /// Actionable report-link validation failure; evidence review and explicit recovery remain separate commands.
   ///
   /// In fa, this message translates to:
-  /// **'پیوند گزارش با تراکنش سازگار نیست. از سابقهٔ گزارش‌ها، شاهد و زمان آن را بررسی کنید؛ اگر تطبیق قبلی وابسته است، ابتدا وابستگی‌های آن را بازیابی کنید.'**
+  /// **'پیوند گزارش با تراکنش سازگار نیست. از سابقهٔ گزارش‌ها، اطلاعات گزارش و زمان آن را بررسی کنید؛ اگر تطبیق قبلی وابسته است، ابتدا وابستگی‌های آن را بازیابی کنید.'**
   String get bankReportReviewRequired;
 
   /// Read-only diagnostic for a missing or ambiguous linked ledger entry.
@@ -475,7 +475,7 @@ abstract class AppLocalizations {
   /// Error rejecting reconciliation because the account changed or source evidence is insufficient; refresh and review again.
   ///
   /// In fa, this message translates to:
-  /// **'اطلاعات حساب تغییر کرده یا شاهد کافی نیست. صفحه را تازه کنید و دوباره بررسی کنید.'**
+  /// **'اطلاعات حساب تغییر کرده یا اطلاعات کافی نیست. صفحه را تازه کنید و دوباره بررسی کنید.'**
   String get bankBalanceStale;
 
   /// Explicit reconciliation reason for a known bank fee, recorded as an expense.
@@ -4451,7 +4451,7 @@ abstract class AppLocalizations {
   /// Application copy. Original usage: lib/features/inbox/application/inbox_use_cases.dart:564.
   ///
   /// In fa, this message translates to:
-  /// **'شواهد واحد پیامک نباید حذف شود.'**
+  /// **'اطلاعات واحد پیامک نباید حذف شود.'**
   String get inboxUseCasesEditMessage2;
 
   /// Application copy. Original usage: lib/features/inbox/application/inbox_use_cases.dart:568.
@@ -4553,7 +4553,7 @@ abstract class AppLocalizations {
   /// Application copy. Original usage: lib/features/inbox/domain/inbox.dart:287.
   ///
   /// In fa, this message translates to:
-  /// **'نسخهٔ شواهد پیامک پشتیبانی نمی‌شود.'**
+  /// **'نسخهٔ اطلاعات پیامک پشتیبانی نمی‌شود.'**
   String get inboxMessage;
 
   /// Application copy. Original usage: lib/features/inbox/domain/sms_currency_evidence.dart:14.
@@ -4565,7 +4565,7 @@ abstract class AppLocalizations {
   /// Application copy. Original usage: lib/features/inbox/domain/sms_currency_evidence.dart:49.
   ///
   /// In fa, this message translates to:
-  /// **'نسخهٔ شواهد واحد پیامک پشتیبانی نمی‌شود.'**
+  /// **'نسخهٔ اطلاعات واحد پیامک پشتیبانی نمی‌شود.'**
   String get smsCurrencyEvidenceMessage;
 
   /// Application copy. Original usage: lib/features/inbox/presentation/inbox_page.dart:106.
@@ -5086,7 +5086,7 @@ abstract class AppLocalizations {
   /// Application copy. Original usage: lib/features/inbox/presentation/inbox_page.dart:1146.
   ///
   /// In fa, this message translates to:
-  /// **'شواهد پیامک'**
+  /// **'اطلاعات پیامک'**
   String get inboxPageBuildChildren16;
 
   /// Application copy. Original usage: lib/features/inbox/presentation/inbox_page.dart:1146.
@@ -5212,13 +5212,13 @@ abstract class AppLocalizations {
   /// Application copy. Original usage: lib/features/inbox/presentation/sms_review_editor.dart:57.
   ///
   /// In fa, this message translates to:
-  /// **'شواهد اصلی پیامک (بدون تغییر)'**
+  /// **'اطلاعات اصلی پیامک (بدون تغییر)'**
   String get smsReviewEditorBuildChildren;
 
   /// Application copy. Original usage: lib/features/inbox/presentation/sms_review_editor.dart:61.
   ///
   /// In fa, this message translates to:
-  /// **'شواهد اصلی پیامک قدیمی در دسترس نیست.'**
+  /// **'اطلاعات اصلی پیامک قدیمی در دسترس نیست.'**
   String get smsReviewEditorBuildChildren2;
 
   /// Application copy. Original usage: lib/features/inbox/presentation/sms_review_editor.dart:64.
@@ -5392,7 +5392,7 @@ abstract class AppLocalizations {
   /// Application copy. Original usage: lib/features/inbox/presentation/sms_review_editor.dart:354.
   ///
   /// In fa, this message translates to:
-  /// **'شواهد پیامک نشان‌دهندهٔ انتقال است؛ ثبت درآمد یا هزینه مجاز نیست. انتقال را در بخش مالی بین دو حساب ثبت کنید.'**
+  /// **'اطلاعات پیامک نشان‌دهندهٔ انتقال است؛ ثبت درآمد یا هزینه مجاز نیست. انتقال را در بخش مالی بین دو حساب ثبت کنید.'**
   String get smsReviewEditorBuildChildren22;
 
   /// Application copy. Original usage: lib/features/inbox/presentation/sms_review_editor.dart:358.
@@ -9463,7 +9463,7 @@ abstract class AppLocalizations {
   /// Account help: BalanceAnswer. Describes existing explicit account operations and privacy boundaries.
   ///
   /// In fa, this message translates to:
-  /// **'موجودی دفتر از ثبت‌های مالی حساب محاسبه می‌شود؛ گزارش بانک شاهد مستقلی است و دفتر را خودکار عوض نمی‌کند. پس از تأیید پیامک، گزارش کامل همراه همان ثبت ذخیره می‌شود و تأیید دوباره لازم ندارد. تازه‌ترین گزارش معتبر بر اساس زمان واقعی منبع انتخاب می‌شود، نه دریافت یا تأیید پیامک؛ گزارش قدیمی‌تر جای جدیدتر را نمی‌گیرد. گزارش‌های هم‌زمان با مبلغ یکسان پس از تبدیل دقیق واحد با هم سازگارند؛ مبلغ‌های متفاوت در تازه‌ترین زمان، زمان نامعلوم یا واحد نامعلوم نباید حدس زده شوند.'**
+  /// **'موجودی دفتر از ثبت‌های مالی حساب محاسبه می‌شود؛ گزارش بانک اطلاعات مستقلی دارد و دفتر را خودکار عوض نمی‌کند. پس از تأیید پیامک، گزارش کامل همراه همان ثبت ذخیره می‌شود و تأیید دوباره لازم ندارد. تازه‌ترین گزارش معتبر بر اساس زمان واقعی منبع انتخاب می‌شود، نه دریافت یا تأیید پیامک؛ گزارش قدیمی‌تر جای جدیدتر را نمی‌گیرد. گزارش‌های هم‌زمان با مبلغ یکسان پس از تبدیل دقیق واحد با هم سازگارند؛ مبلغ‌های متفاوت در تازه‌ترین زمان، زمان نامعلوم یا واحد نامعلوم نباید حدس زده شوند.'**
   String get helpAccountsBalanceAnswer;
 
   /// Account help: ReviewQuestion. Describes existing explicit account operations and privacy boundaries.
@@ -9475,7 +9475,7 @@ abstract class AppLocalizations {
   /// Account help: ReviewAnswer. Describes existing explicit account operations and privacy boundaries.
   ///
   /// In fa, this message translates to:
-  /// **'در مالی ← حساب‌ها، منوی حساب ← «تاریخچهٔ گزارش‌های موجودی» را باز کنید و برای گزارش مورد نظر، «بررسی گزارش موجودی» را بزنید. گزارش‌ها از تازه‌ترین زمان منبع، ابتدا ۲۰ مورد و سپس با «نمایش گزارش‌های بیشتر» نشان داده می‌شوند؛ بی‌زمان‌ها پس از زمان‌های معلوم‌اند. حساب، مبلغ، واحد و تاریخ و ساعت را بررسی کنید. واحد معلوم مستقل از تنظیم ریال یا تومان حفظ می‌شود؛ برای واحد نامعلوم، پیشنهاد قابل تغییر تنظیمات تا پایان فرم ثابت است و فقط تأیید نهایی آن را ذخیره می‌کند. بررسی، بی‌اعتبارکردن یا معتبرکردن دوباره، فقط شواهد و تاریخچهٔ گزارش را تغییر می‌دهد؛ تراکنش یا موجودی دفتر تغییر نمی‌کند. گزارش اصلی حفظ می‌شود و بستن بدون تأیید چیزی ثبت نمی‌کند.'**
+  /// **'در مالی ← حساب‌ها، منوی حساب ← «تاریخچهٔ گزارش‌های موجودی» را باز کنید و برای گزارش مورد نظر، «بررسی گزارش موجودی» را بزنید. گزارش‌ها از تازه‌ترین زمان منبع، ابتدا ۲۰ مورد و سپس با «نمایش گزارش‌های بیشتر» نشان داده می‌شوند؛ بی‌زمان‌ها پس از زمان‌های معلوم‌اند. حساب، مبلغ، واحد و تاریخ و ساعت را بررسی کنید. واحد معلوم مستقل از تنظیم ریال یا تومان حفظ می‌شود؛ برای واحد نامعلوم، پیشنهاد قابل تغییر تنظیمات تا پایان فرم ثابت است و فقط تأیید نهایی آن را ذخیره می‌کند. بررسی، بی‌اعتبارکردن یا معتبرکردن دوباره، فقط اطلاعات و تاریخچهٔ گزارش را تغییر می‌دهد؛ تراکنش یا موجودی دفتر تغییر نمی‌کند. گزارش اصلی حفظ می‌شود و بستن بدون تأیید چیزی ثبت نمی‌کند.'**
   String get helpAccountsReviewAnswer;
 
   /// Account help: ReconcileQuestion. Describes existing explicit account operations and privacy boundaries.
@@ -9863,7 +9863,7 @@ abstract class AppLocalizations {
   /// Help FAQ answer for the local read-only help page.
   ///
   /// In fa, this message translates to:
-  /// **'مبلغ، جهت، حساب پیشنهادی، واحد و تاریخ و ساعت تراکنش را بررسی کنید؛ حساب پیشنهادی به معنی شناسایی قطعی نیست. کارت پیامک زمان دریافت را جدا از زمان استخراج‌شده یا انتخاب‌شدهٔ تراکنش نشان می‌دهد. زمان دریافت را زمان واقعی تراکنش فرض نکنید؛ تاریخ یا ساعت ناقص و هشدار تکراری‌بودن را پیش از ثبت بررسی کنید. جزئیات و شواهد اصلی قابل بازکردن‌اند. هشتگ‌های اختیاری نیز پیش‌نویس‌اند و همراه تأیید نهایی ثبت می‌شوند، نه با بازکردن فرم. پیامک دارای شاهد انتقال را به‌عنوان درآمد یا هزینه تأیید نکنید.'**
+  /// **'مبلغ، جهت، حساب پیشنهادی، واحد و تاریخ و ساعت تراکنش را بررسی کنید؛ حساب پیشنهادی به معنی شناسایی قطعی نیست. کارت پیامک زمان دریافت را جدا از زمان استخراج‌شده یا انتخاب‌شدهٔ تراکنش نشان می‌دهد. زمان دریافت را زمان واقعی تراکنش فرض نکنید؛ تاریخ یا ساعت ناقص و هشدار تکراری‌بودن را پیش از ثبت بررسی کنید. جزئیات و اطلاعات اصلی قابل بازکردن‌اند. هشتگ‌های اختیاری نیز پیش‌نویس‌اند و همراه تأیید نهایی ثبت می‌شوند، نه با بازکردن فرم. پیامک دارای نشانهٔ انتقال را به‌عنوان درآمد یا هزینه تأیید نکنید.'**
   String get helpFaqSmsConfirmAnswer;
 
   /// Help FAQ question for the local read-only help page.
@@ -10067,13 +10067,13 @@ abstract class AppLocalizations {
   /// Help question distinguishing a recorded result note from revisioned text evidence.
   ///
   /// In fa, this message translates to:
-  /// **'یادداشت نتیجه با شاهد متنی چه فرقی دارد؟'**
+  /// **'یادداشت نتیجه با توضیحات تکمیلی چه فرقی دارد؟'**
   String get helpFaqEvidenceQuestion;
 
   /// Help answer explaining ownership, history and active-cycle restrictions for text evidence.
   ///
   /// In fa, this message translates to:
-  /// **'یادداشت نتیجه هنگام ثبت همان نتیجه نگه داشته می‌شود. شاهد متنی از مسیر صریح شواهد نتیجه ایجاد، ویرایش یا کنار گذاشته می‌شود و تاریخچهٔ نسخه‌هایش باقی می‌ماند. تا وقتی دوره فعال است، شواهد نتیجه‌های قبلی، حتی پس از بازگشایی نوبت یا توقف و بایگانی تعهد، قابل مدیریت‌اند؛ دورهٔ پایان‌یافته فقط خواندنی است. بازگشایی نوبت شاهد را به نتیجهٔ تازه منتقل یا حذف نمی‌کند. شاهد متنی به‌تنهایی وضعیت، پرداخت یا اعتبار را تغییر نمی‌دهد.'**
+  /// **'یادداشت نتیجه هنگام ثبت همان نتیجه نگه داشته می‌شود. توضیحات تکمیلی از بخش توضیحات تکمیلی نتیجه ایجاد، ویرایش یا کنار گذاشته می‌شود و تاریخچهٔ نسخه‌هایش باقی می‌ماند. تا وقتی دوره فعال است، توضیحات تکمیلی نتیجه‌های قبلی، حتی پس از بازگشایی نوبت یا توقف و بایگانی تعهد، قابل مدیریت‌اند؛ دورهٔ پایان‌یافته فقط خواندنی است. بازگشایی نوبت توضیحات تکمیلی را به نتیجهٔ تازه منتقل یا حذف نمی‌کند. توضیحات تکمیلی به‌تنهایی وضعیت، پرداخت یا اعتبار را تغییر نمی‌دهد.'**
   String get helpFaqEvidenceAnswer;
 
   /// Help question about explicitly confirming an own-account SMS transfer pair.
@@ -10097,7 +10097,7 @@ abstract class AppLocalizations {
   /// Help answer explaining strict automatic candidates and broader manual review without inferred fees.
   ///
   /// In fa, this message translates to:
-  /// **'پیشنهاد خودکار فقط برای دو پیامک بدون ابهام با جهت مخالف، مبلغ دقیق برابر، واحد معلوم، شواهد کامل و یکتای دو حساب متفاوت و فاصلهٔ زمان واقعی منبع حداکثر ۱۰ دقیقه ساخته می‌شود؛ زمان دریافت جای زمان منبع نیست. پیشنهاد خودکار هم ثبت مالی نیست و تأیید شما را می‌خواهد. انتخاب دستی می‌تواند پیامک دیررس، با مبلغ متفاوت یا واحد و زمان حل‌نشده را برای بررسی نشان دهد؛ پیش از ثبت باید مبلغ دو سمت برابر و اطلاعات لازم روشن شوند. «بررسی انتقال» در کارت عادی فقط وقتی پیامک مقابل در پیشنهادهای بارگذاری‌شده وجود دارد دیده می‌شود. رد پیشنهادِ جفت‌شدن با رد خود پیامک فرق دارد.'**
+  /// **'پیشنهاد خودکار فقط برای دو پیامک بدون ابهام با جهت مخالف، مبلغ دقیق برابر، واحد معلوم، اطلاعات کامل و یکتای دو حساب متفاوت و فاصلهٔ زمان واقعی منبع حداکثر ۱۰ دقیقه ساخته می‌شود؛ زمان دریافت جای زمان منبع نیست. پیشنهاد خودکار هم ثبت مالی نیست و تأیید شما را می‌خواهد. انتخاب دستی می‌تواند پیامک دیررس، با مبلغ متفاوت یا واحد و زمان حل‌نشده را برای بررسی نشان دهد؛ پیش از ثبت باید مبلغ دو سمت برابر و اطلاعات لازم روشن شوند. «بررسی انتقال» در کارت عادی فقط وقتی پیامک مقابل در پیشنهادهای بارگذاری‌شده وجود دارد دیده می‌شود. رد پیشنهادِ جفت‌شدن با رد خود پیامک فرق دارد.'**
   String get helpFaqSmsCounterpartAnswer;
 
   /// Help question about direct-tag amount reports and annual heatmap semantics.
@@ -10235,7 +10235,7 @@ abstract class AppLocalizations {
   /// Text evidence owned by one recorded result.
   ///
   /// In fa, this message translates to:
-  /// **'شاهد متنی نتیجه'**
+  /// **'توضیحات تکمیلی نتیجه'**
   String get actualTextLabel;
 
   /// Latest durable evidence shown after explicit reload without replacing the draft.
@@ -10265,13 +10265,13 @@ abstract class AppLocalizations {
   /// Create independent text evidence on this actual result.
   ///
   /// In fa, this message translates to:
-  /// **'افزودن شاهد متنی'**
+  /// **'افزودن توضیحات تکمیلی'**
   String get actualTextAdd;
 
   /// Edit one result-owned evidence item.
   ///
   /// In fa, this message translates to:
-  /// **'ویرایش شاهد متنی'**
+  /// **'ویرایش توضیحات تکمیلی'**
   String get actualTextEdit;
 
   /// Evidence commit succeeded but related route refresh failed.
@@ -11279,7 +11279,7 @@ abstract class AppLocalizations {
   /// Inbox final confirmation independent bank balance evidence proposal and acceptance.
   ///
   /// In fa, this message translates to:
-  /// **'شاهد مستقل ماندهٔ بانک'**
+  /// **'گزارش موجودی بانک (مستقل از دفتر)'**
   String get smsBalanceTitle;
 
   /// Inbox final confirmation independent bank balance evidence proposal and acceptance.
@@ -11297,7 +11297,7 @@ abstract class AppLocalizations {
   /// Inbox final confirmation independent bank balance evidence proposal and acceptance.
   ///
   /// In fa, this message translates to:
-  /// **'زمان دریافت فقط پیشنهاد ثبت مالی است، نه زمان واقعی گزارش بانک؛ تا انتخاب صریح زمان واقعی، شاهد مانده ناقص می‌ماند.'**
+  /// **'زمان دریافت فقط پیشنهاد ثبت مالی است، نه زمان واقعی گزارش بانک؛ تا انتخاب صریح زمان واقعی، اطلاعات گزارش موجودی ناقص می‌ماند.'**
   String get smsBalanceReceiptProposal;
 
   /// Inbox final confirmation independent bank balance evidence proposal and acceptance.
