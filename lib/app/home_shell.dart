@@ -1,3 +1,9 @@
+import 'package:planact/features/personal_occasions/application/personal_occasion_repository.dart';
+import 'package:planact/features/personal_occasions/data/drift_personal_occasion_repository.dart';
+import 'package:planact/features/personal_occasions/presentation/personal_occasion_editor.dart';
+import 'package:planact/features/personal_occasions/presentation/personal_occasion_details.dart';
+import 'package:planact/features/personal_occasions/domain/personal_occasion.dart';
+
 import 'dart:async';
 
 import 'package:planact/features/today/application/today_widget.dart';
@@ -116,6 +122,7 @@ class HomeShell extends StatefulWidget {
     super.key,
     this.repository,
     this.tagRepository,
+    this.occasionRepository,
     this.planRepository,
     this.settings,
     this.holidayPackages,
@@ -142,6 +149,7 @@ class HomeShell extends StatefulWidget {
   final CommitmentRepository? repository;
   final AndroidSmsSource? smsSource;
   final TagRepository? tagRepository;
+  final PersonalOccasionRepository? occasionRepository;
   final CommitmentPlanRepository? planRepository;
   final AppSettings? settings;
   final SeasonalIconsController? seasonalIcons;
@@ -177,6 +185,41 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       ? DriftCalendarNoteRepository(_repository.database)
       : InMemoryCalendarNoteRepository();
   int _notesRevision = 0;
+  int _occasionsRevision = 0;
+  late final PersonalOccasionRepository? _occasionRepository =
+      widget.occasionRepository ??
+      (_repository is DriftCommitmentRepository
+          ? DriftPersonalOccasionRepository(_repository.database)
+          : null);
+  void _occasionChanged() {
+    if (!mounted) return;
+    setState(() => _occasionsRevision++);
+    // The edit has committed. A failed refresh is retried from Today, not saved
+    // again by the editor.
+    unawaited(_refresh());
+  }
+
+  Future<void> _showOccasion([PersonalOccasion? occasion]) async {
+    final repository = _occasionRepository;
+    if (repository == null) {
+      _showMessage(planActL10n(context).personalOccasionSaveFailed);
+      return;
+    }
+    if (occasion != null) {
+      await PersonalOccasionDetails.show(
+        context,
+        repository,
+        occasion,
+        onChanged: _occasionChanged,
+      );
+      return;
+    }
+    final saved = await PersonalOccasionEditor.show(context, repository);
+    if (!mounted || saved == null) return;
+    _occasionChanged();
+    _showMessage(planActL10n(context).personalOccasionSaved);
+  }
+
   late final CalendarVisibilityController _calendarVisibility =
       CalendarVisibilityController(widget.settings)
         ..addListener(_calendarVisibilityChanged)
@@ -685,7 +728,16 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         reviewEntries: reviewEntries,
         transactionTags: transactionTags,
       );
+      final start = LocalDate.fromDateTime(now);
+      final endExclusive = start.addDays(8);
+      final notes = await _noteRepository.loadRange(start, endExclusive);
+      final occasions = await _occasionRepository?.loadRange(
+        start,
+        endExclusive,
+      );
       final actionCenter = _attentionEngine.buildActionCenter(
+        notes: notes,
+        occasions: occasions ?? const [],
         now: now,
         commitments: items,
         plans: plans,
@@ -977,6 +1029,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     final action = await QuickAddSheet.show(context);
     if (!mounted || action == null) return;
     switch (action) {
+      case QuickAddAction.occasion:
+        await _showOccasion();
       case QuickAddAction.note:
         await _showNote();
       case QuickAddAction.commitment:
@@ -997,7 +1051,10 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     );
     if (!mounted) return;
     setState(() => _notesRevision++);
-    if (result != null) _showMessage(planActL10n(context).calendarNoteSaved);
+    if (result != null) {
+      _showMessage(planActL10n(context).calendarNoteSaved);
+      await _refresh();
+    }
   }
 
   Future<void> _showQuickFinancialEntry({required bool income}) async {
@@ -1850,6 +1907,14 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         onChecklistUpdated: _refresh,
         onOpenInbox: _openInbox,
         onReview: (item) {
+          if (item.note != null) {
+            _showNote(item.note);
+            return;
+          }
+          if (item.occasion != null) {
+            _showOccasion(item.occasion!.occasion);
+            return;
+          }
           if (item.attentionAction == AttentionAction.classifyTransaction &&
               item.sourceReference != null) {
             _openRelationship(StableId.parse(item.sourceReference!));
@@ -1901,6 +1966,9 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
           if (mounted) await _refresh();
         },
         bottomContentPadding: _quickAddScrollClearance,
+        occasionLoader: _occasionRepository?.loadRange,
+        occasionsRevision: _occasionsRevision,
+        onOccasionTap: _showOccasion,
         noteLoader: _noteRepository.loadRange,
         notesRevision: _notesRevision,
         onNoteTap: _showNote,

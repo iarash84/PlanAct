@@ -6773,4 +6773,106 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get settingsSeasonalIconsApplyError =>
       'تنظیم ذخیره شده است، اما اعمال آیکون انجام نشد. برای اعمال دوباره تلاش کنید.';
+
+  @override
+  String get personalOccasionLabel => 'مناسبت شخصی';
+
+  @override
+  String get personalOccasionAddSubtitle =>
+      'تولد، سالگرد و روزهای به‌یادماندنی';
+
+  @override
+  String get personalOccasionBirthday => 'تولد';
+
+  @override
+  String get personalOccasionWedding => 'ازدواج';
+
+  @override
+  String get personalOccasionAcquaintance => 'آشنایی';
+
+  @override
+  String get personalOccasionDeath => 'درگذشت';
+
+  @override
+  String get personalOccasionOther => 'سایر';
+
+  @override
+  String get personalOccasionUnknownYear => 'سال مبدأ نامعلوم';
+
+  @override
+  String get personalOccasionAnnual => 'تکرار سالانه';
+
+  @override
+  String get personalOccasionAnnualHint => 'هر سال در همین روز جلالی';
+
+  @override
+  String get personalOccasionOnce => 'فقط یک‌بار در سال مشخص‌شده';
+
+  @override
+  String get personalOccasionAllDay => 'تمام‌روز';
+
+  @override
+  String get personalOccasionRequired =>
+      'عنوان، ماه و روز را مشخص کنید؛ برای مناسبت یک‌باره سال مبدأ لازم است.';
+
+  @override
+  String get personalOccasionInvalidDate =>
+      'تاریخ جلالی معتبر نیست؛ روز، ماه و سال را بررسی کنید.';
+
+  @override
+  String get personalOccasionStale =>
+      'این مناسبت تغییر کرده یا حذف شده است؛ فرم را ببندید و از تقویم دوباره باز کنید.';
+
+  @override
+  String get personalOccasionSaveFailed =>
+      'ذخیره انجام نشد. پیش‌نویس شما حفظ شده است؛ دوباره تلاش کنید.';
+
+  @override
+  String get personalOccasionCreate => 'افزودن مناسبت شخصی';
+
+  @override
+  String get personalOccasionEdit => 'ویرایش مناسبت';
+
+  @override
+  String get personalOccasionType => 'نوع مناسبت';
+
+  @override
+  String get personalOccasionJalaliDate => 'تاریخ جلالی مناسبت';
+
+  @override
+  String get personalOccasionMonth => 'ماه';
+
+  @override
+  String get personalOccasionDay => 'روز';
+
+  @override
+  String get personalOccasionOriginalYear => 'سال مبدأ';
+
+  @override
+  String get personalOccasionYearHint =>
+      'اختیاری؛ اگر سال را نمی‌دانید، خالی بگذارید.';
+
+  @override
+  String get personalOccasionYearRequired =>
+      'برای مناسبت یک‌باره، سال واقعی لازم است.';
+
+  @override
+  String get personalOccasionNoEffects =>
+      'این مناسبت تعهد، یادآور، پرداخت یا اعتبار جلسه ایجاد نمی‌کند.';
+
+  @override
+  String get personalOccasionSaved => 'مناسبت ذخیره شد.';
+
+  @override
+  String get personalOccasionDeleted => 'مناسبت حذف شد.';
+
+  @override
+  String get personalOccasionDelete => 'حذف مناسبت';
+
+  @override
+  String get personalOccasionDeleteConfirm =>
+      'این مناسبت از تقویم حذف می‌شود و امکان بازگردانی در برنامه ندارد. حذف شود؟';
+
+  @override
+  String get personalOccasionVisibility => 'مناسبت‌های شخصی';
 }

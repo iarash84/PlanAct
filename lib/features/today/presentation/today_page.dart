@@ -1,3 +1,5 @@
+import 'package:planact/features/notes/presentation/calendar_note_tile.dart';
+import 'package:planact/features/personal_occasions/presentation/personal_occasion_widgets.dart';
 import 'package:planact/features/reconciliation/application/financial_relationship_summary.dart';
 import 'package:planact/features/reconciliation/presentation/financial_relationship_badge.dart';
 import 'package:planact/features/commitments/presentation/commitment_card_layout.dart';
@@ -613,6 +615,39 @@ class _ActionItemCardState extends State<_ActionItemCard> {
             : widget.summaries?.transactions[StableId.parse(
                 item.sourceReference!,
               )],
+      );
+    }
+    if (item.civilDate != null) {
+      final date = item.civilDate!;
+      return Card(
+        key: ValueKey('today-dated-${item.id}'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                PlanActSpacing.md,
+                PlanActSpacing.sm,
+                PlanActSpacing.md,
+                0,
+              ),
+              child: Text(
+                PersianDateFormatter.date(
+                  JalaliDate.fromDateTime(
+                    DateTime(date.year, date.month, date.day),
+                  ),
+                ),
+              ),
+            ),
+            if (item.note != null)
+              CalendarNoteTile(note: item.note!, onTap: widget.onReview),
+            if (item.occasion != null)
+              PersonalOccasionTile(
+                occurrence: item.occasion!,
+                onTap: widget.onReview,
+              ),
+          ],
+        ),
       );
     }
     final details = item.attentionItem;

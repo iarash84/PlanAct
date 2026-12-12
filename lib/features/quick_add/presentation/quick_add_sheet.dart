@@ -15,7 +15,7 @@ import 'package:planact/core/presentation/planact_form_sheet.dart';
 import 'package:planact/features/finance/domain/finance.dart';
 
 /// The supported entry points exposed by the global add action.
-enum QuickAddAction { expense, income, transfer, commitment, note }
+enum QuickAddAction { expense, income, transfer, commitment, note, occasion }
 
 class QuickAddSheet extends StatelessWidget {
   const QuickAddSheet({super.key});
@@ -69,6 +69,13 @@ class QuickAddSheet extends StatelessWidget {
               title: planActL10n(context).calendarPageMarkerPainterText,
               subtitle: planActL10n(context).quickAddSheetBuildSubtitle4,
               onTap: () => Navigator.pop(context, QuickAddAction.commitment),
+            ),
+            _ActionTile(
+              key: const ValueKey('quick-add-occasion'),
+              icon: Icons.celebration_outlined,
+              title: planActL10n(context).personalOccasionLabel,
+              subtitle: planActL10n(context).personalOccasionAddSubtitle,
+              onTap: () => Navigator.pop(context, QuickAddAction.occasion),
             ),
             _ActionTile(
               key: const ValueKey('quick-add-note'),

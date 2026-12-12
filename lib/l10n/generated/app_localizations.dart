@@ -11395,6 +11395,192 @@ abstract class AppLocalizations {
   /// In fa, this message translates to:
   /// **'تنظیم ذخیره شده است، اما اعمال آیکون انجام نشد. برای اعمال دوباره تلاش کنید.'**
   String get settingsSeasonalIconsApplyError;
+
+  /// Personal occasion UI: Label
+  ///
+  /// In fa, this message translates to:
+  /// **'مناسبت شخصی'**
+  String get personalOccasionLabel;
+
+  /// Personal occasion UI: AddSubtitle
+  ///
+  /// In fa, this message translates to:
+  /// **'تولد، سالگرد و روزهای به‌یادماندنی'**
+  String get personalOccasionAddSubtitle;
+
+  /// Personal occasion UI: Birthday
+  ///
+  /// In fa, this message translates to:
+  /// **'تولد'**
+  String get personalOccasionBirthday;
+
+  /// Personal occasion UI: Wedding
+  ///
+  /// In fa, this message translates to:
+  /// **'ازدواج'**
+  String get personalOccasionWedding;
+
+  /// Personal occasion UI: Acquaintance
+  ///
+  /// In fa, this message translates to:
+  /// **'آشنایی'**
+  String get personalOccasionAcquaintance;
+
+  /// Personal occasion UI: Death
+  ///
+  /// In fa, this message translates to:
+  /// **'درگذشت'**
+  String get personalOccasionDeath;
+
+  /// Personal occasion UI: Other
+  ///
+  /// In fa, this message translates to:
+  /// **'سایر'**
+  String get personalOccasionOther;
+
+  /// Personal occasion UI: UnknownYear
+  ///
+  /// In fa, this message translates to:
+  /// **'سال مبدأ نامعلوم'**
+  String get personalOccasionUnknownYear;
+
+  /// Personal occasion UI: Annual
+  ///
+  /// In fa, this message translates to:
+  /// **'تکرار سالانه'**
+  String get personalOccasionAnnual;
+
+  /// Personal occasion UI: AnnualHint
+  ///
+  /// In fa, this message translates to:
+  /// **'هر سال در همین روز جلالی'**
+  String get personalOccasionAnnualHint;
+
+  /// Personal occasion UI: Once
+  ///
+  /// In fa, this message translates to:
+  /// **'فقط یک‌بار در سال مشخص‌شده'**
+  String get personalOccasionOnce;
+
+  /// Personal occasion UI: AllDay
+  ///
+  /// In fa, this message translates to:
+  /// **'تمام‌روز'**
+  String get personalOccasionAllDay;
+
+  /// Personal occasion UI: Required
+  ///
+  /// In fa, this message translates to:
+  /// **'عنوان، ماه و روز را مشخص کنید؛ برای مناسبت یک‌باره سال مبدأ لازم است.'**
+  String get personalOccasionRequired;
+
+  /// Personal occasion UI: InvalidDate
+  ///
+  /// In fa, this message translates to:
+  /// **'تاریخ جلالی معتبر نیست؛ روز، ماه و سال را بررسی کنید.'**
+  String get personalOccasionInvalidDate;
+
+  /// Personal occasion UI: Stale
+  ///
+  /// In fa, this message translates to:
+  /// **'این مناسبت تغییر کرده یا حذف شده است؛ فرم را ببندید و از تقویم دوباره باز کنید.'**
+  String get personalOccasionStale;
+
+  /// Personal occasion UI: SaveFailed
+  ///
+  /// In fa, this message translates to:
+  /// **'ذخیره انجام نشد. پیش‌نویس شما حفظ شده است؛ دوباره تلاش کنید.'**
+  String get personalOccasionSaveFailed;
+
+  /// Personal occasion UI: Create
+  ///
+  /// In fa, this message translates to:
+  /// **'افزودن مناسبت شخصی'**
+  String get personalOccasionCreate;
+
+  /// Personal occasion UI: Edit
+  ///
+  /// In fa, this message translates to:
+  /// **'ویرایش مناسبت'**
+  String get personalOccasionEdit;
+
+  /// Personal occasion UI: Type
+  ///
+  /// In fa, this message translates to:
+  /// **'نوع مناسبت'**
+  String get personalOccasionType;
+
+  /// Personal occasion UI: JalaliDate
+  ///
+  /// In fa, this message translates to:
+  /// **'تاریخ جلالی مناسبت'**
+  String get personalOccasionJalaliDate;
+
+  /// Personal occasion UI: Month
+  ///
+  /// In fa, this message translates to:
+  /// **'ماه'**
+  String get personalOccasionMonth;
+
+  /// Personal occasion UI: Day
+  ///
+  /// In fa, this message translates to:
+  /// **'روز'**
+  String get personalOccasionDay;
+
+  /// Personal occasion UI: OriginalYear
+  ///
+  /// In fa, this message translates to:
+  /// **'سال مبدأ'**
+  String get personalOccasionOriginalYear;
+
+  /// Personal occasion UI: YearHint
+  ///
+  /// In fa, this message translates to:
+  /// **'اختیاری؛ اگر سال را نمی‌دانید، خالی بگذارید.'**
+  String get personalOccasionYearHint;
+
+  /// Personal occasion UI: YearRequired
+  ///
+  /// In fa, this message translates to:
+  /// **'برای مناسبت یک‌باره، سال واقعی لازم است.'**
+  String get personalOccasionYearRequired;
+
+  /// Personal occasion UI: NoEffects
+  ///
+  /// In fa, this message translates to:
+  /// **'این مناسبت تعهد، یادآور، پرداخت یا اعتبار جلسه ایجاد نمی‌کند.'**
+  String get personalOccasionNoEffects;
+
+  /// Personal occasion UI: Saved
+  ///
+  /// In fa, this message translates to:
+  /// **'مناسبت ذخیره شد.'**
+  String get personalOccasionSaved;
+
+  /// Personal occasion UI: Deleted
+  ///
+  /// In fa, this message translates to:
+  /// **'مناسبت حذف شد.'**
+  String get personalOccasionDeleted;
+
+  /// Personal occasion UI: Delete
+  ///
+  /// In fa, this message translates to:
+  /// **'حذف مناسبت'**
+  String get personalOccasionDelete;
+
+  /// Personal occasion UI: DeleteConfirm
+  ///
+  /// In fa, this message translates to:
+  /// **'این مناسبت از تقویم حذف می‌شود و امکان بازگردانی در برنامه ندارد. حذف شود؟'**
+  String get personalOccasionDeleteConfirm;
+
+  /// Personal occasion UI: Visibility
+  ///
+  /// In fa, this message translates to:
+  /// **'مناسبت‌های شخصی'**
+  String get personalOccasionVisibility;
 }
 
 class _AppLocalizationsDelegate

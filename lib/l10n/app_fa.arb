@@ -10689,5 +10689,130 @@
   "@settingsSeasonalIconsApplyError": {
     "x-planact-introduced": "seasonal-icons-2026-12-08",
     "description": "Durable preference is saved but native icon application failed; retry does not resave the preference."
+  },
+
+  "personalOccasionLabel": "مناسبت شخصی",
+  "@personalOccasionLabel": {
+    "description": "Personal occasion UI: Label"
+  },
+  "personalOccasionAddSubtitle": "تولد، سالگرد و روزهای به‌یادماندنی",
+  "@personalOccasionAddSubtitle": {
+    "description": "Personal occasion UI: AddSubtitle"
+  },
+  "personalOccasionBirthday": "تولد",
+  "@personalOccasionBirthday": {
+    "description": "Personal occasion UI: Birthday"
+  },
+  "personalOccasionWedding": "ازدواج",
+  "@personalOccasionWedding": {
+    "description": "Personal occasion UI: Wedding"
+  },
+  "personalOccasionAcquaintance": "آشنایی",
+  "@personalOccasionAcquaintance": {
+    "description": "Personal occasion UI: Acquaintance"
+  },
+  "personalOccasionDeath": "درگذشت",
+  "@personalOccasionDeath": {
+    "description": "Personal occasion UI: Death"
+  },
+  "personalOccasionOther": "سایر",
+  "@personalOccasionOther": {
+    "description": "Personal occasion UI: Other"
+  },
+  "personalOccasionUnknownYear": "سال مبدأ نامعلوم",
+  "@personalOccasionUnknownYear": {
+    "description": "Personal occasion UI: UnknownYear"
+  },
+  "personalOccasionAnnual": "تکرار سالانه",
+  "@personalOccasionAnnual": {
+    "description": "Personal occasion UI: Annual"
+  },
+  "personalOccasionAnnualHint": "هر سال در همین روز جلالی",
+  "@personalOccasionAnnualHint": {
+    "description": "Personal occasion UI: AnnualHint"
+  },
+  "personalOccasionOnce": "فقط یک‌بار در سال مشخص‌شده",
+  "@personalOccasionOnce": {
+    "description": "Personal occasion UI: Once"
+  },
+  "personalOccasionAllDay": "تمام‌روز",
+  "@personalOccasionAllDay": {
+    "description": "Personal occasion UI: AllDay"
+  },
+  "personalOccasionRequired": "عنوان، ماه و روز را مشخص کنید؛ برای مناسبت یک‌باره سال مبدأ لازم است.",
+  "@personalOccasionRequired": {
+    "description": "Personal occasion UI: Required"
+  },
+  "personalOccasionInvalidDate": "تاریخ جلالی معتبر نیست؛ روز، ماه و سال را بررسی کنید.",
+  "@personalOccasionInvalidDate": {
+    "description": "Personal occasion UI: InvalidDate"
+  },
+  "personalOccasionStale": "این مناسبت تغییر کرده یا حذف شده است؛ فرم را ببندید و از تقویم دوباره باز کنید.",
+  "@personalOccasionStale": {
+    "description": "Personal occasion UI: Stale"
+  },
+  "personalOccasionSaveFailed": "ذخیره انجام نشد. پیش‌نویس شما حفظ شده است؛ دوباره تلاش کنید.",
+  "@personalOccasionSaveFailed": {
+    "description": "Personal occasion UI: SaveFailed"
+  },
+  "personalOccasionCreate": "افزودن مناسبت شخصی",
+  "@personalOccasionCreate": {
+    "description": "Personal occasion UI: Create"
+  },
+  "personalOccasionEdit": "ویرایش مناسبت",
+  "@personalOccasionEdit": {
+    "description": "Personal occasion UI: Edit"
+  },
+  "personalOccasionType": "نوع مناسبت",
+  "@personalOccasionType": {
+    "description": "Personal occasion UI: Type"
+  },
+  "personalOccasionJalaliDate": "تاریخ جلالی مناسبت",
+  "@personalOccasionJalaliDate": {
+    "description": "Personal occasion UI: JalaliDate"
+  },
+  "personalOccasionMonth": "ماه",
+  "@personalOccasionMonth": {
+    "description": "Personal occasion UI: Month"
+  },
+  "personalOccasionDay": "روز",
+  "@personalOccasionDay": {
+    "description": "Personal occasion UI: Day"
+  },
+  "personalOccasionOriginalYear": "سال مبدأ",
+  "@personalOccasionOriginalYear": {
+    "description": "Personal occasion UI: OriginalYear"
+  },
+  "personalOccasionYearHint": "اختیاری؛ اگر سال را نمی‌دانید، خالی بگذارید.",
+  "@personalOccasionYearHint": {
+    "description": "Personal occasion UI: YearHint"
+  },
+  "personalOccasionYearRequired": "برای مناسبت یک‌باره، سال واقعی لازم است.",
+  "@personalOccasionYearRequired": {
+    "description": "Personal occasion UI: YearRequired"
+  },
+  "personalOccasionNoEffects": "این مناسبت تعهد، یادآور، پرداخت یا اعتبار جلسه ایجاد نمی‌کند.",
+  "@personalOccasionNoEffects": {
+    "description": "Personal occasion UI: NoEffects"
+  },
+  "personalOccasionSaved": "مناسبت ذخیره شد.",
+  "@personalOccasionSaved": {
+    "description": "Personal occasion UI: Saved"
+  },
+  "personalOccasionDeleted": "مناسبت حذف شد.",
+  "@personalOccasionDeleted": {
+    "description": "Personal occasion UI: Deleted"
+  },
+  "personalOccasionDelete": "حذف مناسبت",
+  "@personalOccasionDelete": {
+    "description": "Personal occasion UI: Delete"
+  },
+  "personalOccasionDeleteConfirm": "این مناسبت از تقویم حذف می‌شود و امکان بازگردانی در برنامه ندارد. حذف شود؟",
+  "@personalOccasionDeleteConfirm": {
+    "description": "Personal occasion UI: DeleteConfirm"
+  },
+  "personalOccasionVisibility": "مناسبت‌های شخصی",
+  "@personalOccasionVisibility": {
+    "description": "Personal occasion UI: Visibility"
   }
 }

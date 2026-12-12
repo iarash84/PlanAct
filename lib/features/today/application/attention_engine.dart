@@ -6,6 +6,8 @@ import 'package:planact/features/finance/domain/finance.dart';
 import 'package:planact/features/inbox/domain/inbox.dart';
 import 'package:planact/features/reconciliation/domain/reconciliation.dart';
 import 'package:planact/features/reconciliation/domain/relationship_review.dart';
+import 'package:planact/features/notes/domain/calendar_note.dart';
+import 'package:planact/features/personal_occasions/domain/personal_occasion.dart';
 import 'package:planact/features/scheduling/domain/occurrence.dart';
 import 'package:planact/features/scheduling/domain/schedule_definition.dart';
 
@@ -135,7 +137,27 @@ class TodayDashboard {
   final FinancialSnapshot financialSnapshot;
 }
 
-enum TodayActionItemType { occurrence, financialReview, inboxReview }
+/// Shared section boundary. A civil date uses local midnight only for this
+/// comparison, never as an authored or persisted event time.
+enum TodayDateSection { today, upcoming }
+
+TodayDateSection? todayDateSection(DateTime date, DateTime now) {
+  if (date.year == now.year && date.month == now.month && date.day == now.day) {
+    return TodayDateSection.today;
+  }
+  if (date.isAfter(now) && date.difference(now) <= const Duration(days: 7)) {
+    return TodayDateSection.upcoming;
+  }
+  return null;
+}
+
+enum TodayActionItemType {
+  occurrence,
+  financialReview,
+  inboxReview,
+  calendarNote,
+  personalOccasion,
+}
 
 class TodayActionItem {
   const TodayActionItem({
@@ -149,6 +171,9 @@ class TodayActionItem {
     this.attentionAction,
     this.attentionItem,
     this.commitment,
+    this.note,
+    this.occasion,
+    this.civilDate,
   });
 
   final String id;
@@ -161,6 +186,9 @@ class TodayActionItem {
   final AttentionAction? attentionAction;
   final AttentionItem? attentionItem;
   final Commitment? commitment;
+  final CalendarNote? note;
+  final PersonalOccasionOccurrence? occasion;
+  final LocalDate? civilDate;
 
   String get actionLabel =>
       attentionAction?.label ?? PersianCopy.attentionEngineActionLabelMessage;
@@ -196,6 +224,8 @@ class AttentionEngine {
     required Iterable<FinancialAccount> accounts,
     Iterable<RelationshipReviewEntry> reviewEntries = const [],
     Map<StableId, List<String>> transactionTags = const {},
+    Iterable<CalendarNote> notes = const [],
+    Iterable<PersonalOccasionOccurrence> occasions = const [],
   }) {
     final dashboard = build(
       now: now,
@@ -262,7 +292,7 @@ class AttentionEngine {
       for (final occurrence in entry.value) {
         final date = occurrence.currentScheduledAt;
         if (date is! DateTime || !_unresolved(occurrence)) continue;
-        if (_sameDay(date, now)) {
+        if (todayDateSection(date, now) == TodayDateSection.today) {
           today.add(
             TodayActionItem(
               id: 'today:${occurrence.id.value}',
@@ -275,8 +305,7 @@ class AttentionEngine {
               commitment: commitment,
             ),
           );
-        } else if (date.isAfter(now) &&
-            date.difference(now) <= const Duration(days: 7)) {
+        } else if (todayDateSection(date, now) == TodayDateSection.upcoming) {
           upcoming.add(
             TodayActionItem(
               id: 'upcoming-occurrence:${occurrence.id.value}',
@@ -293,12 +322,62 @@ class AttentionEngine {
       }
     }
 
+    void addCivil(TodayActionItem item) {
+      final date = item.civilDate!;
+      switch (todayDateSection(
+        DateTime(date.year, date.month, date.day),
+        now,
+      )) {
+        case TodayDateSection.today:
+          today.add(item);
+        case TodayDateSection.upcoming:
+          upcoming.add(item);
+        case null:
+          break;
+      }
+    }
+
+    for (final note in notes) {
+      addCivil(
+        TodayActionItem(
+          id: 'note:${note.id.value}',
+          type: TodayActionItemType.calendarNote,
+          title: note.title,
+          subtitle: '',
+          urgency: 20,
+          civilDate: note.date,
+          note: note,
+        ),
+      );
+    }
+    for (final occasion in occasions) {
+      addCivil(
+        TodayActionItem(
+          id:
+              'occasion:${occasion.occasion.id.value}:'
+              '${occasion.date.year}-${occasion.date.month}-${occasion.date.day}',
+          type: TodayActionItemType.personalOccasion,
+          title: occasion.occasion.title,
+          subtitle: '',
+          urgency: 20,
+          civilDate: occasion.date,
+          occasion: occasion,
+        ),
+      );
+    }
+
+    DateTime sortDate(TodayActionItem item) {
+      final date = item.civilDate;
+      return item.scheduledAt ??
+          (date == null
+              ? DateTime(9999, 12, 31)
+              : DateTime(date.year, date.month, date.day));
+    }
+
     int compare(TodayActionItem a, TodayActionItem b) {
       final urgency = b.urgency.compareTo(a.urgency);
       if (urgency != 0) return urgency;
-      final date = (a.scheduledAt ?? DateTime(9999, 12, 31)).compareTo(
-        b.scheduledAt ?? DateTime(9999, 12, 31),
-      );
+      final date = sortDate(a).compareTo(sortDate(b));
       return date != 0 ? date : a.id.compareTo(b.id);
     }
 

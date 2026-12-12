@@ -1,3 +1,5 @@
+import 'package:planact/features/personal_occasions/domain/personal_occasion.dart';
+import 'package:planact/features/personal_occasions/presentation/personal_occasion_widgets.dart';
 import 'package:planact/features/commitments/application/cycle_outcome_progress_reader.dart';
 import 'package:planact/core/ids/stable_id.dart';
 import 'package:planact/features/reconciliation/application/financial_relationship_summary.dart';
@@ -49,6 +51,9 @@ class CalendarPage extends StatefulWidget {
     this.weekLoader,
     this.monthLoader,
     this.plannedLoader,
+    this.occasionLoader,
+    this.occasionsRevision = 0,
+    this.onOccasionTap,
     this.noteLoader,
     this.visibility = const CalendarVisibility(),
     this.visibilityReady = true,
@@ -80,6 +85,10 @@ class CalendarPage extends StatefulWidget {
   final List<Commitment> commitments;
   final double bottomContentPadding;
   final Future<List<CalendarNote>> Function(LocalDate, LocalDate)? noteLoader;
+  final Future<List<PersonalOccasionOccurrence>> Function(LocalDate, LocalDate)?
+  occasionLoader;
+  final int occasionsRevision;
+  final ValueChanged<PersonalOccasion>? onOccasionTap;
   final int notesRevision;
   final ValueChanged<CalendarNote>? onNoteTap;
   final ChecklistRepository? checklistRepository;
@@ -115,6 +124,7 @@ class _CalendarPageState extends State<CalendarPage> {
   Map<JalaliDate, Map<String, List<Occurrence>>> _monthOccurrences = {};
   Map<String, List<PlannedOccurrenceSlot>> _monthPreviews = {};
   Map<LocalDate, List<CalendarNote>> _monthNotes = {};
+  List<PersonalOccasionOccurrence> _monthOccasions = [];
   List<CalendarTransaction> _monthTransactions = [];
   FinancialRelationshipSummaries? _monthSummaries;
   final _monthScroll = ScrollController();
@@ -204,6 +214,9 @@ class _CalendarPageState extends State<CalendarPage> {
     final plannedLoader = widget.visibility.commitments
         ? widget.plannedLoader
         : null;
+    final occasionLoader = widget.visibility.occasions
+        ? widget.occasionLoader
+        : null;
     final noteLoader = widget.visibility.notes ? widget.noteLoader : null;
     final transactionLoader = widget.visibility.hasFinancialItems
         ? widget.transactionLoader
@@ -211,6 +224,7 @@ class _CalendarPageState extends State<CalendarPage> {
     _monthSummaries = null;
     _monthTransactions = [];
     _monthNotes = {};
+    _monthOccasions = [];
     _monthPreviews = {};
     _monthItems = {};
     _monthOccurrences = {};
@@ -219,6 +233,7 @@ class _CalendarPageState extends State<CalendarPage> {
         loader != null ||
         plannedLoader != null ||
         noteLoader != null ||
+        occasionLoader != null ||
         transactionLoader != null ||
         widget.summaryReader != null ||
         widget.progressReader != null;
@@ -236,6 +251,9 @@ class _CalendarPageState extends State<CalendarPage> {
           <CalendarTransaction>[];
       final notes =
           await noteLoader?.call(start, end.addDays(1)) ?? <CalendarNote>[];
+      final occasions =
+          await occasionLoader?.call(start, end.addDays(1)) ??
+          <PersonalOccasionOccurrence>[];
       final planned = await plannedLoader?.call(start, end.addDays(1));
       final result =
           planned?.recorded ??
@@ -268,6 +286,7 @@ class _CalendarPageState extends State<CalendarPage> {
       setState(() {
         _monthSummaries = summaries;
         _monthTransactions = transactions;
+        _monthOccasions = occasions;
         _monthPreviews = planned?.preview ?? {};
         _monthNotes = {};
         for (final note in notes) {
@@ -345,6 +364,7 @@ class _CalendarPageState extends State<CalendarPage> {
     final leading = _month.weekDay - 1;
     final cellCount = ((leading + _month.monthLength + 6) ~/ 7) * 7;
     final selectedItems = _commitmentsFor(_selectedDay);
+    final selectedOccasions = _occasionsFor(_selectedDay);
     final selectedNotes = _notesFor(_selectedDay);
     final selectedTransactions = _transactionsFor(_selectedDay);
 
@@ -471,6 +491,11 @@ class _CalendarPageState extends State<CalendarPage> {
                   onTap: widget.onCommitmentTap,
                   onOccurrenceTap: widget.onOccurrenceTap,
                   onAdd: widget.onAdd,
+                  occasionLoader: widget.visibility.occasions
+                      ? widget.occasionLoader
+                      : null,
+                  occasionsRevision: widget.occasionsRevision,
+                  onOccasionTap: widget.onOccasionTap,
                   noteLoader: widget.visibility.notes
                       ? widget.noteLoader
                       : null,
@@ -524,6 +549,7 @@ class _CalendarPageState extends State<CalendarPage> {
                         !_monthError &&
                         _monthItems.isEmpty &&
                         _monthNotes.isEmpty &&
+                        _monthOccasions.isEmpty &&
                         _monthTransactions.isEmpty)
                       Text(planActL10n(context).calendarPageBuildChildren4),
                     const SizedBox(height: PlanActSpacing.md),
@@ -602,6 +628,7 @@ class _CalendarPageState extends State<CalendarPage> {
                             final itemCount =
                                 items.length +
                                 _notesFor(date).length +
+                                _occasionsFor(date).length +
                                 _transactionsFor(date).length;
                             final hasHoliday = holidays.any(
                               (holiday) => holiday.date == date,
@@ -697,6 +724,7 @@ class _CalendarPageState extends State<CalendarPage> {
                                                 )
                                                 .toList(),
                                             commitments: items,
+                                            occasions: _occasionsFor(date),
                                             notes: _notesFor(date),
                                             transactions: _transactionsFor(
                                               date,
@@ -746,6 +774,7 @@ class _CalendarPageState extends State<CalendarPage> {
                       Text(planActL10n(context).calendarPageBuildChildren5)
                     else if (selectedItems.isEmpty &&
                         selectedNotes.isEmpty &&
+                        selectedOccasions.isEmpty &&
                         selectedTransactions.isEmpty)
                       Text(planActL10n(context).calendarPageBuildChildren6)
                     else
@@ -818,6 +847,14 @@ class _CalendarPageState extends State<CalendarPage> {
                               : () => widget.onTransactionTap!(item),
                         ),
                     if (!_monthLoading && !_monthError)
+                      for (final occasion in selectedOccasions)
+                        PersonalOccasionTile(
+                          occurrence: occasion,
+                          onTap: widget.onOccasionTap == null
+                              ? null
+                              : () => widget.onOccasionTap!(occasion.occasion),
+                        ),
+                    if (!_monthLoading && !_monthError)
                       for (final note in selectedNotes)
                         CalendarNoteTile(
                           note: note,
@@ -848,6 +885,13 @@ class _CalendarPageState extends State<CalendarPage> {
       _monthTransactions
           .where(
             (item) => item.date == LocalDate.fromDateTime(date.toDateTime()),
+          )
+          .toList();
+
+  List<PersonalOccasionOccurrence> _occasionsFor(JalaliDate day) =>
+      _monthOccasions
+          .where(
+            (item) => item.date == LocalDate.fromDateTime(day.toDateTime()),
           )
           .toList();
 
@@ -938,6 +982,7 @@ class _CalendarDay extends StatelessWidget {
     required this.holidays,
     required this.commitments,
     required this.notes,
+    required this.occasions,
     required this.transactions,
     required this.markerHeight,
     required this.onTap,
@@ -949,6 +994,7 @@ class _CalendarDay extends StatelessWidget {
   final List<CalendarHoliday> holidays;
   final List<Commitment> commitments;
   final List<CalendarNote> notes;
+  final List<PersonalOccasionOccurrence> occasions;
   final List<CalendarTransaction> transactions;
   final double markerHeight;
   final VoidCallback onTap;
@@ -999,13 +1045,14 @@ class _CalendarDay extends StatelessWidget {
     final financialLabels = transactions
         .map((item) => calendarTransactionLabel(context, item))
         .toList();
-    final markerCount = markers.length + financialLabels.length;
+    final markerCount =
+        markers.length + financialLabels.length + occasions.length;
     return Semantics(
       key: ValueKey('calendar-day-${date.day}'),
       button: true,
       selected: selected,
       label:
-          '${planActL10n(context).calendarPageBuildLabel2((dateLabel).toString(), (selectionLabel).toString(), (todayLabel).toString(), (holidayLabel).toString(), (countLabel).toString(), (commitments.map((item) => item.title).join(planActL10n(context).commonListSeparator)).toString())} $noteLabel',
+          '${planActL10n(context).calendarPageBuildLabel2((dateLabel).toString(), (selectionLabel).toString(), (todayLabel).toString(), (holidayLabel).toString(), (countLabel).toString(), (commitments.map((item) => item.title).join(planActL10n(context).commonListSeparator)).toString())} $noteLabel ${occasions.map((item) => '${personalOccasionTypeLabel(context, item.occasion.type)} ${item.occasion.title}').join('، ')}',
       onTap: onTap,
       child: Semantics(
         label: financialLabels.join(planActL10n(context).commonListSeparator),
@@ -1068,7 +1115,20 @@ class _CalendarDay extends StatelessWidget {
                                       .holiday,
                                 ),
                               ),
-                            for (final item in markers.take(2))
+                            for (final occasion in occasions.take(2))
+                              SizedBox(
+                                key: ValueKey(
+                                  'month-occasion-${date.day}-${occasion.occasion.id.value}',
+                                ),
+                                height: markerHeight,
+                                child: Icon(
+                                  personalOccasionIcon(occasion.occasion.type),
+                                  semanticLabel: occasion.occasion.title,
+                                ),
+                              ),
+                            for (final item in markers.take(
+                              math.max(0, 2 - occasions.length),
+                            ))
                               Container(
                                 key: ValueKey(
                                   'month-title-${date.day}-${item.id}',
@@ -1099,7 +1159,10 @@ class _CalendarDay extends StatelessWidget {
                                 ),
                               ),
                             for (final item in transactions.take(
-                              math.max(0, 2 - markers.length),
+                              math.max(
+                                0,
+                                2 - markers.length - occasions.length,
+                              ),
                             ))
                               Container(
                                 key: ValueKey(
