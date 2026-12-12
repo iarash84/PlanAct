@@ -45,7 +45,8 @@ void main() {
       final snapshot = project(order);
       expect(snapshot.ambiguous, isFalse);
       expect(snapshot.latest!.id, 'a');
-      expect(snapshot.canReconcile, isTrue);
+      expect(snapshot.canReconcile, isFalse);
+      expect(snapshot.reportLinkViolations.keys, unorderedEquals(['a', 'z']));
       expect(snapshot.observations, hasLength(2));
     }
   });

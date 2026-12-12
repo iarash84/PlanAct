@@ -94,6 +94,66 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('fa')];
 
+  /// Actionable report-link validation failure; evidence review and explicit recovery remain separate commands.
+  ///
+  /// In fa, this message translates to:
+  /// **'پیوند گزارش با تراکنش سازگار نیست. از سابقهٔ گزارش‌ها، شاهد و زمان آن را بررسی کنید؛ اگر تطبیق قبلی وابسته است، ابتدا وابستگی‌های آن را بازیابی کنید.'**
+  String get bankReportReviewRequired;
+
+  /// Read-only diagnostic for a missing or ambiguous linked ledger entry.
+  ///
+  /// In fa, this message translates to:
+  /// **'تراکنش پیوندخورده پیدا نشد یا یکتا نیست.'**
+  String get bankLinkMissing;
+
+  /// Read-only diagnostic for a report linked to a different account.
+  ///
+  /// In fa, this message translates to:
+  /// **'تراکنش پیوندخورده متعلق به حساب دیگری است.'**
+  String get bankLinkWrongAccount;
+
+  /// Read-only diagnostic for a linked transaction after the exact report boundary.
+  ///
+  /// In fa, this message translates to:
+  /// **'زمان تراکنش پیوندخورده پس از زمان گزارش است.'**
+  String get bankLinkAfterReport;
+
+  /// Current local ledger balance, distinct from historical bank evidence.
+  ///
+  /// In fa, this message translates to:
+  /// **'موجودی فعلی دفتر: {amount}'**
+  String bankCurrentLedger(String amount);
+
+  /// Exact net ledger effect and count after the historical report boundary.
+  ///
+  /// In fa, this message translates to:
+  /// **'اثر خالص {count} ثبت پس از گزارش: {amount}'**
+  String bankSubsequentEffect(String count, String amount);
+
+  /// Projected current ledger after applying the historical reconciliation, including subsequent effects.
+  ///
+  /// In fa, this message translates to:
+  /// **'موجودی فعلی پیش‌بینی‌شده پس از تطبیق: {amount}'**
+  String bankPredictedCurrent(String amount);
+
+  /// Explains why current ledger may legitimately differ from historical bank evidence.
+  ///
+  /// In fa, this message translates to:
+  /// **'این گزارش، موجودی بانک در زمان گذشته است، نه استعلام زنده. با وجود ثبت‌های بعدی، موجودی فعلی لزوماً با مبلغ گزارش برابر نیست.'**
+  String get bankHistoricalReportHelp;
+
+  /// Post-commit read failure; retry must refresh only and must not repeat the committed command.
+  ///
+  /// In fa, this message translates to:
+  /// **'تغییر ثبت شد، اما تازه‌سازی نمایش انجام نشد. فقط تازه‌سازی را دوباره انجام دهید؛ ثبت تکرار نمی‌شود.'**
+  String get bankSavedRefreshFailed;
+
+  /// New comparison period excludes historical evidence, retains all ledger and reconciliation effects, and waits for eligible new evidence.
+  ///
+  /// In fa, this message translates to:
+  /// **'گزارش‌های قبلی از مقایسهٔ دورهٔ تازه کنار گذاشته می‌شوند، اما همهٔ تراکنش‌ها، اثر تطبیق‌های قبلی و سابقه‌ها باقی می‌مانند. دورهٔ تازه منتظر گزارش جدیدِ واجد شرایط می‌ماند؛ شروع دوره هیچ پولی را برنمی‌گرداند.'**
+  String get bankPeriodRetainedEffects;
+
   /// Title of the bundled software license list.
   ///
   /// In fa, this message translates to:

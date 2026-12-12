@@ -131,6 +131,9 @@ void main() {
         await tester.ensureVisible(
           find.byType(DropdownButton<BankReconciliationReason>),
         );
+        await tester.ensureVisible(
+          find.byType(DropdownButton<BankReconciliationReason>),
+        );
         await tester.tap(find.byType(DropdownButton<BankReconciliationReason>));
         await tester.pumpAndSettle();
         expect(find.text('کارمزد مشخص بانک'), findsNothing);
@@ -273,12 +276,18 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.widgetWithText(FilledButton, 'تأیید ثبت اختلاف'));
         await tester.pumpAndSettle();
+        await tester.ensureVisible(
+          find.byType(DropdownButton<BankReconciliationReason>),
+        );
         await tester.tap(find.byType(DropdownButton<BankReconciliationReason>));
         await tester.pumpAndSettle();
         await tester.tap(find.text('کارمزد مشخص بانک').last);
         await tester.pumpAndSettle();
         expect(find.text('ثبت کارمزد'), findsOneWidget);
         expect(repository.writes, 0);
+        await tester.ensureVisible(
+          find.byType(DropdownButton<BankReconciliationReason>),
+        );
         await tester.tap(find.byType(DropdownButton<BankReconciliationReason>));
         await tester.pumpAndSettle();
         await tester.tap(find.text('تعدیل اختلاف نامعلوم حساب').last);

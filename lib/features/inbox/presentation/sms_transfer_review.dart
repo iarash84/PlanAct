@@ -1,4 +1,5 @@
 import 'package:planact/features/inbox/domain/sms_balance_acceptance.dart';
+import 'package:planact/features/finance/domain/bank_balance.dart';
 
 import 'sms_balance_proposal.dart';
 
@@ -132,8 +133,34 @@ class _SmsTransferReviewState extends State<SmsTransferReview> {
         final reviewed = SmsTransferReviewDraft.withDraft(item, changed);
         if (item.id == _outgoing.id) {
           _outgoing = reviewed;
+          if (_outgoingBalance?.timeSource != TransactionDateSource.reviewer) {
+            final proposal = SmsBalanceAcceptance.propose(
+              reviewed,
+              _defaultUnit!,
+            );
+            if (proposal != null) {
+              _outgoingBalance = SmsBalanceAcceptance(
+                unit: _outgoingBalance?.unit ?? proposal.unit,
+                time: proposal.acceptedTime,
+                timeSource: proposal.timeSource,
+              );
+            }
+          }
         } else {
           _incoming = reviewed;
+          if (_incomingBalance?.timeSource != TransactionDateSource.reviewer) {
+            final proposal = SmsBalanceAcceptance.propose(
+              reviewed,
+              _defaultUnit!,
+            );
+            if (proposal != null) {
+              _incomingBalance = SmsBalanceAcceptance(
+                unit: _incomingBalance?.unit ?? proposal.unit,
+                time: proposal.acceptedTime,
+                timeSource: proposal.timeSource,
+              );
+            }
+          }
         }
       });
     }
@@ -164,9 +191,13 @@ class _SmsTransferReviewState extends State<SmsTransferReview> {
         );
       }
       if (mounted) Navigator.of(context).pop(true);
-    } catch (_) {
+    } catch (error) {
       if (mounted) {
-        setState(() => _error = planActL10n(context).smsTransferRetry);
+        setState(
+          () => _error = error is BankReportReviewRequired
+              ? planActL10n(context).bankReportReviewRequired
+              : planActL10n(context).smsTransferRetry,
+        );
       }
     } finally {
       if (mounted) setState(() => _busy = false);

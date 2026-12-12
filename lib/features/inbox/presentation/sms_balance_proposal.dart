@@ -76,7 +76,8 @@ class SmsBalanceProposal extends StatelessWidget {
                 ? l10n.smsBalanceReviewerTime
                 : l10n.smsBalanceSourceTime,
           ),
-        if (value.time != null) Text(smsReviewTimestamp(value.time!)),
+        if (value.acceptedTime != null)
+          Text(smsReviewTimestamp(value.acceptedTime!)),
         if (value.actualTime == null) Text(l10n.smsBalanceReceiptProposal),
         TextButton.icon(
           icon: const Icon(Icons.schedule),
@@ -106,6 +107,18 @@ class SmsBalanceProposal extends StatelessWidget {
                         date.day,
                         time.hour,
                         time.minute,
+                        time.hour == initial.hour &&
+                                time.minute == initial.minute
+                            ? initial.second
+                            : 0,
+                        time.hour == initial.hour &&
+                                time.minute == initial.minute
+                            ? initial.millisecond
+                            : 0,
+                        time.hour == initial.hour &&
+                                time.minute == initial.minute
+                            ? initial.microsecond
+                            : 0,
                       ),
                       timeSource: TransactionDateSource.reviewer,
                     ),

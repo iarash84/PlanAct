@@ -38,13 +38,13 @@ Future<void> saveSmsBalanceConfirmation(
   await store.observe(original);
   if (acceptance != null &&
       (acceptance.unit != unit ||
-          acceptance.actualTime != evidence.occurredAt)) {
+          acceptance.acceptedTime != evidence.occurredAt)) {
     await store.review(
       expected: original,
       accountId: original.accountId,
       sourceAmount: amount,
       sourceUnit: acceptance.unit.name,
-      transactionTime: acceptance.actualTime,
+      transactionTime: acceptance.acceptedTime,
       active: true,
       entries: await DriftFinanceRepository(database).listEntries(),
     );

@@ -24,9 +24,10 @@ BankBalanceObservation report(
   String id,
   DateTime? time, {
   int amount = 100,
+  String? entryId,
 }) => BankBalanceObservation(
   id: id,
-  entryId: 'entry:$id',
+  entryId: entryId ?? 'entry:$id',
   accountId: owner,
   irr: amount,
   sourceAmount: amount,
@@ -87,7 +88,17 @@ void main() {
       );
       await repo.saveAccount(account);
       final time = DateTime.utc(2026, 12, 1);
-      await BankBalanceStore(db).observe(report(account.id.value, 'old', time));
+      final linked = AccountEntry(
+        id: StableId.generate(),
+        accountId: account.id,
+        type: AccountEntryType.income,
+        amount: const Money(minorUnits: 1, currency: 'IRR'),
+        occurredAt: time,
+      );
+      await repo.saveEntry(linked);
+      await BankBalanceStore(db).observe(
+        report(account.id.value, 'old', time, entryId: linked.id.value),
+      );
       await repo.reconcileBankBalance(
         await repo.bankBalance(account.id.value),
         BankReconciliationReason.unknownAdjustment,

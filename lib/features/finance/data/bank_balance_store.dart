@@ -296,6 +296,13 @@ class BankBalanceStore {
     final account = await (database.select(
       database.financialAccounts,
     )..where((t) => t.id.equals(expected.accountId))).getSingle();
+    if (current.token == expected.token &&
+        current.reportLinkViolations.isNotEmpty) {
+      throw BankReportReviewRequired(
+        current.reportLinkViolations.keys.toSet(),
+        current.reportLinkViolations.values.toSet(),
+      );
+    }
     if (account.currency != 'IRR' ||
         account.status != 0 ||
         current.token != expected.token ||

@@ -71,6 +71,7 @@ class _BankObservationReviewState extends State<BankObservationReview> {
   }
 
   Future<void> _pickTime() async {
+    final initial = _time;
     final date = await showDialog<DateTime>(
       context: context,
       builder: (_) =>
@@ -89,6 +90,21 @@ class _BankObservationReviewState extends State<BankObservationReview> {
         date.day,
         time.hour,
         time.minute,
+        initial != null &&
+                initial.hour == time.hour &&
+                initial.minute == time.minute
+            ? initial.second
+            : 0,
+        initial != null &&
+                initial.hour == time.hour &&
+                initial.minute == time.minute
+            ? initial.millisecond
+            : 0,
+        initial != null &&
+                initial.hour == time.hour &&
+                initial.minute == time.minute
+            ? initial.microsecond
+            : 0,
       ),
     );
   }
@@ -138,13 +154,18 @@ class _BankObservationReviewState extends State<BankObservationReview> {
     } catch (error) {
       if (mounted) {
         setState(() {
-          _busy = false;
-          _error = error is AppError ? error.message : l10n.bankBalanceFailure;
+          _error = error is BankReportReviewRequired
+              ? l10n.bankReportReviewRequired
+              : error is AppError
+              ? error.message
+              : l10n.bankBalanceFailure;
           _recoveryAccounts = error is BankRecoveryRequired
               ? error.accountIds
               : null;
         });
       }
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 

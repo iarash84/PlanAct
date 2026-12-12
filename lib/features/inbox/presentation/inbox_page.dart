@@ -1,4 +1,5 @@
 import 'package:planact/features/inbox/domain/sms_balance_acceptance.dart';
+import 'package:planact/features/inbox/domain/sms_review_time.dart';
 
 import 'sms_balance_proposal.dart';
 
@@ -1394,7 +1395,9 @@ class _ConfirmationSheetState extends State<_ConfirmationSheet> {
       if (mounted) {
         setState(() {
           _saving = false;
-          _error = error is BankRecoveryRequired
+          _error = error is BankReportReviewRequired
+              ? planActL10n(context).bankReportReviewRequired
+              : error is BankRecoveryRequired
               ? error.message
               : PersianCopy.inboxPageSaveMessage6;
           _recoveryAccounts = error is BankRecoveryRequired
@@ -1495,8 +1498,12 @@ class _ConfirmationSheetState extends State<_ConfirmationSheet> {
           const SizedBox(height: PlanActSpacing.md),
           Text(
             planActL10n(context).inboxPageBuildChildren2(
-              (smsReviewTimestamp(_item.suggestion.draft.occurredAt))
-                  .toString(),
+              smsReviewTimestamp(
+                _balanceAcceptance?.timeSource == TransactionDateSource.receipt
+                    ? _balanceAcceptance!.acceptedTime!
+                    : SmsReviewTime.propose(_item.suggestion) ??
+                          _item.suggestion.draft.occurredAt,
+              ),
             ),
           ),
           if (_item.suggestion.extractedEvidence?.isTransfer == true ||

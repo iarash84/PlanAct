@@ -10,6 +10,48 @@ class AppLocalizationsFa extends AppLocalizations {
   AppLocalizationsFa([String locale = 'fa']) : super(locale);
 
   @override
+  String get bankReportReviewRequired =>
+      'پیوند گزارش با تراکنش سازگار نیست. از سابقهٔ گزارش‌ها، شاهد و زمان آن را بررسی کنید؛ اگر تطبیق قبلی وابسته است، ابتدا وابستگی‌های آن را بازیابی کنید.';
+
+  @override
+  String get bankLinkMissing => 'تراکنش پیوندخورده پیدا نشد یا یکتا نیست.';
+
+  @override
+  String get bankLinkWrongAccount =>
+      'تراکنش پیوندخورده متعلق به حساب دیگری است.';
+
+  @override
+  String get bankLinkAfterReport =>
+      'زمان تراکنش پیوندخورده پس از زمان گزارش است.';
+
+  @override
+  String bankCurrentLedger(String amount) {
+    return 'موجودی فعلی دفتر: $amount';
+  }
+
+  @override
+  String bankSubsequentEffect(String count, String amount) {
+    return 'اثر خالص $count ثبت پس از گزارش: $amount';
+  }
+
+  @override
+  String bankPredictedCurrent(String amount) {
+    return 'موجودی فعلی پیش‌بینی‌شده پس از تطبیق: $amount';
+  }
+
+  @override
+  String get bankHistoricalReportHelp =>
+      'این گزارش، موجودی بانک در زمان گذشته است، نه استعلام زنده. با وجود ثبت‌های بعدی، موجودی فعلی لزوماً با مبلغ گزارش برابر نیست.';
+
+  @override
+  String get bankSavedRefreshFailed =>
+      'تغییر ثبت شد، اما تازه‌سازی نمایش انجام نشد. فقط تازه‌سازی را دوباره انجام دهید؛ ثبت تکرار نمی‌شود.';
+
+  @override
+  String get bankPeriodRetainedEffects =>
+      'گزارش‌های قبلی از مقایسهٔ دورهٔ تازه کنار گذاشته می‌شوند، اما همهٔ تراکنش‌ها، اثر تطبیق‌های قبلی و سابقه‌ها باقی می‌مانند. دورهٔ تازه منتظر گزارش جدیدِ واجد شرایط می‌ماند؛ شروع دوره هیچ پولی را برنمی‌گرداند.';
+
+  @override
   String get licensesTitle => 'مجوزهای نرم‌افزاری';
 
   @override

@@ -1,3 +1,5 @@
+import 'sms_review_time.dart';
+
 import 'package:planact/core/errors/app_error.dart';
 import 'package:planact/features/inbox/domain/inbox.dart';
 import 'package:planact/features/inbox/domain/sms_currency_evidence.dart';
@@ -23,9 +25,7 @@ class SmsBalanceAcceptance {
     final reviewer = item.draft.dateSource == TransactionDateSource.reviewer;
     return SmsBalanceAcceptance(
       unit: evidence!.reportedBalanceUnit ?? defaultUnit,
-      time: reviewer
-          ? item.draft.occurredAt
-          : evidence.occurredAt ?? item.draft.receivedAt,
+      time: SmsReviewTime.propose(item),
       timeSource: reviewer
           ? TransactionDateSource.reviewer
           : evidence.occurredAt != null
@@ -36,6 +36,10 @@ class SmsBalanceAcceptance {
     );
   }
 
+  /// Effective only when the explicit final confirmation durably accepts it.
+  /// Provenance remains receipt, not extracted or reviewer-authored source time.
+  DateTime? get acceptedTime => time;
+
   DateTime? get actualTime =>
       timeSource == TransactionDateSource.extracted ||
           timeSource == TransactionDateSource.reviewer
@@ -44,13 +48,16 @@ class SmsBalanceAcceptance {
 
   void validate(InboxSuggestion item) {
     final evidence = item.extractedEvidence;
-    if (evidence?.reportedBalanceAmount == null ||
+    if ((timeSource == TransactionDateSource.unknown) != (time == null) ||
+        evidence?.reportedBalanceAmount == null ||
         (evidence!.reportedBalanceUnit != null &&
             unit != evidence.reportedBalanceUnit) ||
         (timeSource == TransactionDateSource.extracted &&
-            time != evidence.occurredAt) ||
+            (evidence.occurredAt == null ||
+                !time!.isAtSameMomentAs(evidence.occurredAt!))) ||
         (timeSource == TransactionDateSource.receipt &&
-            time != item.draft.receivedAt) ||
+            (SmsReviewTime.propose(item) == null ||
+                !time!.isAtSameMomentAs(SmsReviewTime.propose(item)!))) ||
         (timeSource == TransactionDateSource.unknown && time != null) ||
         (timeSource == TransactionDateSource.reviewer && time == null)) {
       throw const ValidationError('Invalid balance evidence acceptance');
@@ -61,6 +68,34 @@ class SmsBalanceAcceptance {
             BigInt.parse('9223372036854775807')) {
       throw const ValidationError('Invalid balance evidence amount');
     }
+  }
+
+  factory SmsBalanceAcceptance.fromJson(Map<String, dynamic> json) {
+    if (json.length != 4 ||
+        !json.containsKey('time') ||
+        json['version'] != 1 ||
+        json['unit'] is! String ||
+        json['timeSource'] is! String ||
+        (json['time'] != null && json['time'] is! String)) {
+      throw const FormatException('Invalid balance acceptance metadata');
+    }
+    final value = SmsBalanceAcceptance(
+      unit: SmsMoneyUnit.values.byName(json['unit'] as String),
+      time: json['time'] == null
+          ? null
+          : DateTime.parse(json['time'] as String),
+      timeSource: TransactionDateSource.values.byName(
+        json['timeSource'] as String,
+      ),
+    );
+    if ((value.timeSource == TransactionDateSource.unknown) !=
+            (value.time == null) ||
+        (value.time != null &&
+            (!value.time!.isUtc ||
+                value.time!.toIso8601String() != json['time']))) {
+      throw const FormatException('Invalid balance acceptance time');
+    }
+    return value;
   }
 
   Map<String, dynamic> toJson() => {
