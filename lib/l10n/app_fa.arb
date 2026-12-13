@@ -19,6 +19,32 @@
   "@bankSavedRefreshFailed": {"description": "Post-commit read failure; retry must refresh only and must not repeat the committed command."},
   "bankPeriodRetainedEffects": "گزارش‌های قبلی از مقایسهٔ دورهٔ تازه کنار گذاشته می‌شوند، اما همهٔ تراکنش‌ها، اثر تطبیق‌های قبلی و سابقه‌ها باقی می‌مانند. دورهٔ تازه منتظر گزارش جدیدِ واجد شرایط می‌ماند؛ شروع دوره هیچ پولی را برنمی‌گرداند.",
   "@bankPeriodRetainedEffects": {"description": "New comparison period excludes historical evidence, retains all ledger and reconciliation effects, and waits for eligible new evidence."},
+  "releaseNotesTitle": "تغییرات نسخهٔ {version}",
+  "@releaseNotesTitle": {
+    "x-planact-introduced": "release-notes-2026-12-13",
+    "description": "Title of the one-time release notes dialog.",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "description": "Installed application version."
+      }
+    }
+  },
+  "releaseNotesDismiss": "متوجه شدم",
+  "@releaseNotesDismiss": {
+    "x-planact-introduced": "release-notes-2026-12-13",
+    "description": "Acknowledges and dismisses the installed release notes."
+  },
+  "releaseNotesLoadFailed": "دریافت یا نمایش تغییرات نسخه انجام نشد؛ برای تلاش دوباره انتخاب کنید.",
+  "@releaseNotesLoadFailed": {
+    "x-planact-introduced": "release-notes-2026-12-13",
+    "description": "Actionable failure to load or display the matching release notes."
+  },
+  "releaseNotesRememberFailed": "گزارش نمایش داده شد، اما ثبت دیده‌شدن انجام نشد؛ ممکن است دوباره نمایش داده شود.",
+  "@releaseNotesRememberFailed": {
+    "x-planact-introduced": "release-notes-2026-12-13",
+    "description": "Release notes were shown but the durable seen marker could not be saved."
+  },
   "licensesTitle": "مجوزهای نرم‌افزاری",
   "@licensesTitle": {"x-planact-introduced": "licenses-page-2026-12-07", "description": "Title of the bundled software license list."},
   "licensesIntroduction": "برای خواندن متن مجوز، نام برنامه یا کتابخانه را انتخاب کنید.",

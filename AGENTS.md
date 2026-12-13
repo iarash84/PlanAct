@@ -609,6 +609,12 @@ For every prompt:
    - known limitations / next task,
    - acceptance evidence, unexecuted checks and release-blocking gaps, separately from implemented scope.
 
+### Release-notes maintenance
+
+Before preparing or changing a release build, update `releaseNotesCatalog` in `lib/features/release_notes/data/release_notes_catalog.dart` for the exact `version+buildNumber` being shipped. Write concise, user-visible Persian notes for changes actually included in that release; do not generate or infer notes from a diff, commit messages, issue text, or prior plans. Keep older entries so installations that have not opened the app can still see their matching release notes. Do not bump the package version merely to add or edit notes.
+
+Update the focused release-notes tests whenever catalog behavior or the release entry changes, then run `flutter test test/features/release_notes test/widget/release_notes_dialog_test.dart` and run `flutter analyze`. Confirm the configured release identity matches `pubspec.yaml` and the platform build arguments. An empty or mismatched entry intentionally shows no report; resolve that before shipping rather than weakening the exact-match guard.
+
 ### Acceptance contract and bounded delivery
 
 For meaningful feature or behavior changes, put a short acceptance contract in the task/PR or existing feature verification document before implementation. It must state:

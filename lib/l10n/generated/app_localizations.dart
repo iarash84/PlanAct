@@ -154,6 +154,30 @@ abstract class AppLocalizations {
   /// **'گزارش‌های قبلی از مقایسهٔ دورهٔ تازه کنار گذاشته می‌شوند، اما همهٔ تراکنش‌ها، اثر تطبیق‌های قبلی و سابقه‌ها باقی می‌مانند. دورهٔ تازه منتظر گزارش جدیدِ واجد شرایط می‌ماند؛ شروع دوره هیچ پولی را برنمی‌گرداند.'**
   String get bankPeriodRetainedEffects;
 
+  /// Title of the one-time release notes dialog.
+  ///
+  /// In fa, this message translates to:
+  /// **'تغییرات نسخهٔ {version}'**
+  String releaseNotesTitle(String version);
+
+  /// Acknowledges and dismisses the installed release notes.
+  ///
+  /// In fa, this message translates to:
+  /// **'متوجه شدم'**
+  String get releaseNotesDismiss;
+
+  /// Actionable failure to load or display the matching release notes.
+  ///
+  /// In fa, this message translates to:
+  /// **'دریافت یا نمایش تغییرات نسخه انجام نشد؛ برای تلاش دوباره انتخاب کنید.'**
+  String get releaseNotesLoadFailed;
+
+  /// Release notes were shown but the durable seen marker could not be saved.
+  ///
+  /// In fa, this message translates to:
+  /// **'گزارش نمایش داده شد، اما ثبت دیده‌شدن انجام نشد؛ ممکن است دوباره نمایش داده شود.'**
+  String get releaseNotesRememberFailed;
+
   /// Title of the bundled software license list.
   ///
   /// In fa, this message translates to:

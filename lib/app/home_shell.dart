@@ -43,6 +43,7 @@ import 'package:planact/features/calendar/domain/holiday_provider.dart';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:planact/app/quick_add_fab.dart';
 import 'package:planact/features/classification/application/tag_repository.dart';
 import 'package:planact/features/classification/data/drift_tag_repository.dart';
@@ -117,6 +118,10 @@ import 'package:planact/features/reconciliation/presentation/relationship_queue_
 import 'package:planact/features/reconciliation/application/bulk_relationship_review.dart';
 
 import 'package:planact/features/commitments/presentation/commitment_details_page.dart';
+import 'package:planact/features/release_notes/application/release_notes_startup.dart';
+import 'package:planact/features/release_notes/data/release_notes_catalog.dart';
+import 'package:planact/features/release_notes/domain/release_notes.dart';
+import 'package:planact/features/release_notes/presentation/release_notes_dialog.dart';
 
 class HomeShell extends StatefulWidget {
   const HomeShell({
@@ -142,6 +147,8 @@ class HomeShell extends StatefulWidget {
     this.appLockController,
     this.onAppLockChanged = _ignoreAppLockChange,
     this.onThemeModeChanged = _ignoreThemeChange,
+    this.loadPackageInfo = PackageInfo.fromPlatform,
+    this.releaseNotes = releaseNotesCatalog,
   });
 
   static void _ignoreThemeChange(ThemeMode _) {}
@@ -169,6 +176,8 @@ class HomeShell extends StatefulWidget {
   final AppLockController? appLockController;
   final Future<void> Function(bool enabled) onAppLockChanged;
   final ValueChanged<ThemeMode> onThemeModeChanged;
+  final Future<PackageInfo> Function() loadPackageInfo;
+  final List<ReleaseNotes> releaseNotes;
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -363,6 +372,9 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   final _widgetEpoch = TodayWidgetRuntime.publisher.epoch;
   Timer? _widgetDayTimer;
   bool _widgetForeground = true;
+  bool _releaseNotesCheckScheduled = false;
+  bool _releaseNotesCheckInProgress = false;
+  bool _releaseNotesDialogOpen = false;
   int _attentionFocusRequest = 0;
   late final _widgetNavigator = TodayWidgetNavigator<Commitment>(
     platform: TodayWidgetRuntime.publisher.platform,
@@ -442,6 +454,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _scheduleReleaseNotesCheck();
     _calendarVisibility;
     TodayWidgetRuntime.publisher.platform.listen(
       _checkWidgetNavigation,
@@ -482,9 +495,88 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   }
 
   void _widgetLockChanged() {
+    _scheduleReleaseNotesCheck();
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _checkWidgetNavigation(),
     );
+  }
+
+  ReleaseNotesStartup? get _releaseNotesStartup {
+    final settings = widget.settings;
+    if (settings == null) return null;
+    return ReleaseNotesStartup(
+      loadInstalledBuild: () async {
+        final info = await widget.loadPackageInfo();
+        return ReleaseNotesBuild(
+          version: info.version,
+          buildNumber: info.buildNumber,
+        );
+      },
+      readLastSeenBuild: settings.readLastSeenReleaseNotesBuild,
+      writeLastSeenBuild: settings.writeLastSeenReleaseNotesBuild,
+      catalog: widget.releaseNotes,
+    );
+  }
+
+  void _scheduleReleaseNotesCheck() {
+    if (_releaseNotesCheckScheduled) return;
+    _releaseNotesCheckScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _releaseNotesCheckScheduled = false;
+      if (mounted) unawaited(_showPendingReleaseNotes());
+    });
+  }
+
+  Future<void> _showPendingReleaseNotes() async {
+    if (_releaseNotesCheckInProgress ||
+        _releaseNotesDialogOpen ||
+        !_widgetForeground ||
+        (widget.appLockEnabled &&
+            widget.appLockController?.isLocked != false) ||
+        ModalRoute.isCurrentOf(context) == false) {
+      return;
+    }
+    final startup = _releaseNotesStartup;
+    if (startup == null) return;
+    _releaseNotesCheckInProgress = true;
+    var dialogDismissed = false;
+    try {
+      final release = await startup.findPending();
+      if (release == null ||
+          !mounted ||
+          !_widgetForeground ||
+          (widget.appLockEnabled &&
+              widget.appLockController?.isLocked != false) ||
+          ModalRoute.isCurrentOf(context) == false) {
+        return;
+      }
+      _releaseNotesDialogOpen = true;
+      try {
+        await showReleaseNotesDialog(context, release);
+        dialogDismissed = true;
+      } finally {
+        _releaseNotesDialogOpen = false;
+      }
+      if (!mounted) return;
+      await startup.markSeen(release);
+    } catch (_) {
+      if (mounted) {
+        final message = dialogDismissed
+            ? planActL10n(context).releaseNotesRememberFailed
+            : planActL10n(context).releaseNotesLoadFailed;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(message),
+            action: SnackBarAction(
+              label: planActL10n(context).commonRetry,
+              onPressed: _scheduleReleaseNotesCheck,
+            ),
+          ),
+        );
+      }
+    } finally {
+      _releaseNotesCheckInProgress = false;
+    }
   }
 
   @override
@@ -492,6 +584,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     _widgetForeground = state == AppLifecycleState.resumed;
     if (!_widgetForeground) _widgetDayTimer?.cancel();
     if (state == AppLifecycleState.resumed) {
+      _scheduleReleaseNotesCheck();
       _scheduleWidgetDay();
       _checkWidgetNavigation();
       _maintainSchedules();
@@ -585,6 +678,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     // Register the route-current dependency, including modal overlays. A pending
     // widget hint resumes after natural Back, never by popping a user's draft.
     if (ModalRoute.isCurrentOf(context) != false) {
+      _scheduleReleaseNotesCheck();
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _checkWidgetNavigation();
       });

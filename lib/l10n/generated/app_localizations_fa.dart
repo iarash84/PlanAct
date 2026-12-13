@@ -52,6 +52,22 @@ class AppLocalizationsFa extends AppLocalizations {
       'گزارش‌های قبلی از مقایسهٔ دورهٔ تازه کنار گذاشته می‌شوند، اما همهٔ تراکنش‌ها، اثر تطبیق‌های قبلی و سابقه‌ها باقی می‌مانند. دورهٔ تازه منتظر گزارش جدیدِ واجد شرایط می‌ماند؛ شروع دوره هیچ پولی را برنمی‌گرداند.';
 
   @override
+  String releaseNotesTitle(String version) {
+    return 'تغییرات نسخهٔ $version';
+  }
+
+  @override
+  String get releaseNotesDismiss => 'متوجه شدم';
+
+  @override
+  String get releaseNotesLoadFailed =>
+      'دریافت یا نمایش تغییرات نسخه انجام نشد؛ برای تلاش دوباره انتخاب کنید.';
+
+  @override
+  String get releaseNotesRememberFailed =>
+      'گزارش نمایش داده شد، اما ثبت دیده‌شدن انجام نشد؛ ممکن است دوباره نمایش داده شود.';
+
+  @override
   String get licensesTitle => 'مجوزهای نرم‌افزاری';
 
   @override
