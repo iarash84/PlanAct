@@ -12,6 +12,7 @@ import 'package:planact/features/backup/domain/backup_encryption.dart';
 import 'package:planact/features/backup/domain/backup_package.dart';
 import 'package:planact/features/backup/domain/backup_recovery_key.dart';
 import 'package:planact/features/finance/data/drift_finance_repository.dart';
+import 'package:planact/features/finance/domain/finance.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import 'bank_recovery_test.dart' show account, chain;
@@ -186,7 +187,33 @@ void main() {
         (await restored.previewBankRecovery({a.id.value})).decisions,
         isEmpty,
       );
-      expect((await restored.listEntries()).length, 4);
+      // Two reports each retain an income/expense source pair, one adjustment
+      // and its recovery reversal: four source rows + two decisions + two reversals.
+      final entries = await restored.listEntries();
+      expect(entries.length, 8);
+      expect(entries.where((e) => e.type == AccountEntryType.income).length, 2);
+      expect(
+        entries.where((e) => e.type == AccountEntryType.expense).length,
+        2,
+      );
+      final decisions = entries.where(
+        (e) => e.type == AccountEntryType.adjustment,
+      );
+      expect(decisions.length, 2);
+      expect(
+        entries.where((e) => e.type == AccountEntryType.reversal).length,
+        2,
+      );
+      for (final decision in decisions) {
+        final reversal = entries.singleWhere(
+          (e) => e.referenceId == decision.id.value,
+        );
+        expect(reversal.type, AccountEntryType.reversal);
+        expect(
+          reversal.signedAmount.minorUnits,
+          -decision.signedAmount.minorUnits,
+        );
+      }
     } finally {
       key.dispose();
       wrongKey.dispose();

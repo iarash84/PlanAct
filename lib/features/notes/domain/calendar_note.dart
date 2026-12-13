@@ -12,6 +12,7 @@ final class CalendarNote {
     required this.date,
     required this.color,
     required this.revision,
+    this.deleted = false,
   }) : title = title.trim(),
        description = description.trim() {
     if (this.title.isEmpty) {
@@ -29,6 +30,17 @@ final class CalendarNote {
   final LocalDate date;
   final CommitmentColor color;
   final int revision;
+  final bool deleted;
+
+  CalendarNote tombstone() => CalendarNote(
+    id: id,
+    title: title,
+    description: description,
+    date: date,
+    color: color,
+    revision: revision + 1,
+    deleted: true,
+  );
 }
 
 final class StaleCalendarNote implements Exception {

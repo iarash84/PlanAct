@@ -100,7 +100,13 @@ void main() {
         ).bankBalance(account.id.value)).observations.single;
         expect(observation.irr, 0);
         expect(observation.sourceUnit, 'toman');
-        expect(observation.transactionTime, accepted.actualTime);
+        expect(observation.transactionTime, accepted.acceptedTime?.toUtc());
+        if (!actual) {
+          expect(
+            (await DriftFinanceRepository(db).listEntries()).single.occurredAt,
+            accepted.acceptedTime?.toUtc(),
+          );
+        }
         expect(observation.revision, 1);
         final records = await db
             .customSelect(
@@ -158,7 +164,11 @@ void main() {
       db,
     ).bankBalance(request.toAccountId.value)).observations.single;
     expect(outgoing.transactionTime, time);
-    expect(incoming.transactionTime, isNull);
+    expect(
+      incoming.transactionTime,
+      request.incomingBalanceAcceptance!.acceptedTime?.toUtc(),
+    );
+    expect(incoming.transactionTime, local.incoming.draft.occurredAt.toUtc());
     expect(
       SmsTransferPairing.automatic(
         suggestions: [local.outgoing, local.incoming],

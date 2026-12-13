@@ -1,4 +1,5 @@
 import 'package:planact/features/inbox/domain/sms_balance_acceptance.dart';
+import 'package:planact/features/inbox/domain/sms_review_time.dart';
 
 import 'sms_balance_confirmation.dart';
 
@@ -343,9 +344,13 @@ class DriftInboxRepository
           metadata['revision'] != expectedRevision) {
         throw const ValidationError(PersianCopy.inboxUseCasesEditMessage3);
       }
-      final reviewed = selectedUnit == null
-          ? fresh.draft
-          : fresh.draft.selectUnresolvedCurrency(selectedUnit);
+      balanceAcceptance?.validate(fresh);
+      final reviewed = SmsReviewTime.confirmationDraft(
+        fresh,
+        selectedUnit == null
+            ? fresh.draft
+            : fresh.draft.selectUnresolvedCurrency(selectedUnit),
+      );
       reviewed.validateConfirmation(extractedEvidence: fresh.extractedEvidence);
       if (entry.type != AccountEntryType.income &&
           entry.type != AccountEntryType.expense) {
@@ -357,7 +362,7 @@ class DriftInboxRepository
       metadata['currencyEvidence'] = reviewed.currencyEvidence?.toJson();
       if (suggestion.status != SuggestionStatus.confirmed.index) {
         if (reviewed.amount != entry.amount ||
-            suggestion.occurredAt.toUtc() != entry.occurredAt.toUtc() ||
+            reviewed.occurredAt.toUtc() != entry.occurredAt.toUtc() ||
             suggestion.reference != entry.referenceId ||
             suggestion.merchant != entry.note ||
             (suggestion.type == 'income') !=
@@ -406,6 +411,7 @@ class DriftInboxRepository
             status: Value(SuggestionStatus.confirmed.index),
             minorUnits: Value(reviewed.amount.minorUnits),
             currency: Value(reviewed.amount.currency),
+            occurredAt: Value(reviewed.occurredAt.toUtc()),
           ),
         );
         await (database.update(

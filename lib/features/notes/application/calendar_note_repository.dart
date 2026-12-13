@@ -39,10 +39,21 @@ final class SaveCalendarNote {
   });
 }
 
+final class DeleteCalendarNote {
+  const DeleteCalendarNote(this.repository);
+  final CalendarNoteRepository repository;
+
+  Future<void> call(CalendarNote note) => CommandGate.runFor(
+    repository,
+    () => repository.save(note.tombstone(), expectedRevision: note.revision),
+  );
+}
+
 final class InMemoryCalendarNoteRepository implements CalendarNoteRepository {
   final _notes = <StableId, CalendarNote>{};
   @override
-  Future<List<CalendarNote>> list() async => _notes.values.toList();
+  Future<List<CalendarNote>> list() async =>
+      _notes.values.where((note) => !note.deleted).toList();
 
   @override
   Future<List<CalendarNote>> loadRange(
@@ -52,6 +63,7 @@ final class InMemoryCalendarNoteRepository implements CalendarNoteRepository {
       _notes.values
           .where(
             (note) =>
+                !note.deleted &&
                 note.date.compareTo(start) >= 0 &&
                 note.date.compareTo(endExclusive) < 0,
           )
@@ -60,8 +72,16 @@ final class InMemoryCalendarNoteRepository implements CalendarNoteRepository {
 
   @override
   Future<void> save(CalendarNote note, {required int expectedRevision}) async {
-    if ((_notes[note.id]?.revision ?? 0) != expectedRevision ||
-        note.revision != expectedRevision + 1) {
+    final previous = _notes[note.id];
+    if (previous?.deleted == true ||
+        (previous == null && note.deleted) ||
+        (previous?.revision ?? 0) != expectedRevision ||
+        note.revision != expectedRevision + 1 ||
+        (note.deleted &&
+            (note.title != previous!.title ||
+                note.description != previous.description ||
+                note.date != previous.date ||
+                note.color != previous.color))) {
       throw const StaleCalendarNote();
     }
     _notes[note.id] = note;

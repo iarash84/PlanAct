@@ -19,9 +19,11 @@ import 'package:planact/features/backup/domain/backup_package.dart';
 import 'package:planact/features/commitments/domain/commitment_color.dart';
 import 'package:planact/features/notes/application/calendar_note_repository.dart';
 import 'package:planact/features/notes/data/drift_calendar_note_repository.dart';
+import 'package:planact/features/notes/data/calendar_note_metadata.dart';
 import 'package:planact/features/notes/domain/calendar_note.dart';
 import 'package:planact/features/scheduling/domain/schedule_definition.dart';
 import 'package:sqlite3/sqlite3.dart';
+import 'package:planact/features/search/data/drift_search_reader.dart';
 
 import 'sqlite_backup_restore_test.dart' show Keys, Rebuild;
 
@@ -151,6 +153,127 @@ void main() {
     }
   });
 
+  test('deletion retains history, rolls back failures and is terminal after cold reopen', () async {
+    final directory = await Directory.systemTemp.createTemp('note-delete-');
+    final file = File('${directory.path}/notes.sqlite');
+    var database = AppDatabase.forTesting(NativeDatabase(file));
+    try {
+      var repository = DriftCalendarNoteRepository(database);
+      final first = note();
+      await repository.save(first, expectedRevision: 0);
+      await database.customStatement(
+        "CREATE TEMP TRIGGER fail_delete BEFORE UPDATE ON schema_metadata WHEN NEW.key LIKE 'calendar_note_head_v1:%' BEGIN SELECT RAISE(ABORT, 'failure'); END",
+      );
+      await expectLater(
+        DeleteCalendarNote(repository)(first),
+        throwsA(anything),
+      );
+      expect(await repository.list(), hasLength(1));
+      expect(
+        await database.readMetadata(
+          '${CalendarNoteMetadata.historyPrefix}${first.id.value}:2',
+        ),
+        isNull,
+      );
+      await database.customStatement('DROP TRIGGER fail_delete');
+      await DeleteCalendarNote(repository)(first);
+      expect(await repository.list(), isEmpty);
+      expect(await repository.loadRange(day, day.addDays(1)), isEmpty);
+      expect(
+        await database.readMetadata(CalendarNoteMetadata.index(first)),
+        isNull,
+      );
+      expect(
+        await database.readMetadata(
+          '${CalendarNoteMetadata.historyPrefix}${first.id.value}:1',
+        ),
+        isNotNull,
+      );
+      expect(
+        CalendarNoteMetadata.decode(
+          (await database.readMetadata(
+            '${CalendarNoteMetadata.headPrefix}${first.id.value}',
+          ))!,
+        ).deleted,
+        isTrue,
+      );
+      await database.close();
+      database = AppDatabase.forTesting(NativeDatabase(file));
+      repository = DriftCalendarNoteRepository(database);
+      expect(await repository.list(), isEmpty);
+      expect(await DriftSearchReader(database).read(), isEmpty);
+      await expectLater(
+        DeleteCalendarNote(repository)(first),
+        throwsA(isA<StaleCalendarNote>()),
+      );
+      await expectLater(
+        SaveCalendarNote(repository)(
+          id: first.id,
+          title: 'resurrection',
+          description: '',
+          date: day,
+          color: first.color,
+          expectedRevision: 2,
+        ),
+        throwsA(isA<StaleCalendarNote>()),
+      );
+    } finally {
+      await database.close();
+      await directory.delete(recursive: true);
+    }
+  });
+
+  test(
+    'strict legacy and terminal metadata reject malformed chains and indexes',
+    () {
+      final first = note();
+      final legacy = jsonDecode(
+        CalendarNoteMetadata.encode(first),
+      ) as Map<String, dynamic>;
+      legacy.remove('deleted');
+      final head = '${CalendarNoteMetadata.headPrefix}${first.id.value}';
+      final revision = '${CalendarNoteMetadata.historyPrefix}${first.id.value}';
+      final live = <String, String>{
+        head: jsonEncode(legacy),
+        '$revision:1': jsonEncode(legacy),
+        CalendarNoteMetadata.index(first): first.id.value,
+      };
+      CalendarNoteMetadata.validate(live);
+      final tombstone = CalendarNoteMetadata.encode(first.tombstone());
+      final deleted = <String, String>{
+        head: tombstone,
+        '$revision:1': jsonEncode(legacy),
+        '$revision:2': tombstone,
+      };
+      CalendarNoteMetadata.validate(deleted);
+      for (final invalid in <Map<String, String>>[
+        {...deleted, CalendarNoteMetadata.index(first): first.id.value},
+        {...deleted}..remove('$revision:1'),
+        {...deleted, head: jsonEncode(legacy)},
+        {
+          ...live,
+          head: jsonEncode({...legacy, 'deleted': 'true'}),
+        },
+        {
+          ...live,
+          head: jsonEncode({...legacy, 'extra': true}),
+        },
+        {
+          ...deleted,
+          head: CalendarNoteMetadata.encode(first.tombstone().tombstone()),
+          '$revision:3': CalendarNoteMetadata.encode(
+            first.tombstone().tombstone(),
+          ),
+        },
+      ]) {
+        expect(
+          () => CalendarNoteMetadata.validate(invalid),
+          throwsA(isA<ValidationError>()),
+        );
+      }
+    },
+  );
+
   test('migrated v17 data coexists with notes; encrypted restore keeps head, index and revisions', () async {
     final directory = await Directory.systemTemp.createTemp('note-backup-');
     addTearDown(() => directory.delete(recursive: true));
@@ -192,6 +315,9 @@ void main() {
       color: CommitmentColor.violet,
       expectedRevision: 1,
     );
+    final deleted = note(title: 'حذف‌شده');
+    await repository.save(deleted, expectedRevision: 0);
+    await DeleteCalendarNote(repository)(deleted);
     final expected = {
       for (final row in await database.select(database.schemaMetadata).get())
         row.key: row.value,
@@ -251,6 +377,17 @@ void main() {
     } finally {
       await reopened.close();
     }
+    storage.validateFile(live);
+    final tampered = File('${directory.path}/tampered.sqlite');
+    await live.copy(tampered.path);
+    final invalid = sqlite3.open(tampered.path);
+    invalid.execute('INSERT INTO schema_metadata(key, value) VALUES (?, ?)', [
+      CalendarNoteMetadata.index(deleted),
+      deleted.id.value,
+    ]);
+    invalid.close();
+    expect(() => storage.validateFile(tampered), throwsA(anything));
+    // Rejected backup validation leaves the valid live database untouched.
     storage.validateFile(live);
   });
 }

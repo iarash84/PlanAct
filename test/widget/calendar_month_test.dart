@@ -104,6 +104,53 @@ void main() {
   for (final brightness in Brightness.values) {
     for (final scale in [1.0, 2.0]) {
       testWidgets(
+        'Month titles are vertically centered and start aligned $scale $brightness',
+        (tester) async {
+          size(tester);
+          const date = JalaliDate(1405, 1, 1);
+          final items = [
+            Commitment.create(title: 'کلاس'),
+            Commitment.create(title: 'کلاس موسیقی و تمرین گروهی'),
+          ];
+          await tester.pumpWidget(
+            host(
+              CalendarPage(
+                commitments: items,
+                scheduledDates: {
+                  for (final item in items) item.id.value: [date.toDateTime()],
+                },
+                initialDate: date,
+              ),
+              brightness: brightness,
+              scale: scale,
+            ),
+          );
+          await tester.pumpAndSettle();
+          for (final item in items) {
+            final marker = find.byKey(
+              ValueKey('month-title-1-${item.id.value}'),
+            );
+            final text = find.descendant(
+              of: marker,
+              matching: find.byType(Text),
+            );
+            final markerRect = tester.getRect(marker);
+            final textRect = tester.getRect(text);
+            final container = tester.widget<Container>(marker);
+            final margin = container.margin!.resolve(TextDirection.rtl);
+            expect(
+              textRect.center.dy,
+              closeTo(markerRect.center.dy + margin.top / 2, 0.01),
+            );
+            expect(textRect.right, lessThan(markerRect.right));
+            expect(textRect.left, greaterThanOrEqualTo(markerRect.left));
+            expect(tester.widget<Text>(text).textAlign, TextAlign.start);
+            expect(container.alignment, AlignmentDirectional.centerStart);
+          }
+          expect(tester.takeException(), isNull);
+        },
+      );
+      testWidgets(
         'dense Month 320dp $scale $brightness titles, pairs, targets and full day list',
         (tester) async {
           size(tester);

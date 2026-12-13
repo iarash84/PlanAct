@@ -77,7 +77,7 @@ void main() {
         await tap(tester, find.widgetWithText(TextButton, recovery).last);
         expect(find.textContaining(observation.id), findsWidgets);
         await tap(tester, find.widgetWithText(TextButton, 'انصراف').last);
-        expect((await repo.listEntries()).length, 2);
+        expect((await repo.listEntries()).length, 6);
         expect(
           tester
               .widget<TextField>(
@@ -96,7 +96,7 @@ void main() {
           find.widgetWithText(FilledButton, 'لغو ۲ تطبیق قبلی'),
         );
         expect(find.byType(BankObservationReview), findsOneWidget);
-        expect((await repo.listEntries()).length, 4);
+        expect((await repo.listEntries()).length, 8);
         expect(
           (await repo.bankBalance(a.id.value)).observations
               .firstWhere((o) => o.id == observation.id)
@@ -173,7 +173,7 @@ void main() {
         await tap(tester, find.text('تأیید نهایی'));
         await tap(tester, find.widgetWithText(TextButton, recovery).last);
         await tap(tester, find.widgetWithText(TextButton, 'انصراف').last);
-        expect((await repo.listEntries()).length, 2);
+        expect((await repo.listEntries()).length, 6);
         expect(
           (await inbox.repository.listSuggestions()).single.status,
           isNot(SuggestionStatus.confirmed),
@@ -183,7 +183,7 @@ void main() {
           tester,
           find.widgetWithText(FilledButton, 'لغو ۲ تطبیق قبلی'),
         );
-        expect((await repo.listEntries()).length, 4);
+        expect((await repo.listEntries()).length, 8);
         expect(
           (await inbox.repository.listSuggestions()).single.status,
           isNot(SuggestionStatus.confirmed),
@@ -198,7 +198,7 @@ void main() {
           (await inbox.repository.listSuggestions()).single.status,
           SuggestionStatus.confirmed,
         );
-        expect((await repo.listEntries()).length, 5);
+        expect((await repo.listEntries()).length, 9);
         expect(tester.takeException(), isNull);
       },
     );

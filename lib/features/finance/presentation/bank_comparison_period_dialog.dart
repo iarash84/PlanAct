@@ -101,6 +101,8 @@ class _PeriodDialogState extends State<_PeriodDialog> {
             children: [
               if (preview != null) Text(preview.accountName),
               Text(l10n.bankPeriodDisclosure),
+              Text(l10n.bankPeriodRetainedEffects),
+              Text(l10n.bankPeriodExcluded),
               if (through != null)
                 Text(
                   '${MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(through.toLocal()))} · ${PersianDateFormatter.date(JalaliDate.fromDateTime(through.toLocal()))}',

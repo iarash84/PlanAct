@@ -1,3 +1,5 @@
+import 'package:planact/features/personal_occasions/domain/personal_occasion.dart';
+import 'package:planact/features/personal_occasions/presentation/personal_occasion_widgets.dart';
 import 'package:planact/core/ids/stable_id.dart';
 import 'package:planact/core/localization/planact_localizations.dart';
 import 'package:planact/features/reconciliation/application/financial_relationship_summary.dart';
@@ -66,6 +68,10 @@ class WeekTimelineView extends StatefulWidget {
     this.onTap,
     this.onOccurrenceTap,
     this.onAdd,
+    this.occasionLoader,
+    this.occasionsRevision = 0,
+    this.onOccasionEdit,
+    this.onOccasionDelete,
     this.noteLoader,
     this.transactionLoader,
     this.summaryReader,
@@ -73,6 +79,7 @@ class WeekTimelineView extends StatefulWidget {
     this.onTransactionTap,
     this.notesRevision = 0,
     this.onNoteTap,
+    this.onNoteDelete,
     this.bottomContentPadding = 0,
   });
   final FinancialRelationshipSummaryReader? summaryReader;
@@ -89,8 +96,14 @@ class WeekTimelineView extends StatefulWidget {
   final ValueChanged<Occurrence>? onOccurrenceTap;
   final VoidCallback? onAdd;
   final Future<List<CalendarNote>> Function(LocalDate, LocalDate)? noteLoader;
+  final Future<List<PersonalOccasionOccurrence>> Function(LocalDate, LocalDate)?
+  occasionLoader;
+  final int occasionsRevision;
+  final ValueChanged<PersonalOccasion>? onOccasionEdit;
+  final ValueChanged<PersonalOccasion>? onOccasionDelete;
   final int notesRevision;
   final ValueChanged<CalendarNote>? onNoteTap;
+  final ValueChanged<CalendarNote>? onNoteDelete;
   final Future<List<CalendarTransaction>> Function(LocalDate, LocalDate)?
   transactionLoader;
   final ValueChanged<CalendarTransaction>? onTransactionTap;
@@ -113,9 +126,11 @@ class _WeekTimelineViewState extends State<WeekTimelineView> {
       List<CalendarNote>,
       List<CalendarTransaction>,
       FinancialRelationshipSummaries?,
+      List<PersonalOccasionOccurrence>,
     )
   >?
   _future;
+  List<PersonalOccasionOccurrence> _occasions = [];
   List<CalendarNote> _notes = [];
   List<CalendarTransaction> _transactions = [];
   FinancialRelationshipSummaries? _summaries;
@@ -145,6 +160,8 @@ class _WeekTimelineViewState extends State<WeekTimelineView> {
     final start = WeekTimeline.localDate(WeekTimeline.startOfWeek(widget.date));
     final planned = widget.plannedLoader;
     final loader = widget.loader;
+    final occasionLoader = widget.occasionLoader;
+    _occasions = [];
     final noteLoader = widget.noteLoader;
     _summaries = null;
     _notes = [];
@@ -156,6 +173,7 @@ class _WeekTimelineViewState extends State<WeekTimelineView> {
         planned == null &&
             loader == null &&
             noteLoader == null &&
+            occasionLoader == null &&
             transactionLoader == null &&
             summaryReader == null
         ? null
@@ -181,7 +199,10 @@ class _WeekTimelineViewState extends State<WeekTimelineView> {
               },
               transactionIds: {for (final item in transactions) item.entry.id},
             );
-            return (range, notes, transactions, summaries);
+            final occasions =
+                await occasionLoader?.call(start, start.addDays(7)) ??
+                <PersonalOccasionOccurrence>[];
+            return (range, notes, transactions, summaries, occasions);
           });
   }
 
@@ -193,6 +214,8 @@ class _WeekTimelineViewState extends State<WeekTimelineView> {
         oldWidget.commitments != widget.commitments ||
         oldWidget.loader != widget.loader ||
         oldWidget.plannedLoader != widget.plannedLoader ||
+        oldWidget.occasionLoader != widget.occasionLoader ||
+        oldWidget.occasionsRevision != widget.occasionsRevision ||
         oldWidget.noteLoader != widget.noteLoader ||
         oldWidget.transactionLoader != widget.transactionLoader ||
         oldWidget.notesRevision != widget.notesRevision ||
@@ -223,6 +246,7 @@ class _WeekTimelineViewState extends State<WeekTimelineView> {
         List<CalendarNote>,
         List<CalendarTransaction>,
         FinancialRelationshipSummaries?,
+        List<PersonalOccasionOccurrence>,
       )
     >(
       future: _future,
@@ -249,6 +273,7 @@ class _WeekTimelineViewState extends State<WeekTimelineView> {
             ),
           );
         }
+        _occasions = snapshot.data?.$5 ?? [];
         _notes = snapshot.data?.$2 ?? [];
         _transactions = snapshot.data?.$3 ?? [];
         _summaries = snapshot.data?.$4;
@@ -392,7 +417,10 @@ class _WeekTimelineViewState extends State<WeekTimelineView> {
               padding: EdgeInsets.all(PlanActSpacing.sm),
               child: Text(PersianCopy.weekTimelineViewContentChildren),
             ),
-            if (entries.isEmpty && _notes.isEmpty && _transactions.isEmpty)
+            if (entries.isEmpty &&
+                _notes.isEmpty &&
+                _occasions.isEmpty &&
+                _transactions.isEmpty)
               const Text(PersianCopy.weekTimelineViewContentChildren2),
             Expanded(
               child: LayoutBuilder(
@@ -495,6 +523,9 @@ class _WeekTimelineViewState extends State<WeekTimelineView> {
                                               day,
                                             ))
                                               _transactionTile(item),
+                                            for (final occasion
+                                                in _occasionsFor(day))
+                                              _occasionTile(occasion),
                                             for (final note in _notesFor(day))
                                               _noteTile(note),
                                           ],
@@ -724,6 +755,7 @@ class _WeekTimelineViewState extends State<WeekTimelineView> {
                     children: [
                       if (entries.isEmpty &&
                           _notes.isEmpty &&
+                          _occasions.isEmpty &&
                           _transactions.isEmpty &&
                           index == initialDay) ...[
                         const Text(
@@ -797,15 +829,32 @@ class _WeekTimelineViewState extends State<WeekTimelineView> {
           });
     final notes = _notesFor(day);
     final transactions = _transactionsFor(day);
-    if (items.isEmpty && notes.isEmpty && transactions.isEmpty) {
+    if (items.isEmpty &&
+        notes.isEmpty &&
+        _occasionsFor(day).isEmpty &&
+        transactions.isEmpty) {
       return [const Text(PersianCopy.weekTimelineViewAgendaEntriesMessage)];
     }
     return [
+      for (final occasion in _occasionsFor(day)) _occasionTile(occasion),
       for (final note in notes) _noteTile(note),
       for (final item in transactions) _transactionTile(item),
       for (final entry in items) _agendaRow(entry.$1, entry.$2),
     ];
   }
+
+  List<PersonalOccasionOccurrence> _occasionsFor(JalaliDate day) => _occasions
+      .where((item) => item.date == LocalDate.fromDateTime(day.toDateTime()))
+      .toList();
+  Widget _occasionTile(PersonalOccasionOccurrence item) => PersonalOccasionTile(
+    occurrence: item,
+    onEdit: widget.onOccasionEdit == null
+        ? null
+        : () => widget.onOccasionEdit!(item.occasion),
+    onDelete: widget.onOccasionDelete == null
+        ? null
+        : () => widget.onOccasionDelete!(item.occasion),
+  );
 
   List<CalendarNote> _notesFor(JalaliDate day) => _notes
       .where((note) => note.date == LocalDate.fromDateTime(day.toDateTime()))
@@ -825,7 +874,10 @@ class _WeekTimelineViewState extends State<WeekTimelineView> {
 
   Widget _noteTile(CalendarNote note) => CalendarNoteTile(
     note: note,
-    onTap: widget.onNoteTap == null ? null : () => widget.onNoteTap!(note),
+    onEdit: widget.onNoteTap == null ? null : () => widget.onNoteTap!(note),
+    onDelete: widget.onNoteDelete == null
+        ? null
+        : () => widget.onNoteDelete!(note),
   );
 
   Widget _agendaRow(Commitment commitment, _WeekSlot occurrence) {

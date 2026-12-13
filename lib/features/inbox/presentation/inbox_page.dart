@@ -1,4 +1,5 @@
 import 'package:planact/features/inbox/domain/sms_balance_acceptance.dart';
+import 'package:planact/features/inbox/domain/sms_review_time.dart';
 
 import 'sms_balance_proposal.dart';
 
@@ -1302,6 +1303,7 @@ class _ConfirmationSheetState extends State<_ConfirmationSheet> {
 
   Set<String> _tags = {};
   bool _saving = false;
+  bool _recovering = false;
   String? _error;
   bool _dateAcknowledged = false;
   bool _classificationAcknowledged = false;
@@ -1310,18 +1312,34 @@ class _ConfirmationSheetState extends State<_ConfirmationSheet> {
   Set<String>? _recoveryAccounts;
 
   Future<void> _recover() async {
+    if (_saving || _recoveryAccounts == null) return;
     final repository = widget.finance;
     if (repository is! BankRecoveryRepository) return;
-    final recovered = await showBankRecovery(
-      context,
-      repository as BankRecoveryRepository,
-      _recoveryAccounts!,
-    );
-    if (mounted && recovered) {
-      setState(() {
-        _recoveryAccounts = null;
-        _error = planActL10n(context).bankRecoveryDone;
-      });
+    setState(() {
+      _saving = true;
+      _recovering = true;
+    });
+    try {
+      final recovered = await showBankRecovery(
+        context,
+        repository as BankRecoveryRepository,
+        _recoveryAccounts!,
+      );
+      if (mounted && recovered) {
+        // Recovery commits independently; retain the draft and require an
+        // explicit confirmation retry. No fallible refresh can resave recovery.
+        setState(() {
+          _recoveryAccounts = null;
+          _error = planActL10n(context).bankRecoveryDone;
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _saving = false;
+          _recovering = false;
+        });
+      }
     }
   }
 
@@ -1394,7 +1412,9 @@ class _ConfirmationSheetState extends State<_ConfirmationSheet> {
       if (mounted) {
         setState(() {
           _saving = false;
-          _error = error is BankRecoveryRequired
+          _error = error is BankReportReviewRequired
+              ? planActL10n(context).bankReportReviewRequired
+              : error is BankRecoveryRequired
               ? error.message
               : PersianCopy.inboxPageSaveMessage6;
           _recoveryAccounts = error is BankRecoveryRequired
@@ -1408,167 +1428,176 @@ class _ConfirmationSheetState extends State<_ConfirmationSheet> {
   @override
   Widget build(BuildContext context) => PopScope(
     canPop: !_saving,
-    child: PlanActFormSheet(
-      title: planActL10n(context).inboxPageBuildTitle2,
-      primaryLabel: planActL10n(context).inboxPageBuildPrimaryLabel,
-      isLoading: _saving,
-      error: _error,
-      onPrimary: _save,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (widget.remaining != null)
-            Wrap(
-              spacing: PlanActSpacing.sm,
-              children: [
-                OutlinedButton(
-                  onPressed: _saving ? null : _editCurrent,
-                  child: Text(planActL10n(context).inboxPageBuildLabel5),
-                ),
-                TextButton(
-                  onPressed: _saving ? null : _rejectCurrent,
-                  child: Text(planActL10n(context).inboxPageBuildLabel6),
-                ),
-              ],
-            ),
-          if (widget.remaining != null)
-            Text(
-              planActL10n(context).sequentialReviewRemaining(
-                PersianNumbers.format(widget.remaining!),
+    child: TickerMode(
+      enabled: !_recovering,
+      child: PlanActFormSheet(
+        title: planActL10n(context).inboxPageBuildTitle2,
+        primaryLabel: planActL10n(context).inboxPageBuildPrimaryLabel,
+        isLoading: _saving,
+        error: _error,
+        onPrimary: _save,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (widget.remaining != null)
+              Wrap(
+                spacing: PlanActSpacing.sm,
+                children: [
+                  OutlinedButton(
+                    onPressed: _saving ? null : _editCurrent,
+                    child: Text(planActL10n(context).inboxPageBuildLabel5),
+                  ),
+                  TextButton(
+                    onPressed: _saving ? null : _rejectCurrent,
+                    child: Text(planActL10n(context).inboxPageBuildLabel6),
+                  ),
+                ],
               ),
-            ),
-          if (_recoveryAccounts != null &&
-              widget.finance is BankRecoveryRepository)
-            TextButton(
-              onPressed: _saving ? null : _recover,
-              child: Text(planActL10n(context).bankRecoveryReview),
-            ),
-          if (_item.suggestion.draft.currencyEvidence?.requiresSelection ==
-              true)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  planActL10n(context).inboxDefaultUnitAmount(
-                    PersianNumbers.format(
-                      MoneyInputFormatter.groupText(
-                        _item.suggestion.draft.currencyEvidence!.sourceAmount
-                            .toString(),
+            if (widget.remaining != null)
+              Text(
+                planActL10n(context).sequentialReviewRemaining(
+                  PersianNumbers.format(widget.remaining!),
+                ),
+              ),
+            if (_recoveryAccounts != null &&
+                widget.finance is BankRecoveryRepository)
+              TextButton(
+                onPressed: _saving ? null : _recover,
+                child: Text(planActL10n(context).bankRecoveryReview),
+              ),
+            if (_item.suggestion.draft.currencyEvidence?.requiresSelection ==
+                true)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    planActL10n(context).inboxDefaultUnitAmount(
+                      PersianNumbers.format(
+                        MoneyInputFormatter.groupText(
+                          _item.suggestion.draft.currencyEvidence!.sourceAmount
+                              .toString(),
+                        ),
                       ),
+                      _proposedUnit!.label,
                     ),
-                    _proposedUnit!.label,
                   ),
-                ),
-                Text(planActL10n(context).inboxDefaultUnitConfirmationNotice),
-                DropdownButtonFormField<SmsMoneyUnit>(
-                  initialValue: _proposedUnit,
-                  isExpanded: true,
-                  decoration: InputDecoration(
-                    labelText: planActL10n(context)
-                        .smsReviewEditorBuildLabelText,
+                  Text(planActL10n(context).inboxDefaultUnitConfirmationNotice),
+                  DropdownButtonFormField<SmsMoneyUnit>(
+                    initialValue: _proposedUnit,
+                    isExpanded: true,
+                    decoration: InputDecoration(
+                      labelText: planActL10n(context)
+                          .smsReviewEditorBuildLabelText,
+                    ),
+                    items: [
+                      for (final unit in SmsMoneyUnit.values)
+                        DropdownMenuItem(value: unit, child: Text(unit.label)),
+                    ],
+                    onChanged: _saving
+                        ? null
+                        : (value) => setState(() => _proposedUnit = value!),
                   ),
-                  items: [
-                    for (final unit in SmsMoneyUnit.values)
-                      DropdownMenuItem(value: unit, child: Text(unit.label)),
-                  ],
-                  onChanged: _saving
-                      ? null
-                      : (value) => setState(() => _proposedUnit = value!),
+                ],
+              )
+            else
+              Text(
+                PersianMoneyText.money(
+                  _item.suggestion.draft.amount,
+                  unit: MoneyUnitScope.of(context),
                 ),
-              ],
-            )
-          else
+              ),
+            if (_balanceAcceptance != null)
+              SmsBalanceProposal(
+                item: _item.suggestion,
+                value: _balanceAcceptance!,
+                busy: _saving,
+                onChanged: (value) =>
+                    setState(() => _balanceAcceptance = value),
+              ),
+            SmsOriginalEvidence(suggestion: _item.suggestion),
+            const SizedBox(height: PlanActSpacing.md),
             Text(
-              PersianMoneyText.money(
-                _item.suggestion.draft.amount,
-                unit: MoneyUnitScope.of(context),
-              ),
-            ),
-          if (_balanceAcceptance != null)
-            SmsBalanceProposal(
-              item: _item.suggestion,
-              value: _balanceAcceptance!,
-              busy: _saving,
-              onChanged: (value) => setState(() => _balanceAcceptance = value),
-            ),
-          SmsOriginalEvidence(suggestion: _item.suggestion),
-          const SizedBox(height: PlanActSpacing.md),
-          Text(
-            planActL10n(context).inboxPageBuildChildren2(
-              (smsReviewTimestamp(_item.suggestion.draft.occurredAt))
-                  .toString(),
-            ),
-          ),
-          if (_item.suggestion.extractedEvidence?.isTransfer == true ||
-              _item.suggestion.draft.type == 'transfer')
-            Text(planActL10n(context).inboxPageSaveMessage)
-          else if (_item.suggestion.draft.type != 'income' &&
-              _item.suggestion.draft.type != 'expense')
-            Text(planActL10n(context).inboxPageBuildChildren3)
-          else
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              value: _classificationAcknowledged,
-              onChanged: _saving
-                  ? null
-                  : (value) => setState(
-                      () => _classificationAcknowledged = value == true,
-                    ),
-              title: Text(
-                planActL10n(context).inboxPageBuildTitle5(
-                  (_item.suggestion.draft.type == 'income'
-                          ? planActL10n(context).inboxPageBuildTitle4
-                          : planActL10n(context).inboxPageBuildTitle3)
-                      .toString(),
+              planActL10n(context).inboxPageBuildChildren2(
+                smsReviewTimestamp(
+                  _balanceAcceptance?.timeSource ==
+                          TransactionDateSource.receipt
+                      ? _balanceAcceptance!.acceptedTime!
+                      : SmsReviewTime.propose(_item.suggestion) ??
+                            _item.suggestion.draft.occurredAt,
                 ),
               ),
-              subtitle: Text(planActL10n(context).inboxPageBuildSubtitle),
             ),
-          if (_item.suggestion.draft.dateSource !=
-                  TransactionDateSource.extracted &&
-              _item.suggestion.draft.dateSource !=
-                  TransactionDateSource.reviewer)
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              value: _dateAcknowledged,
-              onChanged: _saving
-                  ? null
-                  : (value) =>
-                        setState(() => _dateAcknowledged = value == true),
-              title: Text(planActL10n(context).inboxPageBuildTitle6),
-              subtitle: Text(
-                _item.suggestion.draft.dateSource ==
-                        TransactionDateSource.receipt
-                    ? planActL10n(context).inboxPageBuildSubtitle2
-                    : planActL10n(context).inboxPageBuildSubtitle3,
+            if (_item.suggestion.extractedEvidence?.isTransfer == true ||
+                _item.suggestion.draft.type == 'transfer')
+              Text(planActL10n(context).inboxPageSaveMessage)
+            else if (_item.suggestion.draft.type != 'income' &&
+                _item.suggestion.draft.type != 'expense')
+              Text(planActL10n(context).inboxPageBuildChildren3)
+            else
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: _classificationAcknowledged,
+                onChanged: _saving
+                    ? null
+                    : (value) => setState(
+                        () => _classificationAcknowledged = value == true,
+                      ),
+                title: Text(
+                  planActL10n(context).inboxPageBuildTitle5(
+                    (_item.suggestion.draft.type == 'income'
+                            ? planActL10n(context).inboxPageBuildTitle4
+                            : planActL10n(context).inboxPageBuildTitle3)
+                        .toString(),
+                  ),
+                ),
+                subtitle: Text(planActL10n(context).inboxPageBuildSubtitle),
+              ),
+            if (_item.suggestion.draft.dateSource !=
+                    TransactionDateSource.extracted &&
+                _item.suggestion.draft.dateSource !=
+                    TransactionDateSource.reviewer)
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: _dateAcknowledged,
+                onChanged: _saving
+                    ? null
+                    : (value) =>
+                          setState(() => _dateAcknowledged = value == true),
+                title: Text(planActL10n(context).inboxPageBuildTitle6),
+                subtitle: Text(
+                  _item.suggestion.draft.dateSource ==
+                          TransactionDateSource.receipt
+                      ? planActL10n(context).inboxPageBuildSubtitle2
+                      : planActL10n(context).inboxPageBuildSubtitle3,
+                ),
+              ),
+            Text(
+              planActL10n(context).inboxPageBuildChildren5(
+                (_item.account?.name ??
+                        planActL10n(context).inboxPageBuildChildren4)
+                    .toString(),
               ),
             ),
-          Text(
-            planActL10n(context).inboxPageBuildChildren5(
-              (_item.account?.name ??
-                      planActL10n(context).inboxPageBuildChildren4)
-                  .toString(),
-            ),
-          ),
-          FinancialAccountPicker(
-            repository: widget.finance,
-            currency: _item.suggestion.draft.amount.currency,
-            enabled: !_saving,
-            onChanged: (account) => _account = account,
-            onCreateAccount: () =>
-                openFinancialAccountCreation(context, widget.finance),
-          ),
-          if (widget.tagRepository != null) ...[
-            const SizedBox(height: PlanActSpacing.lg),
-            DraftTagPicker(
-              repository: widget.tagRepository,
-              selected: _tags,
+            FinancialAccountPicker(
+              repository: widget.finance,
+              currency: _item.suggestion.draft.amount.currency,
               enabled: !_saving,
-              inlineSuggestions: true,
-              onChanged: (tags) => setState(() => _tags = tags),
+              onChanged: (account) => _account = account,
+              onCreateAccount: () =>
+                  openFinancialAccountCreation(context, widget.finance),
             ),
+            if (widget.tagRepository != null) ...[
+              const SizedBox(height: PlanActSpacing.lg),
+              DraftTagPicker(
+                repository: widget.tagRepository,
+                selected: _tags,
+                enabled: !_saving,
+                inlineSuggestions: true,
+                onChanged: (tags) => setState(() => _tags = tags),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     ),
   );

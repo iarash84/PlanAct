@@ -16,6 +16,44 @@ void main() {
     File('lib/l10n/app_fa.arb').readAsStringSync(),
   ) as Map<String, dynamic>;
 
+  test('evidence copy uses familiar contextual Persian terms', () {
+    final unfamiliar = RegExp(
+      r'(^|[^\u0600-\u06ff])(شاهد|شواهد)(?=$|[^\u0600-\u06ff])',
+    );
+    for (final entry in catalog.entries) {
+      if (entry.key.startsWith('@')) continue;
+      expect(
+        unfamiliar.hasMatch(entry.value as String),
+        isFalse,
+        reason: entry.key,
+      );
+    }
+    final copy = AppLocalizationsFa();
+    expect(copy.actualTextLabel, 'توضیحات تکمیلی نتیجه');
+    expect(copy.actualTextAdd, 'افزودن توضیحات تکمیلی');
+    expect(copy.actualTextEdit, 'ویرایش توضیحات تکمیلی');
+    expect(copy.inboxPageBuildChildren16, 'اطلاعات پیامک');
+    expect(
+      copy.smsReviewEditorBuildChildren,
+      'اطلاعات اصلی پیامک (بدون تغییر)',
+    );
+    expect(copy.smsBalanceTitle, 'گزارش موجودی بانک (مستقل از دفتر)');
+    expect(
+      copy.helpFaqEvidenceQuestion,
+      'یادداشت نتیجه با توضیحات تکمیلی چه فرقی دارد؟',
+    );
+    expect(
+      copy.helpFaqEvidenceAnswer,
+      contains('تاریخچهٔ نسخه‌هایش باقی می‌ماند'),
+    );
+    expect(copy.todayInboxViewAll, 'مشاهدهٔ همه در صندوق بررسی');
+    expect(PersianCopy.inboxMessage, copy.inboxMessage);
+    expect(
+      PersianCopy.smsCurrencyEvidenceMessage,
+      copy.smsCurrencyEvidenceMessage,
+    );
+  });
+
   test('catalog keys are unique and translator descriptions are English', () {
     final source = File('lib/l10n/app_fa.arb').readAsStringSync();
     // Check before decoding: JSON maps otherwise silently discard repeated keys.
@@ -92,6 +130,36 @@ void main() {
       'today_widget_quick_add',
     );
   });
+
+  test(
+    'occasion duplicate labels retain their distinct translation contexts',
+    () {
+      final copy = AppLocalizationsFa();
+      expect(copy.personalOccasionMonth, copy.calendarPageToggleLabel);
+      expect(copy.personalOccasionDay, copy.reportsPageContentMessage11);
+      expect(
+        copy.personalOccasionAllDay,
+        copy.weekTimelineViewContentChildren3,
+      );
+      expect(
+        copy.personalOccasionOther,
+        copy.quickCaptureSheetCommitmentCategoryOther,
+      );
+      expect(copy.personalOccasionOther, copy.reportsPrimaryTagOther);
+      for (final key in [
+        'calendarPageToggleLabel',
+        'reportsPageContentMessage11',
+        'weekTimelineViewContentChildren3',
+        'quickCaptureSheetCommitmentCategoryOther',
+      ]) {
+        expect(
+          (catalog['@$key'] as Map)['x-planact-introduced'],
+          isNull,
+          reason: 'Existing copy must remain in the migration baseline: $key',
+        );
+      }
+    },
+  );
 
   test('background gallery copy is separate from migrated templates', () {
     final copy = AppLocalizationsFa();
@@ -294,6 +362,8 @@ void main() {
                     'alarm-2026-10-14',
                     'holiday-data-2026-10-14',
                     'calendar-note-2026-10-14',
+                    'calendar-note-delete-2026-12-13',
+                    'personal-occasions-2026-12-12',
                     'checklist-2026-10-14',
                     'checklist-2026-10-18',
                     'search-2026-10-14',
@@ -324,6 +394,8 @@ void main() {
                     'help-faq-refresh-2026-12-05',
                     'commitment-cycles-2026-11-24',
                     'schedule-edit-2026-11-24',
+                    'occasion-search-2026-12-13',
+                    'release-notes-2026-12-13',
                     'commitment-association-2026-11-24',
                     'actual-text-evidence-job06',
                     'occurrence-allocation-2026-11-28',
@@ -369,8 +441,8 @@ void main() {
     expect(
       sha256.convert(utf8.encode(templates.join('\n'))).toString(),
       // Reviewed baseline for the current Persian catalog, including the
-      // approved help/FAQ copy now used by the More page.
-      'c56ea70e203d51818c1ab4d6a2a77244edbb1218622c0e264dadafcabdf09263',
+      // approved help/FAQ and contextual evidence terminology (2026-12-12).
+      '7981a44c9262cf263d962ae42a2709aa956117dc2d12338eb38f6a3c0976a102',
     );
     for (final entry in catalog.entries.where((e) => !e.key.startsWith('@'))) {
       final metadata = catalog['@${entry.key}'] as Map<String, dynamic>;
@@ -398,6 +470,39 @@ void main() {
 
   test('new feature copy has explicit introduction metadata', () {
     final groups = {
+      'personal-occasions-2026-12-12': {
+        'personalOccasionLabel',
+        'personalOccasionAddSubtitle',
+        'personalOccasionBirthday',
+        'personalOccasionWedding',
+        'personalOccasionAcquaintance',
+        'personalOccasionDeath',
+        'personalOccasionOther',
+        'personalOccasionUnknownYear',
+        'personalOccasionAnnual',
+        'personalOccasionAnnualHint',
+        'personalOccasionOnce',
+        'personalOccasionAllDay',
+        'personalOccasionRequired',
+        'personalOccasionInvalidDate',
+        'personalOccasionStale',
+        'personalOccasionSaveFailed',
+        'personalOccasionCreate',
+        'personalOccasionEdit',
+        'personalOccasionType',
+        'personalOccasionJalaliDate',
+        'personalOccasionMonth',
+        'personalOccasionDay',
+        'personalOccasionOriginalYear',
+        'personalOccasionYearHint',
+        'personalOccasionYearRequired',
+        'personalOccasionNoEffects',
+        'personalOccasionSaved',
+        'personalOccasionDeleted',
+        'personalOccasionDelete',
+        'personalOccasionDeleteConfirm',
+        'personalOccasionVisibility',
+      },
       'sms-balance-acceptance-2026-12-08': {
         'smsBalanceTitle',
         'smsBalanceAcceptance',

@@ -56,6 +56,11 @@ class _CalendarVisibilitySettingsState
                     (bool v) => value.copyWith(commitments: v),
                   ),
                   (
+                    l10n.personalOccasionVisibility,
+                    value.occasions,
+                    (bool v) => value.copyWith(occasions: v),
+                  ),
+                  (
                     l10n.calendarVisibilityNotes,
                     value.notes,
                     (bool v) => value.copyWith(notes: v),

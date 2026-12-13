@@ -1,4 +1,5 @@
 import 'package:planact/features/inbox/domain/sms_balance_acceptance.dart';
+import 'package:planact/features/inbox/domain/sms_review_time.dart';
 import 'package:planact/core/localization/persian_copy.g.dart';
 import 'package:planact/core/application/command_gate.dart';
 
@@ -720,6 +721,7 @@ class InboxUseCases {
         'Suggestion and account currencies must match',
       );
     }
+    balanceAcceptance?.validate(suggestion);
     final entry = _confirmationEntry(suggestion, draft, account);
     if (repository case final AtomicInboxConfirmation atomic) {
       return atomic.confirmAtomically(
@@ -744,9 +746,12 @@ class InboxUseCases {
     InboxSuggestion suggestion,
     SmsMoneyUnit? selectedUnit,
   ) {
-    final draft = selectedUnit == null
-        ? suggestion.draft
-        : suggestion.draft.selectUnresolvedCurrency(selectedUnit);
+    final draft = SmsReviewTime.confirmationDraft(
+      suggestion,
+      selectedUnit == null
+          ? suggestion.draft
+          : suggestion.draft.selectUnresolvedCurrency(selectedUnit),
+    );
     draft.validateConfirmation(extractedEvidence: suggestion.extractedEvidence);
     return draft;
   }

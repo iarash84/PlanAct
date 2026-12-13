@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:planact/core/ids/stable_id.dart';
 import 'package:planact/features/finance/domain/finance.dart';
 import 'package:planact/features/inbox/domain/inbox.dart';
+import 'package:planact/features/inbox/domain/sms_balance_acceptance.dart';
 import 'package:planact/features/inbox/domain/sms_transfer_pair.dart';
 
 /// Strict logical validation, shared by backup admission and regression tests.
@@ -14,6 +15,23 @@ abstract final class SmsTransferMetadata {
     required Map<String, Map<String, Object?>> entries,
     required Map<String, Map<String, Object?>> imports,
   }) {
+    for (final record in metadata.entries.where(
+      (e) => e.key.startsWith('inbox_review_v1:'),
+    )) {
+      final review = jsonDecode(record.value) as Map<String, dynamic>;
+      if (review.containsKey('balanceAcceptance')) {
+        SmsBalanceAcceptance.fromJson(
+          review['balanceAcceptance'] as Map<String, dynamic>,
+        );
+      }
+      for (final decision in review['history'] as List? ?? const []) {
+        if ((decision as Map).containsKey('balanceAcceptance')) {
+          SmsBalanceAcceptance.fromJson(
+            decision['balanceAcceptance'] as Map<String, dynamic>,
+          );
+        }
+      }
+    }
     final used = <String>{};
     if (metadata.keys.any(
       (key) => key.startsWith('sms_transfer_pair_') && !key.startsWith(prefix),

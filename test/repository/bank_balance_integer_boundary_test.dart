@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show StringExpressionOperators;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:planact/core/database/app_database.dart' show AppDatabase;
@@ -43,17 +44,22 @@ void main() {
     return result;
   }
 
-  Future<void> observe(int day, int value) => BankBalanceStore(db).observe(
-    BankBalanceObservation(
-      id: 'source-$day',
-      entryId: 'source-entry-$day',
-      accountId: account.id.value,
-      irr: value,
-      sourceAmount: value,
-      sourceUnit: 'rial',
-      transactionTime: DateTime.utc(2026, 1, day),
-    ),
-  );
+  Future<void> observe(int day, int value) async {
+    // A real linked pair has zero net effect and preserves the numeric boundary.
+    final source = await entry(1, day);
+    await entry(-1, day);
+    await BankBalanceStore(db).observe(
+      BankBalanceObservation(
+        id: 'source-${source.id.value}',
+        entryId: source.id.value,
+        accountId: account.id.value,
+        irr: value,
+        sourceAmount: value,
+        sourceUnit: 'rial',
+        transactionTime: DateTime.utc(2026, 1, day),
+      ),
+    );
+  }
 
   test('report accumulation rejects positive and negative int64 overflow', () async {
     for (final boundary in [maximum, minimum]) {
@@ -88,8 +94,12 @@ void main() {
 
   test('maximum supported difference and reversal remain exact', () async {
     await observe(2, maximum);
+    final snapshot = await repo.bankBalance(account.id.value);
+    expect(snapshot.reportLinkViolations, isEmpty);
+    expect(snapshot.canReconcile, isTrue);
+    expect(snapshot.difference, maximum);
     final decision = await repo.reconcileBankBalance(
-      await repo.bankBalance(account.id.value),
+      snapshot,
       BankReconciliationReason.unknownAdjustment,
     );
     expect(decision.amount.minorUnits, maximum);
@@ -141,7 +151,13 @@ void main() {
       repo.recoverBankReconciliations(preview),
       throwsA(isA<ValidationError>()),
     );
-    expect((await repo.listEntries()).length, 2);
+    expect((await repo.listEntries()).length, 6);
+    expect(
+      (await repo.listEntries()).where(
+        (e) => e.type == AccountEntryType.reversal,
+      ),
+      isEmpty,
+    );
     expect(
       (await repo.previewBankRecovery({account.id.value})).tokens,
       preview.tokens,
@@ -159,11 +175,31 @@ void main() {
     () async {
       await observe(1, minimum);
       final snapshot = await repo.bankBalance(account.id.value);
+      expect(snapshot.reportLinkViolations, isEmpty);
+      expect(snapshot.canReconcile, isTrue);
+      expect(snapshot.ledgerAtReport, 0);
+      expect(snapshot.difference, minimum);
+      final before = await repo.listEntries();
       await expectLater(
         repo.reconcileBankBalance(snapshot, BankReconciliationReason.knownFee),
-        throwsA(isA<ValidationError>()),
+        throwsA(
+          isA<ValidationError>().having(
+            (e) => e.message,
+            'numeric overflow message',
+            'Integer monetary result is outside int64',
+          ),
+        ),
       );
-      expect(await repo.listEntries(), isEmpty);
+      expect(
+        (await repo.listEntries()).map((e) => e.id),
+        before.map((e) => e.id),
+      );
+      expect(
+        await (db.select(
+          db.schemaMetadata,
+        )..where((t) => t.key.like('bank_reconciliation_v1:%'))).get(),
+        isEmpty,
+      );
       expect((await repo.bankBalance(account.id.value)).token, snapshot.token);
     },
   );

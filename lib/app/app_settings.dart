@@ -65,6 +65,14 @@ class AppSettings {
   static const _morningReminderEnabledKey = 'morning_reminder_enabled_v1';
   static const _morningReminderWindowKey = 'morning_reminder_window_v1';
   static const _morningReminderSentDayKey = 'morning_reminder_sent_day_v1';
+  static const _lastSeenReleaseNotesBuildKey =
+      'last_seen_release_notes_build_v1';
+
+  Future<String?> readLastSeenReleaseNotesBuild() =>
+      database.readMetadata(_lastSeenReleaseNotesBuildKey);
+
+  Future<void> writeLastSeenReleaseNotesBuild(String buildIdentity) =>
+      database.writeMetadata(_lastSeenReleaseNotesBuildKey, buildIdentity);
 
   Future<CalendarVisibility> readCalendarVisibility() async =>
       CalendarVisibility.parse(

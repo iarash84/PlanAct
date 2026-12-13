@@ -73,6 +73,51 @@ class BankBalanceStore {
           );
   }
 
+  /// Only for a new Inbox observation, inside its writer-admitted transaction.
+  /// Existing evidence must use [review], including legacy revision-zero heads.
+  Future<void> acceptInitial({
+    required BankBalanceObservation original,
+    required String? sourceUnit,
+    required DateTime? transactionTime,
+    required List<domain.AccountEntry> entries,
+  }) async {
+    final existing = await database.readMetadata(
+      'bank_observation_v1:${original.id}',
+    );
+    final history = await _values('bank_observation_review_v1:');
+    if (existing != null ||
+        history.any((r) => r['observationId'] == original.id) ||
+        original.revision != 0 ||
+        !original.active) {
+      throw const ValidationError(PersianCopy.bankBalanceStale);
+    }
+    for (final decision in await activeDecisions(original.accountId, entries)) {
+      final boundary = DateTime.parse(decision['through'] as String);
+      if (transactionTime == null ||
+          !transactionTime.isAfter(boundary) ||
+          (original.transactionTime != null &&
+              !original.transactionTime!.isAfter(boundary))) {
+        throw BankRecoveryRequired(PersianCopy.bankEvidenceDependency, {
+          original.accountId,
+        });
+      }
+    }
+    await observe(original);
+    if (sourceUnit != original.sourceUnit ||
+        transactionTime != original.transactionTime) {
+      await _review(
+        expected: original,
+        accountId: original.accountId,
+        sourceAmount: original.sourceAmount,
+        sourceUnit: sourceUnit,
+        transactionTime: transactionTime,
+        active: true,
+        entries: entries,
+        initial: true,
+      );
+    }
+  }
+
   Future<void> review({
     required BankBalanceObservation expected,
     required String accountId,
@@ -81,6 +126,25 @@ class BankBalanceStore {
     required DateTime? transactionTime,
     required bool active,
     required List<domain.AccountEntry> entries,
+  }) => _review(
+    expected: expected,
+    accountId: accountId,
+    sourceAmount: sourceAmount,
+    sourceUnit: sourceUnit,
+    transactionTime: transactionTime,
+    active: active,
+    entries: entries,
+  );
+
+  Future<void> _review({
+    required BankBalanceObservation expected,
+    required String accountId,
+    required int sourceAmount,
+    required String? sourceUnit,
+    required DateTime? transactionTime,
+    required bool active,
+    required List<domain.AccountEntry> entries,
+    bool initial = false,
   }) async {
     final current = (await observations())
         .where((o) => o.id == expected.id)
@@ -102,8 +166,9 @@ class BankBalanceStore {
     }
     // All evidence in either affected account participates in selection/ambiguity.
     // Evidence changes require a separately confirmed dependency recovery.
-    if ((await activeDecisions(current.accountId, entries)).isNotEmpty ||
-        (await activeDecisions(accountId, entries)).isNotEmpty) {
+    if (!initial &&
+        ((await activeDecisions(current.accountId, entries)).isNotEmpty ||
+            (await activeDecisions(accountId, entries)).isNotEmpty)) {
       throw BankRecoveryRequired(PersianCopy.bankEvidenceDependency, {
         current.accountId,
         accountId,
@@ -296,6 +361,13 @@ class BankBalanceStore {
     final account = await (database.select(
       database.financialAccounts,
     )..where((t) => t.id.equals(expected.accountId))).getSingle();
+    if (current.token == expected.token &&
+        current.reportLinkViolations.isNotEmpty) {
+      throw BankReportReviewRequired(
+        current.reportLinkViolations.keys.toSet(),
+        current.reportLinkViolations.values.toSet(),
+      );
+    }
     if (account.currency != 'IRR' ||
         account.status != 0 ||
         current.token != expected.token ||

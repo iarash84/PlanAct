@@ -6,7 +6,7 @@
 
 abstract final class PersianCopy {
   static const bankBalanceBackdatedBlocked = "این ثبت بر بازهٔ تطبیق‌شده اثر دارد. ابتدا ثبت تطبیق حساب را از فهرست تراکنش‌ها برگشت دهید، سپس دوباره تلاش کنید.";
-  static const bankBalanceStale = "اطلاعات حساب تغییر کرده یا شاهد کافی نیست. صفحه را تازه کنید و دوباره بررسی کنید.";
+  static const bankBalanceStale = "اطلاعات حساب تغییر کرده یا اطلاعات کافی نیست. صفحه را تازه کنید و دوباره بررسی کنید.";
   static const bankBalanceKnownFee = "کارمزد مشخص بانک";
   static const bankBalanceUnknownAdjustment = "تعدیل اختلاف نامعلوم حساب";
   static const appLockAuthenticationReason = "برای ورود به پلن‌اکت هویت خود را تأیید کنید.";
@@ -413,7 +413,7 @@ abstract final class PersianCopy {
   static const inboxUseCasesMessage2 = "این پیامک قبلاً وارد شده است.";
   static const inboxUseCasesStageSmsMessage = "متن یا شناسهٔ پیامک معتبر نیست.";
   static const inboxUseCasesEditMessage = "پیشنهاد بررسی‌شده قابل ویرایش نیست.";
-  static const inboxUseCasesEditMessage2 = "شواهد واحد پیامک نباید حذف شود.";
+  static const inboxUseCasesEditMessage2 = "اطلاعات واحد پیامک نباید حذف شود.";
   static const inboxUseCasesEditMessage3 = "پیشنهاد تغییر کرده است؛ ابتدا بازخوانی کنید.";
   static const smsIngestionMessage = "نسخهٔ ورود پیامک پشتیبانی نمی‌شود.";
   static const smsIngestionConsentMessage = "بازهٔ پیامک معتبر نیست.";
@@ -430,9 +430,9 @@ abstract final class PersianCopy {
   static const inboxValidateConfirmationMessage2 = "نوع تراکنش را صریحاً انتخاب کنید.";
   static const inboxValidateConfirmationMessage3 = "مبلغ معتبر و مثبت وارد کنید.";
   static const inboxValidateConfirmationMessage4 = "مبلغ و واحد بررسی‌شده با هم سازگار نیستند.";
-  static const inboxMessage = "نسخهٔ شواهد پیامک پشتیبانی نمی‌شود.";
+  static const inboxMessage = "نسخهٔ اطلاعات پیامک پشتیبانی نمی‌شود.";
   static const smsCurrencyEvidenceCanonicalIrrMessage = "مبلغ خارج از محدودهٔ مجاز است.";
-  static const smsCurrencyEvidenceMessage = "نسخهٔ شواهد واحد پیامک پشتیبانی نمی‌شود.";
+  static const smsCurrencyEvidenceMessage = "نسخهٔ اطلاعات واحد پیامک پشتیبانی نمی‌شود.";
   static const inboxPageInitStateOnError = "دریافت پیامک قطع شد؛ برای همگام‌سازی دوباره تلاش کنید.";
   static const inboxPageReloadMessage = "بارگذاری صف بررسی انجام نشد.";
   static const inboxPageSyncSmsMessage = "خواندن پیامک‌ها انجام نشد.";
@@ -818,7 +818,7 @@ abstract final class PersianCopy {
   static const smsDetectionAmounts = "نمایش مبلغ در اعلان بازشده";
   static const smsDetectionFailure = "اعلان به‌روز نشد. دوباره تلاش کنید؛ دریافت پیامک ادامه دارد.";
   static String smsDetectionAmountBody(String amount, String invitation) => "${amount} ریال — ${invitation}";
-  static const bankEvidenceDependency = "این حساب تطبیق فعال دارد. ابتدا تطبیق وابسته را از مسیر مالی باطل کنید؛ سپس گزارش موجودی را دوباره بررسی کنید. بازیابی خودکار در این مرحله پشتیبانی نمی‌شود.";
+  static const bankEvidenceDependency = "این تغییر به تطبیق‌های قبلی حساب وابسته است. «بررسی تطبیق‌های قبلی» را باز کنید و اثر لغو آن‌ها را پیش از تأیید ببینید. پس از بازیابی، تأیید این فرم را خودتان دوباره انجام دهید؛ هیچ تأییدی خودکار تکرار نمی‌شود.";
   static const smsTransferInvalid = "برای انتقال، دو پیامک با جهت مخالف، مبلغ و واحد دقیق برابر، زمان مشخص و دو حساب متفاوت لازم است.";
   static const smsTransferStale = "اطلاعات پیامک یا حساب تغییر کرده است؛ تازه‌سازی کنید و دوباره بررسی کنید.";
   static const smsTransferTitle = "انتقال بین حساب‌های خود";
@@ -835,4 +835,9 @@ abstract final class PersianCopy {
   static const smsTransferNoCounterpart = "پیامک مقابلِ تأییدنشده‌ای با جهت مخالف وجود ندارد.";
   static const smsTransferResolvedRequired = "ابتدا واحد و زمان واقعی هر دو پیامک را در ویرایش بررسی و ذخیره کنید. زمان دریافت جای زمان منبع نیست.";
   static const smsTransferRefresh = "تازه‌سازی اطلاعات برای بررسی دوباره";
+  static const personalOccasionBirthday = "تولد";
+  static const personalOccasionWedding = "ازدواج";
+  static const personalOccasionAcquaintance = "آشنایی";
+  static const personalOccasionDeath = "درگذشت";
+  static const personalOccasionOther = "سایر";
 }

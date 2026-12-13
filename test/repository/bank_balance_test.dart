@@ -185,10 +185,27 @@ void main() {
       await repo.saveAccount(account);
       final store = BankBalanceStore(db);
       for (final unit in ['rial', 'toman']) {
+        final sourceId = StableId.generate();
+        for (final type in [
+          AccountEntryType.income,
+          AccountEntryType.expense,
+        ]) {
+          await repo.saveEntry(
+            AccountEntry(
+              id: type == AccountEntryType.income
+                  ? sourceId
+                  : StableId.generate(),
+              accountId: account.id,
+              type: type,
+              amount: const Money(minorUnits: 1, currency: 'IRR'),
+              occurredAt: DateTime.utc(2026, 1, 1),
+            ),
+          );
+        }
         await store.observe(
           BankBalanceObservation(
             id: unit,
-            entryId: unit,
+            entryId: sourceId.value,
             accountId: account.id.value,
             irr: 1000,
             sourceAmount: unit == 'rial' ? 1000 : 100,
@@ -197,12 +214,16 @@ void main() {
           ),
         );
       }
+      final before = (await repo.listEntries()).map((e) => e.id).toList();
       final snapshot = await repo.bankBalance(account.id.value);
       expect(snapshot.latest!.irr, 1000);
       expect(snapshot.ambiguous, isFalse);
       expect(snapshot.observations, hasLength(2));
+      expect(snapshot.reportLinkViolations, isEmpty);
+      expect(snapshot.ledgerAtReport, 0);
       expect(snapshot.canReconcile, isTrue);
-      expect(await repo.listEntries(), isEmpty);
+      expect(before, hasLength(4));
+      expect((await repo.listEntries()).map((e) => e.id), before);
       expect((await repo.bankBalance(account.id.value)).token, snapshot.token);
     },
   );

@@ -19,10 +19,22 @@ Future<List<AccountEntry>> chain(
   await repo.saveAccount(account);
   final result = <AccountEntry>[];
   for (var i = 1; i <= 2; i++) {
+    final sourceId = StableId.generate();
+    for (final type in [AccountEntryType.income, AccountEntryType.expense]) {
+      await repo.saveEntry(
+        AccountEntry(
+          id: type == AccountEntryType.income ? sourceId : StableId.generate(),
+          accountId: account.id,
+          type: type,
+          amount: const Money(minorUnits: 1, currency: 'IRR'),
+          occurredAt: DateTime.utc(2026, 1, i),
+        ),
+      );
+    }
     await BankBalanceStore(db).observe(
       BankBalanceObservation(
         id: '${account.id.value}-$i',
-        entryId: 'source-$i',
+        entryId: sourceId.value,
         accountId: account.id.value,
         irr: 100 * i,
         sourceAmount: 100 * i,
@@ -88,7 +100,7 @@ void main() {
     repo = DriftFinanceRepository(db);
     await repo.recoverBankReconciliations(preview);
     var entries = await repo.listEntries();
-    expect(entries.length, 8);
+    expect(entries.length, 16);
     for (final original in originals) {
       final reversal = entries.singleWhere(
         (e) => e.referenceId == original.id.value,
@@ -117,7 +129,7 @@ void main() {
       repo.recoverBankReconciliations(preview),
       throwsA(anything),
     );
-    expect((await repo.listEntries()).length, 8);
+    expect((await repo.listEntries()).length, 16);
     await db.close();
     db = AppDatabase.forTesting(NativeDatabase(file));
     addTearDown(db.close);
@@ -161,7 +173,7 @@ void main() {
       repo.recoverBankReconciliations(preview),
       throwsA(anything),
     );
-    expect((await repo.listEntries()).length, 3);
+    expect((await repo.listEntries()).length, 7);
     final fresh = await repo.previewBankRecovery({a.id.value});
     // Fail the second reversal after the first insert and journal append.
     await db.customStatement(
@@ -174,7 +186,7 @@ void main() {
       repo.recoverBankReconciliations(fresh),
       throwsA(anything),
     );
-    expect((await repo.listEntries()).length, 3);
+    expect((await repo.listEntries()).length, 7);
     expect((await repo.previewBankRecovery({a.id.value})).decisions.length, 2);
     for (final decision in fresh.decisions) {
       expect(
@@ -190,7 +202,7 @@ void main() {
             .then((_) => true, onError: (Object _) => false),
     ]);
     expect(outcomes.where((success) => success).length, 1);
-    expect((await repo.listEntries()).length, 5);
+    expect((await repo.listEntries()).length, 9);
     expect((await repo.bankBalance(a.id.value)).ledgerAtReport, 0);
     expect(rebuildBalance(a, await repo.listEntries()).minorUnits, 777);
   });

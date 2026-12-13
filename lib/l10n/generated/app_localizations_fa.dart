@@ -10,6 +10,64 @@ class AppLocalizationsFa extends AppLocalizations {
   AppLocalizationsFa([String locale = 'fa']) : super(locale);
 
   @override
+  String get bankReportReviewRequired =>
+      'پیوند گزارش با تراکنش سازگار نیست. از سابقهٔ گزارش‌ها، اطلاعات گزارش و زمان آن را بررسی کنید؛ اگر تطبیق قبلی وابسته است، ابتدا وابستگی‌های آن را بازیابی کنید.';
+
+  @override
+  String get bankLinkMissing => 'تراکنش پیوندخورده پیدا نشد یا یکتا نیست.';
+
+  @override
+  String get bankLinkWrongAccount =>
+      'تراکنش پیوندخورده متعلق به حساب دیگری است.';
+
+  @override
+  String get bankLinkAfterReport =>
+      'زمان تراکنش پیوندخورده پس از زمان گزارش است.';
+
+  @override
+  String bankCurrentLedger(String amount) {
+    return 'موجودی فعلی دفتر: $amount';
+  }
+
+  @override
+  String bankSubsequentEffect(String count, String amount) {
+    return 'اثر خالص $count ثبت پس از گزارش: $amount';
+  }
+
+  @override
+  String bankPredictedCurrent(String amount) {
+    return 'موجودی فعلی پیش‌بینی‌شده پس از تطبیق: $amount';
+  }
+
+  @override
+  String get bankHistoricalReportHelp =>
+      'این گزارش، موجودی بانک در زمان گذشته است، نه استعلام زنده. با وجود ثبت‌های بعدی، موجودی فعلی لزوماً با مبلغ گزارش برابر نیست.';
+
+  @override
+  String get bankSavedRefreshFailed =>
+      'تغییر ثبت شد، اما تازه‌سازی نمایش انجام نشد. فقط تازه‌سازی را دوباره انجام دهید؛ ثبت تکرار نمی‌شود.';
+
+  @override
+  String get bankPeriodRetainedEffects =>
+      'گزارش‌های قبلی از مقایسهٔ دورهٔ تازه کنار گذاشته می‌شوند، اما همهٔ تراکنش‌ها، اثر تطبیق‌های قبلی و سابقه‌ها باقی می‌مانند. دورهٔ تازه منتظر گزارش جدیدِ واجد شرایط می‌ماند؛ شروع دوره هیچ پولی را برنمی‌گرداند.';
+
+  @override
+  String releaseNotesTitle(String version) {
+    return 'تغییرات نسخهٔ $version';
+  }
+
+  @override
+  String get releaseNotesDismiss => 'متوجه شدم';
+
+  @override
+  String get releaseNotesLoadFailed =>
+      'دریافت یا نمایش تغییرات نسخه انجام نشد؛ برای تلاش دوباره انتخاب کنید.';
+
+  @override
+  String get releaseNotesRememberFailed =>
+      'گزارش نمایش داده شد، اما ثبت دیده‌شدن انجام نشد؛ ممکن است دوباره نمایش داده شود.';
+
+  @override
   String get licensesTitle => 'مجوزهای نرم‌افزاری';
 
   @override
@@ -203,7 +261,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get bankBalanceStale =>
-      'اطلاعات حساب تغییر کرده یا شاهد کافی نیست. صفحه را تازه کنید و دوباره بررسی کنید.';
+      'اطلاعات حساب تغییر کرده یا اطلاعات کافی نیست. صفحه را تازه کنید و دوباره بررسی کنید.';
 
   @override
   String get bankBalanceKnownFee => 'کارمزد مشخص بانک';
@@ -2549,7 +2607,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get inboxUseCasesEditMessage => 'پیشنهاد بررسی‌شده قابل ویرایش نیست.';
 
   @override
-  String get inboxUseCasesEditMessage2 => 'شواهد واحد پیامک نباید حذف شود.';
+  String get inboxUseCasesEditMessage2 => 'اطلاعات واحد پیامک نباید حذف شود.';
 
   @override
   String get inboxUseCasesEditMessage3 =>
@@ -2611,7 +2669,7 @@ class AppLocalizationsFa extends AppLocalizations {
       'مبلغ و واحد بررسی‌شده با هم سازگار نیستند.';
 
   @override
-  String get inboxMessage => 'نسخهٔ شواهد پیامک پشتیبانی نمی‌شود.';
+  String get inboxMessage => 'نسخهٔ اطلاعات پیامک پشتیبانی نمی‌شود.';
 
   @override
   String get smsCurrencyEvidenceCanonicalIrrMessage =>
@@ -2619,7 +2677,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get smsCurrencyEvidenceMessage =>
-      'نسخهٔ شواهد واحد پیامک پشتیبانی نمی‌شود.';
+      'نسخهٔ اطلاعات واحد پیامک پشتیبانی نمی‌شود.';
 
   @override
   String get inboxPageInitStateOnError =>
@@ -2941,7 +2999,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get inboxPageBuildChildren15 => 'انتخاب شما';
 
   @override
-  String get inboxPageBuildChildren16 => 'شواهد پیامک';
+  String get inboxPageBuildChildren16 => 'اطلاعات پیامک';
 
   @override
   String inboxPageBuildChildren17(String value1, String value2) {
@@ -3025,11 +3083,11 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get smsReviewEditorBuildChildren => 'شواهد اصلی پیامک (بدون تغییر)';
+  String get smsReviewEditorBuildChildren => 'اطلاعات اصلی پیامک (بدون تغییر)';
 
   @override
   String get smsReviewEditorBuildChildren2 =>
-      'شواهد اصلی پیامک قدیمی در دسترس نیست.';
+      'اطلاعات اصلی پیامک قدیمی در دسترس نیست.';
 
   @override
   String get smsReviewEditorBuildChildren3 => 'واحد نامشخص';
@@ -3143,7 +3201,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get smsReviewEditorBuildChildren22 =>
-      'شواهد پیامک نشان‌دهندهٔ انتقال است؛ ثبت درآمد یا هزینه مجاز نیست. انتقال را در بخش مالی بین دو حساب ثبت کنید.';
+      'اطلاعات پیامک نشان‌دهندهٔ انتقال است؛ ثبت درآمد یا هزینه مجاز نیست. انتقال را در بخش مالی بین دو حساب ثبت کنید.';
 
   @override
   String smsReviewEditorBuildChildren23(String value1) {
@@ -5077,6 +5135,19 @@ class AppLocalizationsFa extends AppLocalizations {
   String get calendarNoteCreateTitle => 'افزودن یادداشت';
 
   @override
+  String get calendarNoteDelete => 'حذف یادداشت';
+
+  @override
+  String get calendarNoteDeleted => 'یادداشت حذف شد.';
+
+  @override
+  String get calendarNoteDeleteConfirm =>
+      'این یادداشت از امروز، تقویم و جست‌وجو حذف می‌شود. امکان بازگردانی در برنامه ندارد. حذف شود؟';
+
+  @override
+  String get calendarNoteDeleteFailed => 'یادداشت حذف نشد. دوباره تلاش کنید.';
+
+  @override
   String get calendarNoteEditTitle => 'ویرایش یادداشت';
 
   @override
@@ -5523,7 +5594,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get bankEvidenceDependency =>
-      'این حساب تطبیق فعال دارد. ابتدا تطبیق وابسته را از مسیر مالی باطل کنید؛ سپس گزارش موجودی را دوباره بررسی کنید. بازیابی خودکار در این مرحله پشتیبانی نمی‌شود.';
+      'این تغییر به تطبیق‌های قبلی حساب وابسته است. «بررسی تطبیق‌های قبلی» را باز کنید و اثر لغو آن‌ها را پیش از تأیید ببینید. پس از بازیابی، تأیید این فرم را خودتان دوباره انجام دهید؛ هیچ تأییدی خودکار تکرار نمی‌شود.';
 
   @override
   String get bankEvidenceAmount => 'مبلغ مانده در واحد منبع';
@@ -5589,7 +5660,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get helpAccountsBalanceAnswer =>
-      'موجودی دفتر از ثبت‌های مالی حساب محاسبه می‌شود؛ گزارش بانک شاهد مستقلی است و دفتر را خودکار عوض نمی‌کند. پس از تأیید پیامک، گزارش کامل همراه همان ثبت ذخیره می‌شود و تأیید دوباره لازم ندارد. تازه‌ترین گزارش معتبر بر اساس زمان واقعی منبع انتخاب می‌شود، نه دریافت یا تأیید پیامک؛ گزارش قدیمی‌تر جای جدیدتر را نمی‌گیرد. گزارش‌های هم‌زمان با مبلغ یکسان پس از تبدیل دقیق واحد با هم سازگارند؛ مبلغ‌های متفاوت در تازه‌ترین زمان، زمان نامعلوم یا واحد نامعلوم نباید حدس زده شوند.';
+      'موجودی دفتر از ثبت‌های مالی حساب محاسبه می‌شود؛ گزارش بانک اطلاعات مستقلی دارد و دفتر را خودکار عوض نمی‌کند. پس از تأیید پیامک، گزارش کامل همراه همان ثبت ذخیره می‌شود و تأیید دوباره لازم ندارد. تازه‌ترین گزارش معتبر بر اساس زمان واقعی منبع انتخاب می‌شود، نه دریافت یا تأیید پیامک؛ گزارش قدیمی‌تر جای جدیدتر را نمی‌گیرد. گزارش‌های هم‌زمان با مبلغ یکسان پس از تبدیل دقیق واحد با هم سازگارند؛ مبلغ‌های متفاوت در تازه‌ترین زمان، زمان نامعلوم یا واحد نامعلوم نباید حدس زده شوند.';
 
   @override
   String get helpAccountsReviewQuestion =>
@@ -5597,7 +5668,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get helpAccountsReviewAnswer =>
-      'در مالی ← حساب‌ها، منوی حساب ← «تاریخچهٔ گزارش‌های موجودی» را باز کنید و برای گزارش مورد نظر، «بررسی گزارش موجودی» را بزنید. گزارش‌ها از تازه‌ترین زمان منبع، ابتدا ۲۰ مورد و سپس با «نمایش گزارش‌های بیشتر» نشان داده می‌شوند؛ بی‌زمان‌ها پس از زمان‌های معلوم‌اند. حساب، مبلغ، واحد و تاریخ و ساعت را بررسی کنید. واحد معلوم مستقل از تنظیم ریال یا تومان حفظ می‌شود؛ برای واحد نامعلوم، پیشنهاد قابل تغییر تنظیمات تا پایان فرم ثابت است و فقط تأیید نهایی آن را ذخیره می‌کند. بررسی، بی‌اعتبارکردن یا معتبرکردن دوباره، فقط شواهد و تاریخچهٔ گزارش را تغییر می‌دهد؛ تراکنش یا موجودی دفتر تغییر نمی‌کند. گزارش اصلی حفظ می‌شود و بستن بدون تأیید چیزی ثبت نمی‌کند.';
+      'در مالی ← حساب‌ها، منوی حساب ← «تاریخچهٔ گزارش‌های موجودی» را باز کنید و برای گزارش مورد نظر، «بررسی گزارش موجودی» را بزنید. گزارش‌ها از تازه‌ترین زمان منبع، ابتدا ۲۰ مورد و سپس با «نمایش گزارش‌های بیشتر» نشان داده می‌شوند؛ بی‌زمان‌ها پس از زمان‌های معلوم‌اند. حساب، مبلغ، واحد و تاریخ و ساعت را بررسی کنید. واحد معلوم مستقل از تنظیم ریال یا تومان حفظ می‌شود؛ برای واحد نامعلوم، پیشنهاد قابل تغییر تنظیمات تا پایان فرم ثابت است و فقط تأیید نهایی آن را ذخیره می‌کند. بررسی، بی‌اعتبارکردن یا معتبرکردن دوباره، فقط اطلاعات و تاریخچهٔ گزارش را تغییر می‌دهد؛ تراکنش یا موجودی دفتر تغییر نمی‌کند. گزارش اصلی حفظ می‌شود و بستن بدون تأیید چیزی ثبت نمی‌کند.';
 
   @override
   String get helpAccountsReconcileQuestion =>
@@ -5836,7 +5907,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get helpFaqSmsConfirmAnswer =>
-      'مبلغ، جهت، حساب پیشنهادی، واحد و تاریخ و ساعت تراکنش را بررسی کنید؛ حساب پیشنهادی به معنی شناسایی قطعی نیست. کارت پیامک زمان دریافت را جدا از زمان استخراج‌شده یا انتخاب‌شدهٔ تراکنش نشان می‌دهد. زمان دریافت را زمان واقعی تراکنش فرض نکنید؛ تاریخ یا ساعت ناقص و هشدار تکراری‌بودن را پیش از ثبت بررسی کنید. جزئیات و شواهد اصلی قابل بازکردن‌اند. هشتگ‌های اختیاری نیز پیش‌نویس‌اند و همراه تأیید نهایی ثبت می‌شوند، نه با بازکردن فرم. پیامک دارای شاهد انتقال را به‌عنوان درآمد یا هزینه تأیید نکنید.';
+      'مبلغ، جهت، حساب پیشنهادی، واحد و تاریخ و ساعت تراکنش را بررسی کنید؛ حساب پیشنهادی به معنی شناسایی قطعی نیست. کارت پیامک زمان دریافت را جدا از زمان استخراج‌شده یا انتخاب‌شدهٔ تراکنش نشان می‌دهد. زمان دریافت را زمان واقعی تراکنش فرض نکنید؛ تاریخ یا ساعت ناقص و هشدار تکراری‌بودن را پیش از ثبت بررسی کنید. جزئیات و اطلاعات اصلی قابل بازکردن‌اند. هشتگ‌های اختیاری نیز پیش‌نویس‌اند و همراه تأیید نهایی ثبت می‌شوند، نه با بازکردن فرم. پیامک دارای نشانهٔ انتقال را به‌عنوان درآمد یا هزینه تأیید نکنید.';
 
   @override
   String get helpFaqSmsUnitQuestion =>
@@ -5968,11 +6039,11 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get helpFaqEvidenceQuestion =>
-      'یادداشت نتیجه با شاهد متنی چه فرقی دارد؟';
+      'یادداشت نتیجه با توضیحات تکمیلی چه فرقی دارد؟';
 
   @override
   String get helpFaqEvidenceAnswer =>
-      'یادداشت نتیجه هنگام ثبت همان نتیجه نگه داشته می‌شود. شاهد متنی از مسیر صریح شواهد نتیجه ایجاد، ویرایش یا کنار گذاشته می‌شود و تاریخچهٔ نسخه‌هایش باقی می‌ماند. تا وقتی دوره فعال است، شواهد نتیجه‌های قبلی، حتی پس از بازگشایی نوبت یا توقف و بایگانی تعهد، قابل مدیریت‌اند؛ دورهٔ پایان‌یافته فقط خواندنی است. بازگشایی نوبت شاهد را به نتیجهٔ تازه منتقل یا حذف نمی‌کند. شاهد متنی به‌تنهایی وضعیت، پرداخت یا اعتبار را تغییر نمی‌دهد.';
+      'یادداشت نتیجه هنگام ثبت همان نتیجه نگه داشته می‌شود. توضیحات تکمیلی از بخش توضیحات تکمیلی نتیجه ایجاد، ویرایش یا کنار گذاشته می‌شود و تاریخچهٔ نسخه‌هایش باقی می‌ماند. تا وقتی دوره فعال است، توضیحات تکمیلی نتیجه‌های قبلی، حتی پس از بازگشایی نوبت یا توقف و بایگانی تعهد، قابل مدیریت‌اند؛ دورهٔ پایان‌یافته فقط خواندنی است. بازگشایی نوبت توضیحات تکمیلی را به نتیجهٔ تازه منتقل یا حذف نمی‌کند. توضیحات تکمیلی به‌تنهایی وضعیت، پرداخت یا اعتبار را تغییر نمی‌دهد.';
 
   @override
   String get helpFaqSmsTransferQuestion =>
@@ -5988,7 +6059,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get helpFaqSmsCounterpartAnswer =>
-      'پیشنهاد خودکار فقط برای دو پیامک بدون ابهام با جهت مخالف، مبلغ دقیق برابر، واحد معلوم، شواهد کامل و یکتای دو حساب متفاوت و فاصلهٔ زمان واقعی منبع حداکثر ۱۰ دقیقه ساخته می‌شود؛ زمان دریافت جای زمان منبع نیست. پیشنهاد خودکار هم ثبت مالی نیست و تأیید شما را می‌خواهد. انتخاب دستی می‌تواند پیامک دیررس، با مبلغ متفاوت یا واحد و زمان حل‌نشده را برای بررسی نشان دهد؛ پیش از ثبت باید مبلغ دو سمت برابر و اطلاعات لازم روشن شوند. «بررسی انتقال» در کارت عادی فقط وقتی پیامک مقابل در پیشنهادهای بارگذاری‌شده وجود دارد دیده می‌شود. رد پیشنهادِ جفت‌شدن با رد خود پیامک فرق دارد.';
+      'پیشنهاد خودکار فقط برای دو پیامک بدون ابهام با جهت مخالف، مبلغ دقیق برابر، واحد معلوم، اطلاعات کامل و یکتای دو حساب متفاوت و فاصلهٔ زمان واقعی منبع حداکثر ۱۰ دقیقه ساخته می‌شود؛ زمان دریافت جای زمان منبع نیست. پیشنهاد خودکار هم ثبت مالی نیست و تأیید شما را می‌خواهد. انتخاب دستی می‌تواند پیامک دیررس، با مبلغ متفاوت یا واحد و زمان حل‌نشده را برای بررسی نشان دهد؛ پیش از ثبت باید مبلغ دو سمت برابر و اطلاعات لازم روشن شوند. «بررسی انتقال» در کارت عادی فقط وقتی پیامک مقابل در پیشنهادهای بارگذاری‌شده وجود دارد دیده می‌شود. رد پیشنهادِ جفت‌شدن با رد خود پیامک فرق دارد.';
 
   @override
   String get helpFaqReportsQuestion =>
@@ -6068,7 +6139,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get actualOptionalNote => 'یادداشت نتیجه (اختیاری)';
 
   @override
-  String get actualTextLabel => 'شاهد متنی نتیجه';
+  String get actualTextLabel => 'توضیحات تکمیلی نتیجه';
 
   @override
   String get actualTextLatest => 'آخرین متن ثبت‌شده؛ پیش‌نویس شما حفظ شده است';
@@ -6084,10 +6155,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get actualTextDiscard => 'کنار گذاشتن متن';
 
   @override
-  String get actualTextAdd => 'افزودن شاهد متنی';
+  String get actualTextAdd => 'افزودن توضیحات تکمیلی';
 
   @override
-  String get actualTextEdit => 'ویرایش شاهد متنی';
+  String get actualTextEdit => 'ویرایش توضیحات تکمیلی';
 
   @override
   String get actualTextRefreshError =>
@@ -6661,7 +6732,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get todayWidgetRows => 'رخدادهای امروز در آخرین بررسی';
 
   @override
-  String get smsBalanceTitle => 'شاهد مستقل ماندهٔ بانک';
+  String get smsBalanceTitle => 'گزارش موجودی بانک (مستقل از دفتر)';
 
   @override
   String get smsBalanceAcceptance =>
@@ -6673,7 +6744,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get smsBalanceReceiptProposal =>
-      'زمان دریافت فقط پیشنهاد ثبت مالی است، نه زمان واقعی گزارش بانک؛ تا انتخاب صریح زمان واقعی، شاهد مانده ناقص می‌ماند.';
+      'زمان دریافت فقط پیشنهاد ثبت مالی است، نه زمان واقعی گزارش بانک؛ تا انتخاب صریح زمان واقعی، اطلاعات گزارش موجودی ناقص می‌ماند.';
 
   @override
   String get smsBalanceActualTime => 'انتخاب تاریخ و ساعت واقعی گزارش بانک';
@@ -6731,4 +6802,109 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get settingsSeasonalIconsApplyError =>
       'تنظیم ذخیره شده است، اما اعمال آیکون انجام نشد. برای اعمال دوباره تلاش کنید.';
+
+  @override
+  String get personalOccasionLabel => 'مناسبت شخصی';
+
+  @override
+  String get personalOccasionAddSubtitle =>
+      'تولد، سالگرد و روزهای به‌یادماندنی';
+
+  @override
+  String get personalOccasionBirthday => 'تولد';
+
+  @override
+  String get personalOccasionWedding => 'ازدواج';
+
+  @override
+  String get personalOccasionAcquaintance => 'آشنایی';
+
+  @override
+  String get personalOccasionDeath => 'درگذشت';
+
+  @override
+  String get personalOccasionOther => 'سایر';
+
+  @override
+  String get personalOccasionUnknownYear => 'سال مبدأ نامعلوم';
+
+  @override
+  String get personalOccasionAnnual => 'تکرار سالانه';
+
+  @override
+  String get personalOccasionAnnualHint => 'هر سال در همین روز جلالی';
+
+  @override
+  String get personalOccasionOnce => 'فقط یک‌بار در سال مشخص‌شده';
+
+  @override
+  String get personalOccasionAllDay => 'تمام‌روز';
+
+  @override
+  String get personalOccasionRequired =>
+      'عنوان، ماه و روز را مشخص کنید؛ برای مناسبت یک‌باره سال مبدأ لازم است.';
+
+  @override
+  String get personalOccasionInvalidDate =>
+      'تاریخ جلالی معتبر نیست؛ روز، ماه و سال را بررسی کنید.';
+
+  @override
+  String get personalOccasionStale =>
+      'این مناسبت تغییر کرده یا حذف شده است؛ فرم را ببندید و از تقویم دوباره باز کنید.';
+
+  @override
+  String get personalOccasionSaveFailed =>
+      'ذخیره انجام نشد. پیش‌نویس شما حفظ شده است؛ دوباره تلاش کنید.';
+
+  @override
+  String get personalOccasionCreate => 'افزودن مناسبت شخصی';
+
+  @override
+  String get personalOccasionEdit => 'ویرایش مناسبت';
+
+  @override
+  String get personalOccasionType => 'نوع مناسبت';
+
+  @override
+  String get personalOccasionJalaliDate => 'تاریخ جلالی مناسبت';
+
+  @override
+  String get personalOccasionMonth => 'ماه';
+
+  @override
+  String get personalOccasionDay => 'روز';
+
+  @override
+  String get personalOccasionOriginalYear => 'سال مبدأ';
+
+  @override
+  String get personalOccasionYearHint =>
+      'اختیاری؛ اگر سال را نمی‌دانید، خالی بگذارید.';
+
+  @override
+  String get personalOccasionYearRequired =>
+      'برای مناسبت یک‌باره، سال واقعی لازم است.';
+
+  @override
+  String get personalOccasionNoEffects =>
+      'این مناسبت تعهد، یادآور، پرداخت یا اعتبار جلسه ایجاد نمی‌کند.';
+
+  @override
+  String get personalOccasionSaved => 'مناسبت ذخیره شد.';
+
+  @override
+  String get personalOccasionDeleted => 'مناسبت حذف شد.';
+
+  @override
+  String get personalOccasionDelete => 'حذف مناسبت';
+
+  @override
+  String get personalOccasionDeleteConfirm =>
+      'این مناسبت از امروز و تقویم حذف می‌شود؛ اگر سالانه باشد، همهٔ تکرارهای سالانهٔ آن نیز حذف می‌شوند. امکان بازگردانی در برنامه ندارد. حذف شود؟';
+
+  @override
+  String get personalOccasionVisibility => 'مناسبت‌های شخصی';
+
+  @override
+  String get searchOccasions => 'مناسبت‌ها';
 }

@@ -32,6 +32,69 @@ class BankBalancePanel extends StatefulWidget {
 
 class BankBalancePanelState extends State<BankBalancePanel> {
   bool _busy = false;
+  bool _refreshPending = false;
+  final Set<String> _retiredTokens = {};
+  bool get _stale => _retiredTokens.contains(widget.snapshot.token);
+
+  Future<void> _refreshAfterCommit({bool retireSnapshot = true}) async {
+    if (retireSnapshot) _retiredTokens.add(widget.snapshot.token);
+    if (mounted) setState(() => _refreshPending = true);
+    try {
+      await widget.onChanged();
+      if (mounted) setState(() => _refreshPending = false);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(planActL10n(context).bankSavedRefreshFailed)),
+        );
+      }
+    }
+  }
+
+  Future<void> _retryRefresh() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await _refreshAfterCommit(retireSnapshot: false);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  List<Widget> _currentProjection(BankBalanceSnapshot snapshot) {
+    final l10n = planActL10n(context);
+    return [
+      Text(l10n.bankCurrentLedger(_money(snapshot.currentLedger))),
+      if (snapshot.latest != null) ...[
+        Text(
+          l10n.bankSubsequentEffect(
+            PersianNumbers.format(snapshot.subsequentEntryCount),
+            _money(snapshot.subsequentLedgerEffect),
+          ),
+        ),
+        if (snapshot.predictedCurrentAfterReconciliation case final predicted?)
+          Text(l10n.bankPredictedCurrent(_money(predicted))),
+        Text(l10n.bankHistoricalReportHelp),
+      ],
+    ];
+  }
+
+  List<Widget> _linkDiagnostics(BankBalanceSnapshot snapshot) {
+    if (snapshot.reportLinkViolations.isEmpty) return [];
+    final l10n = planActL10n(context);
+    return [
+      Text(l10n.bankReportReviewRequired),
+      for (final issue in snapshot.reportLinkViolations.entries)
+        Text(
+          '${issue.key}: ${switch (issue.value) {
+            BankReportLinkViolation.missingOrAmbiguousEntry => l10n.bankLinkMissing,
+            BankReportLinkViolation.wrongAccount => l10n.bankLinkWrongAccount,
+            BankReportLinkViolation.afterReportBoundary => l10n.bankLinkAfterReport,
+          }}',
+        ),
+    ];
+  }
+
   String _money(int amount) => PersianMoneyText.money(
     Money(minorUnits: amount, currency: 'IRR'),
     unit: MoneyUnitScope.of(context),
@@ -66,7 +129,7 @@ class BankBalancePanelState extends State<BankBalancePanel> {
       if (saved == true && mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(l10n.bankEvidenceSaved)));
-        await widget.onChanged();
+        await _refreshAfterCommit();
       }
     } catch (error) {
       if (mounted) {
@@ -174,13 +237,14 @@ class BankBalancePanelState extends State<BankBalancePanel> {
                                 }
                               } catch (_) {
                                 if (mounted) {
-                                  ScaffoldMessenger.of(
-                                    this.context,
-                                  ).showSnackBar(
-                                    SnackBar(
-                                      content: Text(l10n.bankBalanceFailure),
-                                    ),
-                                  );
+                                  ScaffoldMessenger.of(this.context)
+                                      .showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            l10n.bankSavedRefreshFailed,
+                                          ),
+                                        ),
+                                      );
                                 }
                               } finally {
                                 if (historyContext.mounted) {
@@ -210,19 +274,25 @@ class BankBalancePanelState extends State<BankBalancePanel> {
     final repository = widget.repository;
     if (_busy ||
         !widget.enabled ||
+        _stale ||
         repository is! BankComparisonPeriodRepository) {
       return;
     }
-    final saved = await showBankComparisonPeriod(
-      context,
-      repository as BankComparisonPeriodRepository,
-      widget.snapshot.accountId,
-    );
-    if (saved && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(planActL10n(context).bankPeriodSaved)),
+    try {
+      final saved = await showBankComparisonPeriod(
+        context,
+        repository as BankComparisonPeriodRepository,
+        widget.snapshot.accountId,
       );
-      await widget.onChanged();
+      if (saved && mounted) {
+        setState(() => _busy = true);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(planActL10n(context).bankPeriodSaved)),
+        );
+        await _refreshAfterCommit();
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -276,6 +346,14 @@ class BankBalancePanelState extends State<BankBalancePanel> {
                       ? l10n.bankBalanceBankLower(_money(-difference))
                       : l10n.bankBalanceBankHigher(_money(difference)),
                 ),
+              ..._currentProjection(snapshot),
+              ..._linkDiagnostics(snapshot),
+              if (snapshot.reportLinkViolations.isNotEmpty)
+                TextButton.icon(
+                  onPressed: _busy ? null : showHistory,
+                  icon: const Icon(Icons.manage_search_outlined),
+                  label: Text(l10n.bankBalanceHistory),
+                ),
               if (snapshot.activeReconciliation)
                 Text(l10n.bankBalanceAlreadyReconciled),
             ],
@@ -287,7 +365,7 @@ class BankBalancePanelState extends State<BankBalancePanel> {
             child: Text(l10n.commonCancel),
           ),
           FilledButton(
-            onPressed: widget.enabled && snapshot.canReconcile
+            onPressed: widget.enabled && !_stale && snapshot.canReconcile
                 ? () => Navigator.pop(context, true)
                 : null,
             child: Text(l10n.bankBalanceConfirm),
@@ -300,16 +378,24 @@ class BankBalancePanelState extends State<BankBalancePanel> {
 
   Future<void> _recover() async {
     final repository = widget.repository;
-    if (repository is! BankRecoveryRepository) return;
-    final saved = await showBankRecovery(
-      context,
-      repository as BankRecoveryRepository,
-      {widget.snapshot.accountId},
-    );
-    if (saved && mounted) await widget.onChanged();
+    if (_busy || _stale || repository is! BankRecoveryRepository) return;
+    try {
+      final saved = await showBankRecovery(
+        context,
+        repository as BankRecoveryRepository,
+        {widget.snapshot.accountId},
+      );
+      if (saved && mounted) {
+        setState(() => _busy = true);
+        await _refreshAfterCommit();
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   Future<void> _review() async {
+    if (_busy || _stale || !widget.snapshot.canReconcile) return;
     final l10n = planActL10n(context);
     BankReconciliationReason? reason;
     var missingTransaction = false;
@@ -347,6 +433,8 @@ class BankBalancePanelState extends State<BankBalancePanel> {
                           _money(widget.snapshot.difference!),
                         ),
                 ),
+                ..._currentProjection(widget.snapshot),
+                ..._linkDiagnostics(widget.snapshot),
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(l10n.bankBalanceMissingTransaction),
@@ -420,22 +508,36 @@ class BankBalancePanelState extends State<BankBalancePanel> {
     );
     if (approved != true || !mounted) return;
     setState(() => _busy = true);
-    var saved = false;
     try {
       await widget.repository.reconcileBankBalance(widget.snapshot, reason!);
-      saved = true;
-    } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l10n.bankBalanceFailure)));
+            .showSnackBar(SnackBar(content: Text(l10n.bankBalanceSaved)));
+        await _refreshAfterCommit();
       }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              error is BankReportReviewRequired
+                  ? l10n.bankReportReviewRequired
+                  : error is AppError
+                  ? error.message
+                  : l10n.bankBalanceFailure,
+            ),
+            action: error is BankReportReviewRequired
+                ? SnackBarAction(
+                    label: l10n.bankBalanceHistory,
+                    onPressed: showHistory,
+                  )
+                : null,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
-    if (saved && mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n.bankBalanceSaved)));
-      await widget.onChanged();
-    }
-    if (mounted) setState(() => _busy = false);
   }
 
   @override
@@ -482,6 +584,14 @@ class BankBalancePanelState extends State<BankBalancePanel> {
                   : l10n.bankBalanceBankHigher(_money(difference)),
             ),
         ],
+        ..._linkDiagnostics(snapshot),
+        if (_refreshPending || _stale)
+          TextButton.icon(
+            key: const ValueKey('bank-refresh-only'),
+            onPressed: _busy ? null : _retryRefresh,
+            icon: const Icon(Icons.refresh),
+            label: Text(l10n.commonRetry),
+          ),
         if (snapshot.activeReconciliation)
           Text(l10n.bankBalanceAlreadyReconciled),
         TextButton.icon(
@@ -489,7 +599,9 @@ class BankBalancePanelState extends State<BankBalancePanel> {
           icon: const Icon(Icons.balance_outlined),
           label: Text(l10n.bankBalanceReconcile),
         ),
-        if ((snapshot.activeReconciliation || snapshot.periodRevision > 0) &&
+        if ((snapshot.activeReconciliation ||
+                snapshot.periodRevision > 0 ||
+                snapshot.reportLinkViolations.isNotEmpty) &&
             widget.repository is BankRecoveryRepository)
           TextButton.icon(
             onPressed: _busy || !widget.enabled ? null : _recover,

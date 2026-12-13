@@ -1,0 +1,112 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:planact/features/release_notes/application/release_notes_startup.dart';
+import 'package:planact/features/release_notes/data/release_notes_catalog.dart';
+import 'package:planact/features/release_notes/domain/release_notes.dart';
+
+void main() {
+  final version = RegExp(
+    r'^version: (\d+\.\d+\.\d+)\+(\d+)$',
+    multiLine: true,
+  ).firstMatch(File('pubspec.yaml').readAsStringSync())!;
+  final expectedBuild = ReleaseNotesBuild(
+    version: version.group(1)!,
+    buildNumber:
+        Platform.environment['RELEASE_BUILD_NUMBER'] ?? version.group(2)!,
+  );
+
+  ReleaseNotesStartup startupFor(ReleaseNotesBuild build) =>
+      ReleaseNotesStartup(
+        loadInstalledBuild: () async => build,
+        readLastSeenBuild: () async => null,
+        writeLastSeenBuild: (_) async {},
+        catalog: releaseNotesCatalog,
+      );
+
+  test(
+    'authored catalog matches the exact configured release identity',
+    () async {
+      final pending = await startupFor(expectedBuild).findPending();
+      expect(pending, isNotNull);
+      expect(pending!.build.identity, expectedBuild.identity);
+      expect(pending.changes, hasLength(6));
+      expect(
+        pending.changes.every((change) => change.trim().isNotEmpty),
+        isTrue,
+      );
+      expect(pending.changes.join(' '), contains('مناسبت'));
+      expect(pending.changes.join(' '), contains('موجودی'));
+      expect(
+        releaseNotesCatalog
+            .map((release) => release.build.identity)
+            .toSet()
+            .length,
+        releaseNotesCatalog.length,
+      );
+    },
+  );
+
+  test('both Android artifacts bind notes to their installed build number', () {
+    final workflow = File('.github/workflows/release.yml').readAsStringSync();
+    final commands = RegExp(
+      r'flutter build apk[^\n]*\\\r?\n(?:[^\n]*\\\r?\n)*[^\n]*',
+    ).allMatches(workflow).map((match) => match.group(0)!).toList();
+    expect(commands, hasLength(2));
+    for (final command in commands) {
+      expect(command, contains(r'--build-name="$RELEASE_VERSION"'));
+      expect(command, contains(r'--build-number="$RELEASE_BUILD_NUMBER"'));
+      expect(
+        command,
+        contains(
+          r'--dart-define="PLANACT_RELEASE_NOTES_BUILD_NUMBER=$RELEASE_BUILD_NUMBER"',
+        ),
+      );
+    }
+    expect(
+      workflow,
+      contains(
+        'flutter test test/features/release_notes/release_notes_catalog_test.dart',
+      ),
+    );
+  });
+
+  test('catalog does not match a different build or version', () async {
+    expect(
+      await startupFor(
+        ReleaseNotesBuild(
+          version: expectedBuild.version,
+          buildNumber: '${expectedBuild.buildNumber}0',
+        ),
+      ).findPending(),
+      isNull,
+    );
+    expect(
+      await startupFor(
+        ReleaseNotesBuild(
+          version: '0.3.4',
+          buildNumber: expectedBuild.buildNumber,
+        ),
+      ).findPending(),
+      isNull,
+    );
+  });
+
+  test(
+    'acknowledging the actual catalog entry prevents repeat presentation',
+    () async {
+      String? seen;
+      final startup = ReleaseNotesStartup(
+        loadInstalledBuild: () async => expectedBuild,
+        readLastSeenBuild: () async => seen,
+        writeLastSeenBuild: (identity) async => seen = identity,
+        catalog: releaseNotesCatalog,
+      );
+      final pending = await startup.findPending();
+      expect(pending, isNotNull);
+      await startup.markSeen(pending!);
+      expect(seen, expectedBuild.identity);
+      expect(await startup.findPending(), isNull);
+    },
+  );
+}

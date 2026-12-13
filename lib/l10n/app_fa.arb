@@ -1,4 +1,50 @@
 {
+  "bankReportReviewRequired": "پیوند گزارش با تراکنش سازگار نیست. از سابقهٔ گزارش‌ها، اطلاعات گزارش و زمان آن را بررسی کنید؛ اگر تطبیق قبلی وابسته است، ابتدا وابستگی‌های آن را بازیابی کنید.",
+  "@bankReportReviewRequired": {"description": "Actionable report-link validation failure; evidence review and explicit recovery remain separate commands."},
+  "bankLinkMissing": "تراکنش پیوندخورده پیدا نشد یا یکتا نیست.",
+  "@bankLinkMissing": {"description": "Read-only diagnostic for a missing or ambiguous linked ledger entry."},
+  "bankLinkWrongAccount": "تراکنش پیوندخورده متعلق به حساب دیگری است.",
+  "@bankLinkWrongAccount": {"description": "Read-only diagnostic for a report linked to a different account."},
+  "bankLinkAfterReport": "زمان تراکنش پیوندخورده پس از زمان گزارش است.",
+  "@bankLinkAfterReport": {"description": "Read-only diagnostic for a linked transaction after the exact report boundary."},
+  "bankCurrentLedger": "موجودی فعلی دفتر: {amount}",
+  "@bankCurrentLedger": {"description": "Current local ledger balance, distinct from historical bank evidence.", "placeholders": {"amount": {"type": "String"}}},
+  "bankSubsequentEffect": "اثر خالص {count} ثبت پس از گزارش: {amount}",
+  "@bankSubsequentEffect": {"description": "Exact net ledger effect and count after the historical report boundary.", "placeholders": {"count": {"type": "String"}, "amount": {"type": "String"}}},
+  "bankPredictedCurrent": "موجودی فعلی پیش‌بینی‌شده پس از تطبیق: {amount}",
+  "@bankPredictedCurrent": {"description": "Projected current ledger after applying the historical reconciliation, including subsequent effects.", "placeholders": {"amount": {"type": "String"}}},
+  "bankHistoricalReportHelp": "این گزارش، موجودی بانک در زمان گذشته است، نه استعلام زنده. با وجود ثبت‌های بعدی، موجودی فعلی لزوماً با مبلغ گزارش برابر نیست.",
+  "@bankHistoricalReportHelp": {"description": "Explains why current ledger may legitimately differ from historical bank evidence."},
+  "bankSavedRefreshFailed": "تغییر ثبت شد، اما تازه‌سازی نمایش انجام نشد. فقط تازه‌سازی را دوباره انجام دهید؛ ثبت تکرار نمی‌شود.",
+  "@bankSavedRefreshFailed": {"description": "Post-commit read failure; retry must refresh only and must not repeat the committed command."},
+  "bankPeriodRetainedEffects": "گزارش‌های قبلی از مقایسهٔ دورهٔ تازه کنار گذاشته می‌شوند، اما همهٔ تراکنش‌ها، اثر تطبیق‌های قبلی و سابقه‌ها باقی می‌مانند. دورهٔ تازه منتظر گزارش جدیدِ واجد شرایط می‌ماند؛ شروع دوره هیچ پولی را برنمی‌گرداند.",
+  "@bankPeriodRetainedEffects": {"description": "New comparison period excludes historical evidence, retains all ledger and reconciliation effects, and waits for eligible new evidence."},
+  "releaseNotesTitle": "تغییرات نسخهٔ {version}",
+  "@releaseNotesTitle": {
+    "x-planact-introduced": "release-notes-2026-12-13",
+    "description": "Title of the one-time release notes dialog.",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "description": "Installed application version."
+      }
+    }
+  },
+  "releaseNotesDismiss": "متوجه شدم",
+  "@releaseNotesDismiss": {
+    "x-planact-introduced": "release-notes-2026-12-13",
+    "description": "Acknowledges and dismisses the installed release notes."
+  },
+  "releaseNotesLoadFailed": "دریافت یا نمایش تغییرات نسخه انجام نشد؛ برای تلاش دوباره انتخاب کنید.",
+  "@releaseNotesLoadFailed": {
+    "x-planact-introduced": "release-notes-2026-12-13",
+    "description": "Actionable failure to load or display the matching release notes."
+  },
+  "releaseNotesRememberFailed": "گزارش نمایش داده شد، اما ثبت دیده‌شدن انجام نشد؛ ممکن است دوباره نمایش داده شود.",
+  "@releaseNotesRememberFailed": {
+    "x-planact-introduced": "release-notes-2026-12-13",
+    "description": "Release notes were shown but the durable seen marker could not be saved."
+  },
   "licensesTitle": "مجوزهای نرم‌افزاری",
   "@licensesTitle": {"x-planact-introduced": "licenses-page-2026-12-07", "description": "Title of the bundled software license list."},
   "licensesIntroduction": "برای خواندن متن مجوز، نام برنامه یا کتابخانه را انتخاب کنید.",
@@ -285,7 +331,7 @@
     "description": "Error blocking a backdated financial entry that would affect an already reconciled period; reverse the reconciliation first to avoid double counting.",
     "x-planact-default": true
   },
-  "bankBalanceStale": "اطلاعات حساب تغییر کرده یا شاهد کافی نیست. صفحه را تازه کنید و دوباره بررسی کنید.",
+  "bankBalanceStale": "اطلاعات حساب تغییر کرده یا اطلاعات کافی نیست. صفحه را تازه کنید و دوباره بررسی کنید.",
   "@bankBalanceStale": {
     "x-planact-introduced": "bank-balance-2026-11-11",
     "description": "Error rejecting reconciliation because the account changed or source evidence is insufficient; refresh and review again.",
@@ -1668,6 +1714,7 @@
   },
   "calendarPageToggleLabel": "ماه",
   "@calendarPageToggleLabel": {
+    "x-planact-distinct-context": "Calendar month-view mode selector, distinct from the Jalali month field in personal-occasion authoring.",
     "description": "Application copy. Original usage: lib/features/calendar/presentation/calendar_page.dart:200."
   },
   "calendarPageToggleLabel2": "هفته",
@@ -2117,6 +2164,7 @@
   },
   "weekTimelineViewContentChildren3": "تمام‌روز",
   "@weekTimelineViewContentChildren3": {
+    "x-planact-distinct-context": "All-day section heading in the weekly timeline, distinct from the date-only personal-occasion label.",
     "description": "Application copy. Original usage: lib/features/calendar/presentation/week_timeline_view.dart:320.",
     "x-planact-default": true
   },
@@ -3946,7 +3994,7 @@
     "description": "Application copy. Original usage: lib/features/inbox/application/inbox_use_cases.dart:560.",
     "x-planact-default": true
   },
-  "inboxUseCasesEditMessage2": "شواهد واحد پیامک نباید حذف شود.",
+  "inboxUseCasesEditMessage2": "اطلاعات واحد پیامک نباید حذف شود.",
   "@inboxUseCasesEditMessage2": {
     "description": "Application copy. Original usage: lib/features/inbox/application/inbox_use_cases.dart:564.",
     "x-planact-default": true
@@ -4031,7 +4079,7 @@
     "description": "Application copy. Original usage: lib/features/inbox/domain/inbox.dart:213.",
     "x-planact-default": true
   },
-  "inboxMessage": "نسخهٔ شواهد پیامک پشتیبانی نمی‌شود.",
+  "inboxMessage": "نسخهٔ اطلاعات پیامک پشتیبانی نمی‌شود.",
   "@inboxMessage": {
     "description": "Application copy. Original usage: lib/features/inbox/domain/inbox.dart:287.",
     "x-planact-default": true
@@ -4041,7 +4089,7 @@
     "description": "Application copy. Original usage: lib/features/inbox/domain/sms_currency_evidence.dart:14.",
     "x-planact-default": true
   },
-  "smsCurrencyEvidenceMessage": "نسخهٔ شواهد واحد پیامک پشتیبانی نمی‌شود.",
+  "smsCurrencyEvidenceMessage": "نسخهٔ اطلاعات واحد پیامک پشتیبانی نمی‌شود.",
   "@smsCurrencyEvidenceMessage": {
     "description": "Application copy. Original usage: lib/features/inbox/domain/sms_currency_evidence.dart:49.",
     "x-planact-default": true
@@ -4527,7 +4575,7 @@
   "@inboxPageBuildChildren15": {
     "description": "Application copy. Original usage: lib/features/inbox/presentation/inbox_page.dart:1146."
   },
-  "inboxPageBuildChildren16": "شواهد پیامک",
+  "inboxPageBuildChildren16": "اطلاعات پیامک",
   "@inboxPageBuildChildren16": {
     "description": "Application copy. Original usage: lib/features/inbox/presentation/inbox_page.dart:1146."
   },
@@ -4677,11 +4725,11 @@
       }
     }
   },
-  "smsReviewEditorBuildChildren": "شواهد اصلی پیامک (بدون تغییر)",
+  "smsReviewEditorBuildChildren": "اطلاعات اصلی پیامک (بدون تغییر)",
   "@smsReviewEditorBuildChildren": {
     "description": "Application copy. Original usage: lib/features/inbox/presentation/sms_review_editor.dart:57."
   },
-  "smsReviewEditorBuildChildren2": "شواهد اصلی پیامک قدیمی در دسترس نیست.",
+  "smsReviewEditorBuildChildren2": "اطلاعات اصلی پیامک قدیمی در دسترس نیست.",
   "@smsReviewEditorBuildChildren2": {
     "description": "Application copy. Original usage: lib/features/inbox/presentation/sms_review_editor.dart:61."
   },
@@ -4857,7 +4905,7 @@
   "@smsReviewEditorBuildChildren21": {
     "description": "Application copy. Original usage: lib/features/inbox/presentation/sms_review_editor.dart:350."
   },
-  "smsReviewEditorBuildChildren22": "شواهد پیامک نشان‌دهندهٔ انتقال است؛ ثبت درآمد یا هزینه مجاز نیست. انتقال را در بخش مالی بین دو حساب ثبت کنید.",
+  "smsReviewEditorBuildChildren22": "اطلاعات پیامک نشان‌دهندهٔ انتقال است؛ ثبت درآمد یا هزینه مجاز نیست. انتقال را در بخش مالی بین دو حساب ثبت کنید.",
   "@smsReviewEditorBuildChildren22": {
     "description": "Application copy. Original usage: lib/features/inbox/presentation/sms_review_editor.dart:354."
   },
@@ -6194,6 +6242,7 @@
   },
   "reportsPageContentMessage11": "روز",
   "@reportsPageContentMessage11": {
+    "x-planact-distinct-context": "Daily report dimension label, distinct from the Jalali day-of-month field in personal-occasion authoring.",
     "description": "Application copy. Original usage: lib/features/reports/presentation/reports_page.dart:648.",
     "x-planact-default": true
   },
@@ -8019,6 +8068,26 @@
     "description": "Create note form title.",
     "x-planact-introduced": "calendar-note-2026-10-14"
   },
+  "calendarNoteDelete": "حذف یادداشت",
+  "@calendarNoteDelete": {
+    "description": "Explicit calendar note deletion action.",
+    "x-planact-introduced": "calendar-note-delete-2026-12-13"
+  },
+  "calendarNoteDeleted": "یادداشت حذف شد.",
+  "@calendarNoteDeleted": {
+    "description": "Feedback after durable calendar note deletion.",
+    "x-planact-introduced": "calendar-note-delete-2026-12-13"
+  },
+  "calendarNoteDeleteConfirm": "این یادداشت از امروز، تقویم و جست‌وجو حذف می‌شود. امکان بازگردانی در برنامه ندارد. حذف شود؟",
+  "@calendarNoteDeleteConfirm": {
+    "description": "Confirmation of terminal calendar note deletion; history remains retained.",
+    "x-planact-introduced": "calendar-note-delete-2026-12-13"
+  },
+  "calendarNoteDeleteFailed": "یادداشت حذف نشد. دوباره تلاش کنید.",
+  "@calendarNoteDeleteFailed": {
+    "description": "Retryable calendar note deletion failure before commit.",
+    "x-planact-introduced": "calendar-note-delete-2026-12-13"
+  },
   "calendarNoteEditTitle": "ویرایش یادداشت",
   "@calendarNoteEditTitle": {
     "description": "Edit note form title.",
@@ -8776,10 +8845,10 @@
     "x-planact-introduced": "bank-evidence-review-2026-11-16",
     "description": "Bank observation evidence review: bankEvidenceDisclosure"
   },
-  "bankEvidenceDependency": "این حساب تطبیق فعال دارد. ابتدا تطبیق وابسته را از مسیر مالی باطل کنید؛ سپس گزارش موجودی را دوباره بررسی کنید. بازیابی خودکار در این مرحله پشتیبانی نمی‌شود.",
+  "bankEvidenceDependency": "این تغییر به تطبیق‌های قبلی حساب وابسته است. «بررسی تطبیق‌های قبلی» را باز کنید و اثر لغو آن‌ها را پیش از تأیید ببینید. پس از بازیابی، تأیید این فرم را خودتان دوباره انجام دهید؛ هیچ تأییدی خودکار تکرار نمی‌شود.",
   "@bankEvidenceDependency": {
     "x-planact-introduced": "bank-evidence-review-2026-11-16",
-    "description": "Bank observation evidence review: bankEvidenceDependency",
+    "description": "Actionable dependency error in bank evidence and Inbox confirmation forms. Directs the user to explicitly preview and confirm conservative account-wide reconciliation recovery, then separately retry the retained form; recovery never automatically confirms it.",
     "x-planact-default": true
   },
   "bankEvidenceAmount": "مبلغ مانده در واحد منبع",
@@ -8872,7 +8941,7 @@
     "description": "Account help: BalanceQuestion. Describes existing explicit account operations and privacy boundaries.",
     "x-planact-introduced": "account-help-2026-11-18"
   },
-  "helpAccountsBalanceAnswer": "موجودی دفتر از ثبت‌های مالی حساب محاسبه می‌شود؛ گزارش بانک شاهد مستقلی است و دفتر را خودکار عوض نمی‌کند. پس از تأیید پیامک، گزارش کامل همراه همان ثبت ذخیره می‌شود و تأیید دوباره لازم ندارد. تازه‌ترین گزارش معتبر بر اساس زمان واقعی منبع انتخاب می‌شود، نه دریافت یا تأیید پیامک؛ گزارش قدیمی‌تر جای جدیدتر را نمی‌گیرد. گزارش‌های هم‌زمان با مبلغ یکسان پس از تبدیل دقیق واحد با هم سازگارند؛ مبلغ‌های متفاوت در تازه‌ترین زمان، زمان نامعلوم یا واحد نامعلوم نباید حدس زده شوند.",
+  "helpAccountsBalanceAnswer": "موجودی دفتر از ثبت‌های مالی حساب محاسبه می‌شود؛ گزارش بانک اطلاعات مستقلی دارد و دفتر را خودکار عوض نمی‌کند. پس از تأیید پیامک، گزارش کامل همراه همان ثبت ذخیره می‌شود و تأیید دوباره لازم ندارد. تازه‌ترین گزارش معتبر بر اساس زمان واقعی منبع انتخاب می‌شود، نه دریافت یا تأیید پیامک؛ گزارش قدیمی‌تر جای جدیدتر را نمی‌گیرد. گزارش‌های هم‌زمان با مبلغ یکسان پس از تبدیل دقیق واحد با هم سازگارند؛ مبلغ‌های متفاوت در تازه‌ترین زمان، زمان نامعلوم یا واحد نامعلوم نباید حدس زده شوند.",
   "@helpAccountsBalanceAnswer": {
     "description": "Account help: BalanceAnswer. Describes existing explicit account operations and privacy boundaries.",
     "x-planact-introduced": "account-help-2026-11-18"
@@ -8882,7 +8951,7 @@
     "description": "Account help: ReviewQuestion. Describes existing explicit account operations and privacy boundaries.",
     "x-planact-introduced": "account-help-2026-11-18"
   },
-  "helpAccountsReviewAnswer": "در مالی ← حساب‌ها، منوی حساب ← «تاریخچهٔ گزارش‌های موجودی» را باز کنید و برای گزارش مورد نظر، «بررسی گزارش موجودی» را بزنید. گزارش‌ها از تازه‌ترین زمان منبع، ابتدا ۲۰ مورد و سپس با «نمایش گزارش‌های بیشتر» نشان داده می‌شوند؛ بی‌زمان‌ها پس از زمان‌های معلوم‌اند. حساب، مبلغ، واحد و تاریخ و ساعت را بررسی کنید. واحد معلوم مستقل از تنظیم ریال یا تومان حفظ می‌شود؛ برای واحد نامعلوم، پیشنهاد قابل تغییر تنظیمات تا پایان فرم ثابت است و فقط تأیید نهایی آن را ذخیره می‌کند. بررسی، بی‌اعتبارکردن یا معتبرکردن دوباره، فقط شواهد و تاریخچهٔ گزارش را تغییر می‌دهد؛ تراکنش یا موجودی دفتر تغییر نمی‌کند. گزارش اصلی حفظ می‌شود و بستن بدون تأیید چیزی ثبت نمی‌کند.",
+  "helpAccountsReviewAnswer": "در مالی ← حساب‌ها، منوی حساب ← «تاریخچهٔ گزارش‌های موجودی» را باز کنید و برای گزارش مورد نظر، «بررسی گزارش موجودی» را بزنید. گزارش‌ها از تازه‌ترین زمان منبع، ابتدا ۲۰ مورد و سپس با «نمایش گزارش‌های بیشتر» نشان داده می‌شوند؛ بی‌زمان‌ها پس از زمان‌های معلوم‌اند. حساب، مبلغ، واحد و تاریخ و ساعت را بررسی کنید. واحد معلوم مستقل از تنظیم ریال یا تومان حفظ می‌شود؛ برای واحد نامعلوم، پیشنهاد قابل تغییر تنظیمات تا پایان فرم ثابت است و فقط تأیید نهایی آن را ذخیره می‌کند. بررسی، بی‌اعتبارکردن یا معتبرکردن دوباره، فقط اطلاعات و تاریخچهٔ گزارش را تغییر می‌دهد؛ تراکنش یا موجودی دفتر تغییر نمی‌کند. گزارش اصلی حفظ می‌شود و بستن بدون تأیید چیزی ثبت نمی‌کند.",
   "@helpAccountsReviewAnswer": {
     "description": "Account help: ReviewAnswer. Describes existing explicit account operations and privacy boundaries.",
     "x-planact-introduced": "account-help-2026-11-18"
@@ -9234,7 +9303,7 @@
     "description": "Help FAQ question for the local read-only help page.",
     "x-planact-introduced": "help-faq-refresh-2026-11-21"
   },
-  "helpFaqSmsConfirmAnswer": "مبلغ، جهت، حساب پیشنهادی، واحد و تاریخ و ساعت تراکنش را بررسی کنید؛ حساب پیشنهادی به معنی شناسایی قطعی نیست. کارت پیامک زمان دریافت را جدا از زمان استخراج‌شده یا انتخاب‌شدهٔ تراکنش نشان می‌دهد. زمان دریافت را زمان واقعی تراکنش فرض نکنید؛ تاریخ یا ساعت ناقص و هشدار تکراری‌بودن را پیش از ثبت بررسی کنید. جزئیات و شواهد اصلی قابل بازکردن‌اند. هشتگ‌های اختیاری نیز پیش‌نویس‌اند و همراه تأیید نهایی ثبت می‌شوند، نه با بازکردن فرم. پیامک دارای شاهد انتقال را به‌عنوان درآمد یا هزینه تأیید نکنید.",
+  "helpFaqSmsConfirmAnswer": "مبلغ، جهت، حساب پیشنهادی، واحد و تاریخ و ساعت تراکنش را بررسی کنید؛ حساب پیشنهادی به معنی شناسایی قطعی نیست. کارت پیامک زمان دریافت را جدا از زمان استخراج‌شده یا انتخاب‌شدهٔ تراکنش نشان می‌دهد. زمان دریافت را زمان واقعی تراکنش فرض نکنید؛ تاریخ یا ساعت ناقص و هشدار تکراری‌بودن را پیش از ثبت بررسی کنید. جزئیات و اطلاعات اصلی قابل بازکردن‌اند. هشتگ‌های اختیاری نیز پیش‌نویس‌اند و همراه تأیید نهایی ثبت می‌شوند، نه با بازکردن فرم. پیامک دارای نشانهٔ انتقال را به‌عنوان درآمد یا هزینه تأیید نکنید.",
   "@helpFaqSmsConfirmAnswer": {
     "description": "Help FAQ answer for the local read-only help page.",
     "x-planact-introduced": "help-faq-refresh-2026-11-21"
@@ -9404,12 +9473,12 @@
     "description": "Help answer describing explicit completion and independent next-cycle creation.",
     "x-planact-introduced": "help-faq-refresh-2026-12-05"
   },
-  "helpFaqEvidenceQuestion": "یادداشت نتیجه با شاهد متنی چه فرقی دارد؟",
+  "helpFaqEvidenceQuestion": "یادداشت نتیجه با توضیحات تکمیلی چه فرقی دارد؟",
   "@helpFaqEvidenceQuestion": {
     "description": "Help question distinguishing a recorded result note from revisioned text evidence.",
     "x-planact-introduced": "help-faq-refresh-2026-12-05"
   },
-  "helpFaqEvidenceAnswer": "یادداشت نتیجه هنگام ثبت همان نتیجه نگه داشته می‌شود. شاهد متنی از مسیر صریح شواهد نتیجه ایجاد، ویرایش یا کنار گذاشته می‌شود و تاریخچهٔ نسخه‌هایش باقی می‌ماند. تا وقتی دوره فعال است، شواهد نتیجه‌های قبلی، حتی پس از بازگشایی نوبت یا توقف و بایگانی تعهد، قابل مدیریت‌اند؛ دورهٔ پایان‌یافته فقط خواندنی است. بازگشایی نوبت شاهد را به نتیجهٔ تازه منتقل یا حذف نمی‌کند. شاهد متنی به‌تنهایی وضعیت، پرداخت یا اعتبار را تغییر نمی‌دهد.",
+  "helpFaqEvidenceAnswer": "یادداشت نتیجه هنگام ثبت همان نتیجه نگه داشته می‌شود. توضیحات تکمیلی از بخش توضیحات تکمیلی نتیجه ایجاد، ویرایش یا کنار گذاشته می‌شود و تاریخچهٔ نسخه‌هایش باقی می‌ماند. تا وقتی دوره فعال است، توضیحات تکمیلی نتیجه‌های قبلی، حتی پس از بازگشایی نوبت یا توقف و بایگانی تعهد، قابل مدیریت‌اند؛ دورهٔ پایان‌یافته فقط خواندنی است. بازگشایی نوبت توضیحات تکمیلی را به نتیجهٔ تازه منتقل یا حذف نمی‌کند. توضیحات تکمیلی به‌تنهایی وضعیت، پرداخت یا اعتبار را تغییر نمی‌دهد.",
   "@helpFaqEvidenceAnswer": {
     "description": "Help answer explaining ownership, history and active-cycle restrictions for text evidence.",
     "x-planact-introduced": "help-faq-refresh-2026-12-05"
@@ -9429,7 +9498,7 @@
     "description": "Help question distinguishing automatic SMS pairing from manual counterpart selection.",
     "x-planact-introduced": "help-faq-refresh-2026-12-05"
   },
-  "helpFaqSmsCounterpartAnswer": "پیشنهاد خودکار فقط برای دو پیامک بدون ابهام با جهت مخالف، مبلغ دقیق برابر، واحد معلوم، شواهد کامل و یکتای دو حساب متفاوت و فاصلهٔ زمان واقعی منبع حداکثر ۱۰ دقیقه ساخته می‌شود؛ زمان دریافت جای زمان منبع نیست. پیشنهاد خودکار هم ثبت مالی نیست و تأیید شما را می‌خواهد. انتخاب دستی می‌تواند پیامک دیررس، با مبلغ متفاوت یا واحد و زمان حل‌نشده را برای بررسی نشان دهد؛ پیش از ثبت باید مبلغ دو سمت برابر و اطلاعات لازم روشن شوند. «بررسی انتقال» در کارت عادی فقط وقتی پیامک مقابل در پیشنهادهای بارگذاری‌شده وجود دارد دیده می‌شود. رد پیشنهادِ جفت‌شدن با رد خود پیامک فرق دارد.",
+  "helpFaqSmsCounterpartAnswer": "پیشنهاد خودکار فقط برای دو پیامک بدون ابهام با جهت مخالف، مبلغ دقیق برابر، واحد معلوم، اطلاعات کامل و یکتای دو حساب متفاوت و فاصلهٔ زمان واقعی منبع حداکثر ۱۰ دقیقه ساخته می‌شود؛ زمان دریافت جای زمان منبع نیست. پیشنهاد خودکار هم ثبت مالی نیست و تأیید شما را می‌خواهد. انتخاب دستی می‌تواند پیامک دیررس، با مبلغ متفاوت یا واحد و زمان حل‌نشده را برای بررسی نشان دهد؛ پیش از ثبت باید مبلغ دو سمت برابر و اطلاعات لازم روشن شوند. «بررسی انتقال» در کارت عادی فقط وقتی پیامک مقابل در پیشنهادهای بارگذاری‌شده وجود دارد دیده می‌شود. رد پیشنهادِ جفت‌شدن با رد خود پیامک فرق دارد.",
   "@helpFaqSmsCounterpartAnswer": {
     "description": "Help answer explaining strict automatic candidates and broader manual review without inferred fees.",
     "x-planact-introduced": "help-faq-refresh-2026-12-05"
@@ -9545,7 +9614,7 @@
     "description": "Optional immutable note saved with a new actual result.",
     "x-planact-introduced": "actual-text-evidence-job06"
   },
-  "actualTextLabel": "شاهد متنی نتیجه",
+  "actualTextLabel": "توضیحات تکمیلی نتیجه",
   "@actualTextLabel": {
     "description": "Text evidence owned by one recorded result.",
     "x-planact-introduced": "actual-text-evidence-job06"
@@ -9570,12 +9639,12 @@
     "description": "Append a discard revision without deleting history.",
     "x-planact-introduced": "actual-text-evidence-job06"
   },
-  "actualTextAdd": "افزودن شاهد متنی",
+  "actualTextAdd": "افزودن توضیحات تکمیلی",
   "@actualTextAdd": {
     "description": "Create independent text evidence on this actual result.",
     "x-planact-introduced": "actual-text-evidence-job06"
   },
-  "actualTextEdit": "ویرایش شاهد متنی",
+  "actualTextEdit": "ویرایش توضیحات تکمیلی",
   "@actualTextEdit": {
     "description": "Edit one result-owned evidence item.",
     "x-planact-introduced": "actual-text-evidence-job06"
@@ -10560,7 +10629,7 @@
     "x-planact-android-resource": "today_widget_rows"
   },
 
-  "smsBalanceTitle": "شاهد مستقل ماندهٔ بانک",
+  "smsBalanceTitle": "گزارش موجودی بانک (مستقل از دفتر)",
   "@smsBalanceTitle": {
     "x-planact-introduced": "sms-balance-acceptance-2026-12-08",
     "description": "Inbox final confirmation independent bank balance evidence proposal and acceptance."
@@ -10575,7 +10644,7 @@
     "x-planact-introduced": "sms-balance-acceptance-2026-12-08",
     "description": "Inbox final confirmation independent bank balance evidence proposal and acceptance."
   },
-  "smsBalanceReceiptProposal": "زمان دریافت فقط پیشنهاد ثبت مالی است، نه زمان واقعی گزارش بانک؛ تا انتخاب صریح زمان واقعی، شاهد مانده ناقص می‌ماند.",
+  "smsBalanceReceiptProposal": "زمان دریافت فقط پیشنهاد ثبت مالی است، نه زمان واقعی گزارش بانک؛ تا انتخاب صریح زمان واقعی، اطلاعات گزارش موجودی ناقص می‌ماند.",
   "@smsBalanceReceiptProposal": {
     "x-planact-introduced": "sms-balance-acceptance-2026-12-08",
     "description": "Inbox final confirmation independent bank balance evidence proposal and acceptance."
@@ -10669,5 +10738,175 @@
   "@settingsSeasonalIconsApplyError": {
     "x-planact-introduced": "seasonal-icons-2026-12-08",
     "description": "Durable preference is saved but native icon application failed; retry does not resave the preference."
+  },
+
+  "personalOccasionLabel": "مناسبت شخصی",
+  "@personalOccasionLabel": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
+    "description": "Personal occasion UI: Label"
+  },
+  "personalOccasionAddSubtitle": "تولد، سالگرد و روزهای به‌یادماندنی",
+  "@personalOccasionAddSubtitle": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
+    "description": "Personal occasion UI: AddSubtitle"
+  },
+  "personalOccasionBirthday": "تولد",
+  "@personalOccasionBirthday": {
+    "x-planact-default": true,
+    "x-planact-introduced": "personal-occasions-2026-12-12",
+    "description": "Personal occasion UI: Birthday"
+  },
+  "personalOccasionWedding": "ازدواج",
+  "@personalOccasionWedding": {
+    "x-planact-default": true,
+    "x-planact-introduced": "personal-occasions-2026-12-12",
+    "description": "Personal occasion UI: Wedding"
+  },
+  "personalOccasionAcquaintance": "آشنایی",
+  "@personalOccasionAcquaintance": {
+    "x-planact-default": true,
+    "x-planact-introduced": "personal-occasions-2026-12-12",
+    "description": "Personal occasion UI: Acquaintance"
+  },
+  "personalOccasionDeath": "درگذشت",
+  "@personalOccasionDeath": {
+    "x-planact-default": true,
+    "x-planact-introduced": "personal-occasions-2026-12-12",
+    "description": "Personal occasion UI: Death"
+  },
+  "personalOccasionOther": "سایر",
+  "@personalOccasionOther": {
+    "x-planact-default": true,
+    "x-planact-distinct-context": "Personal-occasion type option, distinct from a commitment category or the remaining primary-tag report groups.",
+    "x-planact-introduced": "personal-occasions-2026-12-12",
+    "description": "Personal occasion UI: Other"
+  },
+  "personalOccasionUnknownYear": "سال مبدأ نامعلوم",
+  "@personalOccasionUnknownYear": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
+    "description": "Personal occasion UI: UnknownYear"
+  },
+  "personalOccasionAnnual": "تکرار سالانه",
+  "@personalOccasionAnnual": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
+    "description": "Personal occasion UI: Annual"
+  },
+  "personalOccasionAnnualHint": "هر سال در همین روز جلالی",
+  "@personalOccasionAnnualHint": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
+    "description": "Personal occasion UI: AnnualHint"
+  },
+  "personalOccasionOnce": "فقط یک‌بار در سال مشخص‌شده",
+  "@personalOccasionOnce": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
+    "description": "Personal occasion UI: Once"
+  },
+  "personalOccasionAllDay": "تمام‌روز",
+  "@personalOccasionAllDay": {
+    "x-planact-distinct-context": "Date-only personal-occasion label, distinct from the all-day section heading in the weekly timeline.",
+    "x-planact-introduced": "personal-occasions-2026-12-12",
+    "description": "Personal occasion UI: AllDay"
+  },
+  "personalOccasionRequired": "عنوان، ماه و روز را مشخص کنید؛ برای مناسبت یک‌باره سال مبدأ لازم است.",
+  "@personalOccasionRequired": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
+    "description": "Personal occasion UI: Required"
+  },
+  "personalOccasionInvalidDate": "تاریخ جلالی معتبر نیست؛ روز، ماه و سال را بررسی کنید.",
+  "@personalOccasionInvalidDate": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
+    "description": "Personal occasion UI: InvalidDate"
+  },
+  "personalOccasionStale": "این مناسبت تغییر کرده یا حذف شده است؛ فرم را ببندید و از تقویم دوباره باز کنید.",
+  "@personalOccasionStale": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
+    "description": "Personal occasion UI: Stale"
+  },
+  "personalOccasionSaveFailed": "ذخیره انجام نشد. پیش‌نویس شما حفظ شده است؛ دوباره تلاش کنید.",
+  "@personalOccasionSaveFailed": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
+    "description": "Personal occasion UI: SaveFailed"
+  },
+  "personalOccasionCreate": "افزودن مناسبت شخصی",
+  "@personalOccasionCreate": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
+    "description": "Personal occasion UI: Create"
+  },
+  "personalOccasionEdit": "ویرایش مناسبت",
+  "@personalOccasionEdit": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
+    "description": "Personal occasion UI: Edit"
+  },
+  "personalOccasionType": "نوع مناسبت",
+  "@personalOccasionType": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
+    "description": "Personal occasion UI: Type"
+  },
+  "personalOccasionJalaliDate": "تاریخ جلالی مناسبت",
+  "@personalOccasionJalaliDate": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
+    "description": "Personal occasion UI: JalaliDate"
+  },
+  "personalOccasionMonth": "ماه",
+  "@personalOccasionMonth": {
+    "x-planact-distinct-context": "Jalali month field in personal-occasion authoring, distinct from the Calendar month-view mode selector.",
+    "x-planact-introduced": "personal-occasions-2026-12-12",
+    "description": "Personal occasion UI: Month"
+  },
+  "personalOccasionDay": "روز",
+  "@personalOccasionDay": {
+    "x-planact-distinct-context": "Jalali day-of-month field in personal-occasion authoring, distinct from the daily report dimension label.",
+    "x-planact-introduced": "personal-occasions-2026-12-12",
+    "description": "Personal occasion UI: Day"
+  },
+  "personalOccasionOriginalYear": "سال مبدأ",
+  "@personalOccasionOriginalYear": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
+    "description": "Personal occasion UI: OriginalYear"
+  },
+  "personalOccasionYearHint": "اختیاری؛ اگر سال را نمی‌دانید، خالی بگذارید.",
+  "@personalOccasionYearHint": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
+    "description": "Personal occasion UI: YearHint"
+  },
+  "personalOccasionYearRequired": "برای مناسبت یک‌باره، سال واقعی لازم است.",
+  "@personalOccasionYearRequired": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
+    "description": "Personal occasion UI: YearRequired"
+  },
+  "personalOccasionNoEffects": "این مناسبت تعهد، یادآور، پرداخت یا اعتبار جلسه ایجاد نمی‌کند.",
+  "@personalOccasionNoEffects": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
+    "description": "Personal occasion UI: NoEffects"
+  },
+  "personalOccasionSaved": "مناسبت ذخیره شد.",
+  "@personalOccasionSaved": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
+    "description": "Personal occasion UI: Saved"
+  },
+  "personalOccasionDeleted": "مناسبت حذف شد.",
+  "@personalOccasionDeleted": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
+    "description": "Personal occasion UI: Deleted"
+  },
+  "personalOccasionDelete": "حذف مناسبت",
+  "@personalOccasionDelete": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
+    "description": "Personal occasion UI: Delete"
+  },
+  "personalOccasionDeleteConfirm": "این مناسبت از امروز و تقویم حذف می‌شود؛ اگر سالانه باشد، همهٔ تکرارهای سالانهٔ آن نیز حذف می‌شوند. امکان بازگردانی در برنامه ندارد. حذف شود؟",
+  "@personalOccasionDeleteConfirm": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
+    "description": "Personal occasion UI: DeleteConfirm"
+  },
+  "personalOccasionVisibility": "مناسبت‌های شخصی",
+  "@personalOccasionVisibility": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
+    "description": "Personal occasion UI: Visibility"
+  },
+  "searchOccasions": "مناسبت‌ها",
+  "@searchOccasions": {
+    "x-planact-introduced": "occasion-search-2026-12-13",
+    "description": "Independent personal occasion filter in global search"
   }
 }

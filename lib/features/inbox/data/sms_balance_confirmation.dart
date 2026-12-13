@@ -35,18 +35,10 @@ Future<void> saveSmsBalanceConfirmation(
     transactionTime: evidence.occurredAt,
   );
   final store = BankBalanceStore(database);
-  await store.observe(original);
-  if (acceptance != null &&
-      (acceptance.unit != unit ||
-          acceptance.actualTime != evidence.occurredAt)) {
-    await store.review(
-      expected: original,
-      accountId: original.accountId,
-      sourceAmount: amount,
-      sourceUnit: acceptance.unit.name,
-      transactionTime: acceptance.actualTime,
-      active: true,
-      entries: await DriftFinanceRepository(database).listEntries(),
-    );
-  }
+  await store.acceptInitial(
+    original: original,
+    sourceUnit: acceptance?.unit.name ?? unit?.name,
+    transactionTime: acceptance?.acceptedTime ?? evidence.occurredAt,
+    entries: await DriftFinanceRepository(database).listEntries(),
+  );
 }

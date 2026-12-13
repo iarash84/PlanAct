@@ -5,6 +5,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:planact/core/database/app_database.dart' show AppDatabase;
 import 'package:planact/core/ids/stable_id.dart';
+import 'package:planact/core/money/money.dart';
 import 'package:planact/features/backup/data/sqlite_backup_snapshot.dart';
 import 'package:planact/features/backup/data/sqlite_backup_storage.dart';
 import 'package:sqlite3/sqlite3.dart';
@@ -19,16 +20,19 @@ FinancialAccount account() => FinancialAccount(
   currency: 'IRR',
   type: FinancialAccountType.bank,
 );
-BankBalanceObservation source(String accountId, {DateTime? time}) =>
-    BankBalanceObservation(
-      id: 'sms',
-      entryId: 'entry',
-      accountId: accountId,
-      irr: null,
-      sourceAmount: 10,
-      sourceUnit: null,
-      transactionTime: time,
-    );
+BankBalanceObservation source(
+  String accountId, {
+  DateTime? time,
+  String entryId = 'entry',
+}) => BankBalanceObservation(
+  id: 'sms',
+  entryId: entryId,
+  accountId: accountId,
+  irr: null,
+  sourceAmount: 10,
+  sourceUnit: null,
+  transactionTime: time,
+);
 Future<void> review(
   DriftFinanceRepository repo,
   BankBalanceObservation expected, {
@@ -141,9 +145,17 @@ void main() {
       final repo = DriftFinanceRepository(db);
       final owner = account();
       await repo.saveAccount(owner);
-      final original = source(owner.id.value);
-      await BankBalanceStore(db).observe(original);
       final time = DateTime.utc(2026, 1, 1);
+      final linked = AccountEntry(
+        id: StableId.generate(),
+        accountId: owner.id,
+        type: AccountEntryType.income,
+        amount: const Money(minorUnits: 1, currency: 'IRR'),
+        occurredAt: time,
+      );
+      await repo.saveEntry(linked);
+      final original = source(owner.id.value, entryId: linked.id.value);
+      await BankBalanceStore(db).observe(original);
       await review(repo, original, time: time, amount: 50);
       final current = (await repo.bankBalance(owner.id.value))
           .observations
@@ -169,7 +181,11 @@ void main() {
         (await repo.bankBalance(owner.id.value)).observations.single.revision,
         1,
       );
-      expect((await repo.listEntries()).single.id, reconciliation.id);
+      expect(
+        (await repo.listEntries()).map((e) => e.id),
+        contains(reconciliation.id),
+      );
+      expect((await repo.listEntries()).length, 2);
       expect(await db.readMetadata('bank_observation_review_v1:sms:2'), isNull);
       await expectLater(
         BankBalanceStore(db).observe(

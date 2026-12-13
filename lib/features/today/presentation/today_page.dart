@@ -1,3 +1,7 @@
+import 'package:planact/features/notes/domain/calendar_note.dart';
+import 'package:planact/features/personal_occasions/domain/personal_occasion.dart';
+import 'package:planact/features/notes/presentation/calendar_note_tile.dart';
+import 'package:planact/features/personal_occasions/presentation/personal_occasion_widgets.dart';
 import 'package:planact/features/reconciliation/application/financial_relationship_summary.dart';
 import 'package:planact/features/reconciliation/presentation/financial_relationship_badge.dart';
 import 'package:planact/features/commitments/presentation/commitment_card_layout.dart';
@@ -39,6 +43,8 @@ class TodayPage extends StatefulWidget {
     required this.onCommitmentArchive,
     required this.onReview,
     this.onOccurrenceTap,
+    this.onDeleteOccasion,
+    this.onDeleteNote,
     this.onOpenOccurrenceRelationships,
     this.checklists = const {},
     this.checklistRepository,
@@ -66,6 +72,8 @@ class TodayPage extends StatefulWidget {
   final ValueChanged<TodayActionItem> onReview;
   final Future<void> Function(StableId)? onOpenOccurrenceRelationships;
   final ValueChanged<TodayActionItem>? onOccurrenceTap;
+  final ValueChanged<PersonalOccasion>? onDeleteOccasion;
+  final ValueChanged<CalendarNote>? onDeleteNote;
   final Map<StableId, CommitmentChecklist> checklists;
   final ChecklistRepository? checklistRepository;
   final Future<void> Function()? onChecklistUpdated;
@@ -321,6 +329,8 @@ class _TodayPageState extends State<TodayPage> {
                       ? null
                       : () => onOccurrenceTap(item),
                   onReview: () => onReview(item),
+                  onDeleteOccasion: widget.onDeleteOccasion,
+                  onDeleteNote: widget.onDeleteNote,
                   checklist: item.commitment == null
                       ? null
                       : checklists[item.commitment!.id],
@@ -472,11 +482,21 @@ class _AttentionGroups extends StatelessWidget {
     final entries = groups.entries.toList();
     return Column(
       children: [
-        for (var index = 0; index < entries.length; index++)
+        for (var index = 0; index < entries.length; index++) ...[
+          if (index > 0)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: PlanActSpacing.sm),
+              child: Divider(height: 1),
+            ),
           _AttentionGroupSurface(
             independentItems: _boundedPreview(entries[index].value.first),
             child: ExpansionTile(
               key: PageStorageKey('today-attention:${entries[index].key}'),
+              shape: const Border(),
+              collapsedShape: const Border(),
+              childrenPadding: const EdgeInsets.symmetric(
+                vertical: PlanActSpacing.sm,
+              ),
               initiallyExpanded:
                   index == 0 && !_boundedPreview(entries[index].value.first),
               title: Text(entries[index].key),
@@ -540,6 +560,7 @@ class _AttentionGroups extends StatelessWidget {
               ],
             ),
           ),
+        ],
       ],
     );
   }
@@ -555,12 +576,8 @@ class _AttentionGroupSurface extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: PlanActSpacing.xs),
-    child: independentItems
-        ? child
-        : Card(margin: EdgeInsets.zero, child: child),
-  );
+  Widget build(BuildContext context) =>
+      independentItems ? child : Card(margin: EdgeInsets.zero, child: child);
 }
 
 class _ActionItemCard extends StatefulWidget {
@@ -572,6 +589,8 @@ class _ActionItemCard extends StatefulWidget {
     this.onOpenOccurrenceRelationships,
     required this.onReview,
     this.grouped = false,
+    this.onDeleteOccasion,
+    this.onDeleteNote,
     this.checklist,
     this.checklistRepository,
     this.onEditCommitment,
@@ -586,6 +605,8 @@ class _ActionItemCard extends StatefulWidget {
   final VoidCallback? onOccurrenceTap;
   final VoidCallback onReview;
   final bool grouped;
+  final ValueChanged<PersonalOccasion>? onDeleteOccasion;
+  final ValueChanged<CalendarNote>? onDeleteNote;
   final CommitmentChecklist? checklist;
   final ChecklistRepository? checklistRepository;
   final ValueChanged<Commitment>? onEditCommitment;
@@ -613,6 +634,24 @@ class _ActionItemCardState extends State<_ActionItemCard> {
             : widget.summaries?.transactions[StableId.parse(
                 item.sourceReference!,
               )],
+      );
+    }
+    if (item.occasion != null) {
+      return PersonalOccasionTile(
+        occurrence: item.occasion!,
+        onEdit: widget.onReview,
+        onDelete: widget.onDeleteOccasion == null
+            ? null
+            : () => widget.onDeleteOccasion!(item.occasion!.occasion),
+      );
+    }
+    if (item.note != null) {
+      return CalendarNoteTile(
+        note: item.note!,
+        onEdit: widget.onReview,
+        onDelete: widget.onDeleteNote == null
+            ? null
+            : () => widget.onDeleteNote!(item.note!),
       );
     }
     final details = item.attentionItem;

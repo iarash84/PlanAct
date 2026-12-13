@@ -8,6 +8,22 @@ class BankRecoveryRequired extends ValidationError {
   final Set<String> accountIds;
 }
 
+enum BankReportLinkViolation {
+  missingOrAmbiguousEntry,
+  wrongAccount,
+  afterReportBoundary,
+}
+
+/// Evidence review (and, where required, dependency recovery) is explicit.
+class BankReportReviewRequired extends ValidationError {
+  const BankReportReviewRequired(this.observationIds, this.violations)
+    : super(
+        'زمان گزارش و تراکنش پیوندخورده سازگار نیست؛ اطلاعات گزارش را بررسی کنید و در صورت نیاز ابتدا وابستگی‌های تطبیق را بازیابی کنید.',
+      );
+  final Set<String> observationIds;
+  final Set<BankReportLinkViolation> violations;
+}
+
 class BankRecoveryDecision {
   const BankRecoveryDecision({
     required this.entry,
@@ -121,7 +137,20 @@ class BankBalanceSnapshot {
     this.accountName,
     this.periodRevision = 0,
     this.excludedObservationIds = const {},
+    this.reportLinkViolations = const {},
+    this.subsequentLedgerEffect = 0,
+    this.subsequentEntryCount = 0,
+    this.currentLedger = 0,
   });
+  final Map<String, BankReportLinkViolation> reportLinkViolations;
+  final int subsequentLedgerEffect;
+  final int subsequentEntryCount;
+  final int currentLedger;
+  int? get predictedCurrentAfterReconciliation => latest?.irr == null
+      ? null
+      : trySignedInt64(
+          BigInt.from(latest!.irr!) + BigInt.from(subsequentLedgerEffect),
+        );
   final int periodRevision;
   final Set<String> excludedObservationIds;
   final String? accountName;
@@ -138,6 +167,7 @@ class BankBalanceSnapshot {
   bool get canReconcile =>
       latest?.transactionTime != null &&
       !ambiguous &&
+      reportLinkViolations.isEmpty &&
       !activeReconciliation &&
       difference != null &&
       difference != 0;
@@ -182,6 +212,36 @@ BankBalanceSnapshot projectBankBalance({
   // Reconciliation compares corrected history, not historical cash reporting.
   // A later reversal therefore cancels its original effect at the boundary.
   final originals = {for (final entry in entries) entry.id.value: entry};
+  // Every agreeing latest report must have an unambiguous linked transaction.
+  // A representative ID must not hide an inconsistent tied report.
+  final violations = <String, BankReportLinkViolation>{};
+  if (latest != null) {
+    for (final report in reliable.where(
+      (o) => o.transactionTime!.isAtSameMomentAs(latest.transactionTime!),
+    )) {
+      final linked = entries
+          .where((e) => e.id.value == report.entryId)
+          .toList();
+      if (linked.length != 1) {
+        violations[report.id] = BankReportLinkViolation.missingOrAmbiguousEntry;
+      } else if (linked.single.accountId.value != report.accountId) {
+        violations[report.id] = BankReportLinkViolation.wrongAccount;
+      } else if (linked.single.occurredAt.isAfter(report.transactionTime!)) {
+        violations[report.id] = BankReportLinkViolation.afterReportBoundary;
+      }
+    }
+  }
+  BigInt effect(AccountEntry e) =>
+      (e.type == AccountEntryType.expense ||
+          e.type == AccountEntryType.transferOut)
+      ? -BigInt.from(e.amount.minorUnits)
+      : BigInt.from(e.amount.minorUnits);
+  final ownEntries = entries
+      .where((e) => e.accountId.value == accountId)
+      .toList();
+  final currentLedger = checkedSignedInt64(
+    ownEntries.fold<BigInt>(BigInt.zero, (sum, e) => sum + effect(e)),
+  );
   final atReport = latest == null
       ? 0
       : checkedSignedInt64(
@@ -213,6 +273,21 @@ BankBalanceSnapshot projectBankBalance({
     ledgerAtReport: atReport,
     token: token,
     activeReconciliation: activeReconciliation,
+    reportLinkViolations: Map.unmodifiable(violations),
+    currentLedger: currentLedger,
+    subsequentLedgerEffect: latest == null
+        ? 0
+        : checkedSignedInt64(
+            BigInt.from(currentLedger) - BigInt.from(atReport),
+          ),
+    subsequentEntryCount: latest == null
+        ? 0
+        : ownEntries.where((e) {
+            final effectiveTime = e.type == AccountEntryType.reversal
+                ? originals[e.referenceId]?.occurredAt ?? e.occurredAt
+                : e.occurredAt;
+            return effectiveTime.isAfter(latest.transactionTime!);
+          }).length,
   );
 }
 
