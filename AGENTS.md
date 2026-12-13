@@ -875,6 +875,10 @@ Use the logo primarily in appropriate brand moments such as the launcher, startu
 
 Before proposing a foundational palette or identity change, inspect the actual app icon/launcher assets and current theme implementation; do not infer palette values from this guidance alone.
 
+## Approved personal occasion icon identity (2026-12-13)
+
+Personal occasion icons use stable type identity: birthday amber, wedding rose, acquaintance violet, death anniversary muted blue-grey and other blue. This supersedes the shared secondary-container icon treatment only for personal occasions. Centralize brightness-specific foreground/container pairs and reuse existing identity families; preserve glyphs and localized semantics. Apply consistently to Today/upcoming, Month/Week cards, search, compact Month markers, the type selector and existing details. Keep ordinary text, actions, geometry and all command/durability contracts unchanged. Identity is not status and does not vary by theme preset. No schema, dependency, stored data or seasonal-launcher change is authorized. See docs/verification/PERSONAL_OCCASIONS_VERIFICATION.md for local evidence and open device/independent gates.
+
 ## Approved theme presets (2026-11-09)
 
 Settings offers four coordinated palettes (original PlanAct default, blue, purple,

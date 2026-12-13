@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:planact/app/theme/personal_occasion_palette.dart';
 import 'package:planact/app/theme/planact_radius.dart';
 import 'package:planact/app/theme/planact_spacing.dart';
 import 'package:planact/core/localization/planact_localizations.dart';
@@ -16,6 +17,44 @@ IconData personalOccasionIcon(PersonalOccasionType type) => switch (type) {
   PersonalOccasionType.death => Icons.local_florist_outlined,
   PersonalOccasionType.other => Icons.celebration_outlined,
 };
+
+/// Shared colored identity; compact consumers retain their existing geometry.
+class PersonalOccasionIcon extends StatelessWidget {
+  const PersonalOccasionIcon({
+    super.key,
+    required this.type,
+    this.semanticLabel,
+    this.framed = false,
+  });
+
+  final PersonalOccasionType type;
+  final String? semanticLabel;
+  final bool framed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = PersonalOccasionPalette.colors(
+      type,
+      Theme.of(context).brightness,
+    );
+    final icon = Icon(
+      personalOccasionIcon(type),
+      color: colors.foreground,
+      semanticLabel: semanticLabel ?? personalOccasionTypeLabel(context, type),
+    );
+    if (!framed) return icon;
+    return Container(
+      key: const ValueKey('personal-occasion-marker'),
+      padding: const EdgeInsets.all(PlanActSpacing.sm),
+      decoration: BoxDecoration(
+        color: colors.container,
+        border: Border.all(color: colors.foreground),
+        borderRadius: PlanActRadius.chip,
+      ),
+      child: icon,
+    );
+  }
+}
 
 String personalOccasionTypeLabel(
   BuildContext context,
@@ -70,19 +109,7 @@ class PersonalOccasionTile extends StatelessWidget {
       key: ValueKey('personal-occasion-${value.id.value}'),
       child: CommitmentCardLayout(
         grouped: true,
-        leading: Container(
-          key: const ValueKey('personal-occasion-marker'),
-          padding: const EdgeInsets.all(PlanActSpacing.sm),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.secondaryContainer,
-            borderRadius: PlanActRadius.chip,
-          ),
-          child: Icon(
-            personalOccasionIcon(value.type),
-            color: Theme.of(context).colorScheme.onSecondaryContainer,
-            semanticLabel: personalOccasionTypeLabel(context, value.type),
-          ),
-        ),
+        leading: PersonalOccasionIcon(type: value.type, framed: true),
         title: value.title,
         metadata: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

@@ -1134,8 +1134,8 @@ class _CalendarDay extends StatelessWidget {
                                   'month-occasion-${date.day}-${occasion.occasion.id.value}',
                                 ),
                                 height: markerHeight,
-                                child: Icon(
-                                  personalOccasionIcon(occasion.occasion.type),
+                                child: PersonalOccasionIcon(
+                                  type: occasion.occasion.type,
                                   semanticLabel: occasion.occasion.title,
                                 ),
                               ),

@@ -403,9 +403,8 @@ class _SearchPageState extends State<SearchPage> {
                                   Theme.of(context).brightness,
                                 ),
                               ),
-                              OccasionSearchTarget(:final value) => Icon(
-                                personalOccasionIcon(value.type),
-                              ),
+                              OccasionSearchTarget(:final value) =>
+                                PersonalOccasionIcon(type: value.type),
                               AccountSearchTarget() => const Icon(
                                 Icons.account_balance_wallet_outlined,
                               ),

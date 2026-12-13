@@ -7,6 +7,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:planact/app/planact_app.dart';
 import 'package:planact/app/theme/planact_theme.dart';
+import 'package:planact/app/theme/commitment_identity_palette.dart';
+import 'package:planact/features/commitments/domain/commitment_color.dart';
+import 'package:planact/app/theme/personal_occasion_palette.dart';
 import 'package:planact/core/database/app_database.dart' show AppDatabase;
 import 'package:planact/core/ids/stable_id.dart';
 import 'package:planact/core/time/jalali_date.dart';
@@ -49,6 +52,84 @@ Widget harness(Widget home, {double scale = 1, bool dark = false}) =>
     );
 
 void main() {
+  for (final brightness in Brightness.values) {
+    test('occasion identity contrast and distinct types $brightness', () {
+      const identities = {
+        PersonalOccasionType.birthday: CommitmentColor.amber,
+        PersonalOccasionType.wedding: CommitmentColor.rose,
+        PersonalOccasionType.acquaintance: CommitmentColor.violet,
+        PersonalOccasionType.other: CommitmentColor.blue,
+      };
+      for (final entry in identities.entries) {
+        expect(
+          PersonalOccasionPalette.colors(entry.key, brightness).foreground,
+          CommitmentIdentityPalette.background(entry.value, brightness),
+        );
+      }
+      expect(
+        PersonalOccasionPalette.colors(
+          PersonalOccasionType.death,
+          brightness,
+        ).foreground,
+        Color(brightness == Brightness.dark ? 0xffbecbd5 : 0xff4b5e6d),
+      );
+      final foregrounds = <Color>{};
+      final containers = <Color>{};
+      for (final type in PersonalOccasionType.values) {
+        final colors = PersonalOccasionPalette.colors(type, brightness);
+        foregrounds.add(colors.foreground);
+        containers.add(colors.container);
+        final a = colors.foreground.computeLuminance();
+        final b = colors.container.computeLuminance();
+        final contrast = ((a > b ? a : b) + .05) / ((a < b ? a : b) + .05);
+        expect(contrast, greaterThanOrEqualTo(4.5), reason: '$type');
+      }
+      expect(foregrounds, hasLength(5));
+      expect(containers, hasLength(5));
+    });
+    for (final type in PersonalOccasionType.values) {
+      testWidgets('shared colored icon and anchor card $type $brightness', (
+        tester,
+      ) async {
+        final value = PersonalOccasion(
+          id: StableId.generate(),
+          title: 'مناسبت',
+          type: type,
+          month: 1,
+          day: 1,
+        );
+        await tester.pumpWidget(
+          harness(
+            Scaffold(
+              body: Column(
+                children: [
+                  PersonalOccasionIcon(type: type),
+                  PersonalOccasionTile.anchor(occasion: value),
+                ],
+              ),
+            ),
+            dark: brightness == Brightness.dark,
+          ),
+        );
+        final colors = PersonalOccasionPalette.colors(type, brightness);
+        final icons = tester.widgetList<Icon>(
+          find.byIcon(personalOccasionIcon(type)),
+        );
+        expect(icons, hasLength(2));
+        for (final icon in icons) {
+          expect(icon.color, colors.foreground);
+          expect(icon.semanticLabel, isNotEmpty);
+        }
+        final marker = tester.widget<Container>(
+          find.byKey(const ValueKey('personal-occasion-marker')),
+        );
+        final decoration = marker.decoration as BoxDecoration;
+        expect(decoration.color, colors.container);
+        expect((decoration.border! as Border).top.color, colors.foreground);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
   for (final dark in [false, true]) {
     testWidgets(
       'shared occasion card wraps with direct actions and inert body dark=$dark',
@@ -103,11 +184,11 @@ void main() {
         final marker = tester.widget<Container>(
           find.byKey(const ValueKey('personal-occasion-marker')),
         );
-        final colors = Theme.of(tester.element(tile)).colorScheme;
-        expect(
-          (marker.decoration as BoxDecoration).color,
-          colors.secondaryContainer,
+        final colors = PersonalOccasionPalette.colors(
+          value.type,
+          dark ? Brightness.dark : Brightness.light,
         );
+        expect((marker.decoration as BoxDecoration).color, colors.container);
         expect(marker.padding, const EdgeInsets.all(8));
         expect(
           find.descendant(of: tile, matching: find.byType(Card)),

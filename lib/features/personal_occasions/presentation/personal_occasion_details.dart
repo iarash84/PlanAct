@@ -121,8 +121,8 @@ class _PersonalOccasionDetailsState extends State<PersonalOccasionDetails> {
         body: ListView(
           padding: const EdgeInsets.all(PlanActSpacing.page),
           children: [
-            Icon(
-              personalOccasionIcon(_value.type),
+            PersonalOccasionIcon(
+              type: _value.type,
               semanticLabel: personalOccasionTypeLabel(context, _value.type),
             ),
             const SizedBox(height: PlanActSpacing.lg),

@@ -168,7 +168,7 @@ class _PersonalOccasionEditorState extends State<PersonalOccasionEditor> {
                       value: type,
                       child: Row(
                         children: [
-                          Icon(personalOccasionIcon(type)),
+                          PersonalOccasionIcon(type: type),
                           const SizedBox(width: PlanActSpacing.sm),
                           Expanded(
                             child: Text(
