@@ -1688,6 +1688,7 @@
   },
   "calendarPageToggleLabel": "ماه",
   "@calendarPageToggleLabel": {
+    "x-planact-distinct-context": "Calendar month-view mode selector, distinct from the Jalali month field in personal-occasion authoring.",
     "description": "Application copy. Original usage: lib/features/calendar/presentation/calendar_page.dart:200."
   },
   "calendarPageToggleLabel2": "هفته",
@@ -2137,6 +2138,7 @@
   },
   "weekTimelineViewContentChildren3": "تمام‌روز",
   "@weekTimelineViewContentChildren3": {
+    "x-planact-distinct-context": "All-day section heading in the weekly timeline, distinct from the date-only personal-occasion label.",
     "description": "Application copy. Original usage: lib/features/calendar/presentation/week_timeline_view.dart:320.",
     "x-planact-default": true
   },
@@ -6214,6 +6216,7 @@
   },
   "reportsPageContentMessage11": "روز",
   "@reportsPageContentMessage11": {
+    "x-planact-distinct-context": "Daily report dimension label, distinct from the Jalali day-of-month field in personal-occasion authoring.",
     "description": "Application copy. Original usage: lib/features/reports/presentation/reports_page.dart:648.",
     "x-planact-default": true
   },
@@ -10713,126 +10716,161 @@
 
   "personalOccasionLabel": "مناسبت شخصی",
   "@personalOccasionLabel": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
     "description": "Personal occasion UI: Label"
   },
   "personalOccasionAddSubtitle": "تولد، سالگرد و روزهای به‌یادماندنی",
   "@personalOccasionAddSubtitle": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
     "description": "Personal occasion UI: AddSubtitle"
   },
   "personalOccasionBirthday": "تولد",
   "@personalOccasionBirthday": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
     "description": "Personal occasion UI: Birthday"
   },
   "personalOccasionWedding": "ازدواج",
   "@personalOccasionWedding": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
     "description": "Personal occasion UI: Wedding"
   },
   "personalOccasionAcquaintance": "آشنایی",
   "@personalOccasionAcquaintance": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
     "description": "Personal occasion UI: Acquaintance"
   },
   "personalOccasionDeath": "درگذشت",
   "@personalOccasionDeath": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
     "description": "Personal occasion UI: Death"
   },
   "personalOccasionOther": "سایر",
   "@personalOccasionOther": {
+    "x-planact-distinct-context": "Personal-occasion type option, distinct from a commitment category or the remaining primary-tag report groups.",
+    "x-planact-introduced": "personal-occasions-2026-12-12",
     "description": "Personal occasion UI: Other"
   },
   "personalOccasionUnknownYear": "سال مبدأ نامعلوم",
   "@personalOccasionUnknownYear": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
     "description": "Personal occasion UI: UnknownYear"
   },
   "personalOccasionAnnual": "تکرار سالانه",
   "@personalOccasionAnnual": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
     "description": "Personal occasion UI: Annual"
   },
   "personalOccasionAnnualHint": "هر سال در همین روز جلالی",
   "@personalOccasionAnnualHint": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
     "description": "Personal occasion UI: AnnualHint"
   },
   "personalOccasionOnce": "فقط یک‌بار در سال مشخص‌شده",
   "@personalOccasionOnce": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
     "description": "Personal occasion UI: Once"
   },
   "personalOccasionAllDay": "تمام‌روز",
   "@personalOccasionAllDay": {
+    "x-planact-distinct-context": "Date-only personal-occasion label, distinct from the all-day section heading in the weekly timeline.",
+    "x-planact-introduced": "personal-occasions-2026-12-12",
     "description": "Personal occasion UI: AllDay"
   },
   "personalOccasionRequired": "عنوان، ماه و روز را مشخص کنید؛ برای مناسبت یک‌باره سال مبدأ لازم است.",
   "@personalOccasionRequired": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
     "description": "Personal occasion UI: Required"
   },
   "personalOccasionInvalidDate": "تاریخ جلالی معتبر نیست؛ روز، ماه و سال را بررسی کنید.",
   "@personalOccasionInvalidDate": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
     "description": "Personal occasion UI: InvalidDate"
   },
   "personalOccasionStale": "این مناسبت تغییر کرده یا حذف شده است؛ فرم را ببندید و از تقویم دوباره باز کنید.",
   "@personalOccasionStale": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
     "description": "Personal occasion UI: Stale"
   },
   "personalOccasionSaveFailed": "ذخیره انجام نشد. پیش‌نویس شما حفظ شده است؛ دوباره تلاش کنید.",
   "@personalOccasionSaveFailed": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
     "description": "Personal occasion UI: SaveFailed"
   },
   "personalOccasionCreate": "افزودن مناسبت شخصی",
   "@personalOccasionCreate": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
     "description": "Personal occasion UI: Create"
   },
   "personalOccasionEdit": "ویرایش مناسبت",
   "@personalOccasionEdit": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
     "description": "Personal occasion UI: Edit"
   },
   "personalOccasionType": "نوع مناسبت",
   "@personalOccasionType": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
     "description": "Personal occasion UI: Type"
   },
   "personalOccasionJalaliDate": "تاریخ جلالی مناسبت",
   "@personalOccasionJalaliDate": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
     "description": "Personal occasion UI: JalaliDate"
   },
   "personalOccasionMonth": "ماه",
   "@personalOccasionMonth": {
+    "x-planact-distinct-context": "Jalali month field in personal-occasion authoring, distinct from the Calendar month-view mode selector.",
+    "x-planact-introduced": "personal-occasions-2026-12-12",
     "description": "Personal occasion UI: Month"
   },
   "personalOccasionDay": "روز",
   "@personalOccasionDay": {
+    "x-planact-distinct-context": "Jalali day-of-month field in personal-occasion authoring, distinct from the daily report dimension label.",
+    "x-planact-introduced": "personal-occasions-2026-12-12",
     "description": "Personal occasion UI: Day"
   },
   "personalOccasionOriginalYear": "سال مبدأ",
   "@personalOccasionOriginalYear": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
     "description": "Personal occasion UI: OriginalYear"
   },
   "personalOccasionYearHint": "اختیاری؛ اگر سال را نمی‌دانید، خالی بگذارید.",
   "@personalOccasionYearHint": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
     "description": "Personal occasion UI: YearHint"
   },
   "personalOccasionYearRequired": "برای مناسبت یک‌باره، سال واقعی لازم است.",
   "@personalOccasionYearRequired": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
     "description": "Personal occasion UI: YearRequired"
   },
   "personalOccasionNoEffects": "این مناسبت تعهد، یادآور، پرداخت یا اعتبار جلسه ایجاد نمی‌کند.",
   "@personalOccasionNoEffects": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
     "description": "Personal occasion UI: NoEffects"
   },
   "personalOccasionSaved": "مناسبت ذخیره شد.",
   "@personalOccasionSaved": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
     "description": "Personal occasion UI: Saved"
   },
   "personalOccasionDeleted": "مناسبت حذف شد.",
   "@personalOccasionDeleted": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
     "description": "Personal occasion UI: Deleted"
   },
   "personalOccasionDelete": "حذف مناسبت",
   "@personalOccasionDelete": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
     "description": "Personal occasion UI: Delete"
   },
   "personalOccasionDeleteConfirm": "این مناسبت از امروز و تقویم حذف می‌شود؛ اگر سالانه باشد، همهٔ تکرارهای سالانهٔ آن نیز حذف می‌شوند. امکان بازگردانی در برنامه ندارد. حذف شود؟",
   "@personalOccasionDeleteConfirm": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
     "description": "Personal occasion UI: DeleteConfirm"
   },
   "personalOccasionVisibility": "مناسبت‌های شخصی",
   "@personalOccasionVisibility": {
+    "x-planact-introduced": "personal-occasions-2026-12-12",
     "description": "Personal occasion UI: Visibility"
   }
 }

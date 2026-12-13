@@ -131,6 +131,36 @@ void main() {
     );
   });
 
+  test(
+    'occasion duplicate labels retain their distinct translation contexts',
+    () {
+      final copy = AppLocalizationsFa();
+      expect(copy.personalOccasionMonth, copy.calendarPageToggleLabel);
+      expect(copy.personalOccasionDay, copy.reportsPageContentMessage11);
+      expect(
+        copy.personalOccasionAllDay,
+        copy.weekTimelineViewContentChildren3,
+      );
+      expect(
+        copy.personalOccasionOther,
+        copy.quickCaptureSheetCommitmentCategoryOther,
+      );
+      expect(copy.personalOccasionOther, copy.reportsPrimaryTagOther);
+      for (final key in [
+        'calendarPageToggleLabel',
+        'reportsPageContentMessage11',
+        'weekTimelineViewContentChildren3',
+        'quickCaptureSheetCommitmentCategoryOther',
+      ]) {
+        expect(
+          (catalog['@$key'] as Map)['x-planact-introduced'],
+          isNull,
+          reason: 'Existing copy must remain in the migration baseline: $key',
+        );
+      }
+    },
+  );
+
   test('background gallery copy is separate from migrated templates', () {
     final copy = AppLocalizationsFa();
     final messages = {
@@ -333,6 +363,7 @@ void main() {
                     'holiday-data-2026-10-14',
                     'calendar-note-2026-10-14',
                     'calendar-note-delete-2026-12-13',
+                    'personal-occasions-2026-12-12',
                     'checklist-2026-10-14',
                     'checklist-2026-10-18',
                     'search-2026-10-14',
@@ -437,6 +468,39 @@ void main() {
 
   test('new feature copy has explicit introduction metadata', () {
     final groups = {
+      'personal-occasions-2026-12-12': {
+        'personalOccasionLabel',
+        'personalOccasionAddSubtitle',
+        'personalOccasionBirthday',
+        'personalOccasionWedding',
+        'personalOccasionAcquaintance',
+        'personalOccasionDeath',
+        'personalOccasionOther',
+        'personalOccasionUnknownYear',
+        'personalOccasionAnnual',
+        'personalOccasionAnnualHint',
+        'personalOccasionOnce',
+        'personalOccasionAllDay',
+        'personalOccasionRequired',
+        'personalOccasionInvalidDate',
+        'personalOccasionStale',
+        'personalOccasionSaveFailed',
+        'personalOccasionCreate',
+        'personalOccasionEdit',
+        'personalOccasionType',
+        'personalOccasionJalaliDate',
+        'personalOccasionMonth',
+        'personalOccasionDay',
+        'personalOccasionOriginalYear',
+        'personalOccasionYearHint',
+        'personalOccasionYearRequired',
+        'personalOccasionNoEffects',
+        'personalOccasionSaved',
+        'personalOccasionDeleted',
+        'personalOccasionDelete',
+        'personalOccasionDeleteConfirm',
+        'personalOccasionVisibility',
+      },
       'sms-balance-acceptance-2026-12-08': {
         'smsBalanceTitle',
         'smsBalanceAcceptance',
