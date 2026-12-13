@@ -6888,4 +6888,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get personalOccasionVisibility => 'مناسبت‌های شخصی';
+
+  @override
+  String get searchOccasions => 'مناسبت‌ها';
 }

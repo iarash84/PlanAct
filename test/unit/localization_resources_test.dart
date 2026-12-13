@@ -394,6 +394,7 @@ void main() {
                     'help-faq-refresh-2026-12-05',
                     'commitment-cycles-2026-11-24',
                     'schedule-edit-2026-11-24',
+                    'occasion-search-2026-12-13',
                     'commitment-association-2026-11-24',
                     'actual-text-evidence-job06',
                     'occurrence-allocation-2026-11-28',

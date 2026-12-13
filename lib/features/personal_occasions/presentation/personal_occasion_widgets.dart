@@ -45,16 +45,27 @@ class PersonalOccasionTile extends StatelessWidget {
     required this.occurrence,
     this.onEdit,
     this.onDelete,
-  });
-  final PersonalOccasionOccurrence occurrence;
+  }) : anchor = null;
+
+  /// Search displays the durable anchor, without a projected occurrence.
+  const PersonalOccasionTile.anchor({
+    super.key,
+    required PersonalOccasion occasion,
+    this.onEdit,
+    this.onDelete,
+  }) : anchor = occasion,
+       occurrence = null;
+
+  final PersonalOccasion? anchor;
+  final PersonalOccasionOccurrence? occurrence;
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
-    final value = occurrence.occasion;
+    final value = anchor ?? occurrence!.occasion;
     final l10n = planActL10n(context);
-    final date = occurrence.date;
+    final date = occurrence?.date;
     return Card(
       key: ValueKey('personal-occasion-${value.id.value}'),
       child: CommitmentCardLayout(
@@ -76,13 +87,14 @@ class PersonalOccasionTile extends StatelessWidget {
         metadata: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              PersianDateFormatter.date(
-                JalaliDate.fromDateTime(
-                  DateTime(date.year, date.month, date.day),
+            if (date != null)
+              Text(
+                PersianDateFormatter.date(
+                  JalaliDate.fromDateTime(
+                    DateTime(date.year, date.month, date.day),
+                  ),
                 ),
               ),
-            ),
             const SizedBox(height: PlanActSpacing.xs),
             Text(
               '${personalOccasionTypeLabel(context, value.type)} · ${value.annual ? l10n.personalOccasionAnnual : l10n.personalOccasionOnce} · ${l10n.personalOccasionAllDay}',

@@ -10726,26 +10726,31 @@
   },
   "personalOccasionBirthday": "تولد",
   "@personalOccasionBirthday": {
+    "x-planact-default": true,
     "x-planact-introduced": "personal-occasions-2026-12-12",
     "description": "Personal occasion UI: Birthday"
   },
   "personalOccasionWedding": "ازدواج",
   "@personalOccasionWedding": {
+    "x-planact-default": true,
     "x-planact-introduced": "personal-occasions-2026-12-12",
     "description": "Personal occasion UI: Wedding"
   },
   "personalOccasionAcquaintance": "آشنایی",
   "@personalOccasionAcquaintance": {
+    "x-planact-default": true,
     "x-planact-introduced": "personal-occasions-2026-12-12",
     "description": "Personal occasion UI: Acquaintance"
   },
   "personalOccasionDeath": "درگذشت",
   "@personalOccasionDeath": {
+    "x-planact-default": true,
     "x-planact-introduced": "personal-occasions-2026-12-12",
     "description": "Personal occasion UI: Death"
   },
   "personalOccasionOther": "سایر",
   "@personalOccasionOther": {
+    "x-planact-default": true,
     "x-planact-distinct-context": "Personal-occasion type option, distinct from a commitment category or the remaining primary-tag report groups.",
     "x-planact-introduced": "personal-occasions-2026-12-12",
     "description": "Personal occasion UI: Other"
@@ -10872,5 +10877,10 @@
   "@personalOccasionVisibility": {
     "x-planact-introduced": "personal-occasions-2026-12-12",
     "description": "Personal occasion UI: Visibility"
+  },
+  "searchOccasions": "مناسبت‌ها",
+  "@searchOccasions": {
+    "x-planact-introduced": "occasion-search-2026-12-13",
+    "description": "Independent personal occasion filter in global search"
   }
 }

@@ -1,8 +1,18 @@
 import 'package:planact/features/commitments/domain/commitment.dart';
 import 'package:planact/features/finance/domain/finance.dart';
 import 'package:planact/features/notes/domain/calendar_note.dart';
+import 'package:planact/features/personal_occasions/domain/personal_occasion.dart';
 
-enum SearchKind { commitment, transaction, note, account }
+enum SearchKind { commitment, transaction, note, account, occasion }
+
+final class OccasionSearchTarget extends SearchTarget {
+  const OccasionSearchTarget(this.value);
+  final PersonalOccasion value;
+  @override
+  SearchKind get kind => SearchKind.occasion;
+  @override
+  String get id => value.id.value;
+}
 
 sealed class SearchTarget {
   const SearchTarget();

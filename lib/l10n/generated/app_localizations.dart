@@ -11605,6 +11605,12 @@ abstract class AppLocalizations {
   /// In fa, this message translates to:
   /// **'مناسبت‌های شخصی'**
   String get personalOccasionVisibility;
+
+  /// Independent personal occasion filter in global search
+  ///
+  /// In fa, this message translates to:
+  /// **'مناسبت‌ها'**
+  String get searchOccasions;
 }
 
 class _AppLocalizationsDelegate

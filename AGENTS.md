@@ -464,6 +464,8 @@ Transaction relationship review is separate from real matches, categories and ta
 
 ## 11. Persistence and migration rules
 
+Approved personal occasion global search (2026-12-13): Add an independent occasion result/filter to the existing coherent gated search snapshot. Search title, description and catalog-derived localized type names across all nondeleted durable heads, regardless of Calendar visibility or date proximity; annual occasions appear once, never as projected occurrences. Reuse the shared occasion card in anchor-only mode, showing the original Jalali month/day, known original year or explicit unknown year, type and annual/one-off status. The body is inert; explicit Edit and confirmed Delete reuse the existing guarded commands. Preserve query/filter/scroll across refresh; post-commit failures retry reads only, never commands. Retain revision/history/tombstone, writer-admission and backup contracts. No schema, dependency or device repair change. See docs/SEARCH_VERIFICATION.md for local evidence and separate device/independent release gates.
+
 Global search (user-requested 2026-10-14) is a read-only local projection of current durable commitments, financial entries, calendar-note heads and accounts, including clearly labeled history/archive. Search normalization must never rewrite stored text. Keep query/index state transient, read production data through application contracts and a coherent gated SQLite snapshot, and preserve existing confirmation/revision rules when opening editable results. See docs/SEARCH_VERIFICATION.md.
 
 Reporting checkpoint (2026-10-13): personal reports are read-only projections of

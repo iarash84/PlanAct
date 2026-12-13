@@ -835,4 +835,9 @@ abstract final class PersianCopy {
   static const smsTransferNoCounterpart = "پیامک مقابلِ تأییدنشده‌ای با جهت مخالف وجود ندارد.";
   static const smsTransferResolvedRequired = "ابتدا واحد و زمان واقعی هر دو پیامک را در ویرایش بررسی و ذخیره کنید. زمان دریافت جای زمان منبع نیست.";
   static const smsTransferRefresh = "تازه‌سازی اطلاعات برای بررسی دوباره";
+  static const personalOccasionBirthday = "تولد";
+  static const personalOccasionWedding = "ازدواج";
+  static const personalOccasionAcquaintance = "آشنایی";
+  static const personalOccasionDeath = "درگذشت";
+  static const personalOccasionOther = "سایر";
 }

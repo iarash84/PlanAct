@@ -6,6 +6,7 @@ import 'package:planact/features/finance/data/drift_finance_repository.dart';
 import 'package:planact/features/notes/data/drift_calendar_note_repository.dart';
 import 'package:planact/features/search/application/search_reader.dart';
 import 'package:planact/features/search/domain/search.dart';
+import 'package:planact/features/personal_occasions/data/drift_personal_occasion_repository.dart';
 
 final class DriftSearchReader implements SearchReader, CommandGateProvider {
   const DriftSearchReader(this.database);
@@ -30,6 +31,7 @@ final class DriftSearchReader implements SearchReader, CommandGateProvider {
         commitments: DriftCommitmentRepository(database),
         finance: DriftFinanceRepository(database),
         notes: DriftCalendarNoteRepository(database),
+        occasions: DriftPersonalOccasionRepository(database),
         tags: DriftTagRepository(database),
         entryLabels: labels,
       ).read();

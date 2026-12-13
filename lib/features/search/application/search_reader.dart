@@ -5,6 +5,28 @@ import 'package:planact/core/ids/stable_id.dart';
 import 'package:planact/features/finance/domain/finance.dart';
 import 'package:planact/features/notes/application/calendar_note_repository.dart';
 import 'package:planact/features/search/domain/search.dart';
+import 'package:planact/core/localization/persian_copy.g.dart';
+import 'package:planact/features/personal_occasions/application/personal_occasion_repository.dart';
+import 'package:planact/features/personal_occasions/domain/personal_occasion.dart';
+
+/// Catalog-derived default labels, independent of Flutter and stored evidence.
+String occasionSearchTypeLabel(PersonalOccasionType type) => switch (type) {
+  PersonalOccasionType.birthday => PersianCopy.personalOccasionBirthday,
+  PersonalOccasionType.wedding => PersianCopy.personalOccasionWedding,
+  PersonalOccasionType.acquaintance => PersianCopy.personalOccasionAcquaintance,
+  PersonalOccasionType.death => PersianCopy.personalOccasionDeath,
+  PersonalOccasionType.other => PersianCopy.personalOccasionOther,
+};
+
+SearchDocument occasionSearchDocument(PersonalOccasion value) => SearchDocument(
+  target: OccasionSearchTarget(value),
+  title: value.title,
+  description: value.description,
+  keywords: [occasionSearchTypeLabel(value.type)],
+  // Heads have no creation/next-occurrence timestamp. Use a neutral sorting
+  // sentinel only; never manufacture a projected date or unknown original year.
+  sortDate: DateTime(1),
+);
 
 abstract interface class SearchReader {
   Future<List<SearchDocument>> read();
@@ -19,11 +41,13 @@ final class RepositorySearchReader implements SearchReader {
     required this.notes,
     required this.tags,
     this.entryLabels,
+    this.occasions,
   });
   final CommitmentRepository commitments;
   final FinanceRepository finance;
   final CalendarNoteRepository notes;
   final TagRepository tags;
+  final PersonalOccasionRepository? occasions;
   final Map<String, List<String>>? entryLabels;
 
   @override
@@ -48,7 +72,10 @@ final class RepositorySearchReader implements SearchReader {
     for (final entry in entries) {
       (entriesByAccount[entry.accountId] ??= []).add(entry);
     }
+    final occasionHeads = await occasions?.list() ?? <PersonalOccasion>[];
     return [
+      for (final occasion in occasionHeads)
+        if (!occasion.deleted) occasionSearchDocument(occasion),
       for (final owner in owners)
         SearchDocument(
           target: CommitmentSearchTarget(owner),

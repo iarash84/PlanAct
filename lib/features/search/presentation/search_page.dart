@@ -22,6 +22,8 @@ import 'package:planact/features/finance/presentation/transaction_direction.dart
 import 'package:planact/features/notes/domain/calendar_note.dart';
 import 'package:planact/features/search/application/search_reader.dart';
 import 'package:planact/features/search/domain/search.dart';
+import 'package:planact/features/personal_occasions/domain/personal_occasion.dart';
+import 'package:planact/features/personal_occasions/presentation/personal_occasion_widgets.dart';
 
 class SearchPage extends StatefulWidget {
   const SearchPage({
@@ -30,9 +32,13 @@ class SearchPage extends StatefulWidget {
     required this.onOpenCommitment,
     required this.onOpenNote,
     this.onOpenFinancial,
+    this.onOpenOccasion,
+    this.onDeleteOccasion,
     this.refreshListenable,
     this.summaryReader,
   });
+  final Future<void> Function(PersonalOccasion)? onOpenOccasion;
+  final Future<void> Function(PersonalOccasion)? onDeleteOccasion;
   final SearchReader reader;
   final FinancialRelationshipSummaryReader? summaryReader;
   final Future<void> Function(Commitment) onOpenCommitment;
@@ -124,7 +130,9 @@ class _SearchPageState extends State<SearchPage> {
               commitmentIds.add(value.id);
             case TransactionSearchTarget(:final value):
               transactionIds.add(value.id);
-            case NoteSearchTarget() || AccountSearchTarget():
+            case NoteSearchTarget() ||
+                AccountSearchTarget() ||
+                OccasionSearchTarget():
               break;
           }
         }
@@ -163,7 +171,10 @@ class _SearchPageState extends State<SearchPage> {
     if (resetScroll && _scroll.hasClients) _scroll.jumpTo(0);
   }
 
-  Future<void> _open(SearchDocument document) async {
+  Future<void> _open(
+    SearchDocument document, {
+    bool deleteOccasion = false,
+  }) async {
     if (_opening) return;
     FocusScope.of(context).unfocus();
     setState(() {
@@ -172,6 +183,11 @@ class _SearchPageState extends State<SearchPage> {
     });
     try {
       switch (document.target) {
+        case OccasionSearchTarget(:final value):
+          final action = deleteOccasion
+              ? widget.onDeleteOccasion
+              : widget.onOpenOccasion;
+          await action?.call(value);
         case CommitmentSearchTarget(:final value):
           await widget.onOpenCommitment(value);
         case NoteSearchTarget(:final value):
@@ -344,74 +360,98 @@ class _SearchPageState extends State<SearchPage> {
                           ),
                         ),
                       ),
-                      if (!_failed)
-                        SliverList.builder(
-                          itemCount: _results.length,
-                          itemBuilder: (context, index) {
-                            final doc = _results[index];
-                            return ListTile(
+                      SliverList.builder(
+                        itemCount: _results.length,
+                        itemBuilder: (context, index) {
+                          final doc = _results[index];
+                          if (doc.target case OccasionSearchTarget(
+                            :final value,
+                          )) {
+                            return PersonalOccasionTile.anchor(
                               key: ValueKey(
-                                'search-result-${doc.target.kind.name}-${doc.target.id}',
+                                'search-result-occasion-${value.id.value}',
                               ),
-                              enabled: !_opening && !_loading,
-                              leading: switch (doc.target) {
-                                CommitmentSearchTarget(:final value) =>
-                                  CommitmentIdentityMarker(commitment: value),
-                                TransactionSearchTarget(:final value) =>
-                                  TransactionDirectionIcon(entry: value),
-                                NoteSearchTarget(:final value) => Icon(
-                                  Icons.note_alt_outlined,
-                                  color: CommitmentIdentityPalette.foreground(
-                                    value.color,
-                                    Theme.of(context).brightness,
-                                  ),
-                                ),
-                                AccountSearchTarget() => const Icon(
-                                  Icons.account_balance_wallet_outlined,
-                                ),
-                              },
-                              title: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  switch (doc.target) {
-                                    CommitmentSearchTarget(:final value) =>
-                                      FinancialRelationshipBadge.commitment(
-                                        summary:
-                                            _summaries?.commitments[value.id],
-                                      ),
-                                    TransactionSearchTarget(:final value) =>
-                                      FinancialRelationshipBadge.transaction(
-                                        summary:
-                                            _summaries?.transactions[value.id],
-                                      ),
-                                    _ => const SizedBox.shrink(),
-                                  },
-                                  Text(
-                                    doc.title,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ],
-                              ),
-                              subtitle: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    [
-                                      searchKindLabel(context, doc.target.kind),
-                                      searchTargetSummary(context, doc.target),
-                                      if (doc.description.isNotEmpty)
-                                        doc.description,
-                                    ].join('\n'),
-                                    maxLines: 6,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ],
-                              ),
-                              onTap: () => _open(doc),
+                              occasion: value,
+                              onEdit:
+                                  !_opening &&
+                                      !_loading &&
+                                      widget.onOpenOccasion != null
+                                  ? () => _open(doc)
+                                  : null,
+                              onDelete:
+                                  !_opening &&
+                                      !_loading &&
+                                      widget.onDeleteOccasion != null
+                                  ? () => _open(doc, deleteOccasion: true)
+                                  : null,
                             );
-                          },
-                        ),
+                          }
+                          return ListTile(
+                            key: ValueKey(
+                              'search-result-${doc.target.kind.name}-${doc.target.id}',
+                            ),
+                            enabled: !_opening && !_loading && !_failed,
+                            leading: switch (doc.target) {
+                              CommitmentSearchTarget(:final value) =>
+                                CommitmentIdentityMarker(commitment: value),
+                              TransactionSearchTarget(:final value) =>
+                                TransactionDirectionIcon(entry: value),
+                              NoteSearchTarget(:final value) => Icon(
+                                Icons.note_alt_outlined,
+                                color: CommitmentIdentityPalette.foreground(
+                                  value.color,
+                                  Theme.of(context).brightness,
+                                ),
+                              ),
+                              OccasionSearchTarget(:final value) => Icon(
+                                personalOccasionIcon(value.type),
+                              ),
+                              AccountSearchTarget() => const Icon(
+                                Icons.account_balance_wallet_outlined,
+                              ),
+                            },
+                            title: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                switch (doc.target) {
+                                  CommitmentSearchTarget(:final value) =>
+                                    FinancialRelationshipBadge.commitment(
+                                      summary:
+                                          _summaries?.commitments[value.id],
+                                    ),
+                                  TransactionSearchTarget(:final value) =>
+                                    FinancialRelationshipBadge.transaction(
+                                      summary:
+                                          _summaries?.transactions[value.id],
+                                    ),
+                                  _ => const SizedBox.shrink(),
+                                },
+                                Text(
+                                  doc.title,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
+                            ),
+                            subtitle: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  [
+                                    searchKindLabel(context, doc.target.kind),
+                                    searchTargetSummary(context, doc.target),
+                                    if (doc.description.isNotEmpty)
+                                      doc.description,
+                                  ].join('\n'),
+                                  maxLines: 6,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
+                            ),
+                            onTap: () => _open(doc),
+                          );
+                        },
+                      ),
                       const SliverToBoxAdapter(
                         child: SizedBox(height: PlanActSpacing.xl),
                       ),
@@ -434,6 +474,7 @@ String searchKindLabel(BuildContext context, SearchKind kind) {
     SearchKind.transaction => l10n.searchTransactions,
     SearchKind.note => l10n.searchNotes,
     SearchKind.account => l10n.searchAccounts,
+    SearchKind.occasion => l10n.searchOccasions,
   };
 }
 
@@ -452,6 +493,11 @@ String searchTargetSummary(BuildContext context, SearchTarget target) {
       CommitmentStatus.completed => l10n.planactAppCommitmentStatusCompleted,
       CommitmentStatus.cancelled => l10n.searchCancelled,
     },
+    OccasionSearchTarget(:final value) => [
+      personalOccasionTypeLabel(context, value.type),
+      personalOccasionDateLabel(context, value),
+      value.annual ? l10n.personalOccasionAnnual : l10n.personalOccasionOnce,
+    ].join(l10n.commonListSeparator),
     NoteSearchTarget(:final value) => _date(
       DateTime(value.date.year, value.date.month, value.date.day),
     ),
