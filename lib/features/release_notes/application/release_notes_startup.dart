@@ -14,6 +14,7 @@ class ReleaseNotesStartup {
   final List<ReleaseNotes> catalog;
 
   Future<ReleaseNotes?> findPending() async {
+    if (!catalog.any((release) => release.changes.isNotEmpty)) return null;
     final build = await loadInstalledBuild();
     ReleaseNotes? matchingRelease;
     for (final release in catalog) {

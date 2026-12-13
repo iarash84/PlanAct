@@ -59,6 +59,27 @@ void main() {
     expect(await startup.findPending(), isNull);
   });
 
+  test('an empty catalog avoids reading installation metadata', () async {
+    var packageInfoReads = 0;
+    var seenBuildReads = 0;
+    final startup = ReleaseNotesStartup(
+      loadInstalledBuild: () async {
+        packageInfoReads++;
+        throw StateError('Package metadata should not be read');
+      },
+      readLastSeenBuild: () async {
+        seenBuildReads++;
+        return null;
+      },
+      writeLastSeenBuild: (_) async {},
+      catalog: const [],
+    );
+
+    expect(await startup.findPending(), isNull);
+    expect(packageInfoReads, 0);
+    expect(seenBuildReads, 0);
+  });
+
   test('seen build metadata survives database reopen', () async {
     final directory = await Directory.systemTemp.createTemp(
       'release-notes-settings-',
