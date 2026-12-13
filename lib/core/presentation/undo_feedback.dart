@@ -30,7 +30,7 @@ void showRecordedActionFeedback(
   VoidCallback? onUndo,
 }) {
   ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
+    ..clearSnackBars()
     ..showSnackBar(
       SnackBar(
         content: Text(message),

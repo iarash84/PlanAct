@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:planact/app/theme/planact_theme.dart';
+import 'package:planact/app/theme/planact_spacing.dart';
 import 'package:planact/core/ids/stable_id.dart';
 import 'package:planact/core/localization/persian_date_formatter.dart';
 import 'package:planact/core/money/money.dart';
@@ -132,6 +133,19 @@ void main() {
           matching: find.byType(Card),
         );
         expect(transactionCards, findsNWidgets(3));
+        final header = find
+            .descendant(of: tile, matching: find.byType(ListTile))
+            .first;
+        expect(
+          tester.getRect(transactionCards.first).top -
+              tester.getRect(header).bottom,
+          greaterThanOrEqualTo(PlanActSpacing.sm),
+        );
+        expect(
+          tester.getRect(tile).bottom -
+              tester.getRect(transactionCards.last).bottom,
+          greaterThanOrEqualTo(PlanActSpacing.sm),
+        );
         for (var index = 0; index < 3; index++) {
           final card = transactionCards.at(index);
           expect(

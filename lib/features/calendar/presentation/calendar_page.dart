@@ -1147,6 +1147,7 @@ class _CalendarDay extends StatelessWidget {
                                   'month-title-${date.day}-${item.id}',
                                 ),
                                 height: markerHeight,
+                                alignment: AlignmentDirectional.centerStart,
                                 margin: const EdgeInsets.only(top: 2),
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 2,
@@ -1162,7 +1163,7 @@ class _CalendarDay extends StatelessWidget {
                                   item.title,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
-                                  textAlign: TextAlign.center,
+                                  textAlign: TextAlign.start,
                                   style: theme.textTheme.labelSmall?.copyWith(
                                     color: CommitmentIdentityPalette.foreground(
                                       item.color,

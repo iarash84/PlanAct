@@ -79,6 +79,8 @@ class _OccurrenceActionRowState extends State<OccurrenceActionRow> {
   Future<void> _perform(OccurrenceAction action) async {
     if (_busy) return;
     final occurrence = _updated ?? widget.occurrence;
+    // Refresh can replace this row; feedback belongs to the retained route.
+    final feedbackContext = ModalRoute.of(context)?.subtreeContext ?? context;
     if (action.type == OccurrenceActionType.restore &&
         widget.executor is PersistedOccurrenceActionExecutor &&
         (widget.executor as PersistedOccurrenceActionExecutor).actuals !=
@@ -151,13 +153,13 @@ class _OccurrenceActionRowState extends State<OccurrenceActionRow> {
           } catch (_) {
             pendingDelivery = true;
           }
-          if (mounted) {
-            setState(() {});
+          if (mounted) setState(() {});
+          if (feedbackContext.mounted) {
             final changed = _updated;
-            final messenger = ScaffoldMessenger.of(context);
-            final l10n = planActL10n(context);
+            final messenger = ScaffoldMessenger.of(feedbackContext);
+            final l10n = planActL10n(feedbackContext);
             showRecordedActionFeedback(
-              context,
+              feedbackContext,
               pendingDelivery
                   ? l10n.occurrenceActionRowPerformContent2
                   : l10n.occurrenceActionRowPerformContent,
@@ -206,11 +208,11 @@ class _OccurrenceActionRowState extends State<OccurrenceActionRow> {
       }
       await widget.onChanged();
       final changed = _updated;
-      if (mounted) {
-        final messenger = ScaffoldMessenger.of(context);
-        final l10n = planActL10n(context);
+      if (feedbackContext.mounted) {
+        final messenger = ScaffoldMessenger.of(feedbackContext);
+        final l10n = planActL10n(feedbackContext);
         showRecordedActionFeedback(
-          context,
+          feedbackContext,
           l10n.occurrenceActionRowPerformContent,
           onUndo: changed == null
               ? null
@@ -226,11 +228,11 @@ class _OccurrenceActionRowState extends State<OccurrenceActionRow> {
     } on OccurrenceReminderDeliveryPending catch (pending) {
       _updated = pending.occurrence;
       await widget.onChanged();
-      if (mounted) {
-        final messenger = ScaffoldMessenger.of(context);
-        final l10n = planActL10n(context);
+      if (feedbackContext.mounted) {
+        final messenger = ScaffoldMessenger.of(feedbackContext);
+        final l10n = planActL10n(feedbackContext);
         showRecordedActionFeedback(
-          context,
+          feedbackContext,
           l10n.occurrenceActionRowPerformContent2,
           onUndo: () => _undo(
             pending.occurrence,

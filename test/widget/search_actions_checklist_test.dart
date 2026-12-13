@@ -86,7 +86,7 @@ Future<void> waitForFinder(
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 50)),
     );
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
   }
   expect(finder, findsOneWidget);
 }
@@ -136,11 +136,12 @@ void main() {
           );
           await openResult(tester, 'commitment', owner.id.value);
           await tester.tap(find.text('توقف موقت'));
-          final undo = find.byType(SnackBarAction);
+          final undo = find.widgetWithText(SnackBarAction, 'بازگردانی');
           await waitForFinder(tester, undo);
           await tester.pump(const Duration(milliseconds: 500));
           await tester.tap(undo);
           await tester.pumpAndSettle();
+          expect(find.byType(AlertDialog), findsOneWidget);
           expect(
             (await owners.findById(owner.id))!.status,
             CommitmentStatus.paused,

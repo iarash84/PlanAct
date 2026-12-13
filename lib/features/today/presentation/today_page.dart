@@ -482,11 +482,21 @@ class _AttentionGroups extends StatelessWidget {
     final entries = groups.entries.toList();
     return Column(
       children: [
-        for (var index = 0; index < entries.length; index++)
+        for (var index = 0; index < entries.length; index++) ...[
+          if (index > 0)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: PlanActSpacing.sm),
+              child: Divider(height: 1),
+            ),
           _AttentionGroupSurface(
             independentItems: _boundedPreview(entries[index].value.first),
             child: ExpansionTile(
               key: PageStorageKey('today-attention:${entries[index].key}'),
+              shape: const Border(),
+              collapsedShape: const Border(),
+              childrenPadding: const EdgeInsets.symmetric(
+                vertical: PlanActSpacing.sm,
+              ),
               initiallyExpanded:
                   index == 0 && !_boundedPreview(entries[index].value.first),
               title: Text(entries[index].key),
@@ -550,6 +560,7 @@ class _AttentionGroups extends StatelessWidget {
               ],
             ),
           ),
+        ],
       ],
     );
   }
@@ -565,12 +576,8 @@ class _AttentionGroupSurface extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: PlanActSpacing.xs),
-    child: independentItems
-        ? child
-        : Card(margin: EdgeInsets.zero, child: child),
-  );
+  Widget build(BuildContext context) =>
+      independentItems ? child : Card(margin: EdgeInsets.zero, child: child);
 }
 
 class _ActionItemCard extends StatefulWidget {
