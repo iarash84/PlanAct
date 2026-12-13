@@ -84,6 +84,14 @@ jobs:
             echo "RELEASE_BUILD_NAME=$RELEASE_VERSION"
           } >> "$GITHUB_ENV"
 
+      - name: Validate bundled release notes identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          flutter pub get --enforce-lockfile
+          flutter test test/features/release_notes/release_notes_catalog_test.dart \
+            --dart-define="PLANACT_RELEASE_NOTES_BUILD_NUMBER=$RELEASE_BUILD_NUMBER"
+
       - name: Print toolchain versions
         shell: bash
         run: |
@@ -145,11 +153,13 @@ jobs:
           mkdir -p release-assets build/symbols/universal build/symbols/split
           flutter build apk --release --obfuscate \
             --split-debug-info=build/symbols/universal \
-            --build-name="$RELEASE_VERSION" --build-number="$RELEASE_BUILD_NUMBER"
+            --build-name="$RELEASE_VERSION" --build-number="$RELEASE_BUILD_NUMBER" \
+            --dart-define="PLANACT_RELEASE_NOTES_BUILD_NUMBER=$RELEASE_BUILD_NUMBER"
           cp build/app/outputs/flutter-apk/app-release.apk "release-assets/PlanAct-${RELEASE_TAG}-universal.apk"
           flutter build apk --release --split-per-abi --obfuscate \
             --split-debug-info=build/symbols/split \
-            --build-name="$RELEASE_VERSION" --build-number="$RELEASE_BUILD_NUMBER"
+            --build-name="$RELEASE_VERSION" --build-number="$RELEASE_BUILD_NUMBER" \
+            --dart-define="PLANACT_RELEASE_NOTES_BUILD_NUMBER=$RELEASE_BUILD_NUMBER"
           for abi in arm64-v8a armeabi-v7a x86_64; do
             cp "build/app/outputs/flutter-apk/app-${abi}-release.apk" "release-assets/PlanAct-${RELEASE_TAG}-${abi}.apk"
           done
