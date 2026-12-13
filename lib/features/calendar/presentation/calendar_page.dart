@@ -53,7 +53,8 @@ class CalendarPage extends StatefulWidget {
     this.plannedLoader,
     this.occasionLoader,
     this.occasionsRevision = 0,
-    this.onOccasionTap,
+    this.onOccasionEdit,
+    this.onOccasionDelete,
     this.noteLoader,
     this.visibility = const CalendarVisibility(),
     this.visibilityReady = true,
@@ -88,7 +89,8 @@ class CalendarPage extends StatefulWidget {
   final Future<List<PersonalOccasionOccurrence>> Function(LocalDate, LocalDate)?
   occasionLoader;
   final int occasionsRevision;
-  final ValueChanged<PersonalOccasion>? onOccasionTap;
+  final ValueChanged<PersonalOccasion>? onOccasionEdit;
+  final ValueChanged<PersonalOccasion>? onOccasionDelete;
   final int notesRevision;
   final ValueChanged<CalendarNote>? onNoteTap;
   final ChecklistRepository? checklistRepository;
@@ -495,7 +497,8 @@ class _CalendarPageState extends State<CalendarPage> {
                       ? widget.occasionLoader
                       : null,
                   occasionsRevision: widget.occasionsRevision,
-                  onOccasionTap: widget.onOccasionTap,
+                  onOccasionEdit: widget.onOccasionEdit,
+                  onOccasionDelete: widget.onOccasionDelete,
                   noteLoader: widget.visibility.notes
                       ? widget.noteLoader
                       : null,
@@ -850,9 +853,13 @@ class _CalendarPageState extends State<CalendarPage> {
                       for (final occasion in selectedOccasions)
                         PersonalOccasionTile(
                           occurrence: occasion,
-                          onTap: widget.onOccasionTap == null
+                          onEdit: widget.onOccasionEdit == null
                               ? null
-                              : () => widget.onOccasionTap!(occasion.occasion),
+                              : () => widget.onOccasionEdit!(occasion.occasion),
+                          onDelete: widget.onOccasionDelete == null
+                              ? null
+                              : () =>
+                                    widget.onOccasionDelete!(occasion.occasion),
                         ),
                     if (!_monthLoading && !_monthError)
                       for (final note in selectedNotes)

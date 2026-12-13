@@ -16,7 +16,7 @@ import 'package:planact/features/notes/presentation/calendar_note_editor.dart';
 import 'package:planact/features/personal_occasions/application/personal_occasion_repository.dart';
 import 'package:planact/features/personal_occasions/data/drift_personal_occasion_repository.dart';
 import 'package:planact/features/personal_occasions/domain/personal_occasion.dart';
-import 'package:planact/features/personal_occasions/presentation/personal_occasion_details.dart';
+import 'package:planact/features/personal_occasions/presentation/personal_occasion_editor.dart';
 import 'package:planact/features/scheduling/domain/schedule_definition.dart';
 import 'package:planact/features/today/presentation/today_page.dart';
 
@@ -173,7 +173,7 @@ void main() {
       await tester.ensureVisible(todayText('مناسبت امروز'));
       await tester.tap(todayText('مناسبت امروز'));
       await tester.pumpAndSettle();
-      expect(find.byType(PersonalOccasionDetails), findsOneWidget);
+      expect(find.byType(PersonalOccasionEditor), findsNothing);
       await tester.tap(find.byKey(const ValueKey('personal-occasion-edit')));
       await tester.pumpAndSettle();
       await tester.enterText(
@@ -182,8 +182,7 @@ void main() {
       );
       await tester.tap(find.byKey(const ValueKey('personal-occasion-save')));
       await settleIo(tester);
-      await tester.binding.handlePopRoute();
-      await settleIo(tester);
+      expect(find.byType(PersonalOccasionEditor), findsNothing);
       expect(todayText('مناسبت ویرایش‌شده'), findsOneWidget);
       await tester.ensureVisible(todayText('مناسبت ویرایش‌شده'));
       await tester.tap(todayText('مناسبت ویرایش‌شده'));
@@ -288,9 +287,14 @@ void main() {
           .clearSnackBars();
       await tester.pumpAndSettle();
       await tester.ensureVisible(todayText('مناسبت 7'));
-      await tester.tap(todayText('مناسبت 7'));
+      final edit = find.byKey(const ValueKey('personal-occasion-edit'));
+      await tester.ensureVisible(edit);
+      await tester.drag(find.byType(TodayPage), const Offset(0, -250));
       await tester.pumpAndSettle();
-      expect(find.byType(PersonalOccasionDetails), findsOneWidget);
+      expect(edit.hitTestable(), findsOneWidget);
+      await tester.tap(edit);
+      await tester.pumpAndSettle();
+      expect(find.byType(PersonalOccasionEditor), findsOneWidget);
       await tester.binding.handlePopRoute();
       await settleIo(tester);
       expect(tester.takeException(), isNull);

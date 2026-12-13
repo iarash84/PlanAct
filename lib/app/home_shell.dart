@@ -1,7 +1,7 @@
 import 'package:planact/features/personal_occasions/application/personal_occasion_repository.dart';
 import 'package:planact/features/personal_occasions/data/drift_personal_occasion_repository.dart';
 import 'package:planact/features/personal_occasions/presentation/personal_occasion_editor.dart';
-import 'package:planact/features/personal_occasions/presentation/personal_occasion_details.dart';
+import 'package:planact/features/personal_occasions/presentation/personal_occasion_delete_dialog.dart';
 import 'package:planact/features/personal_occasions/domain/personal_occasion.dart';
 
 import 'dart:async';
@@ -205,19 +205,27 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       _showMessage(planActL10n(context).personalOccasionSaveFailed);
       return;
     }
-    if (occasion != null) {
-      await PersonalOccasionDetails.show(
-        context,
-        repository,
-        occasion,
-        onChanged: _occasionChanged,
-      );
-      return;
-    }
-    final saved = await PersonalOccasionEditor.show(context, repository);
+    final saved = await PersonalOccasionEditor.show(
+      context,
+      repository,
+      occasion: occasion,
+    );
     if (!mounted || saved == null) return;
     _occasionChanged();
     _showMessage(planActL10n(context).personalOccasionSaved);
+  }
+
+  Future<void> _deleteOccasion(PersonalOccasion occasion) async {
+    final repository = _occasionRepository;
+    if (repository == null) return;
+    final deleted = await PersonalOccasionDeleteDialog.show(
+      context,
+      repository,
+      occasion,
+    );
+    if (!mounted || deleted != true) return;
+    _occasionChanged();
+    _showMessage(planActL10n(context).personalOccasionDeleted);
   }
 
   late final CalendarVisibilityController _calendarVisibility =
@@ -1906,6 +1914,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         onChecklistChanged: _toggleChecklistItem,
         onChecklistUpdated: _refresh,
         onOpenInbox: _openInbox,
+        onDeleteOccasion: _deleteOccasion,
         onReview: (item) {
           if (item.note != null) {
             _showNote(item.note);
@@ -1968,7 +1977,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         bottomContentPadding: _quickAddScrollClearance,
         occasionLoader: _occasionRepository?.loadRange,
         occasionsRevision: _occasionsRevision,
-        onOccasionTap: _showOccasion,
+        onOccasionEdit: _showOccasion,
+        onOccasionDelete: _deleteOccasion,
         noteLoader: _noteRepository.loadRange,
         notesRevision: _notesRevision,
         onNoteTap: _showNote,

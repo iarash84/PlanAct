@@ -70,7 +70,8 @@ class WeekTimelineView extends StatefulWidget {
     this.onAdd,
     this.occasionLoader,
     this.occasionsRevision = 0,
-    this.onOccasionTap,
+    this.onOccasionEdit,
+    this.onOccasionDelete,
     this.noteLoader,
     this.transactionLoader,
     this.summaryReader,
@@ -97,7 +98,8 @@ class WeekTimelineView extends StatefulWidget {
   final Future<List<PersonalOccasionOccurrence>> Function(LocalDate, LocalDate)?
   occasionLoader;
   final int occasionsRevision;
-  final ValueChanged<PersonalOccasion>? onOccasionTap;
+  final ValueChanged<PersonalOccasion>? onOccasionEdit;
+  final ValueChanged<PersonalOccasion>? onOccasionDelete;
   final int notesRevision;
   final ValueChanged<CalendarNote>? onNoteTap;
   final Future<List<CalendarTransaction>> Function(LocalDate, LocalDate)?
@@ -844,9 +846,12 @@ class _WeekTimelineViewState extends State<WeekTimelineView> {
       .toList();
   Widget _occasionTile(PersonalOccasionOccurrence item) => PersonalOccasionTile(
     occurrence: item,
-    onTap: widget.onOccasionTap == null
+    onEdit: widget.onOccasionEdit == null
         ? null
-        : () => widget.onOccasionTap!(item.occasion),
+        : () => widget.onOccasionEdit!(item.occasion),
+    onDelete: widget.onOccasionDelete == null
+        ? null
+        : () => widget.onOccasionDelete!(item.occasion),
   );
 
   List<CalendarNote> _notesFor(JalaliDate day) => _notes

@@ -10807,7 +10807,7 @@
   "@personalOccasionDelete": {
     "description": "Personal occasion UI: Delete"
   },
-  "personalOccasionDeleteConfirm": "این مناسبت از تقویم حذف می‌شود و امکان بازگردانی در برنامه ندارد. حذف شود؟",
+  "personalOccasionDeleteConfirm": "این مناسبت از امروز و تقویم حذف می‌شود؛ اگر سالانه باشد، همهٔ تکرارهای سالانهٔ آن نیز حذف می‌شوند. امکان بازگردانی در برنامه ندارد. حذف شود؟",
   "@personalOccasionDeleteConfirm": {
     "description": "Personal occasion UI: DeleteConfirm"
   },

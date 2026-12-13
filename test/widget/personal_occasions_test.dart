@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:planact/features/personal_occasions/presentation/personal_occasion_delete_dialog.dart';
+
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +13,7 @@ import 'package:planact/core/time/jalali_date.dart';
 import 'package:planact/features/calendar/domain/calendar_visibility.dart';
 import 'package:planact/features/calendar/presentation/calendar_page.dart';
 import 'package:planact/features/commitments/data/drift_commitment_repository.dart';
+import 'package:planact/features/commitments/presentation/commitment_card_layout.dart';
 import 'package:planact/features/personal_occasions/application/personal_occasion_repository.dart';
 import 'package:planact/features/personal_occasions/data/drift_personal_occasion_repository.dart';
 import 'package:planact/features/personal_occasions/domain/personal_occasion.dart';
@@ -46,6 +49,97 @@ Widget harness(Widget home, {double scale = 1, bool dark = false}) =>
     );
 
 void main() {
+  for (final dark in [false, true]) {
+    testWidgets(
+      'shared occasion card wraps with direct actions and inert body dark=$dark',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(320, 900));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        var opens = 0;
+        var deletes = 0;
+        final value = PersonalOccasion(
+          id: StableId.generate(),
+          title: 'زادروز دوستی با عنوان بلند برای بررسی خوانایی کارت مشترک',
+          description:
+              'توضیح کامل مناسبت برای بررسی خوانایی و نمایش بدون بریدن متن',
+          type: PersonalOccasionType.birthday,
+          month: 12,
+          day: 30,
+        );
+        final occurrence = PersonalOccasionOccurrence(
+          occasion: value,
+          date: LocalDate.fromDateTime(JalaliDate(1404, 12, 29).toDateTime()),
+        );
+        await tester.pumpWidget(
+          harness(
+            Scaffold(
+              body: SingleChildScrollView(
+                child: PersonalOccasionTile(
+                  occurrence: occurrence,
+                  onEdit: () => opens++,
+                  onDelete: () => deletes++,
+                ),
+              ),
+            ),
+            scale: 2,
+            dark: dark,
+          ),
+        );
+        final tile = find.byType(PersonalOccasionTile);
+        final layout = tester.widget<CommitmentCardLayout>(
+          find.descendant(
+            of: tile,
+            matching: find.byType(CommitmentCardLayout),
+          ),
+        );
+        expect(layout.title, value.title);
+        expect(layout.preview, isNull);
+        expect(layout.details, isNull);
+        expect(layout.tags, isNull);
+        expect(layout.relationshipBadge, isNull);
+        expect(layout.actions, hasLength(2));
+        expect(find.text(value.description), findsOneWidget);
+        expect(find.textContaining('سال مبدأ نامعلوم'), findsOneWidget);
+        final marker = tester.widget<Container>(
+          find.byKey(const ValueKey('personal-occasion-marker')),
+        );
+        final colors = Theme.of(tester.element(tile)).colorScheme;
+        expect(
+          (marker.decoration as BoxDecoration).color,
+          colors.secondaryContainer,
+        );
+        expect(marker.padding, const EdgeInsets.all(8));
+        expect(
+          find.descendant(of: tile, matching: find.byType(Card)),
+          findsOneWidget,
+        );
+        expect(find.textContaining('۲۹ اسفند'), findsOneWidget);
+        expect(value.day, 30);
+        expect(find.text('تولد · تکرار سالانه · تمام‌روز'), findsOneWidget);
+        expect(find.byIcon(Icons.cake_outlined), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await tester.tap(find.text(value.title));
+        await tester.pumpAndSettle();
+        expect(opens, 0);
+        final action = find.descendant(
+          of: tile,
+          matching: find.byKey(const ValueKey('personal-occasion-edit')),
+        );
+        await tester.ensureVisible(action);
+        expect(tester.getSize(action).height, greaterThanOrEqualTo(48));
+        await tester.tap(action);
+        await tester.pumpAndSettle();
+        expect(opens, 1);
+        final delete = find.byKey(const ValueKey('personal-occasion-delete'));
+        await tester.ensureVisible(delete);
+        expect(tester.getSize(delete).height, greaterThanOrEqualTo(48));
+        await tester.tap(delete);
+        expect(deletes, 1);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
   testWidgets(
     'date picker tolerates invalid draft and cancellation preserves it',
     (tester) async {
@@ -106,7 +200,7 @@ void main() {
     },
   );
 
-  testWidgets('production Global Add -> Month -> Week -> details/edit/delete', (
+  testWidgets('production Global Add -> Month -> Week -> direct edit/delete', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(800, 1200));
@@ -150,6 +244,16 @@ void main() {
     final saved = (await repository.list()).single;
     expect(saved.originalYear, isNull);
     expect(saved.annual, isTrue);
+    final todayCard = find.byType(PersonalOccasionTile);
+    await tester.ensureVisible(todayCard);
+    final todaySize = tester.getSize(todayCard);
+    expect(
+      find.descendant(
+        of: todayCard,
+        matching: find.byType(CommitmentCardLayout),
+      ),
+      findsOneWidget,
+    );
     await tester.tap(find.widgetWithText(NavigationDestination, 'تقویم'));
     await settleIo(tester);
     expect(
@@ -160,9 +264,16 @@ void main() {
     );
     final tile = find.byType(PersonalOccasionTile);
     await tester.ensureVisible(tile);
+    expect(
+      find.descendant(of: tile, matching: find.byType(CommitmentCardLayout)),
+      findsOneWidget,
+    );
+    // Both routes use the same content hierarchy; page padding may alter width.
+    expect(tester.getSize(tile).height, todaySize.height);
     await tester.tap(tile);
     await tester.pumpAndSettle();
-    expect(find.byType(PersonalOccasionDetails), findsOneWidget);
+    expect(find.byType(PersonalOccasionDetails), findsNothing);
+    expect(find.byType(PersonalOccasionEditor), findsNothing);
     await tester.tap(find.byKey(const ValueKey('personal-occasion-edit')));
     await tester.pumpAndSettle();
     await tester.enterText(
@@ -172,8 +283,6 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('personal-occasion-save')));
     await settleIo(tester);
     expect((await repository.list()).single.revision, 2);
-    await tester.binding.handlePopRoute();
-    await settleIo(tester);
     await tester.tap(find.text('هفته'));
     await settleIo(tester);
     expect(find.text('خاطرهٔ ویرایش‌شده'), findsOneWidget);
@@ -325,6 +434,66 @@ void main() {
       expect(repo.saves, 2);
     },
   );
+
+  for (final stale in [false, true]) {
+    testWidgets(
+      'direct delete failure, retry and pending dismissal stale=$stale',
+      (tester) async {
+        final repo = ControlledOccasions()..stale = stale;
+        await tester.pumpWidget(
+          harness(
+            Builder(
+              builder: (context) => Scaffold(
+                body: TextButton(
+                  onPressed: () => PersonalOccasionDeleteDialog.show(
+                    context,
+                    repo,
+                    sample(),
+                  ),
+                  child: const Text('open'),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('open'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('انصراف'));
+        await tester.pumpAndSettle();
+        expect(repo.saves, 0);
+        await tester.tap(find.text('open'));
+        await tester.pumpAndSettle();
+        final confirm = find.byKey(
+          const ValueKey('personal-occasion-confirm-delete'),
+        );
+        await tester.tap(confirm);
+        await tester.pumpAndSettle();
+        expect(repo.saves, 1);
+        expect(find.byType(PersonalOccasionDeleteDialog), findsOneWidget);
+        if (stale) {
+          expect(tester.widget<TextButton>(confirm).onPressed, isNull);
+          await tester.tap(find.text('انصراف'));
+          await tester.pumpAndSettle();
+          expect(repo.saves, 1);
+        } else {
+          repo.fail = false;
+          repo.pending = Completer<void>();
+          await tester.tap(confirm);
+          await tester.pump();
+          await tester.binding.handlePopRoute();
+          await tester.pump();
+          expect(find.byType(PersonalOccasionDeleteDialog), findsOneWidget);
+          expect(tester.widget<TextButton>(confirm).onPressed, isNull);
+          expect(repo.saves, 2);
+          repo.pending!.complete();
+          await tester.pumpAndSettle();
+          expect(find.byType(PersonalOccasionDeleteDialog), findsNothing);
+          expect(repo.saves, 2);
+        }
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
 
   testWidgets('stale edit retains draft and stale delete requires reopening', (
     tester,

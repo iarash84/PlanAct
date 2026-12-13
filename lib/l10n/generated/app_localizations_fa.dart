@@ -6871,7 +6871,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get personalOccasionDeleteConfirm =>
-      'این مناسبت از تقویم حذف می‌شود و امکان بازگردانی در برنامه ندارد. حذف شود؟';
+      'این مناسبت از امروز و تقویم حذف می‌شود؛ اگر سالانه باشد، همهٔ تکرارهای سالانهٔ آن نیز حذف می‌شوند. امکان بازگردانی در برنامه ندارد. حذف شود؟';
 
   @override
   String get personalOccasionVisibility => 'مناسبت‌های شخصی';

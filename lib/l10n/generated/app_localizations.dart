@@ -11573,7 +11573,7 @@ abstract class AppLocalizations {
   /// Personal occasion UI: DeleteConfirm
   ///
   /// In fa, this message translates to:
-  /// **'این مناسبت از تقویم حذف می‌شود و امکان بازگردانی در برنامه ندارد. حذف شود؟'**
+  /// **'این مناسبت از امروز و تقویم حذف می‌شود؛ اگر سالانه باشد، همهٔ تکرارهای سالانهٔ آن نیز حذف می‌شوند. امکان بازگردانی در برنامه ندارد. حذف شود؟'**
   String get personalOccasionDeleteConfirm;
 
   /// Personal occasion UI: Visibility

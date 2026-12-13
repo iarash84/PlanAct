@@ -1,3 +1,4 @@
+import 'package:planact/features/personal_occasions/domain/personal_occasion.dart';
 import 'package:planact/features/notes/presentation/calendar_note_tile.dart';
 import 'package:planact/features/personal_occasions/presentation/personal_occasion_widgets.dart';
 import 'package:planact/features/reconciliation/application/financial_relationship_summary.dart';
@@ -41,6 +42,7 @@ class TodayPage extends StatefulWidget {
     required this.onCommitmentArchive,
     required this.onReview,
     this.onOccurrenceTap,
+    this.onDeleteOccasion,
     this.onOpenOccurrenceRelationships,
     this.checklists = const {},
     this.checklistRepository,
@@ -68,6 +70,7 @@ class TodayPage extends StatefulWidget {
   final ValueChanged<TodayActionItem> onReview;
   final Future<void> Function(StableId)? onOpenOccurrenceRelationships;
   final ValueChanged<TodayActionItem>? onOccurrenceTap;
+  final ValueChanged<PersonalOccasion>? onDeleteOccasion;
   final Map<StableId, CommitmentChecklist> checklists;
   final ChecklistRepository? checklistRepository;
   final Future<void> Function()? onChecklistUpdated;
@@ -323,6 +326,7 @@ class _TodayPageState extends State<TodayPage> {
                       ? null
                       : () => onOccurrenceTap(item),
                   onReview: () => onReview(item),
+                  onDeleteOccasion: widget.onDeleteOccasion,
                   checklist: item.commitment == null
                       ? null
                       : checklists[item.commitment!.id],
@@ -574,6 +578,7 @@ class _ActionItemCard extends StatefulWidget {
     this.onOpenOccurrenceRelationships,
     required this.onReview,
     this.grouped = false,
+    this.onDeleteOccasion,
     this.checklist,
     this.checklistRepository,
     this.onEditCommitment,
@@ -588,6 +593,7 @@ class _ActionItemCard extends StatefulWidget {
   final VoidCallback? onOccurrenceTap;
   final VoidCallback onReview;
   final bool grouped;
+  final ValueChanged<PersonalOccasion>? onDeleteOccasion;
   final CommitmentChecklist? checklist;
   final ChecklistRepository? checklistRepository;
   final ValueChanged<Commitment>? onEditCommitment;
@@ -617,6 +623,15 @@ class _ActionItemCardState extends State<_ActionItemCard> {
               )],
       );
     }
+    if (item.occasion != null) {
+      return PersonalOccasionTile(
+        occurrence: item.occasion!,
+        onEdit: widget.onReview,
+        onDelete: widget.onDeleteOccasion == null
+            ? null
+            : () => widget.onDeleteOccasion!(item.occasion!.occasion),
+      );
+    }
     if (item.civilDate != null) {
       final date = item.civilDate!;
       return Card(
@@ -641,11 +656,6 @@ class _ActionItemCardState extends State<_ActionItemCard> {
             ),
             if (item.note != null)
               CalendarNoteTile(note: item.note!, onTap: widget.onReview),
-            if (item.occasion != null)
-              PersonalOccasionTile(
-                occurrence: item.occasion!,
-                onTap: widget.onReview,
-              ),
           ],
         ),
       );
