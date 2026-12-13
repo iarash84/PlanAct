@@ -8816,10 +8816,10 @@
     "x-planact-introduced": "bank-evidence-review-2026-11-16",
     "description": "Bank observation evidence review: bankEvidenceDisclosure"
   },
-  "bankEvidenceDependency": "این حساب تطبیق فعال دارد. ابتدا تطبیق وابسته را از مسیر مالی باطل کنید؛ سپس گزارش موجودی را دوباره بررسی کنید. بازیابی خودکار در این مرحله پشتیبانی نمی‌شود.",
+  "bankEvidenceDependency": "این تغییر به تطبیق‌های قبلی حساب وابسته است. «بررسی تطبیق‌های قبلی» را باز کنید و اثر لغو آن‌ها را پیش از تأیید ببینید. پس از بازیابی، تأیید این فرم را خودتان دوباره انجام دهید؛ هیچ تأییدی خودکار تکرار نمی‌شود.",
   "@bankEvidenceDependency": {
     "x-planact-introduced": "bank-evidence-review-2026-11-16",
-    "description": "Bank observation evidence review: bankEvidenceDependency",
+    "description": "Actionable dependency error in bank evidence and Inbox confirmation forms. Directs the user to explicitly preview and confirm conservative account-wide reconciliation recovery, then separately retry the retained form; recovery never automatically confirms it.",
     "x-planact-default": true
   },
   "bankEvidenceAmount": "مبلغ مانده در واحد منبع",

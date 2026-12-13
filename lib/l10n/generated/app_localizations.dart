@@ -9370,10 +9370,10 @@ abstract class AppLocalizations {
   /// **'این تغییر فقط گزارش موجودی را بررسی می‌کند؛ تراکنش و ماندهٔ دفتر تغییر نمی‌کنند. حساب، مبلغ، واحد و زمان گزارش را صریحاً بررسی کنید. گزارش اصلی و تاریخچه حفظ می‌شوند.'**
   String get bankEvidenceDisclosure;
 
-  /// Bank observation evidence review: bankEvidenceDependency
+  /// Actionable dependency error in bank evidence and Inbox confirmation forms. Directs the user to explicitly preview and confirm conservative account-wide reconciliation recovery, then separately retry the retained form; recovery never automatically confirms it.
   ///
   /// In fa, this message translates to:
-  /// **'این حساب تطبیق فعال دارد. ابتدا تطبیق وابسته را از مسیر مالی باطل کنید؛ سپس گزارش موجودی را دوباره بررسی کنید. بازیابی خودکار در این مرحله پشتیبانی نمی‌شود.'**
+  /// **'این تغییر به تطبیق‌های قبلی حساب وابسته است. «بررسی تطبیق‌های قبلی» را باز کنید و اثر لغو آن‌ها را پیش از تأیید ببینید. پس از بازیابی، تأیید این فرم را خودتان دوباره انجام دهید؛ هیچ تأییدی خودکار تکرار نمی‌شود.'**
   String get bankEvidenceDependency;
 
   /// Bank observation evidence review: bankEvidenceAmount

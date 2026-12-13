@@ -818,7 +818,7 @@ abstract final class PersianCopy {
   static const smsDetectionAmounts = "نمایش مبلغ در اعلان بازشده";
   static const smsDetectionFailure = "اعلان به‌روز نشد. دوباره تلاش کنید؛ دریافت پیامک ادامه دارد.";
   static String smsDetectionAmountBody(String amount, String invitation) => "${amount} ریال — ${invitation}";
-  static const bankEvidenceDependency = "این حساب تطبیق فعال دارد. ابتدا تطبیق وابسته را از مسیر مالی باطل کنید؛ سپس گزارش موجودی را دوباره بررسی کنید. بازیابی خودکار در این مرحله پشتیبانی نمی‌شود.";
+  static const bankEvidenceDependency = "این تغییر به تطبیق‌های قبلی حساب وابسته است. «بررسی تطبیق‌های قبلی» را باز کنید و اثر لغو آن‌ها را پیش از تأیید ببینید. پس از بازیابی، تأیید این فرم را خودتان دوباره انجام دهید؛ هیچ تأییدی خودکار تکرار نمی‌شود.";
   static const smsTransferInvalid = "برای انتقال، دو پیامک با جهت مخالف، مبلغ و واحد دقیق برابر، زمان مشخص و دو حساب متفاوت لازم است.";
   static const smsTransferStale = "اطلاعات پیامک یا حساب تغییر کرده است؛ تازه‌سازی کنید و دوباره بررسی کنید.";
   static const smsTransferTitle = "انتقال بین حساب‌های خود";

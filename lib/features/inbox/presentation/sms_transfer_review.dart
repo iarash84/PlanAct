@@ -1,5 +1,6 @@
 import 'package:planact/features/inbox/domain/sms_balance_acceptance.dart';
 import 'package:planact/features/finance/domain/bank_balance.dart';
+import 'package:planact/features/finance/presentation/bank_recovery_dialog.dart';
 
 import 'sms_balance_proposal.dart';
 
@@ -48,7 +49,41 @@ class _SmsTransferReviewState extends State<SmsTransferReview> {
   StableId? _from;
   StableId? _to;
   bool _busy = false;
+  bool _recovering = false;
   String? _error;
+  Set<String>? _recoveryAccounts;
+
+  Future<void> _recover() async {
+    if (_busy || _recoveryAccounts == null) return;
+    final repository = widget.finance;
+    if (repository is! BankRecoveryRepository) return;
+    setState(() {
+      _busy = true;
+      _recovering = true;
+    });
+    try {
+      final recovered = await showBankRecovery(
+        context,
+        repository as BankRecoveryRepository,
+        _recoveryAccounts!,
+      );
+      if (mounted && recovered) {
+        // Do not refresh/rebuild drafts or automatically retry confirmation.
+        setState(() {
+          _recoveryAccounts = null;
+          _error = planActL10n(context).bankRecoveryDone;
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _recovering = false;
+        });
+      }
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -193,11 +228,16 @@ class _SmsTransferReviewState extends State<SmsTransferReview> {
       if (mounted) Navigator.of(context).pop(true);
     } catch (error) {
       if (mounted) {
-        setState(
-          () => _error = error is BankReportReviewRequired
+        setState(() {
+          _error = error is BankReportReviewRequired
               ? planActL10n(context).bankReportReviewRequired
-              : planActL10n(context).smsTransferRetry,
-        );
+              : error is BankRecoveryRequired
+              ? error.message
+              : planActL10n(context).smsTransferRetry;
+          _recoveryAccounts = error is BankRecoveryRequired
+              ? error.accountIds
+              : null;
+        });
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -322,8 +362,14 @@ class _SmsTransferReviewState extends State<SmsTransferReview> {
               onChanged: _busy ? null : (v) => setState(() => _to = v),
             ),
             if (!resolved) Text(l10n.smsTransferResolvedRequired),
-            if (_busy) const LinearProgressIndicator(),
-            if (_error != null)
+            if (_busy && !_recovering) const LinearProgressIndicator(),
+            if (_recoveryAccounts != null &&
+                widget.finance is BankRecoveryRepository)
+              TextButton(
+                onPressed: _busy ? null : _recover,
+                child: Text(l10n.bankRecoveryReview),
+              ),
+            if (_error != null && _recoveryAccounts == null)
               TextButton(
                 onPressed: _busy ? null : _refresh,
                 child: Text(l10n.smsTransferRefresh),
