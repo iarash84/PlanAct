@@ -171,6 +171,8 @@ void main() {
       expect(tile, findsOneWidget);
       await tester.ensureVisible(tile);
       await tester.tap(tile);
+      expect(find.byType(CalendarNoteEditor), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('calendar-note-edit')));
       await tester.pumpAndSettle();
       await tester.enterText(
         find.byKey(const ValueKey('calendar-note-title')),
@@ -183,6 +185,26 @@ void main() {
         (await repository.loadRange(day, day.addDays(1))).single.revision,
         2,
       );
+      await tester.tap(find.byKey(const ValueKey('calendar-note-delete')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('انصراف'));
+      await tester.pumpAndSettle();
+      expect((await repository.list()).single.revision, 2);
+      await tester.tap(find.text('ماه'));
+      await settleIo(tester);
+      final delete = find.byKey(const ValueKey('calendar-note-delete'));
+      await tester.ensureVisible(delete);
+      await tester.tap(delete);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('calendar-note-confirm-delete')),
+      );
+      await settleIo(tester);
+      expect(await repository.list(), isEmpty);
+      expect(find.byType(CalendarNoteTile), findsNothing);
+      await tester.tap(find.text('هفته'));
+      await settleIo(tester);
+      expect(find.byType(CalendarNoteTile), findsNothing);
       for (final rows in [
         await database.select(database.commitments).get(),
         await database.select(database.occurrences).get(),
@@ -259,7 +281,16 @@ void main() {
           expect(find.byType(CalendarNoteTile), findsOneWidget);
           await tester.ensureVisible(find.byType(CalendarNoteTile));
           await tester.pumpAndSettle();
-          await tester.tap(find.byType(CalendarNoteTile));
+          final title = find.text(note.title);
+          await tester.ensureVisible(title);
+          await tester.pumpAndSettle();
+          expect(title.hitTestable(), findsOneWidget);
+          await tester.tap(title);
+          expect(opened, isNull);
+          final edit = find.byKey(const ValueKey('calendar-note-edit'));
+          await tester.ensureVisible(edit);
+          await tester.pumpAndSettle();
+          await tester.tap(edit);
           expect(opened, note);
           expect(find.text(note.title), findsOneWidget);
           expect(tester.takeException(), isNull);

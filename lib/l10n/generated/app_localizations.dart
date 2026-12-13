@@ -8572,6 +8572,30 @@ abstract class AppLocalizations {
   /// **'افزودن یادداشت'**
   String get calendarNoteCreateTitle;
 
+  /// Explicit calendar note deletion action.
+  ///
+  /// In fa, this message translates to:
+  /// **'حذف یادداشت'**
+  String get calendarNoteDelete;
+
+  /// Feedback after durable calendar note deletion.
+  ///
+  /// In fa, this message translates to:
+  /// **'یادداشت حذف شد.'**
+  String get calendarNoteDeleted;
+
+  /// Confirmation of terminal calendar note deletion; history remains retained.
+  ///
+  /// In fa, this message translates to:
+  /// **'این یادداشت از امروز، تقویم و جست‌وجو حذف می‌شود. امکان بازگردانی در برنامه ندارد. حذف شود؟'**
+  String get calendarNoteDeleteConfirm;
+
+  /// Retryable calendar note deletion failure before commit.
+  ///
+  /// In fa, this message translates to:
+  /// **'یادداشت حذف نشد. دوباره تلاش کنید.'**
+  String get calendarNoteDeleteFailed;
+
   /// Edit note form title.
   ///
   /// In fa, this message translates to:

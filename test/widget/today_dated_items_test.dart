@@ -13,6 +13,7 @@ import 'package:planact/features/commitments/domain/commitment_color.dart';
 import 'package:planact/features/notes/application/calendar_note_repository.dart';
 import 'package:planact/features/notes/data/drift_calendar_note_repository.dart';
 import 'package:planact/features/notes/presentation/calendar_note_editor.dart';
+
 import 'package:planact/features/personal_occasions/application/personal_occasion_repository.dart';
 import 'package:planact/features/personal_occasions/data/drift_personal_occasion_repository.dart';
 import 'package:planact/features/personal_occasions/domain/personal_occasion.dart';
@@ -143,7 +144,7 @@ void main() {
       await settleIo(tester);
       expect(todayText('یادداشت امروز'), findsOneWidget);
       await tester.ensureVisible(todayText('یادداشت امروز'));
-      await tester.tap(todayText('یادداشت امروز'));
+      await tester.tap(find.byKey(const ValueKey('calendar-note-edit')).first);
       await tester.pumpAndSettle();
       expect(find.byType(CalendarNoteEditor), findsOneWidget);
       await tester.enterText(
@@ -155,6 +156,16 @@ void main() {
       expect(todayText('یادداشت امروز'), findsNothing);
       expect(todayText('یادداشت ویرایش‌شده'), findsOneWidget);
       expect((await DriftCalendarNoteRepository(db).list()).single.revision, 2);
+      final noteDelete = find.byKey(const ValueKey('calendar-note-delete'));
+      await tester.ensureVisible(noteDelete);
+      await tester.tap(noteDelete);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('calendar-note-confirm-delete')),
+      );
+      await settleIo(tester);
+      expect(await DriftCalendarNoteRepository(db).list(), isEmpty);
+      expect(todayText('یادداشت ویرایش‌شده'), findsNothing);
       await tester.tap(find.byKey(const ValueKey('shell-quick-add')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('quick-add-occasion')));
@@ -271,7 +282,10 @@ void main() {
       expect(todayText('یادداشت -1'), findsNothing);
       expect(todayText('مناسبت -1'), findsNothing);
       await tester.ensureVisible(todayText('یادداشت 7'));
-      await tester.tap(todayText('یادداشت 7'));
+      final noteEdit = find.byKey(const ValueKey('calendar-note-edit')).last;
+      await tester.ensureVisible(noteEdit);
+      await tester.pumpAndSettle();
+      await tester.tap(noteEdit);
       await tester.pumpAndSettle();
       await tester.enterText(
         find.byKey(const ValueKey('calendar-note-title')),

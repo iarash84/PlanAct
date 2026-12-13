@@ -46,6 +46,7 @@ class _CalendarNoteEditorState extends State<CalendarNoteEditor> {
   late LocalDate? _date = widget.note?.date;
   late CommitmentColor? _color = widget.note?.color;
   bool _saving = false;
+  bool _stale = false;
   String? _error;
 
   @override
@@ -56,7 +57,7 @@ class _CalendarNoteEditorState extends State<CalendarNoteEditor> {
   }
 
   Future<void> _save() async {
-    if (_saving) return;
+    if (_saving || _stale) return;
     final l10n = planActL10n(context);
     if (_title.text.trim().isEmpty || _date == null) {
       setState(
@@ -89,9 +90,8 @@ class _CalendarNoteEditorState extends State<CalendarNoteEditor> {
       if (!mounted) return;
       setState(() {
         _saving = false;
-        _error = error is StaleCalendarNote
-            ? l10n.calendarNoteStale
-            : l10n.calendarNoteSaveFailed;
+        _stale = error is StaleCalendarNote;
+        _error = _stale ? l10n.calendarNoteStale : l10n.calendarNoteSaveFailed;
       });
     }
   }
@@ -106,7 +106,7 @@ class _CalendarNoteEditorState extends State<CalendarNoteEditor> {
             ? l10n.calendarNoteCreateTitle
             : l10n.calendarNoteEditTitle,
         primaryKey: const ValueKey('calendar-note-save'),
-        onPrimary: _save,
+        onPrimary: _stale ? null : _save,
         isLoading: _saving,
         error: _error,
         child: AbsorbPointer(

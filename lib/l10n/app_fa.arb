@@ -8039,6 +8039,26 @@
     "description": "Create note form title.",
     "x-planact-introduced": "calendar-note-2026-10-14"
   },
+  "calendarNoteDelete": "حذف یادداشت",
+  "@calendarNoteDelete": {
+    "description": "Explicit calendar note deletion action.",
+    "x-planact-introduced": "calendar-note-delete-2026-12-13"
+  },
+  "calendarNoteDeleted": "یادداشت حذف شد.",
+  "@calendarNoteDeleted": {
+    "description": "Feedback after durable calendar note deletion.",
+    "x-planact-introduced": "calendar-note-delete-2026-12-13"
+  },
+  "calendarNoteDeleteConfirm": "این یادداشت از امروز، تقویم و جست‌وجو حذف می‌شود. امکان بازگردانی در برنامه ندارد. حذف شود؟",
+  "@calendarNoteDeleteConfirm": {
+    "description": "Confirmation of terminal calendar note deletion; history remains retained.",
+    "x-planact-introduced": "calendar-note-delete-2026-12-13"
+  },
+  "calendarNoteDeleteFailed": "یادداشت حذف نشد. دوباره تلاش کنید.",
+  "@calendarNoteDeleteFailed": {
+    "description": "Retryable calendar note deletion failure before commit.",
+    "x-planact-introduced": "calendar-note-delete-2026-12-13"
+  },
   "calendarNoteEditTitle": "ویرایش یادداشت",
   "@calendarNoteEditTitle": {
     "description": "Edit note form title.",

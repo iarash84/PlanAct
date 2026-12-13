@@ -67,6 +67,7 @@ class CalendarPage extends StatefulWidget {
     this.onTransactionTap,
     this.notesRevision = 0,
     this.onNoteTap,
+    this.onNoteDelete,
     this.checklistRepository,
     this.onChecklistUpdated,
     this.holidayProvider = const IranianHolidayProvider(),
@@ -93,6 +94,7 @@ class CalendarPage extends StatefulWidget {
   final ValueChanged<PersonalOccasion>? onOccasionDelete;
   final int notesRevision;
   final ValueChanged<CalendarNote>? onNoteTap;
+  final ValueChanged<CalendarNote>? onNoteDelete;
   final ChecklistRepository? checklistRepository;
   final Future<void> Function()? onChecklistUpdated;
   final Future<Map<String, List<Occurrence>>> Function(LocalDate)? weekLoader;
@@ -508,6 +510,7 @@ class _CalendarPageState extends State<CalendarPage> {
                   onTransactionTap: widget.onTransactionTap,
                   notesRevision: widget.notesRevision,
                   onNoteTap: widget.onNoteTap,
+                  onNoteDelete: widget.onNoteDelete,
                 )
               : ListView(
                   controller: _monthScroll,
@@ -865,9 +868,12 @@ class _CalendarPageState extends State<CalendarPage> {
                       for (final note in selectedNotes)
                         CalendarNoteTile(
                           note: note,
-                          onTap: widget.onNoteTap == null
+                          onEdit: widget.onNoteTap == null
                               ? null
                               : () => widget.onNoteTap!(note),
+                          onDelete: widget.onNoteDelete == null
+                              ? null
+                              : () => widget.onNoteDelete!(note),
                         ),
                   ],
                 ),

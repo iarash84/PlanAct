@@ -332,6 +332,7 @@ void main() {
                     'alarm-2026-10-14',
                     'holiday-data-2026-10-14',
                     'calendar-note-2026-10-14',
+                    'calendar-note-delete-2026-12-13',
                     'checklist-2026-10-14',
                     'checklist-2026-10-18',
                     'search-2026-10-14',

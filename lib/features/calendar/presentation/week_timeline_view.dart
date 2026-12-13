@@ -79,6 +79,7 @@ class WeekTimelineView extends StatefulWidget {
     this.onTransactionTap,
     this.notesRevision = 0,
     this.onNoteTap,
+    this.onNoteDelete,
     this.bottomContentPadding = 0,
   });
   final FinancialRelationshipSummaryReader? summaryReader;
@@ -102,6 +103,7 @@ class WeekTimelineView extends StatefulWidget {
   final ValueChanged<PersonalOccasion>? onOccasionDelete;
   final int notesRevision;
   final ValueChanged<CalendarNote>? onNoteTap;
+  final ValueChanged<CalendarNote>? onNoteDelete;
   final Future<List<CalendarTransaction>> Function(LocalDate, LocalDate)?
   transactionLoader;
   final ValueChanged<CalendarTransaction>? onTransactionTap;
@@ -872,7 +874,10 @@ class _WeekTimelineViewState extends State<WeekTimelineView> {
 
   Widget _noteTile(CalendarNote note) => CalendarNoteTile(
     note: note,
-    onTap: widget.onNoteTap == null ? null : () => widget.onNoteTap!(note),
+    onEdit: widget.onNoteTap == null ? null : () => widget.onNoteTap!(note),
+    onDelete: widget.onNoteDelete == null
+        ? null
+        : () => widget.onNoteDelete!(note),
   );
 
   Widget _agendaRow(Commitment commitment, _WeekSlot occurrence) {

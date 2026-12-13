@@ -1,3 +1,4 @@
+import 'package:planact/features/notes/domain/calendar_note.dart';
 import 'package:planact/features/personal_occasions/domain/personal_occasion.dart';
 import 'package:planact/features/notes/presentation/calendar_note_tile.dart';
 import 'package:planact/features/personal_occasions/presentation/personal_occasion_widgets.dart';
@@ -43,6 +44,7 @@ class TodayPage extends StatefulWidget {
     required this.onReview,
     this.onOccurrenceTap,
     this.onDeleteOccasion,
+    this.onDeleteNote,
     this.onOpenOccurrenceRelationships,
     this.checklists = const {},
     this.checklistRepository,
@@ -71,6 +73,7 @@ class TodayPage extends StatefulWidget {
   final Future<void> Function(StableId)? onOpenOccurrenceRelationships;
   final ValueChanged<TodayActionItem>? onOccurrenceTap;
   final ValueChanged<PersonalOccasion>? onDeleteOccasion;
+  final ValueChanged<CalendarNote>? onDeleteNote;
   final Map<StableId, CommitmentChecklist> checklists;
   final ChecklistRepository? checklistRepository;
   final Future<void> Function()? onChecklistUpdated;
@@ -327,6 +330,7 @@ class _TodayPageState extends State<TodayPage> {
                       : () => onOccurrenceTap(item),
                   onReview: () => onReview(item),
                   onDeleteOccasion: widget.onDeleteOccasion,
+                  onDeleteNote: widget.onDeleteNote,
                   checklist: item.commitment == null
                       ? null
                       : checklists[item.commitment!.id],
@@ -579,6 +583,7 @@ class _ActionItemCard extends StatefulWidget {
     required this.onReview,
     this.grouped = false,
     this.onDeleteOccasion,
+    this.onDeleteNote,
     this.checklist,
     this.checklistRepository,
     this.onEditCommitment,
@@ -594,6 +599,7 @@ class _ActionItemCard extends StatefulWidget {
   final VoidCallback onReview;
   final bool grouped;
   final ValueChanged<PersonalOccasion>? onDeleteOccasion;
+  final ValueChanged<CalendarNote>? onDeleteNote;
   final CommitmentChecklist? checklist;
   final ChecklistRepository? checklistRepository;
   final ValueChanged<Commitment>? onEditCommitment;
@@ -632,32 +638,13 @@ class _ActionItemCardState extends State<_ActionItemCard> {
             : () => widget.onDeleteOccasion!(item.occasion!.occasion),
       );
     }
-    if (item.civilDate != null) {
-      final date = item.civilDate!;
-      return Card(
-        key: ValueKey('today-dated-${item.id}'),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(
-                PlanActSpacing.md,
-                PlanActSpacing.sm,
-                PlanActSpacing.md,
-                0,
-              ),
-              child: Text(
-                PersianDateFormatter.date(
-                  JalaliDate.fromDateTime(
-                    DateTime(date.year, date.month, date.day),
-                  ),
-                ),
-              ),
-            ),
-            if (item.note != null)
-              CalendarNoteTile(note: item.note!, onTap: widget.onReview),
-          ],
-        ),
+    if (item.note != null) {
+      return CalendarNoteTile(
+        note: item.note!,
+        onEdit: widget.onReview,
+        onDelete: widget.onDeleteNote == null
+            ? null
+            : () => widget.onDeleteNote!(item.note!),
       );
     }
     final details = item.attentionItem;

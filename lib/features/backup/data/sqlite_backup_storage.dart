@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:planact/features/notes/data/calendar_note_metadata.dart';
+
 import 'package:planact/features/personal_occasions/data/personal_occasion_metadata.dart';
 
 import 'package:planact/features/finance/data/bank_comparison_metadata.dart';
@@ -198,6 +200,10 @@ class SqliteBackupStorage implements BackupStorage, BackupPayloadValidation {
         _validateLegacyRows(db);
       }
       if (schemaVersion >= 22) _validatePrimaryReportTags(db);
+      CalendarNoteMetadata.validate({
+        for (final row in db.select('SELECT key, value FROM schema_metadata'))
+          row['key'] as String: row['value'] as String,
+      });
       PersonalOccasionMetadata.validate({
         for (final row in db.select('SELECT key, value FROM schema_metadata'))
           row['key'] as String: row['value'] as String,

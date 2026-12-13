@@ -5119,6 +5119,19 @@ class AppLocalizationsFa extends AppLocalizations {
   String get calendarNoteCreateTitle => 'افزودن یادداشت';
 
   @override
+  String get calendarNoteDelete => 'حذف یادداشت';
+
+  @override
+  String get calendarNoteDeleted => 'یادداشت حذف شد.';
+
+  @override
+  String get calendarNoteDeleteConfirm =>
+      'این یادداشت از امروز، تقویم و جست‌وجو حذف می‌شود. امکان بازگردانی در برنامه ندارد. حذف شود؟';
+
+  @override
+  String get calendarNoteDeleteFailed => 'یادداشت حذف نشد. دوباره تلاش کنید.';
+
+  @override
   String get calendarNoteEditTitle => 'ویرایش یادداشت';
 
   @override

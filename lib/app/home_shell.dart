@@ -29,6 +29,7 @@ import 'package:planact/features/notes/application/calendar_note_repository.dart
 import 'package:planact/features/notes/data/drift_calendar_note_repository.dart';
 import 'package:planact/features/notes/domain/calendar_note.dart';
 import 'package:planact/features/notes/presentation/calendar_note_editor.dart';
+import 'package:planact/features/notes/presentation/calendar_note_delete_dialog.dart';
 import 'package:planact/core/application/undo_token.dart';
 import 'package:planact/core/presentation/undo_feedback.dart';
 import 'package:planact/core/localization/persian_copy.g.dart';
@@ -1057,12 +1058,27 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       _noteRepository,
       note: note,
     );
+    if (!mounted || result == null) return;
+    _noteChanged();
+    _showMessage(planActL10n(context).calendarNoteSaved);
+  }
+
+  void _noteChanged() {
     if (!mounted) return;
     setState(() => _notesRevision++);
-    if (result != null) {
-      _showMessage(planActL10n(context).calendarNoteSaved);
-      await _refresh();
-    }
+    // The durable command has completed; retry refresh without resaving.
+    unawaited(_refresh());
+  }
+
+  Future<void> _deleteNote(CalendarNote note) async {
+    final deleted = await CalendarNoteDeleteDialog.show(
+      context,
+      _noteRepository,
+      note,
+    );
+    if (!mounted || deleted != true) return;
+    _noteChanged();
+    _showMessage(planActL10n(context).calendarNoteDeleted);
   }
 
   Future<void> _showQuickFinancialEntry({required bool income}) async {
@@ -1915,6 +1931,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         onChecklistUpdated: _refresh,
         onOpenInbox: _openInbox,
         onDeleteOccasion: _deleteOccasion,
+        onDeleteNote: _deleteNote,
         onReview: (item) {
           if (item.note != null) {
             _showNote(item.note);
@@ -1982,6 +1999,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         noteLoader: _noteRepository.loadRange,
         notesRevision: _notesRevision,
         onNoteTap: _showNote,
+        onNoteDelete: _deleteNote,
         holidayProvider:
             widget.holidayPackages?.provider ?? const IranianHolidayProvider(),
         commitments: _commitments,
