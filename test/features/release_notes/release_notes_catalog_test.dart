@@ -71,6 +71,44 @@ void main() {
     );
   });
 
+  test(
+    'shared validation forwards the release build to the full test suite',
+    () {
+      final bash = File('tool/ci.sh').readAsStringSync();
+      expect(bash, contains(r'if [[ -n "${RELEASE_BUILD_NUMBER:-}" ]]; then'));
+      expect(
+        bash,
+        contains(
+          r'test_args+=(--dart-define="PLANACT_RELEASE_NOTES_BUILD_NUMBER=$RELEASE_BUILD_NUMBER")',
+        ),
+      );
+      expect(
+        bash,
+        contains(r'flutter test --reporter expanded "${test_args[@]}"'),
+      );
+
+      final powershell = File('tool/ci.ps1').readAsStringSync();
+      expect(
+        powershell,
+        contains(
+          r'if (-not [string]::IsNullOrEmpty($env:RELEASE_BUILD_NUMBER))',
+        ),
+      );
+      expect(
+        powershell,
+        contains(
+          r'$testArguments += "--dart-define=PLANACT_RELEASE_NOTES_BUILD_NUMBER=$env:RELEASE_BUILD_NUMBER"',
+        ),
+      );
+      expect(
+        powershell,
+        contains(
+          "Invoke-CheckedCommand -Name 'flutter' -Arguments \$testArguments",
+        ),
+      );
+    },
+  );
+
   test('catalog does not match a different build or version', () async {
     expect(
       await startupFor(

@@ -14,7 +14,11 @@ dart run tool/generate_iranian_holidays.dart --check
 dart format --output=none --set-exit-if-changed lib test
 flutter analyze
 # Keep assertion details and stack traces visible in GitHub Actions logs.
-flutter test --reporter expanded
+test_args=()
+if [[ -n "${RELEASE_BUILD_NUMBER:-}" ]]; then
+  test_args+=(--dart-define="PLANACT_RELEASE_NOTES_BUILD_NUMBER=$RELEASE_BUILD_NUMBER")
+fi
+flutter test --reporter expanded "${test_args[@]}"
 
 if [[ "${PLANACT_SKIP_ANDROID_BUILD:-false}" != "true" ]]; then
   flutter build appbundle --release \

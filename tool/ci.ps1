@@ -24,7 +24,11 @@ Invoke-CheckedCommand -Name 'dart' -Arguments @('run', 'tool/generate_persian_co
 Invoke-CheckedCommand -Name 'dart' -Arguments @('run', 'tool/generate_iranian_holidays.dart', '--check')
 Invoke-CheckedCommand -Name 'dart' -Arguments @('format', '--output=none', '--set-exit-if-changed', 'lib', 'test')
 Invoke-CheckedCommand -Name 'flutter' -Arguments @('analyze')
-Invoke-CheckedCommand -Name 'flutter' -Arguments @('test')
+$testArguments = @('test')
+if (-not [string]::IsNullOrEmpty($env:RELEASE_BUILD_NUMBER)) {
+    $testArguments += "--dart-define=PLANACT_RELEASE_NOTES_BUILD_NUMBER=$env:RELEASE_BUILD_NUMBER"
+}
+Invoke-CheckedCommand -Name 'flutter' -Arguments $testArguments
 
 if ($env:PLANACT_SKIP_ANDROID_BUILD -ine 'true') {
     $buildName = if ([string]::IsNullOrEmpty($env:PLANACT_BUILD_NAME)) { 'ci' } else { $env:PLANACT_BUILD_NAME }
