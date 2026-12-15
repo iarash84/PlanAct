@@ -8,11 +8,12 @@ import '../application/cloud_backup_contracts.dart';
 import '../domain/cloud_format.dart';
 import '../application/cloud_operational_state.dart';
 import '../application/cloud_retry_coordinator.dart';
+import '../application/cloud_retention_coordinator.dart';
 
 /// Private operational DB only. Callers must supply a path outside the portable
 /// personal DB and Android OS backup. Never silently recreate a rejected file.
 class SqliteCloudOperationalState
-    implements CloudOperationalState, CloudRetryState {
+    implements CloudOperationalState, CloudRetryState, CloudRetentionState {
   SqliteCloudOperationalState._(this._db, this.clock);
   final Database _db;
   final DateTime Function() clock;
@@ -455,6 +456,48 @@ class SqliteCloudOperationalState
       throw const CloudBackupFailure(CloudFailure.invalidData);
     }
   });
+  @override
+  List<CloudOperation> completedOperations({
+    required int generation,
+    required CloudAccount account,
+    required String collectionId,
+  }) => _transaction(() {
+    final config = readConfiguration();
+    if (!config.enabled ||
+        config.generation != generation ||
+        config.provider != account.provider ||
+        config.accountRef != account.accountRef ||
+        config.collectionId != collectionId) {
+      _stale();
+    }
+    // Collection IDs are never reused; generation binds these operations to
+    // this installation's destination without trusting the remote cache.
+    final rows = _db.select(
+      '''SELECT o.backup_id FROM operations o JOIN parameters p USING(backup_id)
+      WHERE o.stage='completed' AND o.generation=? AND p.collection_id=?''',
+      [generation, collectionId],
+    );
+    return List<CloudOperation>.unmodifiable(
+      rows.map((row) {
+        final op = operation(row['backup_id'] as String)!;
+        final header = CloudHeader.decode(op.header);
+        if (header.backupId != op.backupId ||
+            header.collectionId != collectionId ||
+            header.keyId != config.keyId ||
+            op.remoteObjectId == null ||
+            op.remoteObjectId!.isEmpty ||
+            op.wireBytes == null ||
+            op.wireBytes! <= 0 ||
+            op.wireBytes! > cloudWireLimit ||
+            op.sha256 == null ||
+            !RegExp(r'^[0-9a-f]{64}$').hasMatch(op.sha256!)) {
+          throw const CloudBackupFailure(CloudFailure.corruptState);
+        }
+        return op;
+      }),
+    );
+  });
+
   @override
   CloudOperation? operation(String backupId) {
     final rows = _db.select(
