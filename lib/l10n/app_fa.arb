@@ -10908,5 +10908,98 @@
   "@searchOccasions": {
     "x-planact-introduced": "occasion-search-2026-12-13",
     "description": "Independent personal occasion filter in global search"
+  },
+
+  "cloudForegroundTitle": "Google Drive؛ مرور و بازیابی",
+  "@cloudForegroundTitle": {
+    "description": "Foreground Google Drive Title message; connection does not authorize sending."
+  },
+  "cloudForegroundStale": "این تأیید دیگر معتبر نیست. در همین صفحه دوباره اقدام و تأیید کنید.",
+  "@cloudForegroundStale": {
+    "description": "Foreground Google Drive Stale message; connection does not authorize sending."
+  },
+  "cloudForegroundFailed": "عملیات کامل نشد. اتصال، مجوز حساب و کلید بازیابی را بررسی کنید و دوباره تلاش کنید.",
+  "@cloudForegroundFailed": {
+    "description": "Foreground Google Drive Failed message; connection does not authorize sending."
+  },
+  "cloudForegroundConnectExplanation": "فقط حساب شخصی Google پشتیبانی می‌شود. اتصال، اجازهٔ ارسال پشتیبان یا فعال‌سازی زمان‌بندی نیست.",
+  "@cloudForegroundConnectExplanation": {
+    "description": "Foreground Google Drive ConnectExplanation message; connection does not authorize sending."
+  },
+  "cloudForegroundAttestation": "این حساب شخصی من است",
+  "@cloudForegroundAttestation": {
+    "description": "Foreground Google Drive Attestation message; connection does not authorize sending."
+  },
+  "cloudForegroundConnect": "اتصال حساب شخصی",
+  "@cloudForegroundConnect": {
+    "description": "Foreground Google Drive Connect message; connection does not authorize sending."
+  },
+  "cloudForegroundRestore": "بررسی و بازیابی این نسخه",
+  "@cloudForegroundRestore": {
+    "description": "Foreground Google Drive Restore message; connection does not authorize sending."
+  },
+  "cloudForegroundReplaceWarning": "نسخه با کلید شما باز و اعتبارسنجی شد. بازیابی، داده‌های فعلی برنامه را جایگزین می‌کند و پیش از جایگزینی یک نسخهٔ ایمنی محلی نگه می‌دارد. ارسال ابری متوقف می‌ماند. ادامه می‌دهید؟",
+  "@cloudForegroundReplaceWarning": {
+    "description": "Foreground Google Drive ReplaceWarning message; connection does not authorize sending."
+  },
+  "cloudForegroundReplace": "تأیید جایگزینی داده‌ها",
+  "@cloudForegroundReplace": {
+    "description": "Foreground Google Drive Replace message; connection does not authorize sending."
+  },
+  "cloudForegroundRestored": "بازیابی انجام شد.",
+  "@cloudForegroundRestored": {
+    "description": "Foreground Google Drive Restored message; connection does not authorize sending."
+  },
+  "cloudForegroundUnavailable": "در این نسخه فقط اتصال، مرور و بازیابی صریح در دسترس است. ارسال و زمان‌بندی تا تکمیل دسترسی امن به کلید و پذیرش کار بومی در دسترس نیستند.",
+  "@cloudForegroundUnavailable": {
+    "description": "Foreground Google Drive Unavailable message; connection does not authorize sending."
+  },
+  "cloudForegroundConnected": "حساب شخصی Google متصل است؛ ارسال فعال نیست.",
+  "@cloudForegroundConnected": {
+    "description": "Foreground Google Drive Connected message; connection does not authorize sending."
+  },
+  "cloudForegroundDisconnected": "حساب Google متصل نیست.",
+  "@cloudForegroundDisconnected": {
+    "description": "Foreground Google Drive Disconnected message; connection does not authorize sending."
+  },
+  "cloudForegroundBrowse": "دریافت دوبارهٔ فهرست نسخه‌ها",
+  "@cloudForegroundBrowse": {
+    "description": "Foreground Google Drive Browse message; connection does not authorize sending."
+  },
+  "cloudForegroundDisconnect": "قطع اتصال",
+  "@cloudForegroundDisconnect": {
+    "description": "Foreground Google Drive Disconnect message; connection does not authorize sending."
+  },
+  "cloudForegroundDisconnectExplanation": "اتصال این حساب قطع می‌شود؛ کلید و نسخه‌های ذخیره‌شده در فضای ابری حذف نمی‌شوند.",
+  "@cloudForegroundDisconnectExplanation": {
+    "description": "Foreground Google Drive DisconnectExplanation message; connection does not authorize sending."
+  },
+  "cloudForegroundUntrustedList": "این فهرست فقط اطلاعات تأییدنشدهٔ فضای ابری است. اعتبار هر نسخه پس از دریافت کامل، بازکردن با کلید و بررسی داده‌ها مشخص می‌شود.",
+  "@cloudForegroundUntrustedList": {
+    "description": "Foreground Google Drive UntrustedList message; connection does not authorize sending."
+  },
+  "cloudForegroundRecoveryKey": "کلید بازیابی ابری همین نسخه",
+  "@cloudForegroundRecoveryKey": {
+    "description": "Foreground Google Drive RecoveryKey message; connection does not authorize sending."
+  },
+  "cloudForegroundEmpty": "نسخه‌ای برای این حساب پیدا نشد.",
+  "@cloudForegroundEmpty": {
+    "description": "Foreground Google Drive Empty message; connection does not authorize sending."
+  },
+  "cloudForegroundCandidate": "شناسهٔ نسخهٔ تأییدنشده",
+  "@cloudForegroundCandidate": {
+    "description": "Foreground Google Drive Candidate message; connection does not authorize sending."
+  },
+  "cloudForegroundCollection": "شناسهٔ مجموعه",
+  "@cloudForegroundCollection": {
+    "description": "Foreground Google Drive Collection message; connection does not authorize sending."
+  },
+  "cloudForegroundOpen": "مرور و بازیابی از Google Drive",
+  "@cloudForegroundOpen": {
+    "description": "Foreground Google Drive Open message; connection does not authorize sending."
+  },
+  "cloudForegroundNotReady": "مسیر امن ابری آماده نشد. برنامه را دوباره باز کنید؛ پشتیبان دستی همچنان در دسترس است.",
+  "@cloudForegroundNotReady": {
+    "description": "Foreground Google Drive NotReady message; connection does not authorize sending."
   }
 }

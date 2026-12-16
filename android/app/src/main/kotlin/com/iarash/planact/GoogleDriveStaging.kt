@@ -13,6 +13,36 @@ internal class GoogleDriveStaging(private val root: File) {
         return root
     }
 
+    fun create(): String {
+        val file = File(directory(), UUID.randomUUID().toString() + ".pacb")
+        if (!file.createNewFile()) throw GoogleDriveFailure("storageUnavailable")
+        return file.name
+    }
+
+    fun append(reference: String, offset: Long, bytes: ByteArray) {
+        if (bytes.isEmpty() || bytes.size > 65536 || offset < 0 || offset > GoogleDriveTransport.MAX_BYTES - bytes.size) {
+            throw GoogleDriveFailure("invalidData")
+        }
+        java.io.RandomAccessFile(resolve(reference), "rw").use {
+            if (it.length() != offset) throw GoogleDriveFailure("stale")
+            it.seek(offset); it.write(bytes); it.fd.sync()
+        }
+    }
+
+    fun read(reference: String, offset: Long): ByteArray {
+        java.io.RandomAccessFile(resolve(reference), "r").use {
+            if (it.length() > GoogleDriveTransport.MAX_BYTES || offset < 0 || offset > it.length()) {
+                throw GoogleDriveFailure("invalidData")
+            }
+            it.seek(offset)
+            return ByteArray(minOf(65536L, it.length() - offset).toInt()).also(it::readFully)
+        }
+    }
+
+    fun delete(reference: String) {
+        if (!resolve(reference).delete()) throw GoogleDriveFailure("storageUnavailable")
+    }
+
     fun upload(transport: GoogleDriveTransport, stagedRef: String, operationId: String,
         backupId: String, collectionId: String, length: Long, sha256: String) =
         transport.upload(operationId, backupId, collectionId, resolve(stagedRef), length, sha256)

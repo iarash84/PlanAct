@@ -6907,4 +6907,82 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get searchOccasions => 'مناسبت‌ها';
+
+  @override
+  String get cloudForegroundTitle => 'Google Drive؛ مرور و بازیابی';
+
+  @override
+  String get cloudForegroundStale =>
+      'این تأیید دیگر معتبر نیست. در همین صفحه دوباره اقدام و تأیید کنید.';
+
+  @override
+  String get cloudForegroundFailed =>
+      'عملیات کامل نشد. اتصال، مجوز حساب و کلید بازیابی را بررسی کنید و دوباره تلاش کنید.';
+
+  @override
+  String get cloudForegroundConnectExplanation =>
+      'فقط حساب شخصی Google پشتیبانی می‌شود. اتصال، اجازهٔ ارسال پشتیبان یا فعال‌سازی زمان‌بندی نیست.';
+
+  @override
+  String get cloudForegroundAttestation => 'این حساب شخصی من است';
+
+  @override
+  String get cloudForegroundConnect => 'اتصال حساب شخصی';
+
+  @override
+  String get cloudForegroundRestore => 'بررسی و بازیابی این نسخه';
+
+  @override
+  String get cloudForegroundReplaceWarning =>
+      'نسخه با کلید شما باز و اعتبارسنجی شد. بازیابی، داده‌های فعلی برنامه را جایگزین می‌کند و پیش از جایگزینی یک نسخهٔ ایمنی محلی نگه می‌دارد. ارسال ابری متوقف می‌ماند. ادامه می‌دهید؟';
+
+  @override
+  String get cloudForegroundReplace => 'تأیید جایگزینی داده‌ها';
+
+  @override
+  String get cloudForegroundRestored => 'بازیابی انجام شد.';
+
+  @override
+  String get cloudForegroundUnavailable =>
+      'در این نسخه فقط اتصال، مرور و بازیابی صریح در دسترس است. ارسال و زمان‌بندی تا تکمیل دسترسی امن به کلید و پذیرش کار بومی در دسترس نیستند.';
+
+  @override
+  String get cloudForegroundConnected =>
+      'حساب شخصی Google متصل است؛ ارسال فعال نیست.';
+
+  @override
+  String get cloudForegroundDisconnected => 'حساب Google متصل نیست.';
+
+  @override
+  String get cloudForegroundBrowse => 'دریافت دوبارهٔ فهرست نسخه‌ها';
+
+  @override
+  String get cloudForegroundDisconnect => 'قطع اتصال';
+
+  @override
+  String get cloudForegroundDisconnectExplanation =>
+      'اتصال این حساب قطع می‌شود؛ کلید و نسخه‌های ذخیره‌شده در فضای ابری حذف نمی‌شوند.';
+
+  @override
+  String get cloudForegroundUntrustedList =>
+      'این فهرست فقط اطلاعات تأییدنشدهٔ فضای ابری است. اعتبار هر نسخه پس از دریافت کامل، بازکردن با کلید و بررسی داده‌ها مشخص می‌شود.';
+
+  @override
+  String get cloudForegroundRecoveryKey => 'کلید بازیابی ابری همین نسخه';
+
+  @override
+  String get cloudForegroundEmpty => 'نسخه‌ای برای این حساب پیدا نشد.';
+
+  @override
+  String get cloudForegroundCandidate => 'شناسهٔ نسخهٔ تأییدنشده';
+
+  @override
+  String get cloudForegroundCollection => 'شناسهٔ مجموعه';
+
+  @override
+  String get cloudForegroundOpen => 'مرور و بازیابی از Google Drive';
+
+  @override
+  String get cloudForegroundNotReady =>
+      'مسیر امن ابری آماده نشد. برنامه را دوباره باز کنید؛ پشتیبان دستی همچنان در دسترس است.';
 }

@@ -11635,6 +11635,144 @@ abstract class AppLocalizations {
   /// In fa, this message translates to:
   /// **'مناسبت‌ها'**
   String get searchOccasions;
+
+  /// Foreground Google Drive Title message; connection does not authorize sending.
+  ///
+  /// In fa, this message translates to:
+  /// **'Google Drive؛ مرور و بازیابی'**
+  String get cloudForegroundTitle;
+
+  /// Foreground Google Drive Stale message; connection does not authorize sending.
+  ///
+  /// In fa, this message translates to:
+  /// **'این تأیید دیگر معتبر نیست. در همین صفحه دوباره اقدام و تأیید کنید.'**
+  String get cloudForegroundStale;
+
+  /// Foreground Google Drive Failed message; connection does not authorize sending.
+  ///
+  /// In fa, this message translates to:
+  /// **'عملیات کامل نشد. اتصال، مجوز حساب و کلید بازیابی را بررسی کنید و دوباره تلاش کنید.'**
+  String get cloudForegroundFailed;
+
+  /// Foreground Google Drive ConnectExplanation message; connection does not authorize sending.
+  ///
+  /// In fa, this message translates to:
+  /// **'فقط حساب شخصی Google پشتیبانی می‌شود. اتصال، اجازهٔ ارسال پشتیبان یا فعال‌سازی زمان‌بندی نیست.'**
+  String get cloudForegroundConnectExplanation;
+
+  /// Foreground Google Drive Attestation message; connection does not authorize sending.
+  ///
+  /// In fa, this message translates to:
+  /// **'این حساب شخصی من است'**
+  String get cloudForegroundAttestation;
+
+  /// Foreground Google Drive Connect message; connection does not authorize sending.
+  ///
+  /// In fa, this message translates to:
+  /// **'اتصال حساب شخصی'**
+  String get cloudForegroundConnect;
+
+  /// Foreground Google Drive Restore message; connection does not authorize sending.
+  ///
+  /// In fa, this message translates to:
+  /// **'بررسی و بازیابی این نسخه'**
+  String get cloudForegroundRestore;
+
+  /// Foreground Google Drive ReplaceWarning message; connection does not authorize sending.
+  ///
+  /// In fa, this message translates to:
+  /// **'نسخه با کلید شما باز و اعتبارسنجی شد. بازیابی، داده‌های فعلی برنامه را جایگزین می‌کند و پیش از جایگزینی یک نسخهٔ ایمنی محلی نگه می‌دارد. ارسال ابری متوقف می‌ماند. ادامه می‌دهید؟'**
+  String get cloudForegroundReplaceWarning;
+
+  /// Foreground Google Drive Replace message; connection does not authorize sending.
+  ///
+  /// In fa, this message translates to:
+  /// **'تأیید جایگزینی داده‌ها'**
+  String get cloudForegroundReplace;
+
+  /// Foreground Google Drive Restored message; connection does not authorize sending.
+  ///
+  /// In fa, this message translates to:
+  /// **'بازیابی انجام شد.'**
+  String get cloudForegroundRestored;
+
+  /// Foreground Google Drive Unavailable message; connection does not authorize sending.
+  ///
+  /// In fa, this message translates to:
+  /// **'در این نسخه فقط اتصال، مرور و بازیابی صریح در دسترس است. ارسال و زمان‌بندی تا تکمیل دسترسی امن به کلید و پذیرش کار بومی در دسترس نیستند.'**
+  String get cloudForegroundUnavailable;
+
+  /// Foreground Google Drive Connected message; connection does not authorize sending.
+  ///
+  /// In fa, this message translates to:
+  /// **'حساب شخصی Google متصل است؛ ارسال فعال نیست.'**
+  String get cloudForegroundConnected;
+
+  /// Foreground Google Drive Disconnected message; connection does not authorize sending.
+  ///
+  /// In fa, this message translates to:
+  /// **'حساب Google متصل نیست.'**
+  String get cloudForegroundDisconnected;
+
+  /// Foreground Google Drive Browse message; connection does not authorize sending.
+  ///
+  /// In fa, this message translates to:
+  /// **'دریافت دوبارهٔ فهرست نسخه‌ها'**
+  String get cloudForegroundBrowse;
+
+  /// Foreground Google Drive Disconnect message; connection does not authorize sending.
+  ///
+  /// In fa, this message translates to:
+  /// **'قطع اتصال'**
+  String get cloudForegroundDisconnect;
+
+  /// Foreground Google Drive DisconnectExplanation message; connection does not authorize sending.
+  ///
+  /// In fa, this message translates to:
+  /// **'اتصال این حساب قطع می‌شود؛ کلید و نسخه‌های ذخیره‌شده در فضای ابری حذف نمی‌شوند.'**
+  String get cloudForegroundDisconnectExplanation;
+
+  /// Foreground Google Drive UntrustedList message; connection does not authorize sending.
+  ///
+  /// In fa, this message translates to:
+  /// **'این فهرست فقط اطلاعات تأییدنشدهٔ فضای ابری است. اعتبار هر نسخه پس از دریافت کامل، بازکردن با کلید و بررسی داده‌ها مشخص می‌شود.'**
+  String get cloudForegroundUntrustedList;
+
+  /// Foreground Google Drive RecoveryKey message; connection does not authorize sending.
+  ///
+  /// In fa, this message translates to:
+  /// **'کلید بازیابی ابری همین نسخه'**
+  String get cloudForegroundRecoveryKey;
+
+  /// Foreground Google Drive Empty message; connection does not authorize sending.
+  ///
+  /// In fa, this message translates to:
+  /// **'نسخه‌ای برای این حساب پیدا نشد.'**
+  String get cloudForegroundEmpty;
+
+  /// Foreground Google Drive Candidate message; connection does not authorize sending.
+  ///
+  /// In fa, this message translates to:
+  /// **'شناسهٔ نسخهٔ تأییدنشده'**
+  String get cloudForegroundCandidate;
+
+  /// Foreground Google Drive Collection message; connection does not authorize sending.
+  ///
+  /// In fa, this message translates to:
+  /// **'شناسهٔ مجموعه'**
+  String get cloudForegroundCollection;
+
+  /// Foreground Google Drive Open message; connection does not authorize sending.
+  ///
+  /// In fa, this message translates to:
+  /// **'مرور و بازیابی از Google Drive'**
+  String get cloudForegroundOpen;
+
+  /// Foreground Google Drive NotReady message; connection does not authorize sending.
+  ///
+  /// In fa, this message translates to:
+  /// **'مسیر امن ابری آماده نشد. برنامه را دوباره باز کنید؛ پشتیبان دستی همچنان در دسترس است.'**
+  String get cloudForegroundNotReady;
 }
 
 class _AppLocalizationsDelegate

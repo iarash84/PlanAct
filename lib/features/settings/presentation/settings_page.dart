@@ -8,6 +8,8 @@ import 'package:planact/app/theme/planact_spacing.dart';
 import 'package:planact/features/reminders/domain/morning_reminder.dart';
 import 'package:planact/features/calendar/application/holiday_package_service.dart';
 import 'package:flutter/material.dart';
+import 'package:planact/features/cloud_backup/application/foreground_cloud_backup.dart';
+import 'package:planact/features/cloud_backup/presentation/cloud_backup_page.dart';
 import 'package:planact/features/settings/presentation/money_unit_settings_card.dart';
 import 'package:planact/features/reminders/presentation/reminder_permissions_card.dart';
 import 'package:planact/features/backup/application/backup_actions.dart';
@@ -27,6 +29,8 @@ class SettingsPage extends StatefulWidget {
     this.settings,
     this.calendarVisibility,
     this.backupActions,
+    this.cloudBackup,
+    this.cloudBackupUnavailable = false,
     this.backupMessage,
     required this.themeMode,
     required this.onThemeModeChanged,
@@ -50,6 +54,8 @@ class SettingsPage extends StatefulWidget {
   final AppSettings? settings;
   final CalendarVisibilityController? calendarVisibility;
   final BackupActions? backupActions;
+  final ForegroundCloudBackup? cloudBackup;
+  final bool cloudBackupUnavailable;
   final String? backupMessage;
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode> onThemeModeChanged;
@@ -228,6 +234,25 @@ class _SettingsPageState extends State<SettingsPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const MoneyUnitSettingsCard(),
+        if (widget.cloudBackup != null) ...[
+          const SizedBox(height: PlanActSpacing.lg),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.cloud_download_outlined),
+              title: Text(planActL10n(context).cloudForegroundOpen),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => CloudBackupPage(runtime: widget.cloudBackup!),
+                ),
+              ),
+            ),
+          ),
+        ],
+        if (widget.cloudBackupUnavailable)
+          PlanActStateMessage(
+            message: planActL10n(context).cloudForegroundNotReady,
+            isError: true,
+          ),
         if (widget.smsNotifications != null) ...[
           const SizedBox(height: PlanActSpacing.lg),
           SmsNotificationSettings(notifications: widget.smsNotifications!),

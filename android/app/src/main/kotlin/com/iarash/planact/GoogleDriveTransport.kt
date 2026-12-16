@@ -81,10 +81,13 @@ internal class GoogleDriveHttps(private val accessToken: () -> String) : GoogleD
 
 /** Real appData HTTP implementation, deliberately not wired to an unverified account. */
 internal class GoogleDriveTransport(private val http: GoogleDriveHttp) {
-    fun aboutPermissionId(): String {
-        val user = json(GoogleDriveRequest("GET", "/drive/v3/about?fields=user(permissionId,me)"))
+    fun aboutPermissionId(expectedEmail: String? = null): String {
+        val fields = if (expectedEmail == null) "user(permissionId,me)" else "user(permissionId,me,emailAddress)"
+        val user = json(GoogleDriveRequest("GET", "/drive/v3/about?fields=$fields"))
             .getJSONObject("user")
-        if (!user.getBoolean("me")) throw GoogleDriveFailure("authorization")
+        if (!user.getBoolean("me") || (expectedEmail != null && user.getString("emailAddress") != expectedEmail)) {
+            throw GoogleDriveFailure("authorization")
+        }
         return user.getString("permissionId").also { remoteId(it) }
     }
 

@@ -19,6 +19,26 @@ class GoogleDriveStagingTest {
         } finally { root.deleteRecursively() }
     }
 
+    @Test fun boundedChunksRequireExactOffsetAndRemainReadableAfterReopen() {
+        val root = Files.createTempDirectory("google-staging").toFile().canonicalFile
+        try {
+            val staging = GoogleDriveStaging(root)
+            val reference = staging.create()
+            staging.append(reference, 0, byteArrayOf(1, 2, 3))
+            for ((offset, bytes) in listOf(0L to byteArrayOf(4), 3L to ByteArray(65537),
+                -1L to byteArrayOf(4), 3L to ByteArray(0))) {
+                try { staging.append(reference, offset, bytes); fail("Invalid chunk accepted") }
+                catch (_: GoogleDriveFailure) {}
+            }
+            val reopened = GoogleDriveStaging(root)
+            assertArrayEquals(byteArrayOf(1, 2, 3), reopened.read(reference, 0))
+            assertArrayEquals(byteArrayOf(3), reopened.read(reference, 2))
+            assertEquals(0, reopened.read(reference, 3).size)
+            reopened.delete(reference)
+            assertEquals(0, root.listFiles()!!.size)
+        } finally { root.deleteRecursively() }
+    }
+
     @Test fun failedDownloadCleansItsIncompleteFile() {
         val root = Files.createTempDirectory("google-staging").toFile().canonicalFile
         try {

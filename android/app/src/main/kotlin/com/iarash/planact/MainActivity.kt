@@ -48,6 +48,7 @@ class MainActivity : FlutterFragmentActivity() {
     override fun shouldDestroyEngineWithHost(): Boolean = false
 
     private var googleAuthorization: GoogleDriveAuthorizationBridge? = null
+    private var googleDrive: GoogleDriveProviderBridge? = null
     private var notificationSettingsResult: MethodChannel.Result? = null
     private val notificationSettingsRequestCode = 4102
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -58,8 +59,10 @@ class MainActivity : FlutterFragmentActivity() {
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, GoogleDriveAuthorizationBridge.CHANNEL)
                 .setMethodCallHandler(bridge::handle)
         }
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, GoogleDriveProviderBridge.CHANNEL)
-            .setMethodCallHandler(GoogleDriveProviderBridge::handle)
+        googleDrive = GoogleDriveProviderBridge(this).also { bridge ->
+            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, GoogleDriveProviderBridge.CHANNEL)
+                .setMethodCallHandler(bridge::handle)
+        }
         SmsBackgroundRuntime.bind(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         SmsDetectionNotifications.recordTap(applicationContext, intent)
         TodayWidgetProvider.recordLaunch(applicationContext, intent)
@@ -112,6 +115,7 @@ class MainActivity : FlutterFragmentActivity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         googleAuthorization?.onActivityResult(requestCode, resultCode, data)
+        googleDrive?.onActivityResult(requestCode, resultCode, data)
         if (requestCode == notificationSettingsRequestCode) {
             val result = notificationSettingsResult
             notificationSettingsResult = null
@@ -149,6 +153,7 @@ class MainActivity : FlutterFragmentActivity() {
     override fun onPause() {
         TodayWidgetRefresh.unbind(this)
         googleAuthorization?.onPause()
+        googleDrive?.onPause()
         super.onPause()
     }
 
@@ -156,6 +161,8 @@ class MainActivity : FlutterFragmentActivity() {
         TodayWidgetRefresh.unbind(this)
         googleAuthorization?.onDestroy()
         googleAuthorization = null
+        googleDrive?.onDestroy()
+        googleDrive = null
         flutterEngine?.let { SmsBackgroundRuntime.detach(it.dartExecutor.binaryMessenger) }
         SmsDetectionNotifications.detach()
         SmsBridge.onActivityDestroyed(this)

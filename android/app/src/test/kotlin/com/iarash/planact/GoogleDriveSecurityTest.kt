@@ -18,27 +18,25 @@ class GoogleDriveSecurityTest {
         override fun notImplemented() { unknown = true }
     }
 
-    @Test fun connectionFailsClosedWithoutLaunchingAuthorizationOrAcceptingIdentity() {
-        val result = Result()
-        GoogleDriveProviderBridge.handle(MethodCall("connect", null), result)
-        assertEquals("personalEligibilityUnavailable", result.code)
-        assertFalse(result.succeeded)
-        val forged = Result()
-        GoogleDriveProviderBridge.handle(MethodCall("connect", mapOf("personal" to true, "email" to "fake@gmail.com")), forged)
-        assertEquals("invalidData", forged.code)
+    @Test fun connectionRequiresExplicitAttestationAndRejectsClaimsOrSecrets() {
+        for (arguments in listOf(null, mapOf("personalAccountAttested" to false),
+            mapOf("personalAccountAttested" to true, "email" to "fake@gmail.com"))) {
+            try {
+                GoogleDriveProviderBridge.validate(MethodCall("connect", arguments))
+                fail("Invalid admission accepted")
+            } catch (_: IllegalArgumentException) {} catch (_: GoogleDriveFailure) {}
+        }
+        GoogleDriveProviderBridge.validate(MethodCall("connect", mapOf("personalAccountAttested" to true)))
     }
 
     @Test fun everyOperationRejectsForgedAccountsTokensPathsAndConsent() {
         for (operation in listOf("disconnect", "list", "upload", "download", "publish", "delete")) {
-            val result = Result()
-            GoogleDriveProviderBridge.handle(MethodCall(operation, mapOf("accountRef" to "forged",
-                "accessToken" to "must-not-be-used", "path" to "/private/file", "confirmed" to true)), result)
-            assertEquals("authorization", result.code)
-            assertFalse(result.succeeded)
+            try {
+                GoogleDriveProviderBridge.validate(MethodCall(operation, mapOf("accountRef" to "forged",
+                    "accessToken" to "must-not-be-used", "path" to "/private/file", "confirmed" to true)))
+                fail("Injected arguments accepted")
+            } catch (_: IllegalArgumentException) {} catch (_: GoogleDriveFailure) {}
         }
-        val result = Result()
-        GoogleDriveProviderBridge.handle(MethodCall("getToken", null), result)
-        assertTrue(result.unknown)
     }
 
     @Test fun credentialRecordRoundTripHasOpaqueLocalAccountAndStrictVersion() {
@@ -50,7 +48,7 @@ class GoogleDriveSecurityTest {
         assertEquals(value.accessToken, decoded.accessToken)
         assertEquals(value.expiresAtMillis, decoded.expiresAtMillis)
         for (invalid in listOf(bytes.copyOf(bytes.size - 1), bytes + byteArrayOf(1),
-            bytes.copyOf().also { it[3] = 2 }, ByteArray(16385))) {
+            bytes.copyOf().also { it[3] = 3 }, ByteArray(16385))) {
             try { GoogleDriveCredential.decode(invalid); fail("Malformed credential accepted") }
             catch (_: IllegalArgumentException) {} catch (_: java.io.IOException) {}
         }

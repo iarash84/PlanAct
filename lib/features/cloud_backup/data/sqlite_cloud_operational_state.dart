@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math';
 
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:sqlite3/sqlite3.dart';
@@ -10,6 +11,11 @@ import '../application/cloud_operational_state.dart';
 import '../application/cloud_retry_coordinator.dart';
 import '../application/cloud_retention_coordinator.dart';
 
+List<int> _newInstallationId() {
+  final random = Random.secure();
+  return List<int>.generate(16, (_) => random.nextInt(256));
+}
+
 /// Private operational DB only. Callers must supply a path outside the portable
 /// personal DB and Android OS backup. Never silently recreate a rejected file.
 class SqliteCloudOperationalState
@@ -20,7 +26,7 @@ class SqliteCloudOperationalState
 
   static Future<SqliteCloudOperationalState> openAndroidPrivate({
     required File personalDatabase,
-    required String installationId,
+    String? installationId,
     DateTime Function()? clock,
   }) async {
     final admission = DatabaseAdmission.production;
@@ -38,10 +44,10 @@ class SqliteCloudOperationalState
   static SqliteCloudOperationalState open({
     required File file,
     required File personalDatabase,
-    required String installationId,
+    String? installationId,
     DateTime Function()? clock,
   }) {
-    cloudId(installationId);
+    if (installationId != null) cloudId(installationId);
     if (file.absolute.path.toLowerCase() ==
             personalDatabase.absolute.path.toLowerCase() ||
         (file.existsSync() &&
@@ -73,7 +79,7 @@ class SqliteCloudOperationalState
             last_attempt INTEGER, last_success INTEGER)''');
           db.execute(
             'INSERT INTO configuration(id,installation_id,generation,enabled,unmetered) VALUES(1,?,0,0,1)',
-            [installationId],
+            [installationId ?? cloudEncode(_newInstallationId())],
           );
           db.execute(
             'CREATE TABLE collections(collection_id TEXT PRIMARY KEY)',
@@ -119,7 +125,7 @@ class SqliteCloudOperationalState
         db.select('SELECT * FROM collections LIMIT 0');
         store.connectedAccounts();
         final config = store.readConfiguration();
-        if (config.installationId != installationId) {
+        if (installationId != null && config.installationId != installationId) {
           throw const CloudBackupFailure(CloudFailure.corruptState);
         }
       });
@@ -194,6 +200,20 @@ class SqliteCloudOperationalState
   });
 
   void close() => _db.close();
+
+  /// This foreground-only host cannot cancel or admit scheduled native work.
+  /// Refuse stores that have ever configured sending until that bridge exists.
+  void requireUnscheduledForegroundStore() {
+    final config = readConfiguration();
+    if (config.enabled ||
+        config.schedule != null ||
+        config.keyId != null ||
+        config.collectionId != null ||
+        _db.select('SELECT 1 FROM operations LIMIT 1').isNotEmpty) {
+      throw const CloudBackupFailure(CloudFailure.incompatible);
+    }
+  }
+
   T _transaction<T>(T Function() action) {
     _db.execute('BEGIN IMMEDIATE');
     try {

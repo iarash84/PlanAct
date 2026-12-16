@@ -32,6 +32,10 @@ val allowUnsignedRelease =
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     implementation("com.google.android.gms:play-services-auth:21.4.0")
+    implementation("androidx.credentials:credentials:1.5.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.5.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
+    implementation("com.nimbusds:nimbus-jose-jwt:9.48")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
 }

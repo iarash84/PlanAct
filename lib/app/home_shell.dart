@@ -43,6 +43,7 @@ import 'package:planact/features/calendar/domain/holiday_provider.dart';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:planact/features/cloud_backup/application/foreground_cloud_backup.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:planact/app/quick_add_fab.dart';
 import 'package:planact/features/classification/application/tag_repository.dart';
@@ -133,6 +134,8 @@ class HomeShell extends StatefulWidget {
     this.settings,
     this.holidayPackages,
     this.backupActions,
+    this.cloudBackup,
+    this.cloudBackupUnavailable = false,
     this.backupMessage,
     this.smsSource,
     this.seasonalIcons,
@@ -163,6 +166,8 @@ class HomeShell extends StatefulWidget {
   final SeasonalIconsController? seasonalIcons;
   final HolidayPackageService? holidayPackages;
   final BackupActions? backupActions;
+  final ForegroundCloudBackup? cloudBackup;
+  final bool cloudBackupUnavailable;
   final String? backupMessage;
   final ThemeMode themeMode;
   final bool showTransactionCorrectionHistory;
@@ -1895,6 +1900,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         ? _enableReminders
         : null,
     backupActions: widget.backupActions,
+    cloudBackup: widget.cloudBackup,
+    cloudBackupUnavailable: widget.cloudBackupUnavailable,
     backupMessage: widget.backupMessage,
     settings: widget.settings,
     showTransactionCorrectionHistory: widget.showTransactionCorrectionHistory,

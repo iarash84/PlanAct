@@ -27,6 +27,9 @@ internal class GoogleDriveCredential(
     val permissionId: String,
     val accessToken: String,
     val expiresAtMillis: Long,
+    val subject: String = "",
+    val email: String = "",
+    val databaseGeneration: Long = -1,
 ) {
     fun encode(): ByteArray {
         require(accountRef.matches(Regex("[0-9a-f-]{36}")) && UUID.fromString(accountRef).toString() == accountRef)
@@ -35,8 +38,9 @@ internal class GoogleDriveCredential(
         require(expiresAtMillis > 0)
         return ByteArrayOutputStream().also { bytes ->
             DataOutputStream(bytes).use {
-                it.writeInt(1); it.writeUTF(accountRef); it.writeUTF(permissionId)
+                it.writeInt(2); it.writeUTF(accountRef); it.writeUTF(permissionId)
                 it.writeUTF(accessToken); it.writeLong(expiresAtMillis)
+                it.writeUTF(subject); it.writeUTF(email); it.writeLong(databaseGeneration)
             }
         }.toByteArray()
     }
@@ -45,8 +49,9 @@ internal class GoogleDriveCredential(
         fun decode(bytes: ByteArray): GoogleDriveCredential {
             require(bytes.size <= 16 * 1024)
             return DataInputStream(ByteArrayInputStream(bytes)).use {
-                require(it.readInt() == 1)
-                val result = GoogleDriveCredential(it.readUTF(), it.readUTF(), it.readUTF(), it.readLong())
+                require(it.readInt() == 2)
+                val result = GoogleDriveCredential(it.readUTF(), it.readUTF(), it.readUTF(), it.readLong(),
+                    it.readUTF(), it.readUTF(), it.readLong())
                 require(it.read() == -1)
                 result.encode().fill(0)
                 result
@@ -85,12 +90,15 @@ internal class GoogleDriveCredentialVault(private val context: Context) {
     }
 
     /** Only a future trusted personal-account admission may call this; never raw channel input. */
-    fun save(credential: GoogleDriveCredential) = locked {
+    fun save(credential: GoogleDriveCredential, requireExisting: Boolean = false) = locked {
+        if (requireExisting && !retained()) throw GoogleDriveFailure("stale")
         val plain = credential.encode()
         try {
             if (retained()) {
                 val previous = read()
-                if (previous.accountRef != credential.accountRef || previous.permissionId != credential.permissionId) {
+                if (previous.accountRef != credential.accountRef || previous.permissionId != credential.permissionId ||
+                    previous.subject != credential.subject || previous.email != credential.email ||
+                    previous.databaseGeneration != credential.databaseGeneration) {
                     throw GoogleDriveFailure("stale")
                 }
             }
@@ -108,6 +116,19 @@ internal class GoogleDriveCredentialVault(private val context: Context) {
                 throw error
             }
         } finally { plain.fill(0) }
+    }
+
+    /** Expired access tokens do not erase the verified account used for official renewal. */
+    fun identity(accountRef: String): GoogleDriveCredential = locked {
+        read().also { if (it.accountRef != accountRef || it.subject.isEmpty() || it.email.isEmpty() ||
+            it.databaseGeneration < 0) throw GoogleDriveFailure("stale") }
+    }
+
+    /** Serialize remote use with disconnect and renewal across processes, not the personal DB. */
+    fun <T> withCredential(accountRef: String, action: (GoogleDriveCredential) -> T): T = locked {
+        val credential = read()
+        if (credential.accountRef != accountRef) throw GoogleDriveFailure("stale")
+        action(credential)
     }
 
     fun load(accountRef: String, nowMillis: Long): GoogleDriveCredential = locked {
