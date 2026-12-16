@@ -8,6 +8,7 @@ import 'package:planact/core/localization/planact_localizations.dart';
 import 'package:planact/app/planact_app.dart';
 import 'package:planact/features/settings/presentation/settings_page.dart';
 import 'package:planact/features/cloud_backup/application/cloud_backup_contracts.dart';
+import 'package:planact/features/cloud_backup/application/cloud_backup_settings.dart';
 import 'package:planact/features/cloud_backup/application/foreground_cloud_backup.dart';
 import 'package:planact/features/cloud_backup/data/cloud_envelope_codec.dart';
 import 'package:planact/features/cloud_backup/data/sqlite_cloud_operational_state.dart';
@@ -19,6 +20,100 @@ import 'cloud_backup_restore_test.dart' show RestoreSnapshot, RestoreTarget;
 class FixtureRegistry implements CloudParameterRegistry {
   @override
   Future<void> reserve(CloudHeader header) async {}
+}
+
+class FakeScheduler implements CloudWorkScheduler {
+  int schedules = 0;
+  int enqueues = 0;
+  int cancellations = 0;
+  CloudSchedule? scheduled;
+  bool failSchedule = false;
+  @override
+  Future<void> cancelAll() async => cancellations++;
+  @override
+  Future<void> enqueueNow({
+    required int generation,
+    required bool unmeteredOnly,
+  }) async {
+    if (failSchedule) throw const CloudBackupFailure(CloudFailure.temporary);
+    enqueues++;
+  }
+
+  @override
+  Future<void> schedule({
+    required int generation,
+    required CloudSchedule schedule,
+    required bool unmeteredOnly,
+  }) async {
+    if (failSchedule) throw const CloudBackupFailure(CloudFailure.temporary);
+    schedules++;
+    scheduled = schedule;
+  }
+}
+
+class FakeKeys implements CloudKeyManagement {
+  String? retained;
+  final created = <String>[];
+  int reveals = 0;
+  int copies = 0;
+  bool failCreate = false;
+  @override
+  Future<String?> existingKeyId() async => retained;
+  @override
+  Future<Uint8List> createRootKey({required String keyId}) async {
+    if (failCreate) {
+      throw const CloudBackupFailure(CloudFailure.incompatible);
+    }
+    created.add(keyId);
+    retained = keyId;
+    return Uint8List.fromList(List.filled(32, 9));
+  }
+
+  @override
+  Future<Uint8List> loadForEncryption(String keyId) async =>
+      Uint8List.fromList(List.filled(32, 9));
+  @override
+  Future<Uint8List> revealWithFreshDeviceAuthentication(String keyId) async {
+    reveals++;
+    if (retained != keyId) {
+      throw const CloudBackupFailure(CloudFailure.keyMissing);
+    }
+    return Uint8List.fromList(List.filled(32, 9));
+  }
+
+  @override
+  Future<void> copyWithSeparateFreshAuthenticationAndWarning(String keyId) =>
+      Future<void>.sync(() => copies++);
+  @override
+  Future<CloudProtectedSurface> openProtectedSurface() async =>
+      _RecordingSurface();
+}
+
+class _RecordingSurface implements CloudProtectedSurface {
+  bool closed = false;
+  @override
+  Future<void> close() async => closed = true;
+}
+
+class FakeSecurity implements CloudActivationSecurity {
+  bool authenticated = false;
+  bool secure = true;
+  int authentications = 0;
+  @override
+  Future<bool> authenticateActivation() async {
+    authentications++;
+    return authenticated;
+  }
+
+  @override
+  Future<bool> hasSecureDeviceLock() async => secure;
+}
+
+class FixedRandom implements CloudRandomSource {
+  FixedRandom(this.value);
+  final List<int> value;
+  @override
+  Uint8List bytes(int length) => Uint8List.fromList(value);
 }
 
 class Provider implements CloudBackupProvider {
@@ -94,6 +189,9 @@ void main() {
   late RestoreTarget target;
   late CloudEnvelopeCodec codec;
   late CloudForegroundConsent consent;
+  late FakeScheduler scheduler;
+  late FakeKeys keys;
+  late FakeSecurity security;
   late File file;
   late File personal;
 
@@ -134,6 +232,9 @@ void main() {
       validatorMaxPayloadBytes: 1024,
       registry: FixtureRegistry(),
     );
+    scheduler = FakeScheduler();
+    keys = FakeKeys();
+    security = FakeSecurity();
     runtime = ForegroundCloudBackup(
       state: state,
       provider: (attest) {
@@ -144,8 +245,10 @@ void main() {
       snapshots: RestoreSnapshot(),
       restore: target,
       boundary: boundary,
-      scheduler: UnscheduledCloudWork(state.requireUnscheduledForegroundStore),
-      requireUnscheduledStore: state.requireUnscheduledForegroundStore,
+      scheduler: scheduler,
+      keys: keys,
+      security: security,
+      random: FixedRandom(List.filled(16, 5)),
     );
     consent = CloudForegroundConsent();
   });
@@ -258,26 +361,143 @@ void main() {
     expect(consent.valid, isFalse);
   });
 
-  test('previous sending configuration fails closed, not fake scheduler cancellation', () async {
+  test(
+    'activated configuration keeps browsing available and stop cancels work',
+    () async {
+      await runtime.connect(consent, () async => true);
+      state.activate(
+        expectedGeneration: state.readConfiguration().generation,
+        account: runtime.account!,
+        collectionId: cloudEncode(List.filled(16, 2)),
+        keyId: cloudEncode(List.filled(16, 3)),
+        schedule: CloudSchedule.daily,
+        unmeteredOnly: true,
+        separateStorageAcknowledged: true,
+        secureDeviceLock: true,
+      );
+      expect(await runtime.refresh(consent), isEmpty);
+      final generation = state.readConfiguration().generation;
+      await runtime.stop(consent);
+      expect(scheduler.cancellations, 1);
+      expect(state.readConfiguration().enabled, isFalse);
+      expect(state.readConfiguration().generation, greaterThan(generation));
+      expect(state.readConfiguration().schedule, isNull);
+    },
+  );
+
+  test('prepareKey creates one random root key, then reveals the retained identity', () async {
     await runtime.connect(consent, () async => true);
-    state.activate(
-      expectedGeneration: state.readConfiguration().generation,
-      account: runtime.account!,
-      collectionId: cloudEncode(List.filled(16, 2)),
-      keyId: cloudEncode(List.filled(16, 3)),
+    final setup = await runtime.prepareKey(consent);
+    expect(keys.created, hasLength(1));
+    expect(setup.created, isTrue);
+    expect(setup.keyId, keys.retained);
+    expect(setup.text, cloudEncode(Uint8List.fromList(List.filled(32, 9))));
+    final again = await runtime.prepareKey(consent);
+    expect(again.created, isFalse);
+    expect(again.keyId, setup.keyId);
+    expect(keys.created, hasLength(1));
+    expect(keys.reveals, 1);
+  });
+
+  test('backgrounded route cannot run the key or sending journeys', () async {
+    await runtime.connect(consent, () async => true);
+    runtime.foreground = false;
+    runtime.foregroundEpoch++;
+    await expectLater(
+      runtime.prepareKey(consent),
+      throwsA(isA<CloudBackupFailure>()),
+    );
+    expect(keys.created, isEmpty);
+  });
+
+  test(
+    'activate requires fresh authentication and secure lock, then schedules',
+    () async {
+      await runtime.connect(consent, () async => true);
+      final setup = await runtime.prepareKey(consent);
+      security.authenticated = false;
+      await expectLater(
+        runtime.activate(
+          consent,
+          keyId: setup.keyId,
+          schedule: CloudSchedule.daily,
+          unmeteredOnly: true,
+          separateStorageAcknowledged: true,
+        ),
+        throwsA(isA<CloudBackupFailure>()),
+      );
+      expect(state.readConfiguration().enabled, isFalse);
+      expect(scheduler.schedules, 0);
+      security.authenticated = true;
+      security.secure = false;
+      await expectLater(
+        runtime.activate(
+          consent,
+          keyId: setup.keyId,
+          schedule: CloudSchedule.daily,
+          unmeteredOnly: true,
+          separateStorageAcknowledged: true,
+        ),
+        throwsA(isA<CloudBackupFailure>()),
+      );
+      security.secure = true;
+      await runtime.activate(
+        consent,
+        keyId: setup.keyId,
+        schedule: CloudSchedule.weekly,
+        unmeteredOnly: false,
+        separateStorageAcknowledged: true,
+      );
+      final configuration = state.readConfiguration();
+      expect(configuration.enabled, isTrue);
+      expect(configuration.schedule, CloudSchedule.weekly);
+      expect(configuration.unmeteredOnly, isFalse);
+      expect(configuration.keyId, setup.keyId);
+      expect(scheduler.schedules, 1);
+      expect(scheduler.enqueues, 1);
+    },
+  );
+
+  test(
+    'scheduler failure after durable activation pauses the same generation',
+    () async {
+      await runtime.connect(consent, () async => true);
+      final setup = await runtime.prepareKey(consent);
+      security.authenticated = true;
+      scheduler.failSchedule = true;
+      await expectLater(
+        runtime.activate(
+          consent,
+          keyId: setup.keyId,
+          schedule: CloudSchedule.daily,
+          unmeteredOnly: true,
+          separateStorageAcknowledged: true,
+        ),
+        throwsA(isA<CloudBackupFailure>()),
+      );
+      expect(state.readConfiguration().enabled, isFalse);
+      expect(scheduler.cancellations, 2);
+    },
+  );
+
+  test('runNow requires an enabled configuration', () async {
+    await runtime.connect(consent, () async => true);
+    await expectLater(
+      runtime.runNow(consent),
+      throwsA(isA<CloudBackupFailure>()),
+    );
+    expect(scheduler.enqueues, 0);
+    final setup = await runtime.prepareKey(consent);
+    security.authenticated = true;
+    await runtime.activate(
+      consent,
+      keyId: setup.keyId,
       schedule: CloudSchedule.daily,
       unmeteredOnly: true,
       separateStorageAcknowledged: true,
-      secureDeviceLock: true,
     );
-    await expectLater(
-      runtime.refresh(consent),
-      throwsA(isA<CloudBackupFailure>()),
-    );
-    await expectLater(
-      UnscheduledCloudWork(state.requireUnscheduledForegroundStore).cancelAll(),
-      throwsA(isA<CloudBackupFailure>()),
-    );
+    await runtime.runNow(consent);
+    expect(scheduler.enqueues, 2);
   });
 
   test(
@@ -434,10 +654,13 @@ void main() {
         same(runtime),
       );
       final l = planActL10n(tester.element(find.byType(CloudBackupPage)));
+      await tester.ensureVisible(find.text(l.cloudForegroundBrowse));
+      await tester.pumpAndSettle();
       await tester.tap(find.text(l.cloudForegroundBrowse));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), cloudEncode(key));
       await tester.ensureVisible(find.text(l.cloudForegroundRestore));
+      await tester.pumpAndSettle();
       boundary.retireRoute = () async {
         updateRoot(() => replacing = true);
         await WidgetsBinding.instance.endOfFrame;
@@ -602,6 +825,83 @@ void main() {
       expect(runtime.account, isNotNull);
       expect(find.text('دریافت دوبارهٔ فهرست نسخه‌ها'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'sending activation journey starts unchecked, cancels without writes and activates explicitly',
+    (tester) async {
+      await runtime.connect(consent, () async => true);
+      security.authenticated = true;
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('fa'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: CloudBackupPage(runtime: runtime),
+        ),
+      );
+      final activate = find.text('فعال‌سازی پشتیبان زمان‌بندی‌شده');
+      await tester.ensureVisible(activate);
+      await tester.tap(activate);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      // Schedule starts unselected and the storage acknowledgement unchecked.
+      expect(
+        tester
+            .widget<RadioGroup<CloudSchedule>>(
+              find.byType(RadioGroup<CloudSchedule>),
+            )
+            .groupValue,
+        isNull,
+      );
+      expect(
+        tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value,
+        isFalse,
+      );
+      final proceed = find.widgetWithText(FilledButton, 'ادامه');
+      expect(tester.widget<FilledButton>(proceed).onPressed, isNull);
+      await tester.tap(find.text('انصراف'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(state.readConfiguration().enabled, isFalse);
+      expect(keys.created, isEmpty);
+      expect(scheduler.schedules, 0);
+
+      await tester.tap(activate);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.tap(find.text('هفتگی'));
+      await tester.pump();
+      await tester.ensureVisible(find.byType(SwitchListTile));
+      await tester.pump();
+      await tester.tap(find.byType(SwitchListTile));
+      await tester.ensureVisible(find.byType(CheckboxListTile));
+      await tester.pump();
+      await tester.tap(find.byType(CheckboxListTile));
+      await tester.pump();
+      await tester.ensureVisible(proceed);
+      await tester.pump();
+      await tester.tap(proceed);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      // Protected key surface shows the created root key exactly once.
+      expect(find.byType(SelectableText), findsOneWidget);
+      expect(find.text('کپی کلید'), findsOneWidget);
+      await tester.tap(find.text('ذخیره کردم'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      expect(keys.created, hasLength(1));
+      final configuration = state.readConfiguration();
+      expect(configuration.enabled, isTrue);
+      expect(configuration.schedule, CloudSchedule.weekly);
+      expect(configuration.unmeteredOnly, isFalse);
+      expect(configuration.keyId, keys.retained);
+      expect(scheduler.schedules, 1);
+      expect(scheduler.enqueues, 1);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
     },
   );
 }

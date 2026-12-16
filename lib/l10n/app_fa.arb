@@ -1,4 +1,4 @@
-{
+﻿{
   "bankReportReviewRequired": "پیوند گزارش با تراکنش سازگار نیست. از سابقهٔ گزارش‌ها، اطلاعات گزارش و زمان آن را بررسی کنید؛ اگر تطبیق قبلی وابسته است، ابتدا وابستگی‌های آن را بازیابی کنید.",
   "@bankReportReviewRequired": {"description": "Actionable report-link validation failure; evidence review and explicit recovery remain separate commands."},
   "bankLinkMissing": "تراکنش پیوندخورده پیدا نشد یا یکتا نیست.",
@@ -690,6 +690,7 @@
   },
   "planactAppShowCommitmentDetailsTitle3": "ادامه",
   "@planactAppShowCommitmentDetailsTitle3": {
+    "x-planact-distinct-context": "Title/continue label of the commitment details sheet; unrelated to the cloud sending setup journey that shares the same Persian word.",
     "description": "Application copy. Original usage: lib/app/planact_app.dart:814.",
     "x-planact-default": true
   },
@@ -10954,9 +10955,13 @@
   "@cloudForegroundUnavailable": {
     "description": "Foreground Google Drive Unavailable message; connection does not authorize sending."
   },
-  "cloudForegroundConnected": "حساب شخصی Google متصل است؛ ارسال فعال نیست.",
+  "cloudForegroundScope": "اتصال، مرور، بازیابی، ارسال صریح و زمان‌بندی Google Drive. انتقال به‌صورت multipart و بدون نشست قابل‌ادامه است؛ موفقیت فقط پس از دریافت کامل و تطبیق طول و چکیده ثبت می‌شود.",
+  "@cloudForegroundScope": {
+    "description": "Foreground Google Drive capability scope notice including multipart non-resumable transfer honesty."
+  },
+  "cloudForegroundConnected": "حساب شخصی Google متصل است؛ ارسال تا فعال‌سازی صریح غیرفعال است.",
   "@cloudForegroundConnected": {
-    "description": "Foreground Google Drive Connected message; connection does not authorize sending."
+    "description": "Foreground Google Drive Connected message; connection alone never enables sending."
   },
   "cloudForegroundDisconnected": "حساب Google متصل نیست.",
   "@cloudForegroundDisconnected": {
@@ -11001,5 +11006,108 @@
   "cloudForegroundNotReady": "مسیر امن ابری آماده نشد. برنامه را دوباره باز کنید؛ پشتیبان دستی همچنان در دسترس است.",
   "@cloudForegroundNotReady": {
     "description": "Foreground Google Drive NotReady message; connection does not authorize sending."
+  },
+  "cloudForegroundScheduleDisabled": "زمان‌بندی پشتیبان ابری غیرفعال است.",
+  "@cloudForegroundScheduleDisabled": {
+    "description": "Foreground Google Drive schedule disabled status; activation requires explicit consent."
+  },
+  "cloudForegroundScheduleEnabled": "زمان‌بندی پشتیبان ابری فعال است: {schedule}.",
+  "@cloudForegroundScheduleEnabled": {
+    "placeholders": {
+      "schedule": {
+        "type": "String",
+        "description": "Selected approximate schedule plan shown in the enabled status."
+      }
+    },
+    "description": "Foreground Google Drive schedule enabled status with the chosen daily or weekly plan."
+  },
+  "cloudForegroundLastSuccess": "آخرین نسخهٔ تأییدشده: {time}",
+  "@cloudForegroundLastSuccess": {
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "description": "Localized Jalali timestamp of the last remotely verified success."
+      }
+    },
+    "description": "Foreground Google Drive last remotely verified success timestamp."
+  },
+  "cloudForegroundLastAttempt": "آخرین تلاش: {time}",
+  "@cloudForegroundLastAttempt": {
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "description": "Localized Jalali timestamp of the last sending attempt."
+      }
+    },
+    "description": "Foreground Google Drive last attempt timestamp."
+  },
+  "cloudForegroundNeverRun": "ثبت‌نشده",
+  "@cloudForegroundNeverRun": {
+    "description": "Foreground Google Drive placeholder when no attempt or success exists yet."
+  },
+  "cloudForegroundActivate": "فعال‌سازی پشتیبان زمان‌بندی‌شده",
+  "@cloudForegroundActivate": {
+    "description": "Foreground Google Drive activation button; opens the explicit consent journey."
+  },
+  "cloudForegroundActivateExplanation": "هر اجرا یک تصویر کامل و پالایش‌شده از داده‌ها می‌سازد و آن را رمزگذاری‌شده در پوشهٔ خصوصی برنامه در Google Drive می‌فرستد. زمان‌بندی تقریبی سیستم‌عامل است و ساعت دقیق تضمین نمی‌شود. اتصال به‌تنهایی اجازهٔ ارسال نمی‌دهد.",
+  "@cloudForegroundActivateExplanation": {
+    "description": "Foreground Google Drive activation journey explanation of scope, destination and approximate scheduling."
+  },
+  "cloudForegroundUnmeteredOnly": "فقط روی شبکهٔ بدون هزینه",
+  "@cloudForegroundUnmeteredOnly": {
+    "description": "Foreground Google Drive unmetered-network-only switch; visible default on."
+  },
+  "cloudForegroundUnmeteredHint": "ارسال فقط وقتی سیستم‌عامل شبکه را بدون‌هزینه بداند انجام می‌شود؛ شبکه‌های دارای هزینه مانند بعضی نقاط اتصال همراه خارج می‌مانند.",
+  "@cloudForegroundUnmeteredHint": {
+    "description": "Foreground Google Drive unmetered hint explaining metered networks are skipped."
+  },
+  "cloudForegroundSeparateStorage": "کلید بازیابی را جداگانه و امن نگه می‌دارم",
+  "@cloudForegroundSeparateStorage": {
+    "description": "Foreground Google Drive separate key storage acknowledgement; initially unchecked."
+  },
+  "cloudForegroundSeparateStorageHint": "حذف برنامه، پاک‌کردن داده یا از دست رفتن گوشی می‌تواند کلید محلی را از بین ببرد؛ حساب ابری کلید را بازیابی نمی‌کند.",
+  "@cloudForegroundSeparateStorageHint": {
+    "description": "Foreground Google Drive separate key storage warning detail."
+  },
+  "cloudForegroundContinue": "ادامه",
+  "@cloudForegroundContinue": {
+    "x-planact-distinct-context": "Continue button of the explicit cloud sending setup journey; unrelated to the commitment details title that shares the same Persian word.",
+    "description": "Foreground Google Drive journey continue button; enabled only after explicit choices."
+  },
+  "cloudForegroundKeyCreated": "کلید بازیابی ابری ساخته شد",
+  "@cloudForegroundKeyCreated": {
+    "description": "Foreground Google Drive key creation dialog title."
+  },
+  "cloudForegroundKeyExisting": "کلید بازیابی ابری این نصب",
+  "@cloudForegroundKeyExisting": {
+    "description": "Foreground Google Drive retained key dialog title after fresh authentication."
+  },
+  "cloudForegroundKeyWarning": "این کلید را فقط همین‌جا می‌بینید. آن را در جای امن جداگانه نگه دارید؛ بدون آن نسخه‌های رمزگذاری‌شده قابل بازیابی نیستند.",
+  "@cloudForegroundKeyWarning": {
+    "description": "Foreground Google Drive key display warning about single-source display and separate storage."
+  },
+  "cloudForegroundKeyCopied": "کلید کپی شد؛ تاریخچهٔ کلیپ‌بورد بیرون از کنترل برنامه است.",
+  "@cloudForegroundKeyCopied": {
+    "description": "Foreground Google Drive copy confirmation with honest clipboard limitation."
+  },
+  "cloudForegroundKeyStored": "ذخیره کردم",
+  "@cloudForegroundKeyStored": {
+    "description": "Foreground Google Drive key acknowledgement button before durable activation."
+  },
+  "cloudForegroundShowKey": "نمایش کلید",
+  "@cloudForegroundShowKey": {
+    "description": "Foreground Google Drive protected key reveal button; fresh authentication required."
+  },
+  "cloudForegroundRunNow": "همین حالا پشتیبان بگیر",
+  "@cloudForegroundRunNow": {
+    "description": "Foreground Google Drive immediate backup request under the same constraints."
+  },
+  "cloudForegroundStop": "توقف زمان‌بندی",
+  "@cloudForegroundStop": {
+    "description": "Foreground Google Drive stop scheduling button; keeps key and remote versions."
+  },
+  "cloudForegroundActivated": "زمان‌بندی پشتیبان ابری فعال شد؛ نخستین اجرا در اولین فرصت منطبق با شرایط انجام می‌شود.",
+  "@cloudForegroundActivated": {
+    "description": "Foreground Google Drive activation success feedback; first run follows queue conditions."
   }
 }

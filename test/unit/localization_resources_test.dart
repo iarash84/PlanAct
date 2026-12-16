@@ -441,8 +441,9 @@ void main() {
     expect(
       sha256.convert(utf8.encode(templates.join('\n'))).toString(),
       // Reviewed baseline for the current Persian catalog, including the
-      // approved help/FAQ and contextual evidence terminology (2026-12-12).
-      '7981a44c9262cf263d962ae42a2709aa956117dc2d12338eb38f6a3c0976a102',
+      // approved help/FAQ and contextual evidence terminology (2026-12-12)
+      // and the approved cloud activation status wording (2026-12-16).
+      'ba9fd24e584ff4e42d73f963edf4e9f09ac6887b569fe3f2473de10811e90591',
     );
     for (final entry in catalog.entries.where((e) => !e.key.startsWith('@'))) {
       final metadata = catalog['@${entry.key}'] as Map<String, dynamic>;

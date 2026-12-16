@@ -201,19 +201,6 @@ class SqliteCloudOperationalState
 
   void close() => _db.close();
 
-  /// This foreground-only host cannot cancel or admit scheduled native work.
-  /// Refuse stores that have ever configured sending until that bridge exists.
-  void requireUnscheduledForegroundStore() {
-    final config = readConfiguration();
-    if (config.enabled ||
-        config.schedule != null ||
-        config.keyId != null ||
-        config.collectionId != null ||
-        _db.select('SELECT 1 FROM operations LIMIT 1').isNotEmpty) {
-      throw const CloudBackupFailure(CloudFailure.incompatible);
-    }
-  }
-
   T _transaction<T>(T Function() action) {
     _db.execute('BEGIN IMMEDIATE');
     try {
@@ -546,6 +533,20 @@ class SqliteCloudOperationalState
       stagedFileRef: r['staged_file_ref'] as String?,
       remoteObjectId: r['remote_object_id'] as String?,
     );
+  }
+
+  /// At most one unresolved operation exists at any time. Read-only lookup for
+  /// reconciliation; the operation row itself stays authoritative.
+  @override
+  String? activeBackupId() {
+    final rows = _db.select(
+      "SELECT backup_id FROM operations WHERE stage NOT IN ('completed','invalidated')",
+    );
+    if (rows.isEmpty) return null;
+    if (rows.length > 1) {
+      throw const CloudBackupFailure(CloudFailure.corruptState);
+    }
+    return rows.single['backup_id'] as String;
   }
 
   @override

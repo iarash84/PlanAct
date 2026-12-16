@@ -240,6 +240,7 @@ class _SettingsPageState extends State<SettingsPage> {
             child: ListTile(
               leading: const Icon(Icons.cloud_download_outlined),
               title: Text(planActL10n(context).cloudForegroundOpen),
+              trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => CloudBackupPage(runtime: widget.cloudBackup!),

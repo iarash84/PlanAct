@@ -90,7 +90,8 @@ internal class GoogleDriveCredentialVault(private val context: Context) {
     }
 
     /** Only a future trusted personal-account admission may call this; never raw channel input. */
-    fun save(credential: GoogleDriveCredential, requireExisting: Boolean = false) = locked {
+    fun save(credential: GoogleDriveCredential, requireExisting: Boolean = false,
+        reconnectFromGeneration: Long? = null) = locked {
         if (requireExisting && !retained()) throw GoogleDriveFailure("stale")
         val plain = credential.encode()
         try {
@@ -98,7 +99,7 @@ internal class GoogleDriveCredentialVault(private val context: Context) {
                 val previous = read()
                 if (previous.accountRef != credential.accountRef || previous.permissionId != credential.permissionId ||
                     previous.subject != credential.subject || previous.email != credential.email ||
-                    previous.databaseGeneration != credential.databaseGeneration) {
+                    !generationUpdateAllowed(previous.databaseGeneration, credential.databaseGeneration, reconnectFromGeneration)) {
                     throw GoogleDriveFailure("stale")
                 }
             }
@@ -118,10 +119,14 @@ internal class GoogleDriveCredentialVault(private val context: Context) {
         } finally { plain.fill(0) }
     }
 
+    /** Discovery is native-only; returning it to Flutter still requires fresh explicit sign-in. */
+    fun retainedIdentity(): GoogleDriveCredential? = locked {
+        if (!retained()) null else read().also { validateIdentity(it) }
+    }
+
     /** Expired access tokens do not erase the verified account used for official renewal. */
     fun identity(accountRef: String): GoogleDriveCredential = locked {
-        read().also { if (it.accountRef != accountRef || it.subject.isEmpty() || it.email.isEmpty() ||
-            it.databaseGeneration < 0) throw GoogleDriveFailure("stale") }
+        read().also { validateIdentity(it); if (it.accountRef != accountRef) throw GoogleDriveFailure("stale") }
     }
 
     /** Serialize remote use with disconnect and renewal across processes, not the personal DB. */
@@ -190,5 +195,14 @@ internal class GoogleDriveCredentialVault(private val context: Context) {
         } finally { monitor.unlock() }
     }
 
-    companion object { private val monitor = ReentrantLock() }
+    companion object {
+        private val monitor = ReentrantLock()
+        private fun validateIdentity(value: GoogleDriveCredential) {
+            if (value.subject.isEmpty() || value.email.isEmpty() || value.databaseGeneration < 0) {
+                throw GoogleDriveFailure("stale")
+            }
+        }
+        internal fun generationUpdateAllowed(previous: Long, next: Long, reconnectFrom: Long?): Boolean =
+            previous >= 0 && next >= 0 && if (reconnectFrom == null) previous == next else previous == reconnectFrom
+    }
 }

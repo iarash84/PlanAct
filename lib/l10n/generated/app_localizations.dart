@@ -11702,10 +11702,16 @@ abstract class AppLocalizations {
   /// **'در این نسخه فقط اتصال، مرور و بازیابی صریح در دسترس است. ارسال و زمان‌بندی تا تکمیل دسترسی امن به کلید و پذیرش کار بومی در دسترس نیستند.'**
   String get cloudForegroundUnavailable;
 
-  /// Foreground Google Drive Connected message; connection does not authorize sending.
+  /// Foreground Google Drive capability scope notice including multipart non-resumable transfer honesty.
   ///
   /// In fa, this message translates to:
-  /// **'حساب شخصی Google متصل است؛ ارسال فعال نیست.'**
+  /// **'اتصال، مرور، بازیابی، ارسال صریح و زمان‌بندی Google Drive. انتقال به‌صورت multipart و بدون نشست قابل‌ادامه است؛ موفقیت فقط پس از دریافت کامل و تطبیق طول و چکیده ثبت می‌شود.'**
+  String get cloudForegroundScope;
+
+  /// Foreground Google Drive Connected message; connection alone never enables sending.
+  ///
+  /// In fa, this message translates to:
+  /// **'حساب شخصی Google متصل است؛ ارسال تا فعال‌سازی صریح غیرفعال است.'**
   String get cloudForegroundConnected;
 
   /// Foreground Google Drive Disconnected message; connection does not authorize sending.
@@ -11773,6 +11779,132 @@ abstract class AppLocalizations {
   /// In fa, this message translates to:
   /// **'مسیر امن ابری آماده نشد. برنامه را دوباره باز کنید؛ پشتیبان دستی همچنان در دسترس است.'**
   String get cloudForegroundNotReady;
+
+  /// Foreground Google Drive schedule disabled status; activation requires explicit consent.
+  ///
+  /// In fa, this message translates to:
+  /// **'زمان‌بندی پشتیبان ابری غیرفعال است.'**
+  String get cloudForegroundScheduleDisabled;
+
+  /// Foreground Google Drive schedule enabled status with the chosen daily or weekly plan.
+  ///
+  /// In fa, this message translates to:
+  /// **'زمان‌بندی پشتیبان ابری فعال است: {schedule}.'**
+  String cloudForegroundScheduleEnabled(String schedule);
+
+  /// Foreground Google Drive last remotely verified success timestamp.
+  ///
+  /// In fa, this message translates to:
+  /// **'آخرین نسخهٔ تأییدشده: {time}'**
+  String cloudForegroundLastSuccess(String time);
+
+  /// Foreground Google Drive last attempt timestamp.
+  ///
+  /// In fa, this message translates to:
+  /// **'آخرین تلاش: {time}'**
+  String cloudForegroundLastAttempt(String time);
+
+  /// Foreground Google Drive placeholder when no attempt or success exists yet.
+  ///
+  /// In fa, this message translates to:
+  /// **'ثبت‌نشده'**
+  String get cloudForegroundNeverRun;
+
+  /// Foreground Google Drive activation button; opens the explicit consent journey.
+  ///
+  /// In fa, this message translates to:
+  /// **'فعال‌سازی پشتیبان زمان‌بندی‌شده'**
+  String get cloudForegroundActivate;
+
+  /// Foreground Google Drive activation journey explanation of scope, destination and approximate scheduling.
+  ///
+  /// In fa, this message translates to:
+  /// **'هر اجرا یک تصویر کامل و پالایش‌شده از داده‌ها می‌سازد و آن را رمزگذاری‌شده در پوشهٔ خصوصی برنامه در Google Drive می‌فرستد. زمان‌بندی تقریبی سیستم‌عامل است و ساعت دقیق تضمین نمی‌شود. اتصال به‌تنهایی اجازهٔ ارسال نمی‌دهد.'**
+  String get cloudForegroundActivateExplanation;
+
+  /// Foreground Google Drive unmetered-network-only switch; visible default on.
+  ///
+  /// In fa, this message translates to:
+  /// **'فقط روی شبکهٔ بدون هزینه'**
+  String get cloudForegroundUnmeteredOnly;
+
+  /// Foreground Google Drive unmetered hint explaining metered networks are skipped.
+  ///
+  /// In fa, this message translates to:
+  /// **'ارسال فقط وقتی سیستم‌عامل شبکه را بدون‌هزینه بداند انجام می‌شود؛ شبکه‌های دارای هزینه مانند بعضی نقاط اتصال همراه خارج می‌مانند.'**
+  String get cloudForegroundUnmeteredHint;
+
+  /// Foreground Google Drive separate key storage acknowledgement; initially unchecked.
+  ///
+  /// In fa, this message translates to:
+  /// **'کلید بازیابی را جداگانه و امن نگه می‌دارم'**
+  String get cloudForegroundSeparateStorage;
+
+  /// Foreground Google Drive separate key storage warning detail.
+  ///
+  /// In fa, this message translates to:
+  /// **'حذف برنامه، پاک‌کردن داده یا از دست رفتن گوشی می‌تواند کلید محلی را از بین ببرد؛ حساب ابری کلید را بازیابی نمی‌کند.'**
+  String get cloudForegroundSeparateStorageHint;
+
+  /// Foreground Google Drive journey continue button; enabled only after explicit choices.
+  ///
+  /// In fa, this message translates to:
+  /// **'ادامه'**
+  String get cloudForegroundContinue;
+
+  /// Foreground Google Drive key creation dialog title.
+  ///
+  /// In fa, this message translates to:
+  /// **'کلید بازیابی ابری ساخته شد'**
+  String get cloudForegroundKeyCreated;
+
+  /// Foreground Google Drive retained key dialog title after fresh authentication.
+  ///
+  /// In fa, this message translates to:
+  /// **'کلید بازیابی ابری این نصب'**
+  String get cloudForegroundKeyExisting;
+
+  /// Foreground Google Drive key display warning about single-source display and separate storage.
+  ///
+  /// In fa, this message translates to:
+  /// **'این کلید را فقط همین‌جا می‌بینید. آن را در جای امن جداگانه نگه دارید؛ بدون آن نسخه‌های رمزگذاری‌شده قابل بازیابی نیستند.'**
+  String get cloudForegroundKeyWarning;
+
+  /// Foreground Google Drive copy confirmation with honest clipboard limitation.
+  ///
+  /// In fa, this message translates to:
+  /// **'کلید کپی شد؛ تاریخچهٔ کلیپ‌بورد بیرون از کنترل برنامه است.'**
+  String get cloudForegroundKeyCopied;
+
+  /// Foreground Google Drive key acknowledgement button before durable activation.
+  ///
+  /// In fa, this message translates to:
+  /// **'ذخیره کردم'**
+  String get cloudForegroundKeyStored;
+
+  /// Foreground Google Drive protected key reveal button; fresh authentication required.
+  ///
+  /// In fa, this message translates to:
+  /// **'نمایش کلید'**
+  String get cloudForegroundShowKey;
+
+  /// Foreground Google Drive immediate backup request under the same constraints.
+  ///
+  /// In fa, this message translates to:
+  /// **'همین حالا پشتیبان بگیر'**
+  String get cloudForegroundRunNow;
+
+  /// Foreground Google Drive stop scheduling button; keeps key and remote versions.
+  ///
+  /// In fa, this message translates to:
+  /// **'توقف زمان‌بندی'**
+  String get cloudForegroundStop;
+
+  /// Foreground Google Drive activation success feedback; first run follows queue conditions.
+  ///
+  /// In fa, this message translates to:
+  /// **'زمان‌بندی پشتیبان ابری فعال شد؛ نخستین اجرا در اولین فرصت منطبق با شرایط انجام می‌شود.'**
+  String get cloudForegroundActivated;
 }
 
 class _AppLocalizationsDelegate

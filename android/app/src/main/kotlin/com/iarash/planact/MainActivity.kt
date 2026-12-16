@@ -49,6 +49,7 @@ class MainActivity : FlutterFragmentActivity() {
 
     private var googleAuthorization: GoogleDriveAuthorizationBridge? = null
     private var googleDrive: GoogleDriveProviderBridge? = null
+    private var cloudKeyVault: CloudKeyVaultBridge? = null
     private var notificationSettingsResult: MethodChannel.Result? = null
     private val notificationSettingsRequestCode = 4102
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -61,6 +62,10 @@ class MainActivity : FlutterFragmentActivity() {
         }
         googleDrive = GoogleDriveProviderBridge(this).also { bridge ->
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, GoogleDriveProviderBridge.CHANNEL)
+                .setMethodCallHandler(bridge::handle)
+        }
+        cloudKeyVault = CloudKeyVaultBridge(this).also { bridge ->
+            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CloudKeyVaultBridge.CHANNEL)
                 .setMethodCallHandler(bridge::handle)
         }
         SmsBackgroundRuntime.bind(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
@@ -116,6 +121,7 @@ class MainActivity : FlutterFragmentActivity() {
         super.onActivityResult(requestCode, resultCode, data)
         googleAuthorization?.onActivityResult(requestCode, resultCode, data)
         googleDrive?.onActivityResult(requestCode, resultCode, data)
+        cloudKeyVault?.onActivityResult(requestCode, resultCode)
         if (requestCode == notificationSettingsRequestCode) {
             val result = notificationSettingsResult
             notificationSettingsResult = null
@@ -154,6 +160,7 @@ class MainActivity : FlutterFragmentActivity() {
         TodayWidgetRefresh.unbind(this)
         googleAuthorization?.onPause()
         googleDrive?.onPause()
+        cloudKeyVault?.onPause()
         super.onPause()
     }
 
@@ -163,6 +170,8 @@ class MainActivity : FlutterFragmentActivity() {
         googleAuthorization = null
         googleDrive?.onDestroy()
         googleDrive = null
+        cloudKeyVault?.onDestroy()
+        cloudKeyVault = null
         flutterEngine?.let { SmsBackgroundRuntime.detach(it.dartExecutor.binaryMessenger) }
         SmsDetectionNotifications.detach()
         SmsBridge.onActivityDestroyed(this)

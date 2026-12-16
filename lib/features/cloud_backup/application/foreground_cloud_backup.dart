@@ -5,6 +5,7 @@ import '../domain/cloud_format.dart';
 import 'cloud_backup_browser.dart';
 import 'cloud_backup_contracts.dart';
 import 'cloud_backup_restore.dart';
+import 'cloud_backup_settings.dart';
 import 'cloud_operational_state.dart';
 
 /// One route's consent is retired on navigation/background, not renewed on resume.
@@ -16,7 +17,37 @@ class CloudForegroundConsent {
   void retire() => active = false;
 }
 
-/// Connected foreground browsing/recovery only; connection never enables sending.
+/// Guard for a native protected key surface (screenshots/recents blocked).
+/// The caller must close it in a `finally`; backgrounding invalidates the
+/// journey before the surface closes.
+abstract interface class CloudProtectedSurface {
+  Future<void> close();
+}
+
+/// Key journeys over the native vault. Display/copy each carry their own
+/// fresh device authentication; no key text or raw key is ever logged and
+/// nothing is persisted outside the vault. Encryption loads come from the
+/// inherited [CloudSecretStore] contract.
+abstract interface class CloudKeyManagement implements CloudSecretStore {
+  Future<String?> existingKeyId();
+  Future<CloudProtectedSurface> openProtectedSurface();
+}
+
+/// Result of the protected key journey: the canonical display text and whether
+/// this journey created the installation's root key.
+class CloudKeySetup {
+  const CloudKeySetup({
+    required this.keyId,
+    required this.text,
+    required this.created,
+  });
+  final String keyId;
+  final String text;
+  final bool created;
+}
+
+/// Connected foreground browsing/recovery plus the approved sending setup.
+/// Connection alone never enables sending.
 class ForegroundCloudBackup {
   ForegroundCloudBackup({
     required this.state,
@@ -26,8 +57,16 @@ class ForegroundCloudBackup {
     required this.restore,
     required this.boundary,
     required this.scheduler,
-    required this.requireUnscheduledStore,
-  });
+    required this.keys,
+    required this.security,
+    required this.random,
+  }) : settings = CloudBackupSettings(
+         state: state,
+         scheduler: scheduler,
+         secrets: keys,
+         security: security,
+         random: random,
+       );
 
   final CloudOperationalState state;
   final CloudBackupProvider Function(Future<bool> Function()) provider;
@@ -36,7 +75,10 @@ class ForegroundCloudBackup {
   final CloudRestorePort restore;
   final CloudDatabaseBoundary boundary;
   final CloudWorkScheduler scheduler;
-  final void Function() requireUnscheduledStore;
+  final CloudKeyManagement keys;
+  final CloudActivationSecurity security;
+  final CloudRandomSource random;
+  final CloudBackupSettings settings;
   bool foreground = true;
   int foregroundEpoch = 0;
   bool _pending = false;
@@ -59,6 +101,9 @@ class ForegroundCloudBackup {
     return accounts.isEmpty ? null : accounts.single;
   }
 
+  /// Read-only projection of the durable configuration for status display.
+  CloudConfiguration get configuration => state.readConfiguration();
+
   Future<T> _admit<T>(
     CloudForegroundConsent consent,
     Future<T> Function() action,
@@ -66,7 +111,6 @@ class ForegroundCloudBackup {
     if (_pending || !foreground || !consent.valid) {
       throw const CloudBackupFailure(CloudFailure.stale);
     }
-    requireUnscheduledStore();
     _pending = true;
     try {
       return await action();
@@ -155,6 +199,97 @@ class ForegroundCloudBackup {
           foreground && foregroundEpoch == epoch && consent.valid,
     );
   });
+
+  /// Protected key journey: reuses the installation's retained root key or
+  /// creates the one random root key. Cancellation before acknowledgement
+  /// writes nothing; the returned text must only be shown on a protected
+  /// surface and never stored or logged.
+  Future<CloudKeySetup> prepareKey(CloudForegroundConsent consent) =>
+      _admit(consent, () async {
+        final existing = await keys.existingKeyId();
+        if (existing != null) {
+          final key = await keys.revealWithFreshDeviceAuthentication(existing);
+          try {
+            return CloudKeySetup(
+              keyId: existing,
+              text: AndroidCloudKeyDisplay.text(key),
+              created: false,
+            );
+          } finally {
+            key.fillRange(0, key.length, 0);
+          }
+        }
+        final keyId = cloudEncode(random.bytes(16));
+        final key = await keys.createRootKey(keyId: keyId);
+        try {
+          return CloudKeySetup(
+            keyId: keyId,
+            text: AndroidCloudKeyDisplay.text(key),
+            created: true,
+          );
+        } finally {
+          key.fillRange(0, key.length, 0);
+        }
+      });
+
+  /// Copy is its own fresh authentication after an explicit warning; the
+  /// native bridge never returns the key text for this command.
+  Future<void> copyKey(CloudForegroundConsent consent, String keyId) =>
+      _admit(consent, () async {
+        if (state.readConfiguration().generation < 0) {
+          throw const CloudBackupFailure(CloudFailure.invalidData);
+        }
+        await keys.copyWithSeparateFreshAuthenticationAndWarning(keyId);
+      });
+
+  /// Durable activation: explicit schedule, acknowledged separate storage,
+  /// fresh device authentication, secure device lock and the existing cloud
+  /// key. Scheduler failure pauses the same generation and cancels its work.
+  Future<void> activate(
+    CloudForegroundConsent consent, {
+    required String keyId,
+    required CloudSchedule schedule,
+    required bool unmeteredOnly,
+    required bool separateStorageAcknowledged,
+  }) => _admit(consent, () async {
+    final account = this.account;
+    if (account == null) {
+      throw const CloudBackupFailure(CloudFailure.authorization);
+    }
+    await settings.activate(
+      expectedGeneration: state.readConfiguration().generation,
+      account: account,
+      keyId: keyId,
+      schedule: schedule,
+      unmeteredOnly: unmeteredOnly,
+      separateStorageAcknowledged: separateStorageAcknowledged,
+      foregroundAuthorizationValid: () => foreground && consent.valid,
+    );
+  });
+
+  /// Stop first invalidates the durable generation, then cancels native work.
+  /// Cloud key and remote versions are never deleted.
+  Future<void> stop(CloudForegroundConsent consent) =>
+      _admit(consent, () async {
+        await settings.stop(
+          expectedGeneration: state.readConfiguration().generation,
+        );
+      });
+
+  /// Immediate run under the same constraints; only an enabled configuration.
+  Future<void> runNow(CloudForegroundConsent consent) =>
+      _admit(consent, () async {
+        await settings.enqueueNow(
+          expectedGeneration: state.readConfiguration().generation,
+        );
+      });
+}
+
+/// Canonical display encoding shared by the journey and the adapter.
+class AndroidCloudKeyDisplay {
+  const AndroidCloudKeyDisplay._();
+
+  static String text(Uint8List key) => cloudEncode(key);
 }
 
 /// The root intentionally retires the route while replacing its database.
@@ -182,24 +317,4 @@ class _ForegroundRestoreBoundary implements CloudDatabaseBoundary {
       consent.retire();
     }
   }
-}
-
-/// There is no native scheduler bridge yet. Cancellation succeeds only for a
-/// store proven never configured for sending, not by pretending to cancel jobs.
-class UnscheduledCloudWork implements CloudWorkScheduler {
-  const UnscheduledCloudWork(this.requireUnscheduledStore);
-  final void Function() requireUnscheduledStore;
-  @override
-  Future<void> cancelAll() async => requireUnscheduledStore();
-  @override
-  Future<void> enqueueNow({
-    required int generation,
-    required bool unmeteredOnly,
-  }) async => throw const CloudBackupFailure(CloudFailure.incompatible);
-  @override
-  Future<void> schedule({
-    required int generation,
-    required CloudSchedule schedule,
-    required bool unmeteredOnly,
-  }) async => throw const CloudBackupFailure(CloudFailure.incompatible);
 }

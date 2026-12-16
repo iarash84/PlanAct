@@ -4,6 +4,7 @@ import android.accounts.Account
 import android.app.Activity
 import android.app.KeyguardManager
 import android.content.Intent
+import com.google.android.gms.auth.GoogleAuthUtil
 import android.os.CancellationSignal
 import android.os.Handler
 import android.os.Looper
@@ -68,9 +69,11 @@ internal class GoogleDriveProviderBridge(private val activity: MainActivity) {
         worker.execute {
             try {
                 val gen = broker.acquire().use { it.generation }
-                val old = if (call.method == "connect" && call.argument<String>("accountRef") == null) null
+                val old = if (call.method == "connect" && call.argument<String>("accountRef") == null) vault.retainedIdentity()
                     else vault.identity(string(call, "accountRef"))
-                if (old != null && old.databaseGeneration != gen && call.method != "disconnect") throw GoogleDriveFailure("stale")
+                if (old != null && old.databaseGeneration != gen && call.method !in setOf("disconnect", "connect")) {
+                    throw GoogleDriveFailure("stale")
+                }
                 main.post {
                     if (!attempts.owns(id)) return@post
                     generation = gen; previous = old
@@ -111,7 +114,7 @@ internal class GoogleDriveProviderBridge(private val activity: MainActivity) {
                                 main.post {
                                     if (!attempts.owns(id)) return@post
                                     if (!unlocked()) fail(id, "deviceLocked")
-                                    else if (previous?.let { it.subject != identity.subject || it.email != identity.email } == true) {
+                                    else if (!sameIdentity(previous, identity.subject, identity.email)) {
                                         fail(id, "authorization")
                                     } else { verified = identity; authorize(id, identity.email) }
                                 }
@@ -180,14 +183,22 @@ internal class GoogleDriveProviderBridge(private val activity: MainActivity) {
                     } else if (command.method.startsWith("stage")) {
                         vault.withCredential(old!!.accountRef) { stage(command) }
                     } else {
-                        val transport = GoogleDriveTransport(GoogleDriveHttps { token ?: throw GoogleDriveFailure("authorization") })
+                        val sending = command.method in setOf("upload", "publish", "delete")
+                        val https = GoogleDriveHttps(accessToken = { token ?: throw GoogleDriveFailure("authorization") },
+                            invalidToken = { invalid -> GoogleAuthUtil.clearToken(activity.applicationContext, invalid) })
+                        val transport = GoogleDriveTransport(GoogleDriveHttp { request, consume ->
+                            if (sending) admitSending(command)
+                            https.execute(request, consume)
+                            if (sending) admitSending(command)
+                        })
                         val permission = transport.aboutPermissionId(old?.email ?: identity!!.email)
                         if (destroyed || activeId != id || !unlocked()) throw GoogleDriveFailure("stale")
                         if (old != null && permission != old.permissionId) throw GoogleDriveFailure("authorization")
                         val credential = GoogleDriveCredential(old?.accountRef ?: UUID.randomUUID().toString(), permission,
                             token!!, System.currentTimeMillis() + 300000, old?.subject ?: identity!!.subject,
                             old?.email ?: identity!!.email, expectedGeneration)
-                        vault.save(credential, requireExisting = old != null)
+                        vault.save(credential, requireExisting = old != null,
+                            reconnectFromGeneration = if (command.method == "connect") old?.databaseGeneration else null)
                         if (command.method == "connect") mapOf("accountRef" to credential.accountRef)
                         else vault.withCredential(credential.accountRef) { current ->
                             if (current.subject != credential.subject || current.databaseGeneration != lease.generation) {
@@ -201,6 +212,9 @@ internal class GoogleDriveProviderBridge(private val activity: MainActivity) {
             } catch (error: Exception) { main.post { fail(id, code(error)) } }
         }
     }
+
+    /** Read-only admission: never create/migrate the operational store or hold its writer over HTTP. */
+    private fun admitSending(command: MethodCall) = CloudSendingAdmission.admit(activity.applicationContext, command)
 
     private fun stage(call: MethodCall): Any? = when (call.method) {
         "stageCreate" -> mapOf("stagedRef" to staging.create())
@@ -261,7 +275,8 @@ internal class GoogleDriveProviderBridge(private val activity: MainActivity) {
             "stageCreate", "stageAppend", "stageRead", "stageDelete")
         internal fun validate(call: MethodCall) {
             val args = call.arguments as? Map<*, *> ?: throw GoogleDriveFailure("invalidData")
-            val required = when (call.method) {
+            val sending = call.method in setOf("upload", "publish", "delete")
+            val required = (when (call.method) {
                 "connect" -> setOf("personalAccountAttested")
                 "disconnect" -> setOf("accountRef")
                 "list" -> setOf("accountRef")
@@ -274,7 +289,7 @@ internal class GoogleDriveProviderBridge(private val activity: MainActivity) {
                 "stageRead" -> setOf("accountRef", "stagedRef", "offset")
                 "stageDelete" -> setOf("accountRef", "stagedRef")
                 else -> throw GoogleDriveFailure("invalidData")
-            }
+            }) + if (sending) setOf("owner", "configGeneration", "backupId") else emptySet()
             require(args.keys.containsAll(required) && args.keys.all { it in required ||
                 (call.method == "list" && it == "pageRef") || (call.method == "connect" && it == "accountRef") })
             if (call.method == "connect" && args.containsKey("accountRef")) {
@@ -282,11 +297,25 @@ internal class GoogleDriveProviderBridge(private val activity: MainActivity) {
             }
             if (call.method == "connect") require(args["personalAccountAttested"] == true)
             else require(UUID.fromString(string(call, "accountRef")).toString() == string(call, "accountRef"))
-            for (key in required - setOf("personalAccountAttested", "length", "offset", "bytes")) require(string(call, key).isNotBlank())
+            if (sending) {
+                require(number(call, "configGeneration") >= 0)
+                require(string(call, "owner").matches(Regex("[A-Za-z0-9_-]{1,128}")))
+            }
+            for (key in required - setOf("personalAccountAttested", "length", "offset", "bytes", "configGeneration")) require(string(call, key).isNotBlank())
             if ("length" in required) require(number(call, "length") in 1..GoogleDriveTransport.MAX_BYTES)
             if ("offset" in required) require(number(call, "offset") in 0..GoogleDriveTransport.MAX_BYTES)
             if ("bytes" in required) require(call.argument<ByteArray>("bytes")?.size in 1..65536)
         }
+        internal fun sameIdentity(previous: GoogleDriveCredential?, subject: String, email: String): Boolean =
+            previous == null || (previous.subject == subject && previous.email == email)
+
+        internal fun sendingAdmissionMatches(expectedGeneration: Long, expectedOwner: String, expectedAccount: String,
+            generation: Long, enabled: Int, provider: String?, account: String?, operationGeneration: Long,
+            owner: String?, leaseUntil: Long, startedAt: Long, stage: String?, expectedStage: String, now: Long): Boolean =
+            expectedGeneration >= 0 && generation == expectedGeneration && operationGeneration == generation &&
+                enabled == 1 && provider == "googleDrive" && account == expectedAccount && owner == expectedOwner &&
+                now >= startedAt && startedAt >= 0 && now < leaseUntil && now - startedAt < 86_400_000 && stage == expectedStage
+
         private fun string(call: MethodCall, key: String) = call.argument<String>(key) ?: throw GoogleDriveFailure("invalidData")
         private fun number(call: MethodCall, key: String): Long = when (val value = call.argument<Any>(key)) {
             is Long -> value

@@ -2,8 +2,11 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:planact/app/theme/planact_spacing.dart';
+import 'package:planact/core/localization/persian_date_formatter.dart';
+import 'package:planact/core/localization/persian_numbers.dart';
 import 'package:planact/core/localization/planact_localizations.dart';
 import 'package:planact/core/presentation/planact_state_message.dart';
+import 'package:planact/core/time/jalali_date.dart';
 
 import '../application/cloud_backup_contracts.dart';
 import '../application/foreground_cloud_backup.dart';
@@ -16,6 +19,12 @@ class CloudBackupPage extends StatefulWidget {
   State<CloudBackupPage> createState() => _CloudBackupPageState();
 }
 
+class _SendingSetup {
+  const _SendingSetup({required this.schedule, required this.unmeteredOnly});
+  final CloudSchedule schedule;
+  final bool unmeteredOnly;
+}
+
 class _CloudBackupPageState extends State<CloudBackupPage>
     with WidgetsBindingObserver {
   final _key = TextEditingController();
@@ -25,6 +34,7 @@ class _CloudBackupPageState extends State<CloudBackupPage>
   bool _loaded = false;
   bool _failed = false;
   String? _feedback;
+  CloudProtectedSurface? _surface;
 
   @override
   void initState() {
@@ -34,7 +44,16 @@ class _CloudBackupPageState extends State<CloudBackupPage>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed) _key.clear();
+    if (state != AppLifecycleState.resumed) _discardKey();
+  }
+
+  /// The recovery draft and the protected key surface never survive
+  /// backgrounding; the surface closes even when the route is leaving.
+  Future<void> _discardKey() async {
+    _key.clear();
+    final surface = _surface;
+    _surface = null;
+    await surface?.close();
   }
 
   CloudForegroundConsent _newConsent({bool connecting = false}) {
@@ -129,6 +148,197 @@ class _CloudBackupPageState extends State<CloudBackupPage>
     });
   }
 
+  /// Explicit sending setup: schedule and network choice first, then the
+  /// protected key journey, then durable activation. Cancellation at any step
+  /// before activation writes no consent or schedule.
+  Future<void> _activate(CloudForegroundConsent consent) async {
+    final setup = await _setupDialog();
+    if (setup == null || !consent.valid) return;
+    final keySetup = await widget.runtime.prepareKey(consent);
+    final acknowledged = await _keyDialog(keySetup);
+    if (acknowledged != true || !consent.valid) return;
+    await widget.runtime.activate(
+      consent,
+      keyId: keySetup.keyId,
+      schedule: setup.schedule,
+      unmeteredOnly: setup.unmeteredOnly,
+      separateStorageAcknowledged: true,
+    );
+    if (mounted) {
+      setState(() => _feedback = planActL10n(context).cloudForegroundActivated);
+    }
+  }
+
+  Future<_SendingSetup?> _setupDialog() async {
+    CloudSchedule? schedule;
+    var unmeteredOnly = true;
+    var acknowledged = false;
+    return showDialog<_SendingSetup>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, update) {
+          final l = planActL10n(context);
+          return AlertDialog(
+            title: Text(l.cloudForegroundActivate),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l.cloudForegroundActivateExplanation),
+                  const SizedBox(height: PlanActSpacing.sm),
+                  RadioGroup<CloudSchedule>(
+                    groupValue: schedule,
+                    onChanged: (value) => update(() => schedule = value),
+                    child: Column(
+                      children: [
+                        RadioListTile<CloudSchedule>(
+                          value: CloudSchedule.daily,
+                          // Shared recurrence choices: identical copy.
+                          title: Text(l.recurrenceDaily),
+                        ),
+                        RadioListTile<CloudSchedule>(
+                          value: CloudSchedule.weekly,
+                          title: Text(l.recurrenceWeekly),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SwitchListTile(
+                    value: unmeteredOnly,
+                    title: Text(l.cloudForegroundUnmeteredOnly),
+                    subtitle: Text(l.cloudForegroundUnmeteredHint),
+                    onChanged: (value) => update(() => unmeteredOnly = value),
+                  ),
+                  CheckboxListTile(
+                    value: acknowledged,
+                    title: Text(l.cloudForegroundSeparateStorage),
+                    subtitle: Text(l.cloudForegroundSeparateStorageHint),
+                    onChanged: (value) =>
+                        update(() => acknowledged = value == true),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(l.commonCancel),
+              ),
+              FilledButton(
+                onPressed: schedule == null || !acknowledged
+                    ? null
+                    : () => Navigator.pop(
+                        context,
+                        _SendingSetup(
+                          schedule: schedule!,
+                          unmeteredOnly: unmeteredOnly,
+                        ),
+                      ),
+                child: Text(l.cloudForegroundContinue),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  /// Protected key surface: screenshots and recents are blocked while open,
+  /// the text is discarded on backgrounding and copy is a separate journey.
+  Future<bool?> _keyDialog(CloudKeySetup setup) async {
+    var copied = false;
+    final surface = await widget.runtime.keys.openProtectedSurface();
+    if (!mounted) {
+      await surface.close();
+      return null;
+    }
+    _surface = surface;
+    try {
+      return await showDialog<bool>(
+        context: context,
+        builder: (context) => PopScope(
+          canPop: false,
+          child: StatefulBuilder(
+            builder: (context, update) {
+              final l = planActL10n(context);
+              return AlertDialog(
+                title: Text(
+                  setup.created
+                      ? l.cloudForegroundKeyCreated
+                      : l.cloudForegroundKeyExisting,
+                ),
+                content: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(l.cloudForegroundKeyWarning),
+                      const SizedBox(height: PlanActSpacing.sm),
+                      SelectableText(
+                        setup.text,
+                        textDirection: TextDirection.ltr,
+                      ),
+                      const SizedBox(height: PlanActSpacing.sm),
+                      OutlinedButton.icon(
+                        onPressed: copied
+                            ? null
+                            : () async {
+                                final consent = _newConsent();
+                                try {
+                                  await widget.runtime.copyKey(
+                                    consent,
+                                    setup.keyId,
+                                  );
+                                  copied = true;
+                                  update(() {});
+                                } catch (_) {
+                                  copied = false;
+                                } finally {
+                                  consent.retire();
+                                }
+                              },
+                        icon: const Icon(Icons.copy_outlined),
+                        // Shared copy-key copy: the same protected action as
+                        // the manual recovery-key dialog.
+                        label: Text(
+                          l.recoveryKeyDialogsConfirmRecoveryKeyLabel,
+                        ),
+                      ),
+                      if (copied) Text(l.cloudForegroundKeyCopied),
+                    ],
+                  ),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context, false),
+                    child: Text(l.commonCancel),
+                  ),
+                  FilledButton(
+                    onPressed: () => Navigator.pop(context, true),
+                    child: Text(l.cloudForegroundKeyStored),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      );
+    } finally {
+      await _discardKey();
+    }
+  }
+
+  String _timestamp(String never, DateTime? utc) {
+    if (utc == null) return never;
+    final local = utc.toLocal();
+    final jalali = JalaliDate.fromDateTime(local);
+    final hour = local.hour.toString().padLeft(2, '0');
+    final minute = local.minute.toString().padLeft(2, '0');
+    return '${PersianDateFormatter.shortDate(jalali)} — '
+        '${PersianNumbers.format(hour)}:${PersianNumbers.format(minute)}';
+  }
+
   Future<void> _restore(
     CloudRemoteObject object,
     CloudForegroundConsent consent,
@@ -180,6 +390,9 @@ class _CloudBackupPageState extends State<CloudBackupPage>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _consent?.retire();
+    final surface = _surface;
+    _surface = null;
+    surface?.close();
     _key.clear();
     _key.dispose();
     super.dispose();
@@ -189,6 +402,8 @@ class _CloudBackupPageState extends State<CloudBackupPage>
   Widget build(BuildContext context) {
     final l = planActL10n(context);
     final connected = widget.runtime.account != null;
+    final configuration = widget.runtime.configuration;
+    final enabled = configuration.enabled;
     return PopScope(
       canPop: !_pending,
       child: Scaffold(
@@ -196,7 +411,7 @@ class _CloudBackupPageState extends State<CloudBackupPage>
         body: ListView(
           padding: const EdgeInsets.all(PlanActSpacing.page),
           children: [
-            PlanActStateMessage(message: l.cloudForegroundUnavailable),
+            PlanActStateMessage(message: l.cloudForegroundScope),
             Text(
               connected
                   ? l.cloudForegroundConnected
@@ -222,6 +437,70 @@ class _CloudBackupPageState extends State<CloudBackupPage>
                 child: Text(l.cloudForegroundConnect),
               ),
             if (connected) ...[
+              Text(
+                enabled
+                    ? l.cloudForegroundScheduleEnabled(
+                        configuration.schedule == CloudSchedule.daily
+                            ? l.recurrenceDaily
+                            : l.recurrenceWeekly,
+                      )
+                    : l.cloudForegroundScheduleDisabled,
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              Text(
+                l.cloudForegroundLastSuccess(
+                  _timestamp(
+                    l.cloudForegroundNeverRun,
+                    configuration.lastSuccess,
+                  ),
+                ),
+              ),
+              Text(
+                l.cloudForegroundLastAttempt(
+                  _timestamp(
+                    l.cloudForegroundNeverRun,
+                    configuration.lastAttempt,
+                  ),
+                ),
+              ),
+              const SizedBox(height: PlanActSpacing.sm),
+              Wrap(
+                spacing: PlanActSpacing.sm,
+                runSpacing: PlanActSpacing.sm,
+                children: [
+                  if (enabled)
+                    OutlinedButton(
+                      onPressed: _pending
+                          ? null
+                          : () => _run(widget.runtime.stop),
+                      child: Text(l.cloudForegroundStop),
+                    )
+                  else
+                    FilledButton(
+                      onPressed: _pending ? null : () => _run(_activate),
+                      child: Text(l.cloudForegroundActivate),
+                    ),
+                  if (enabled)
+                    OutlinedButton(
+                      onPressed: _pending
+                          ? null
+                          : () => _run(widget.runtime.runNow),
+                      child: Text(l.cloudForegroundRunNow),
+                    ),
+                  OutlinedButton(
+                    onPressed: _pending
+                        ? null
+                        : () => _run((consent) async {
+                            final setup = await widget.runtime.prepareKey(
+                              consent,
+                            );
+                            await _keyDialog(setup);
+                          }),
+                    child: Text(l.cloudForegroundShowKey),
+                  ),
+                ],
+              ),
+              const SizedBox(height: PlanActSpacing.lg),
               Wrap(
                 spacing: PlanActSpacing.sm,
                 runSpacing: PlanActSpacing.sm,

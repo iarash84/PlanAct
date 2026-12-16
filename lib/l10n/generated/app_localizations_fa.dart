@@ -6947,8 +6947,12 @@ class AppLocalizationsFa extends AppLocalizations {
       'در این نسخه فقط اتصال، مرور و بازیابی صریح در دسترس است. ارسال و زمان‌بندی تا تکمیل دسترسی امن به کلید و پذیرش کار بومی در دسترس نیستند.';
 
   @override
+  String get cloudForegroundScope =>
+      'اتصال، مرور، بازیابی، ارسال صریح و زمان‌بندی Google Drive. انتقال به‌صورت multipart و بدون نشست قابل‌ادامه است؛ موفقیت فقط پس از دریافت کامل و تطبیق طول و چکیده ثبت می‌شود.';
+
+  @override
   String get cloudForegroundConnected =>
-      'حساب شخصی Google متصل است؛ ارسال فعال نیست.';
+      'حساب شخصی Google متصل است؛ ارسال تا فعال‌سازی صریح غیرفعال است.';
 
   @override
   String get cloudForegroundDisconnected => 'حساب Google متصل نیست.';
@@ -6985,4 +6989,81 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get cloudForegroundNotReady =>
       'مسیر امن ابری آماده نشد. برنامه را دوباره باز کنید؛ پشتیبان دستی همچنان در دسترس است.';
+
+  @override
+  String get cloudForegroundScheduleDisabled =>
+      'زمان‌بندی پشتیبان ابری غیرفعال است.';
+
+  @override
+  String cloudForegroundScheduleEnabled(String schedule) {
+    return 'زمان‌بندی پشتیبان ابری فعال است: $schedule.';
+  }
+
+  @override
+  String cloudForegroundLastSuccess(String time) {
+    return 'آخرین نسخهٔ تأییدشده: $time';
+  }
+
+  @override
+  String cloudForegroundLastAttempt(String time) {
+    return 'آخرین تلاش: $time';
+  }
+
+  @override
+  String get cloudForegroundNeverRun => 'ثبت‌نشده';
+
+  @override
+  String get cloudForegroundActivate => 'فعال‌سازی پشتیبان زمان‌بندی‌شده';
+
+  @override
+  String get cloudForegroundActivateExplanation =>
+      'هر اجرا یک تصویر کامل و پالایش‌شده از داده‌ها می‌سازد و آن را رمزگذاری‌شده در پوشهٔ خصوصی برنامه در Google Drive می‌فرستد. زمان‌بندی تقریبی سیستم‌عامل است و ساعت دقیق تضمین نمی‌شود. اتصال به‌تنهایی اجازهٔ ارسال نمی‌دهد.';
+
+  @override
+  String get cloudForegroundUnmeteredOnly => 'فقط روی شبکهٔ بدون هزینه';
+
+  @override
+  String get cloudForegroundUnmeteredHint =>
+      'ارسال فقط وقتی سیستم‌عامل شبکه را بدون‌هزینه بداند انجام می‌شود؛ شبکه‌های دارای هزینه مانند بعضی نقاط اتصال همراه خارج می‌مانند.';
+
+  @override
+  String get cloudForegroundSeparateStorage =>
+      'کلید بازیابی را جداگانه و امن نگه می‌دارم';
+
+  @override
+  String get cloudForegroundSeparateStorageHint =>
+      'حذف برنامه، پاک‌کردن داده یا از دست رفتن گوشی می‌تواند کلید محلی را از بین ببرد؛ حساب ابری کلید را بازیابی نمی‌کند.';
+
+  @override
+  String get cloudForegroundContinue => 'ادامه';
+
+  @override
+  String get cloudForegroundKeyCreated => 'کلید بازیابی ابری ساخته شد';
+
+  @override
+  String get cloudForegroundKeyExisting => 'کلید بازیابی ابری این نصب';
+
+  @override
+  String get cloudForegroundKeyWarning =>
+      'این کلید را فقط همین‌جا می‌بینید. آن را در جای امن جداگانه نگه دارید؛ بدون آن نسخه‌های رمزگذاری‌شده قابل بازیابی نیستند.';
+
+  @override
+  String get cloudForegroundKeyCopied =>
+      'کلید کپی شد؛ تاریخچهٔ کلیپ‌بورد بیرون از کنترل برنامه است.';
+
+  @override
+  String get cloudForegroundKeyStored => 'ذخیره کردم';
+
+  @override
+  String get cloudForegroundShowKey => 'نمایش کلید';
+
+  @override
+  String get cloudForegroundRunNow => 'همین حالا پشتیبان بگیر';
+
+  @override
+  String get cloudForegroundStop => 'توقف زمان‌بندی';
+
+  @override
+  String get cloudForegroundActivated =>
+      'زمان‌بندی پشتیبان ابری فعال شد؛ نخستین اجرا در اولین فرصت منطبق با شرایط انجام می‌شود.';
 }

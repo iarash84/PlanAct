@@ -123,20 +123,7 @@ internal class CloudKeyVault(private val context: Context) {
 
     fun load(id: String): ByteArray = locked {
         validateId(id)
-        val target = AtomicFile(File(directory, "root.v1"))
-        check(hasRecord()) { "key_missing" }
-        val payload = target.openRead().use { input ->
-            val bytes = ByteArray(CloudKeyRecord.SIZE + 1)
-            var read = 0
-            while (read < bytes.size) {
-                val count = input.read(bytes, read, bytes.size - read)
-                if (count < 0) break
-                read += count
-            }
-            check(read == CloudKeyRecord.SIZE && input.read() == -1) { "key_missing" }
-            bytes.copyOf(read)
-        }
-        val record = CloudKeyRecord.decode(payload)
+        val record = readRecord()
         val storedId = record.id
         check(storedId.contentEquals(id.toByteArray(Charsets.US_ASCII))) { "key_missing" }
         val nonce = record.nonce
@@ -152,6 +139,29 @@ internal class CloudKeyVault(private val context: Context) {
         } finally {
             root.fill(0)
         }
+    }
+
+    /** Non-secret key identity only; never unwraps or returns key material. */
+    fun retainedKeyId(): String? = locked {
+        if (!hasRecord()) null
+        else String(readRecord().id, Charsets.US_ASCII)
+    }
+
+    private fun readRecord(): CloudKeyRecord {
+        val target = AtomicFile(File(directory, "root.v1"))
+        check(hasRecord()) { "key_missing" }
+        val payload = target.openRead().use { input ->
+            val bytes = ByteArray(CloudKeyRecord.SIZE + 1)
+            var read = 0
+            while (read < bytes.size) {
+                val count = input.read(bytes, read, bytes.size - read)
+                if (count < 0) break
+                read += count
+            }
+            check(read == CloudKeyRecord.SIZE && input.read() == -1) { "key_missing" }
+            bytes.copyOf(read)
+        }
+        return try { CloudKeyRecord.decode(payload) } finally { payload.fill(0) }
     }
 
     companion object {

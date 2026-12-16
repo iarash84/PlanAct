@@ -30,6 +30,8 @@ class Provider implements CloudBackupProvider {
   bool corrupt = false;
   void Function()? duringUpload;
   List<int> uploaded = [];
+  String? owner;
+  int? configGeneration;
   @override
   CloudProvider get provider => CloudProvider.googleDrive;
   @override
@@ -39,9 +41,13 @@ class Provider implements CloudBackupProvider {
     required CloudHeader header,
     required int length,
     required Stream<List<int>> bytes,
+    required String owner,
+    required int configGeneration,
     String? secureSessionRef,
   }) async {
     uploads++;
+    this.owner = owner;
+    this.configGeneration = configGeneration;
     uploaded = await bytes.expand((chunk) => chunk).toList();
     duringUpload?.call();
     return CloudRemoteObject(
@@ -58,8 +64,11 @@ class Provider implements CloudBackupProvider {
   @override
   Future<void> publishCompletion(
     CloudAccount account,
-    CloudRemoteObject object,
-  ) async {
+    CloudRemoteObject object, {
+    required String owner,
+    required int configGeneration,
+    required String backupId,
+  }) async {
     publications++;
     if (failPublish) throw const CloudBackupFailure(CloudFailure.temporary);
   }
@@ -74,8 +83,11 @@ class Provider implements CloudBackupProvider {
   @override
   Future<void> deleteRetainedObject(
     CloudAccount account,
-    CloudRemoteObject object,
-  ) async {}
+    CloudRemoteObject object, {
+    required String owner,
+    required int configGeneration,
+    required String backupId,
+  }) async {}
 }
 
 class RetryScheduler implements CloudRetryScheduler {

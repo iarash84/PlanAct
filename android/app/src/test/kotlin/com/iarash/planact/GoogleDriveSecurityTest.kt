@@ -55,6 +55,67 @@ class GoogleDriveSecurityTest {
         assertFalse(value.toString().contains("synthetic-token"))
     }
 
+    @Test fun orphanRecoveryOnlyAcceptsRetainedVerifiedIdentity() {
+        val retained = GoogleDriveCredential("00000000-0000-4000-8000-000000000001", "permission", "token", 1,
+            "verified-subject", "synthetic@example.test", 4)
+        assertTrue(GoogleDriveProviderBridge.sameIdentity(retained, "verified-subject", "synthetic@example.test"))
+        assertFalse(GoogleDriveProviderBridge.sameIdentity(retained, "other-subject", "synthetic@example.test"))
+        assertFalse(GoogleDriveProviderBridge.sameIdentity(retained, "verified-subject", "other@example.test"))
+        assertTrue(GoogleDriveProviderBridge.sameIdentity(null, "new-subject", "synthetic@example.test"))
+    }
+
+    @Test fun generationRebindRequiresExplicitReconnectAgainstUnchangedPreviousGeneration() {
+        assertTrue(GoogleDriveCredentialVault.generationUpdateAllowed(4, 4, null))
+        assertFalse(GoogleDriveCredentialVault.generationUpdateAllowed(4, 5, null))
+        assertTrue(GoogleDriveCredentialVault.generationUpdateAllowed(4, 5, 4))
+        assertFalse(GoogleDriveCredentialVault.generationUpdateAllowed(5, 6, 4))
+        assertFalse(GoogleDriveCredentialVault.generationUpdateAllowed(-1, 5, -1))
+    }
+
+    @Test fun sendingRequiresDurableOwnerGenerationAccountConsentAndLiveLease() {
+        fun admitted(generation: Long = 7, owner: String = "owner", enabled: Int = 1,
+            account: String = "account", provider: String = "googleDrive", lease: Long = 200,
+            started: Long = 50, stage: String = "prepared", now: Long = 100) =
+            GoogleDriveProviderBridge.sendingAdmissionMatches(7, "owner", "account", generation,
+                enabled, provider, account, 7, owner, lease, started, stage, "prepared", now)
+        assertTrue(admitted())
+        assertFalse(admitted(generation = 8))
+        assertFalse(admitted(owner = "replacement"))
+        assertFalse(admitted(enabled = 0))
+        assertFalse(admitted(account = "other"))
+        assertFalse(admitted(provider = "oneDrive"))
+        assertFalse(admitted(lease = 100))
+        assertFalse(admitted(started = 101))
+        assertFalse(admitted(stage = "invalidated"))
+        assertFalse(admitted(now = 86_400_050, lease = Long.MAX_VALUE))
+    }
+
+    @Test fun sendingChannelRejectsMissingOwnerAndGeneration() {
+        val arguments = mapOf("accountRef" to "00000000-0000-4000-8000-000000000001",
+            "objectId" to "remote", "length" to 1, "sha256" to "0".repeat(64),
+            "backupId" to "AAAAAAAAAAAAAAAAAAAAAA")
+        try {
+            GoogleDriveProviderBridge.validate(MethodCall("publish", arguments))
+            fail("Missing admission accepted")
+        } catch (_: IllegalArgumentException) {}
+        GoogleDriveProviderBridge.validate(MethodCall("publish", arguments + mapOf(
+            "owner" to "00000000-0000-4000-8000-000000000002", "configGeneration" to 7)))
+    }
+
+    @Test fun onlyUnauthorizedResponsesClearCachedTokenAndClearFailureStaysAuthorization() {
+        val cleared = mutableListOf<String>()
+        for (status in listOf(200, 403, 429, 500)) {
+            GoogleDriveHttps.clearInvalidToken(status, "synthetic", cleared::add)
+        }
+        assertTrue(cleared.isEmpty())
+        GoogleDriveHttps.clearInvalidToken(401, "synthetic", cleared::add)
+        assertEquals(listOf("synthetic"), cleared)
+        try {
+            GoogleDriveHttps.clearInvalidToken(401, "synthetic") { throw IllegalStateException("private") }
+            fail("Clear failure ignored")
+        } catch (error: GoogleDriveFailure) { assertEquals("authorization", error.code) }
+    }
+
     @Test fun credentialRecordRejectsInvalidAccountAndHeaderInjection() {
         for (value in listOf(
             GoogleDriveCredential("email@gmail.com", "permission", "token", 1),

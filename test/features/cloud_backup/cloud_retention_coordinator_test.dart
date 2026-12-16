@@ -24,6 +24,8 @@ class RetentionProvider extends Provider {
     required CloudHeader header,
     required int length,
     required Stream<List<int>> bytes,
+    required String owner,
+    required int configGeneration,
     String? secureSessionRef,
   }) async {
     await super.upload(
@@ -32,6 +34,8 @@ class RetentionProvider extends Provider {
       header: header,
       length: length,
       bytes: bytes,
+      owner: owner,
+      configGeneration: configGeneration,
     );
     return CloudRemoteObject(
       objectId: 'remote-$operationId',
@@ -44,8 +48,11 @@ class RetentionProvider extends Provider {
   @override
   Future<void> deleteRetainedObject(
     CloudAccount account,
-    CloudRemoteObject object,
-  ) async {
+    CloudRemoteObject object, {
+    required String owner,
+    required int configGeneration,
+    required String backupId,
+  }) async {
     accounts.add(account);
     deleted.add(object);
     duringDelete?.call();
@@ -155,6 +162,7 @@ void main() {
     ).afterCompletion(
       backupId: id(newest),
       generation: config.generation,
+      owner: 'worker',
       account: account,
       collectionId: config.collectionId!,
       isCancelled: cancelled,

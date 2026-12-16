@@ -28,7 +28,8 @@ internal class GoogleDriveRequest(
     val write: ((OutputStream) -> Unit)? = null,
 )
 
-internal class GoogleDriveHttps(private val accessToken: () -> String) : GoogleDriveHttp {
+internal class GoogleDriveHttps(private val accessToken: () -> String,
+    private val invalidToken: (String) -> Unit = {}) : GoogleDriveHttp {
     override fun execute(request: GoogleDriveRequest, consume: (InputStream) -> Unit) {
         require(request.path.startsWith("/drive/v3/") || request.path.startsWith("/upload/drive/v3/"))
         require(!request.path.contains('#') && !request.path.contains('\\'))
@@ -56,6 +57,7 @@ internal class GoogleDriveHttps(private val accessToken: () -> String) : GoogleD
             if (status !in 200..299) {
                 // Provider error bodies and redirect locations can contain private data.
                 val retry = connection.getHeaderField("Retry-After")?.toLongOrNull()?.takeIf { it >= 0 }
+                clearInvalidToken(status, token, invalidToken)
                 throw GoogleDriveFailure(when (status) {
                     401 -> "authorization"
                     403 -> "accessDenied"
@@ -75,6 +77,13 @@ internal class GoogleDriveHttps(private val accessToken: () -> String) : GoogleD
             throw GoogleDriveFailure("temporary")
         } finally {
             connection.disconnect()
+        }
+    }
+    companion object {
+        internal fun clearInvalidToken(status: Int, token: String, clear: (String) -> Unit) {
+            if (status == 401) {
+                try { clear(token) } catch (_: Exception) { throw GoogleDriveFailure("authorization") }
+            }
         }
     }
 }

@@ -130,6 +130,8 @@ void main() {
         header: header,
         length: wire.length,
         bytes: Stream.value(wire),
+        owner: 'worker',
+        configGeneration: 7,
       );
       expect(result.bytes, wire.length);
       final append = calls.where((c) => c.method == 'stageAppend').toList();
@@ -140,6 +142,9 @@ void main() {
       final upload =
           calls.singleWhere((c) => c.method == 'upload').arguments as Map;
       expect(upload['sha256'], crypto.sha256.convert(wire).toString());
+      expect(upload['owner'], 'worker');
+      expect(upload['configGeneration'], 7);
+      expect(upload['backupId'], header.backupId);
       expect(upload.containsKey('path'), isFalse);
       expect(calls.last.method, 'stageDelete');
     },
@@ -160,6 +165,8 @@ void main() {
             header: header,
             length: 2,
             bytes: Stream.value(bytes),
+            owner: 'worker',
+            configGeneration: 7,
           ),
           throwsA(invalid),
         );
@@ -180,7 +187,13 @@ void main() {
         _ => null,
       };
       await expectLater(
-        provider.publishCompletion(account, object(3)),
+        provider.publishCompletion(
+          account,
+          object(3),
+          owner: 'worker',
+          configGeneration: 7,
+          backupId: header.backupId,
+        ),
         throwsA(invalid),
       );
       expect(
@@ -188,13 +201,28 @@ void main() {
         wire,
       );
       expect(calls.last.method, 'stageDelete');
-      await provider.publishCompletion(account, object(3));
+      await provider.publishCompletion(
+        account,
+        object(3),
+        owner: 'worker',
+        configGeneration: 7,
+        backupId: header.backupId,
+      );
       expect(
         (calls.last.arguments as Map)['sha256'],
         crypto.sha256.convert(wire).toString(),
       );
+      expect((calls.last.arguments as Map)['owner'], 'worker');
+      expect((calls.last.arguments as Map)['configGeneration'], 7);
+      expect((calls.last.arguments as Map)['backupId'], header.backupId);
       await expectLater(
-        provider.publishCompletion(account, object(3)),
+        provider.publishCompletion(
+          account,
+          object(3),
+          owner: 'worker',
+          configGeneration: 7,
+          backupId: header.backupId,
+        ),
         throwsA(invalid),
       );
     },
@@ -213,7 +241,13 @@ void main() {
       );
       expect(calls.last.method, 'stageDelete');
       await expectLater(
-        provider.publishCompletion(account, object(3)),
+        provider.publishCompletion(
+          account,
+          object(3),
+          owner: 'worker',
+          configGeneration: 7,
+          backupId: header.backupId,
+        ),
         throwsA(invalid),
       );
     },

@@ -62,26 +62,37 @@ abstract interface class CloudBackupProvider {
   Future<CloudRemotePage> list(CloudAccount account, {String? pageRef});
 
   /// Retry with the same operation ID and identical staged bytes. Sensitive
-  /// resumable-session URLs live only in native secure storage.
+  /// resumable-session URLs live only in native secure storage. Native
+  /// admission re-checks the durable owner and configuration generation for
+  /// every sending call, so callers must pass the exact operation identity.
   Future<CloudRemoteObject> upload(
     CloudAccount account, {
     required String operationId,
     required CloudHeader header,
     required int length,
     required Stream<List<int>> bytes,
+    required String owner,
+    required int configGeneration,
     String? secureSessionRef,
   });
   Stream<List<int>> download(CloudAccount account, CloudRemoteObject object);
   Future<void> publishCompletion(
     CloudAccount account,
-    CloudRemoteObject object,
-  );
+    CloudRemoteObject object, {
+    required String owner,
+    required int configGeneration,
+    required String backupId,
+  });
 
   /// Called only for explicit same-collection retention candidates, never all.
+  /// [backupId] is the triggering successful operation, not the deleted object.
   Future<void> deleteRetainedObject(
     CloudAccount account,
-    CloudRemoteObject object,
-  );
+    CloudRemoteObject object, {
+    required String owner,
+    required int configGeneration,
+    required String backupId,
+  });
 }
 
 /// No deletion/rotation API in v1. Implementations require secure device lock,

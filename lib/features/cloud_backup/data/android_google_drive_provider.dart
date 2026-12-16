@@ -161,9 +161,14 @@ class AndroidGoogleDriveProvider implements CloudBackupProvider {
     required CloudHeader header,
     required int length,
     required Stream<List<int>> bytes,
+    required String owner,
+    required int configGeneration,
     String? secureSessionRef,
   }) async {
-    if (length <= 0 || length > cloudWireLimit || secureSessionRef != null) {
+    if (length <= 0 ||
+        length > cloudWireLimit ||
+        secureSessionRef != null ||
+        configGeneration < 0) {
       _invalid();
     }
     final reference = await _stage(account, 'stageCreate', {});
@@ -203,6 +208,8 @@ class AndroidGoogleDriveProvider implements CloudBackupProvider {
           'collectionId': header.collectionId,
           'length': length,
           'sha256': digest.value.toString(),
+          'owner': _text(owner),
+          'configGeneration': configGeneration,
         }),
       );
       if (object.backupId != header.backupId ||
@@ -279,17 +286,23 @@ class AndroidGoogleDriveProvider implements CloudBackupProvider {
   @override
   Future<void> publishCompletion(
     CloudAccount account,
-    CloudRemoteObject object,
-  ) async {
+    CloudRemoteObject object, {
+    required String owner,
+    required int configGeneration,
+    required String backupId,
+  }) async {
     // Bind native publication to the exact full download verified by the caller.
     final digest = _downloadDigests.remove(_digestKey(account, object));
-    if (digest == null) _invalid();
+    if (digest == null || configGeneration < 0) _invalid();
     final published = _object(
       await _invoke('publish', {
         ..._account(account),
         'objectId': _text(object.objectId),
         'length': object.bytes,
         'sha256': digest,
+        'owner': _text(owner),
+        'configGeneration': configGeneration,
+        'backupId': _text(backupId),
       }),
     );
     _sameObject(published, object);
@@ -298,12 +311,20 @@ class AndroidGoogleDriveProvider implements CloudBackupProvider {
   @override
   Future<void> deleteRetainedObject(
     CloudAccount account,
-    CloudRemoteObject object,
-  ) async {
+    CloudRemoteObject object, {
+    required String owner,
+    required int configGeneration,
+    required String backupId,
+  }) async {
+    if (configGeneration < 0) _invalid();
     await _invoke('delete', {
       ..._account(account),
       'objectId': _text(object.objectId),
       'collectionId': _text(object.collectionId),
+      'owner': _text(owner),
+      'configGeneration': configGeneration,
+      // The triggering successful operation, not the retired candidate.
+      'backupId': _text(backupId),
     });
   }
 }

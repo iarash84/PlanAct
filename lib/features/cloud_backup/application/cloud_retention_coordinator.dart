@@ -33,6 +33,7 @@ class CloudRetentionCoordinator {
   Future<CloudRetentionResult> afterCompletion({
     required String backupId,
     required int generation,
+    required String owner,
     required CloudAccount account,
     required String collectionId,
     bool Function()? isCancelled,
@@ -88,6 +89,11 @@ class CloudRetentionCoordinator {
               collectionId: candidate.collectionId,
               bytes: op.wireBytes!,
             ),
+            owner: owner,
+            configGeneration: generation,
+            // Native admission binds deletion to the triggering successful
+            // operation, never to the retired candidate being removed.
+            backupId: backupId,
           );
         } on CloudBackupFailure catch (failure) {
           check();

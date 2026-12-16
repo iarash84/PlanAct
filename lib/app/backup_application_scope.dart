@@ -38,6 +38,8 @@ import 'package:planact/features/reminders/domain/reminder.dart';
 import 'package:planact/features/reminders/data/drift_reminder_repository.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:planact/features/cloud_backup/application/foreground_cloud_backup.dart';
+import 'package:planact/features/cloud_backup/data/android_cloud_key_vault.dart';
+import 'package:planact/features/cloud_backup/data/android_cloud_work_scheduler.dart';
 import 'package:planact/features/cloud_backup/data/android_google_drive_provider.dart';
 import 'package:planact/features/cloud_backup/data/cloud_envelope_codec.dart';
 import 'package:planact/features/cloud_backup/data/sqlite_cloud_operational_state.dart';
@@ -251,7 +253,7 @@ class _BackupApplicationScopeState extends State<BackupApplicationScope>
               await SqliteCloudOperationalState.openAndroidPrivate(
                 personalDatabase: _live,
               );
-          cloudState.requireUnscheduledForegroundStore();
+          final vault = AndroidCloudKeyVault();
           final snapshot = SqliteCloudSnapshot(
             boundary: this,
             validation: storage,
@@ -271,11 +273,10 @@ class _BackupApplicationScopeState extends State<BackupApplicationScope>
             snapshots: snapshot,
             restore: snapshot,
             boundary: this,
-            scheduler: UnscheduledCloudWork(
-              cloudState.requireUnscheduledForegroundStore,
-            ),
-            requireUnscheduledStore:
-                cloudState.requireUnscheduledForegroundStore,
+            scheduler: AndroidCloudWorkScheduler(),
+            keys: vault,
+            security: vault,
+            random: SecureCloudRandom(),
           );
           _cloud!.foreground =
               WidgetsBinding.instance.lifecycleState ==

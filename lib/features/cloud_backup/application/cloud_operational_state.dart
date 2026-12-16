@@ -57,6 +57,10 @@ abstract interface class CloudOperationalState
   CloudConfiguration readConfiguration();
   List<CloudAccount> connectedAccounts();
 
+  /// At most one unresolved operation exists at any time. Read-only lookup
+  /// for reconciliation; the operation row itself stays authoritative.
+  String? activeBackupId();
+
   /// Untrusted browsing cache only, never a successful-backup authority.
   List<CloudRemoteObject> cachedObjects(CloudAccount account);
 
