@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:planact/app/theme/planact_radius.dart';
 import 'package:planact/app/theme/planact_spacing.dart';
 import 'package:planact/core/localization/persian_date_formatter.dart';
 import 'package:planact/core/localization/persian_numbers.dart';
@@ -408,202 +409,345 @@ class _CloudBackupPageState extends State<CloudBackupPage>
       canPop: !_pending,
       child: Scaffold(
         appBar: AppBar(title: Text(l.cloudForegroundTitle)),
-        body: ListView(
-          padding: const EdgeInsets.all(PlanActSpacing.page),
-          children: [
-            PlanActStateMessage(message: l.cloudForegroundScope),
-            Text(
-              connected
-                  ? l.cloudForegroundConnected
-                  : l.cloudForegroundDisconnected,
-              style: Theme.of(context).textTheme.titleMedium,
+        body: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: PlanActSpacing.contentWidth,
             ),
-            const SizedBox(height: PlanActSpacing.lg),
-            if (!connected)
-              FilledButton(
-                onPressed: _pending
-                    ? null
-                    : () => _run((consent) async {
-                        final result = await widget.runtime.connect(
-                          consent,
-                          _attest,
-                        );
-                        if (mounted && result) {
-                          setState(
-                            () => _feedback = l.cloudForegroundConnected,
-                          );
-                        }
-                      }, connecting: true),
-                child: Text(l.cloudForegroundConnect),
-              ),
-            if (connected) ...[
-              Text(
-                enabled
-                    ? l.cloudForegroundScheduleEnabled(
-                        configuration.schedule == CloudSchedule.daily
-                            ? l.recurrenceDaily
-                            : l.recurrenceWeekly,
-                      )
-                    : l.cloudForegroundScheduleDisabled,
-                style: Theme.of(context).textTheme.titleSmall,
-              ),
-              Text(
-                l.cloudForegroundLastSuccess(
-                  _timestamp(
-                    l.cloudForegroundNeverRun,
-                    configuration.lastSuccess,
-                  ),
-                ),
-              ),
-              Text(
-                l.cloudForegroundLastAttempt(
-                  _timestamp(
-                    l.cloudForegroundNeverRun,
-                    configuration.lastAttempt,
-                  ),
-                ),
-              ),
-              const SizedBox(height: PlanActSpacing.sm),
-              Wrap(
-                spacing: PlanActSpacing.sm,
-                runSpacing: PlanActSpacing.sm,
-                children: [
-                  if (enabled)
-                    OutlinedButton(
-                      onPressed: _pending
-                          ? null
-                          : () => _run(widget.runtime.stop),
-                      child: Text(l.cloudForegroundStop),
-                    )
-                  else
-                    FilledButton(
-                      onPressed: _pending ? null : () => _run(_activate),
-                      child: Text(l.cloudForegroundActivate),
-                    ),
-                  if (enabled)
-                    OutlinedButton(
-                      onPressed: _pending
-                          ? null
-                          : () => _run(widget.runtime.runNow),
-                      child: Text(l.cloudForegroundRunNow),
-                    ),
-                  OutlinedButton(
-                    onPressed: _pending
-                        ? null
-                        : () => _run((consent) async {
-                            final setup = await widget.runtime.prepareKey(
-                              consent,
-                            );
-                            await _keyDialog(setup);
-                          }),
-                    child: Text(l.cloudForegroundShowKey),
-                  ),
-                ],
-              ),
-              const SizedBox(height: PlanActSpacing.lg),
-              Wrap(
-                spacing: PlanActSpacing.sm,
-                runSpacing: PlanActSpacing.sm,
-                children: [
-                  OutlinedButton(
-                    onPressed: _pending ? null : () => _run(_refresh),
-                    child: Text(l.cloudForegroundBrowse),
-                  ),
-                  TextButton(
-                    onPressed: _pending
-                        ? null
-                        : () => _run((consent) async {
-                            final accepted = await showDialog<bool>(
-                              context: context,
-                              builder: (context) => AlertDialog(
-                                title: Text(l.cloudForegroundDisconnect),
-                                content: Text(
-                                  l.cloudForegroundDisconnectExplanation,
-                                ),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () =>
-                                        Navigator.pop(context, false),
-                                    child: Text(l.commonCancel),
-                                  ),
-                                  FilledButton(
-                                    onPressed: () =>
-                                        Navigator.pop(context, true),
-                                    child: Text(l.cloudForegroundDisconnect),
-                                  ),
-                                ],
-                              ),
-                            );
-                            if (accepted != true || !consent.valid) return;
-                            await widget.runtime.disconnect(consent);
-                            if (mounted) {
-                              setState(() {
-                                _objects = const [];
-                                _loaded = false;
-                              });
-                            }
-                          }),
-                    child: Text(l.cloudForegroundDisconnect),
-                  ),
-                ],
-              ),
-              const SizedBox(height: PlanActSpacing.lg),
-              Text(l.cloudForegroundUntrustedList),
-              const SizedBox(height: PlanActSpacing.lg),
-              TextField(
-                controller: _key,
-                enabled: !_pending,
-                obscureText: true,
-                autocorrect: false,
-                enableSuggestions: false,
-                textDirection: TextDirection.ltr,
-                decoration: InputDecoration(
-                  labelText: l.cloudForegroundRecoveryKey,
-                ),
-              ),
-              if (_loaded && _objects.isEmpty)
-                PlanActStateMessage(
-                  message: l.cloudForegroundEmpty,
-                  kind: PlanActMessageKind.empty,
-                ),
-              ..._objects.map(
-                (object) => Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(PlanActSpacing.lg),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(l.cloudForegroundCandidate),
-                        SelectableText(
-                          object.backupId,
-                          textDirection: TextDirection.ltr,
+            child: ListView(
+              padding: const EdgeInsets.all(PlanActSpacing.page),
+              children: [
+                PlanActStateMessage(message: l.cloudForegroundScope),
+                const SizedBox(height: PlanActSpacing.lg),
+                _CloudSectionCard(
+                  icon: connected
+                      ? Icons.cloud_done_outlined
+                      : Icons.cloud_off_outlined,
+                  title: connected
+                      ? l.cloudForegroundConnected
+                      : l.cloudForegroundDisconnected,
+                  child: connected
+                      ? null
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            PlanActStateMessage(
+                              message: l.cloudForegroundRequiresConnection,
+                            ),
+                            const SizedBox(height: PlanActSpacing.lg),
+                            FilledButton.icon(
+                              onPressed: _pending
+                                  ? null
+                                  : () => _run((consent) async {
+                                      final result = await widget.runtime
+                                          .connect(consent, _attest);
+                                      if (mounted && result) {
+                                        setState(
+                                          () => _feedback =
+                                              l.cloudForegroundConnected,
+                                        );
+                                      }
+                                    }, connecting: true),
+                              icon: const Icon(Icons.link_outlined),
+                              label: Text(l.cloudForegroundConnect),
+                            ),
+                          ],
                         ),
-                        Text(l.cloudForegroundCollection),
-                        SelectableText(
-                          object.collectionId,
-                          textDirection: TextDirection.ltr,
+                ),
+                const SizedBox(height: PlanActSpacing.lg),
+                _CloudSectionCard(
+                  icon: Icons.schedule_outlined,
+                  title: l.cloudForegroundBackupSection,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        enabled
+                            ? l.cloudForegroundScheduleEnabled(
+                                configuration.schedule == CloudSchedule.daily
+                                    ? l.recurrenceDaily
+                                    : l.recurrenceWeekly,
+                              )
+                            : l.cloudForegroundScheduleDisabled,
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
+                      const SizedBox(height: PlanActSpacing.sm),
+                      Text(
+                        l.cloudForegroundLastSuccess(
+                          _timestamp(
+                            l.cloudForegroundNeverRun,
+                            configuration.lastSuccess,
+                          ),
                         ),
-                        const SizedBox(height: PlanActSpacing.sm),
-                        OutlinedButton(
-                          onPressed: _pending
-                              ? null
-                              : () => _run(
-                                  (consent) => _restore(object, consent),
-                                ),
-                          child: Text(l.cloudForegroundRestore),
+                      ),
+                      Text(
+                        l.cloudForegroundLastAttempt(
+                          _timestamp(
+                            l.cloudForegroundNeverRun,
+                            configuration.lastAttempt,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: PlanActSpacing.lg),
+                      Wrap(
+                        spacing: PlanActSpacing.sm,
+                        runSpacing: PlanActSpacing.sm,
+                        children: [
+                          if (enabled)
+                            OutlinedButton.icon(
+                              onPressed: connected && !_pending
+                                  ? () => _run(widget.runtime.stop)
+                                  : null,
+                              icon: const Icon(Icons.stop_circle_outlined),
+                              label: Text(l.cloudForegroundStop),
+                            )
+                          else
+                            FilledButton.icon(
+                              onPressed: connected && !_pending
+                                  ? () => _run(_activate)
+                                  : null,
+                              icon: const Icon(Icons.play_circle_outline),
+                              label: Text(l.cloudForegroundActivate),
+                            ),
+                          OutlinedButton.icon(
+                            onPressed: connected && enabled && !_pending
+                                ? () => _run(widget.runtime.runNow)
+                                : null,
+                            icon: const Icon(Icons.cloud_upload_outlined),
+                            label: Text(l.cloudForegroundRunNow),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: PlanActSpacing.lg),
+                _CloudSectionCard(
+                  icon: Icons.key_outlined,
+                  title: l.cloudForegroundKeySection,
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: OutlinedButton.icon(
+                      onPressed: connected && !_pending
+                          ? () => _run((consent) async {
+                              final setup = await widget.runtime.prepareKey(
+                                consent,
+                              );
+                              await _keyDialog(setup);
+                            })
+                          : null,
+                      icon: const Icon(Icons.visibility_outlined),
+                      label: Text(l.cloudForegroundShowKey),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: PlanActSpacing.lg),
+                _CloudSectionCard(
+                  icon: Icons.restore_outlined,
+                  title: l.cloudForegroundVersionsSection,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(l.cloudForegroundUntrustedList),
+                      const SizedBox(height: PlanActSpacing.lg),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: OutlinedButton.icon(
+                          onPressed: connected && !_pending
+                              ? () => _run(_refresh)
+                              : null,
+                          icon: const Icon(Icons.cloud_download_outlined),
+                          label: Text(l.cloudForegroundBrowse),
+                        ),
+                      ),
+                      const SizedBox(height: PlanActSpacing.lg),
+                      TextField(
+                        controller: _key,
+                        enabled: connected && !_pending,
+                        obscureText: true,
+                        autocorrect: false,
+                        enableSuggestions: false,
+                        textDirection: TextDirection.ltr,
+                        decoration: InputDecoration(
+                          labelText: l.cloudForegroundRecoveryKey,
+                          prefixIcon: const Icon(Icons.password_outlined),
+                        ),
+                      ),
+                      if (_loaded && _objects.isEmpty) ...[
+                        const SizedBox(height: PlanActSpacing.lg),
+                        PlanActStateMessage(
+                          message: l.cloudForegroundEmpty,
+                          kind: PlanActMessageKind.empty,
                         ),
                       ],
-                    ),
+                      ..._objects.map(
+                        (object) => Padding(
+                          padding: const EdgeInsets.only(
+                            top: PlanActSpacing.lg,
+                          ),
+                          child: _CloudBackupCandidate(
+                            title: l.cloudForegroundCandidate,
+                            backupId: object.backupId,
+                            collectionLabel: l.cloudForegroundCollection,
+                            collectionId: object.collectionId,
+                            restoreLabel: l.cloudForegroundRestore,
+                            onRestore: connected && !_pending
+                                ? () => _run(
+                                    (consent) => _restore(object, consent),
+                                  )
+                                : null,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ),
-            ],
-            if (_pending) const Center(child: CircularProgressIndicator()),
-            if (_feedback != null)
-              PlanActStateMessage(message: _feedback!, isError: _failed),
-          ],
+                if (connected) ...[
+                  const SizedBox(height: PlanActSpacing.lg),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton.icon(
+                      onPressed: _pending
+                          ? null
+                          : () => _run((consent) async {
+                              final accepted = await showDialog<bool>(
+                                context: context,
+                                builder: (context) => AlertDialog(
+                                  title: Text(l.cloudForegroundDisconnect),
+                                  content: Text(
+                                    l.cloudForegroundDisconnectExplanation,
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () =>
+                                          Navigator.pop(context, false),
+                                      child: Text(l.commonCancel),
+                                    ),
+                                    FilledButton(
+                                      onPressed: () =>
+                                          Navigator.pop(context, true),
+                                      child: Text(l.cloudForegroundDisconnect),
+                                    ),
+                                  ],
+                                ),
+                              );
+                              if (accepted != true || !consent.valid) return;
+                              await widget.runtime.disconnect(consent);
+                              if (mounted) {
+                                setState(() {
+                                  _objects = const [];
+                                  _loaded = false;
+                                });
+                              }
+                            }),
+                      icon: const Icon(Icons.link_off_outlined),
+                      label: Text(l.cloudForegroundDisconnect),
+                    ),
+                  ),
+                ],
+                if (_pending) ...[
+                  const SizedBox(height: PlanActSpacing.lg),
+                  const Center(child: CircularProgressIndicator()),
+                ],
+                if (_feedback != null) ...[
+                  const SizedBox(height: PlanActSpacing.lg),
+                  PlanActStateMessage(message: _feedback!, isError: _failed),
+                ],
+              ],
+            ),
+          ),
         ),
       ),
     );
   }
+}
+
+class _CloudSectionCard extends StatelessWidget {
+  const _CloudSectionCard({
+    required this.icon,
+    required this.title,
+    this.child,
+  });
+
+  final IconData icon;
+  final String title;
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: Padding(
+      padding: const EdgeInsets.all(PlanActSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(icon, color: Theme.of(context).colorScheme.primary),
+              const SizedBox(width: PlanActSpacing.sm),
+              Expanded(
+                child: Text(
+                  title,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
+            ],
+          ),
+          if (child != null) ...[
+            const SizedBox(height: PlanActSpacing.lg),
+            child!,
+          ],
+        ],
+      ),
+    ),
+  );
+}
+
+class _CloudBackupCandidate extends StatelessWidget {
+  const _CloudBackupCandidate({
+    required this.title,
+    required this.backupId,
+    required this.collectionLabel,
+    required this.collectionId,
+    required this.restoreLabel,
+    required this.onRestore,
+  });
+
+  final String title;
+  final String backupId;
+  final String collectionLabel;
+  final String collectionId;
+  final String restoreLabel;
+  final VoidCallback? onRestore;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: Theme.of(context).colorScheme.surfaceContainerLow,
+      borderRadius: PlanActRadius.input,
+      border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.all(PlanActSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(title, style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: PlanActSpacing.md),
+          SelectableText(backupId, textDirection: TextDirection.ltr),
+          const SizedBox(height: PlanActSpacing.sm),
+          Text(collectionLabel, style: Theme.of(context).textTheme.labelLarge),
+          SelectableText(collectionId, textDirection: TextDirection.ltr),
+          const SizedBox(height: PlanActSpacing.lg),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: OutlinedButton.icon(
+              onPressed: onRestore,
+              icon: const Icon(Icons.restore_outlined),
+              label: Text(restoreLabel),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }

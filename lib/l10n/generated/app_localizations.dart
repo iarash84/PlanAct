@@ -11702,11 +11702,35 @@ abstract class AppLocalizations {
   /// **'در این نسخه فقط اتصال، مرور و بازیابی صریح در دسترس است. ارسال و زمان‌بندی تا تکمیل دسترسی امن به کلید و پذیرش کار بومی در دسترس نیستند.'**
   String get cloudForegroundUnavailable;
 
-  /// Foreground Google Drive capability scope notice including multipart non-resumable transfer honesty.
+  /// User-focused introduction to encrypted Google Drive backup and restore.
   ///
   /// In fa, this message translates to:
-  /// **'اتصال، مرور، بازیابی، ارسال صریح و زمان‌بندی Google Drive. انتقال به‌صورت multipart و بدون نشست قابل‌ادامه است؛ موفقیت فقط پس از دریافت کامل و تطبیق طول و چکیده ثبت می‌شود.'**
+  /// **'نسخه‌های رمزگذاری‌شدهٔ اطلاعاتتان را در Google Drive نگه دارید و هر زمان لازم بود آن‌ها را بازیابی کنید.'**
   String get cloudForegroundScope;
+
+  /// Explanation shown while cloud backup controls are visible but disabled before account connection.
+  ///
+  /// In fa, this message translates to:
+  /// **'برای استفاده از این امکانات، ابتدا حساب شخصی Google خود را متصل کنید.'**
+  String get cloudForegroundRequiresConnection;
+
+  /// Heading for scheduled and immediate Google Drive backup controls.
+  ///
+  /// In fa, this message translates to:
+  /// **'پشتیبان‌گیری'**
+  String get cloudForegroundBackupSection;
+
+  /// Heading for protected cloud recovery key controls.
+  ///
+  /// In fa, this message translates to:
+  /// **'کلید بازیابی'**
+  String get cloudForegroundKeySection;
+
+  /// Heading for browsing and restoring Google Drive backup versions.
+  ///
+  /// In fa, this message translates to:
+  /// **'نسخه‌های پشتیبان'**
+  String get cloudForegroundVersionsSection;
 
   /// Foreground Google Drive Connected message; connection alone never enables sending.
   ///
@@ -11738,10 +11762,10 @@ abstract class AppLocalizations {
   /// **'اتصال این حساب قطع می‌شود؛ کلید و نسخه‌های ذخیره‌شده در فضای ابری حذف نمی‌شوند.'**
   String get cloudForegroundDisconnectExplanation;
 
-  /// Foreground Google Drive UntrustedList message; connection does not authorize sending.
+  /// Concise assurance that a selected cloud version is validated before replacement.
   ///
   /// In fa, this message translates to:
-  /// **'این فهرست فقط اطلاعات تأییدنشدهٔ فضای ابری است. اعتبار هر نسخه پس از دریافت کامل، بازکردن با کلید و بررسی داده‌ها مشخص می‌شود.'**
+  /// **'هر نسخه پیش از جایگزینی اطلاعات برنامه، با کلید شما بررسی می‌شود.'**
   String get cloudForegroundUntrustedList;
 
   /// Foreground Google Drive RecoveryKey message; connection does not authorize sending.

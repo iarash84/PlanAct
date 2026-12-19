@@ -6948,7 +6948,20 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get cloudForegroundScope =>
-      'اتصال، مرور، بازیابی، ارسال صریح و زمان‌بندی Google Drive. انتقال به‌صورت multipart و بدون نشست قابل‌ادامه است؛ موفقیت فقط پس از دریافت کامل و تطبیق طول و چکیده ثبت می‌شود.';
+      'نسخه‌های رمزگذاری‌شدهٔ اطلاعاتتان را در Google Drive نگه دارید و هر زمان لازم بود آن‌ها را بازیابی کنید.';
+
+  @override
+  String get cloudForegroundRequiresConnection =>
+      'برای استفاده از این امکانات، ابتدا حساب شخصی Google خود را متصل کنید.';
+
+  @override
+  String get cloudForegroundBackupSection => 'پشتیبان‌گیری';
+
+  @override
+  String get cloudForegroundKeySection => 'کلید بازیابی';
+
+  @override
+  String get cloudForegroundVersionsSection => 'نسخه‌های پشتیبان';
 
   @override
   String get cloudForegroundConnected =>
@@ -6969,7 +6982,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get cloudForegroundUntrustedList =>
-      'این فهرست فقط اطلاعات تأییدنشدهٔ فضای ابری است. اعتبار هر نسخه پس از دریافت کامل، بازکردن با کلید و بررسی داده‌ها مشخص می‌شود.';
+      'هر نسخه پیش از جایگزینی اطلاعات برنامه، با کلید شما بررسی می‌شود.';
 
   @override
   String get cloudForegroundRecoveryKey => 'کلید بازیابی ابری همین نسخه';

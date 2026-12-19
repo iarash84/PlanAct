@@ -654,12 +654,32 @@ void main() {
         same(runtime),
       );
       final l = planActL10n(tester.element(find.byType(CloudBackupPage)));
-      await tester.ensureVisible(find.text(l.cloudForegroundBrowse));
+      final browse = find.widgetWithText(
+        OutlinedButton,
+        l.cloudForegroundBrowse,
+      );
+      final verticalScroll = find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byWidgetPredicate(
+              (widget) =>
+                  widget is Scrollable &&
+                  widget.axisDirection == AxisDirection.down,
+            ),
+          )
+          .first;
+      await tester.scrollUntilVisible(browse, 300, scrollable: verticalScroll);
+      await tester.drag(verticalScroll, const Offset(0, -120));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(l.cloudForegroundBrowse));
+      await tester.tap(browse);
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), cloudEncode(key));
-      await tester.ensureVisible(find.text(l.cloudForegroundRestore));
+      final restore = find.widgetWithText(
+        OutlinedButton,
+        l.cloudForegroundRestore,
+      );
+      await tester.scrollUntilVisible(restore, 200, scrollable: verticalScroll);
+      await tester.ensureVisible(restore);
       await tester.pumpAndSettle();
       boundary.retireRoute = () async {
         updateRoot(() => replacing = true);
@@ -668,7 +688,7 @@ void main() {
         // Host remains alive and continues tracking lifecycle during replacement.
         expect(runtime.foreground, isTrue);
       };
-      await tester.tap(find.text(l.cloudForegroundRestore));
+      await tester.tap(restore);
       await tester.runAsync(() async {
         for (
           var i = 0;
@@ -774,6 +794,11 @@ void main() {
         home: CloudBackupPage(runtime: runtime),
       ),
     );
+    await tester.scrollUntilVisible(
+      find.byType(TextField),
+      300,
+      scrollable: find.byType(Scrollable),
+    );
     await tester.enterText(find.byType(TextField), 'private-key-draft');
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     await tester.pump();
@@ -783,6 +808,98 @@ void main() {
     );
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
   });
+
+  testWidgets(
+    'disconnected page previews cloud capabilities but keeps them disabled',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1200, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('fa'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: CloudBackupPage(runtime: runtime),
+        ),
+      );
+      final page = find.byType(CloudBackupPage);
+      final l = planActL10n(tester.element(page));
+
+      expect(find.byType(Card), findsWidgets);
+      expect(find.byIcon(Icons.cloud_off_outlined), findsOneWidget);
+      expect(find.byIcon(Icons.schedule_outlined), findsOneWidget);
+      expect(
+        tester.getSize(find.byType(Card).first).width,
+        lessThanOrEqualTo(840),
+      );
+      expect(find.text(l.cloudForegroundBackupSection), findsOneWidget);
+      expect(find.text(l.cloudForegroundRequiresConnection), findsOneWidget);
+      expect(
+        find.textContaining('multipart', findRichText: true),
+        findsNothing,
+      );
+
+      final connect = find.widgetWithText(
+        FilledButton,
+        l.cloudForegroundConnect,
+      );
+      expect(tester.widget<FilledButton>(connect).onPressed, isNotNull);
+      final activate = find.widgetWithText(
+        FilledButton,
+        l.cloudForegroundActivate,
+      );
+      expect(tester.widget<FilledButton>(activate).onPressed, isNull);
+      final runNow = find.widgetWithText(
+        OutlinedButton,
+        l.cloudForegroundRunNow,
+      );
+      expect(tester.widget<OutlinedButton>(runNow).onPressed, isNull);
+      await tester.scrollUntilVisible(
+        find.text(l.cloudForegroundKeySection),
+        250,
+        scrollable: find.byWidgetPredicate(
+          (widget) =>
+              widget is Scrollable &&
+              widget.axisDirection == AxisDirection.down,
+        ),
+      );
+      expect(find.text(l.cloudForegroundKeySection), findsOneWidget);
+      expect(find.byIcon(Icons.key_outlined), findsOneWidget);
+      final showKey = find.widgetWithText(
+        OutlinedButton,
+        l.cloudForegroundShowKey,
+      );
+      expect(tester.widget<OutlinedButton>(showKey).onPressed, isNull);
+      await tester.scrollUntilVisible(
+        find.text(l.cloudForegroundVersionsSection),
+        250,
+        scrollable: find.byWidgetPredicate(
+          (widget) =>
+              widget is Scrollable &&
+              widget.axisDirection == AxisDirection.down,
+        ),
+      );
+      expect(find.text(l.cloudForegroundVersionsSection), findsOneWidget);
+      expect(find.byIcon(Icons.restore_outlined), findsOneWidget);
+      final browse = find.widgetWithText(
+        OutlinedButton,
+        l.cloudForegroundBrowse,
+      );
+      expect(tester.widget<OutlinedButton>(browse).onPressed, isNull);
+      await tester.scrollUntilVisible(
+        find.byType(TextField),
+        250,
+        scrollable: find.byWidgetPredicate(
+          (widget) =>
+              widget is Scrollable &&
+              widget.axisDirection == AxisDirection.down,
+        ),
+      );
+      expect(tester.widget<TextField>(find.byType(TextField)).enabled, isFalse);
+      expect(find.text(l.cloudForegroundDisconnect), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets(
     'attestation starts unchecked; cancellation does not connect; explicit check connects',
@@ -823,7 +940,46 @@ void main() {
       await tester.pump(const Duration(milliseconds: 350));
       expect(provider.connects, 1);
       expect(runtime.account, isNotNull);
-      expect(find.text('دریافت دوبارهٔ فهرست نسخه‌ها'), findsOneWidget);
+      final l = planActL10n(tester.element(find.byType(CloudBackupPage)));
+      await tester.scrollUntilVisible(
+        find.text(l.cloudForegroundBrowse),
+        300,
+        scrollable: find.byWidgetPredicate(
+          (widget) =>
+              widget is Scrollable &&
+              widget.axisDirection == AxisDirection.down,
+        ),
+      );
+      final browse = find.widgetWithText(
+        OutlinedButton,
+        l.cloudForegroundBrowse,
+      );
+      expect(browse, findsOneWidget);
+      expect(tester.widget<OutlinedButton>(browse).onPressed, isNotNull);
+      await tester.scrollUntilVisible(
+        find.byType(TextField),
+        200,
+        scrollable: find.byWidgetPredicate(
+          (widget) =>
+              widget is Scrollable &&
+              widget.axisDirection == AxisDirection.down,
+        ),
+      );
+      expect(tester.widget<TextField>(find.byType(TextField)).enabled, isTrue);
+      final disconnect = find.widgetWithText(
+        TextButton,
+        l.cloudForegroundDisconnect,
+      );
+      await tester.scrollUntilVisible(
+        disconnect,
+        200,
+        scrollable: find.byWidgetPredicate(
+          (widget) =>
+              widget is Scrollable &&
+              widget.axisDirection == AxisDirection.down,
+        ),
+      );
+      expect(disconnect, findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
