@@ -1586,7 +1586,8 @@
   },
   "recoveryKeyDialogsRequestRecoveryKeyLabelText": "کلید بازیابی",
   "@recoveryKeyDialogsRequestRecoveryKeyLabelText": {
-    "description": "Application copy. Original usage: lib/features/backup/presentation/recovery_key_dialogs.dart:133."
+    "description": "Application copy. Original usage: lib/features/backup/presentation/recovery_key_dialogs.dart:133.",
+    "x-planact-distinct-context": "Input label for entering the recovery key of a selected manual backup file; distinct from the cloud recovery-key section heading."
   },
   "recoveryKeyDialogsRequestRecoveryKeyOnPressed": "کلید کامل و دقیق را وارد کنید.",
   "@recoveryKeyDialogsRequestRecoveryKeyOnPressed": {
@@ -10961,19 +10962,24 @@
   },
   "cloudForegroundRequiresConnection": "برای استفاده از این امکانات، ابتدا حساب شخصی Google خود را متصل کنید.",
   "@cloudForegroundRequiresConnection": {
-    "description": "Explanation shown while cloud backup controls are visible but disabled before account connection."
+    "description": "Explanation shown while cloud backup controls are visible but disabled before account connection.",
+    "x-planact-introduced": "cloud-foreground-redesign-2026-12-20"
   },
   "cloudForegroundBackupSection": "پشتیبان‌گیری",
   "@cloudForegroundBackupSection": {
-    "description": "Heading for scheduled and immediate Google Drive backup controls."
+    "description": "Heading for scheduled and immediate Google Drive backup controls.",
+    "x-planact-introduced": "cloud-foreground-redesign-2026-12-20"
   },
   "cloudForegroundKeySection": "کلید بازیابی",
   "@cloudForegroundKeySection": {
-    "description": "Heading for protected cloud recovery key controls."
+    "description": "Heading for protected cloud recovery key controls.",
+    "x-planact-distinct-context": "Section heading for cloud recovery-key controls; distinct from the manual-backup recovery-key input label.",
+    "x-planact-introduced": "cloud-foreground-redesign-2026-12-20"
   },
   "cloudForegroundVersionsSection": "نسخه‌های پشتیبان",
   "@cloudForegroundVersionsSection": {
-    "description": "Heading for browsing and restoring Google Drive backup versions."
+    "description": "Heading for browsing and restoring Google Drive backup versions.",
+    "x-planact-introduced": "cloud-foreground-redesign-2026-12-20"
   },
   "cloudForegroundConnected": "حساب شخصی Google متصل است؛ ارسال تا فعال‌سازی صریح غیرفعال است.",
   "@cloudForegroundConnected": {

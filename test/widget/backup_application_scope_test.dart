@@ -23,6 +23,18 @@ Future<void> _waitForApp(WidgetTester tester) async {
   fail('File-backed application did not become ready');
 }
 
+Future<void> _deleteTemporaryDirectory(Directory directory) async {
+  for (var attempt = 0; ; attempt++) {
+    try {
+      await directory.delete(recursive: true);
+      return;
+    } on PathAccessException {
+      if (!Platform.isWindows || attempt == 9) rethrow;
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
+  }
+}
+
 class _SmsRuntime extends SmsBackgroundRuntime {
   final events = <String>[];
   bool busy = false;
@@ -107,7 +119,7 @@ void main() {
         runtime.busy = false;
         await tester.pumpWidget(const SizedBox());
         await Future<void>.delayed(const Duration(milliseconds: 250));
-        await directory.delete(recursive: true);
+        await _deleteTemporaryDirectory(directory);
       }
     }),
   );
@@ -183,7 +195,7 @@ void main() {
       } finally {
         await tester.pumpWidget(const SizedBox());
         await Future<void>.delayed(const Duration(milliseconds: 200));
-        await directory.delete(recursive: true);
+        await _deleteTemporaryDirectory(directory);
       }
     }),
   );
@@ -251,7 +263,7 @@ void main() {
         if (!finishRetry.isCompleted) finishRetry.complete();
         await tester.pumpWidget(const SizedBox());
         await Future<void>.delayed(const Duration(milliseconds: 200));
-        await directory.delete(recursive: true);
+        await _deleteTemporaryDirectory(directory);
       }
     }),
   );
@@ -325,7 +337,7 @@ void main() {
         await tester.pumpWidget(const SizedBox());
         // Native background executor shutdown is asynchronous at widget disposal.
         await Future<void>.delayed(const Duration(milliseconds: 200));
-        await directory.delete(recursive: true);
+        await _deleteTemporaryDirectory(directory);
       }
     }),
   );

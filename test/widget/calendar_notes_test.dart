@@ -185,7 +185,16 @@ void main() {
         (await repository.loadRange(day, day.addDays(1))).single.revision,
         2,
       );
-      await tester.tap(find.byKey(const ValueKey('calendar-note-delete')));
+      final weekDelete = find.byKey(const ValueKey('calendar-note-delete'));
+      await tester.scrollUntilVisible(
+        weekDelete,
+        200,
+        scrollable: find.descendant(
+          of: find.byKey(const ValueKey('week-agenda-scroll')),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      await tester.tap(weekDelete);
       await tester.pumpAndSettle();
       await tester.tap(find.text('انصراف'));
       await tester.pumpAndSettle();

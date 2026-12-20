@@ -17,6 +17,8 @@ import 'package:planact/app/app_lock.dart';
 import 'package:planact/app/app_settings.dart';
 import 'package:planact/features/settings/presentation/app_lock_settings_card.dart';
 import 'package:planact/features/settings/presentation/background_settings_card.dart';
+import 'package:planact/features/settings/presentation/background_settings_page.dart';
+import 'package:planact/features/settings/presentation/theme_preset_page.dart';
 import 'package:planact/features/settings/presentation/theme_preset_settings.dart';
 import 'package:planact/features/seasonal_launcher/presentation/seasonal_icons_controller.dart';
 import 'package:planact/features/seasonal_launcher/presentation/seasonal_icons_settings.dart';
@@ -302,7 +304,40 @@ class _SettingsPageState extends State<SettingsPage> {
                   onSelectionChanged: (selection) => _change(selection.first),
                 ),
               ),
-              const ThemePresetSettings(),
+              const Divider(height: 1),
+              ListTile(
+                key: const ValueKey('theme-preset-navigation'),
+                leading: const Icon(Icons.palette_outlined),
+                title: Text(planActL10n(context).settingsPaletteTitle),
+                subtitle: Text(themePresetLabel(context)),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const ThemePresetPage(),
+                  ),
+                ),
+              ),
+              if (widget.onBackgroundChanged != null) ...[
+                const Divider(height: 1),
+                ListTile(
+                  key: const ValueKey('background-navigation'),
+                  leading: const Icon(Icons.wallpaper_outlined),
+                  title: Text(planActL10n(context).settingsBackground),
+                  subtitle: Text(backgroundLabel(context, widget.background)),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => BackgroundSettingsPage(
+                        value: widget.background,
+                        onChanged: (background) async {
+                          await widget.onBackgroundChanged!(background);
+                          if (mounted) setState(() {});
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),
@@ -320,13 +355,6 @@ class _SettingsPageState extends State<SettingsPage> {
               trailing: const Icon(Icons.chevron_right),
               onTap: widget.onManageTags,
             ),
-          ),
-        ],
-        if (widget.onBackgroundChanged != null) ...[
-          const SizedBox(height: PlanActSpacing.lg),
-          BackgroundSettingsCard(
-            value: widget.background,
-            onChanged: widget.onBackgroundChanged!,
           ),
         ],
         if (widget.onShowTransactionCorrectionHistoryChanged != null) ...[

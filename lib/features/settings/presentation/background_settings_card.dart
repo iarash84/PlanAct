@@ -196,16 +196,7 @@ class _BackgroundSettingsCardState extends State<BackgroundSettingsCard> {
   }
 
   String _label(AppBackground background, AppLocalizations l10n) =>
-      switch (background) {
-        AppBackground.none => l10n.settingsBackgroundNone,
-        AppBackground.botanicalPaper => l10n.settingsBackgroundBotanical,
-        AppBackground.persianWaves => l10n.settingsBackgroundPersianWaves,
-        AppBackground.nightWaves => l10n.settingsBackgroundNightWaves,
-        AppBackground.mistyMountains => l10n.settingsBackgroundMistyMountains,
-        AppBackground.silkDunes => l10n.settingsBackgroundSilkDunes,
-        AppBackground.indigoGarden => l10n.settingsBackgroundIndigoGarden,
-        AppBackground.quietDawn => l10n.settingsBackgroundQuietDawn,
-      };
+      backgroundLabelFromLocalizations(l10n, background);
 
   Future<void> _select(AppBackground? background) async {
     final onChanged = widget.onChanged;
@@ -226,3 +217,20 @@ class _BackgroundSettingsCardState extends State<BackgroundSettingsCard> {
     }
   }
 }
+
+String backgroundLabel(BuildContext context, AppBackground background) =>
+    backgroundLabelFromLocalizations(planActL10n(context), background);
+
+String backgroundLabelFromLocalizations(
+  AppLocalizations l10n,
+  AppBackground background,
+) => switch (background) {
+  AppBackground.none => l10n.settingsBackgroundNone,
+  AppBackground.botanicalPaper => l10n.settingsBackgroundBotanical,
+  AppBackground.persianWaves => l10n.settingsBackgroundPersianWaves,
+  AppBackground.nightWaves => l10n.settingsBackgroundNightWaves,
+  AppBackground.mistyMountains => l10n.settingsBackgroundMistyMountains,
+  AppBackground.silkDunes => l10n.settingsBackgroundSilkDunes,
+  AppBackground.indigoGarden => l10n.settingsBackgroundIndigoGarden,
+  AppBackground.quietDawn => l10n.settingsBackgroundQuietDawn,
+};

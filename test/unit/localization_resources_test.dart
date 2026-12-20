@@ -411,6 +411,7 @@ void main() {
                     'sms-balance-acceptance-2026-12-08',
                     'bank-comparison-period-2026-12-08',
                     'seasonal-icons-2026-12-08',
+                    'cloud-foreground-redesign-2026-12-20',
                     'bank-history-2026-12-05',
                     'sms-transfer-review-2026-12-05',
                     'bank-history-2026-11-29',
@@ -441,9 +442,10 @@ void main() {
     expect(
       sha256.convert(utf8.encode(templates.join('\n'))).toString(),
       // Reviewed baseline for the current Persian catalog, including the
-      // approved help/FAQ and contextual evidence terminology (2026-12-12)
-      // and the approved cloud activation status wording (2026-12-16).
-      'ba9fd24e584ff4e42d73f963edf4e9f09ac6887b569fe3f2473de10811e90591',
+      // approved help/FAQ and contextual evidence terminology (2026-12-12),
+      // cloud activation status wording (2026-12-16), and the user-focused
+      // cloud scope and restore-validation wording (2026-12-20).
+      'a43aa4203971d8a42ac162c280dd788195a51d56059dc70e0bff03f0cc4beeb3',
     );
     for (final entry in catalog.entries.where((e) => !e.key.startsWith('@'))) {
       final metadata = catalog['@${entry.key}'] as Map<String, dynamic>;

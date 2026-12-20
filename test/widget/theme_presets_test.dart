@@ -16,6 +16,7 @@ import 'package:planact/app/theme/theme_preset_controller.dart';
 import 'package:planact/core/database/app_database.dart';
 import 'package:planact/features/backup/data/sqlite_backup_snapshot.dart';
 import 'package:planact/features/commitments/data/drift_commitment_repository.dart';
+import 'package:planact/features/settings/presentation/settings_page.dart';
 import 'package:planact/features/settings/presentation/theme_preset_settings.dart';
 
 class ControlledSettings extends AppSettings {
@@ -345,6 +346,20 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('تنظیمات'));
       await tester.pumpAndSettle();
+      final settingsList = find.descendant(
+        of: find.byType(SettingsPage),
+        matching: find.byType(Scrollable),
+      );
+      final navigation = find.byKey(const ValueKey('theme-preset-navigation'));
+      await tester.scrollUntilVisible(
+        navigation,
+        150,
+        scrollable: settingsList,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('اصلی پلن‌اکت'), findsOneWidget);
+      await tester.tap(navigation);
+      await tester.pumpAndSettle();
       final option = find.byKey(const ValueKey('theme-preset-purple'));
       await tester.ensureVisible(option);
       await tester.pumpAndSettle();
@@ -373,6 +388,11 @@ void main() {
             .colorScheme,
         expected,
       );
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('بنفش ملایم'), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpWidget(
         PlanActApp(repository: DriftCommitmentRepository(db)),
