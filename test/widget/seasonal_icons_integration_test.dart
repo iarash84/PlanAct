@@ -65,6 +65,48 @@ void main() {
     },
   );
 
+  test(
+    'effective Flutter branding follows durable state and civil window',
+    () async {
+      var now = DateTime(2026, 12, 21, 12);
+      var stored = true;
+      var failWrite = false;
+      final controller = SeasonalIconsController(
+        read: () async => stored,
+        write: (value) async {
+          if (failWrite) throw StateError('write');
+          stored = value;
+        },
+        now: () => now,
+      );
+      addTearDown(controller.dispose);
+
+      expect(controller.effectiveKey, SeasonalIconPolicy.defaultKey);
+      expect(controller.effectiveAsset, 'assets/icons/app_icon.png');
+      await controller.load();
+      expect(controller.effectiveKey, 'yalda');
+      expect(controller.effectiveAsset, 'assets/icons/Yalda_icon.png');
+
+      failWrite = true;
+      await controller.setEnabled(false);
+      expect(controller.failure, SeasonalIconsFailure.save);
+      expect(controller.enabled, isTrue);
+      expect(controller.effectiveKey, 'yalda');
+
+      failWrite = false;
+      nativeFails = true;
+      await controller.retry();
+      expect(controller.failure, SeasonalIconsFailure.apply);
+      expect(controller.enabled, isFalse);
+      expect(controller.effectiveKey, SeasonalIconPolicy.defaultKey);
+
+      nativeFails = false;
+      now = DateTime(2026, 12, 26);
+      await controller.setEnabled(true);
+      expect(controller.effectiveKey, SeasonalIconPolicy.defaultKey);
+    },
+  );
+
   testWidgets(
     'Settings route keeps unresolved reads and failed saves retryable; native retry never resaves',
     (tester) async {

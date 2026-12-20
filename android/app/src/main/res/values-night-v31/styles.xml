@@ -1,8 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="LaunchTheme" parent="android:style/Theme.Material.NoActionBar">
-        <item name="android:windowSplashScreenBackground">@color/splash_background</item>
+    <style name="LaunchTheme" parent="PlanActLaunchTheme">
         <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+    </style>
+    <style name="LaunchThemeNowruz" parent="PlanActLaunchTheme">
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_nowruz</item>
+    </style>
+    <style name="LaunchThemeYalda" parent="PlanActLaunchTheme">
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_yalda</item>
+    </style>
+    <style name="LaunchThemeChristmas" parent="PlanActLaunchTheme">
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_christmas</item>
+    </style>
+    <style name="LaunchThemeValentines" parent="PlanActLaunchTheme">
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_valentines</item>
+    </style>
+
+    <style name="PlanActLaunchTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowSplashScreenBackground">@color/splash_background</item>
         <item name="android:statusBarColor">@color/splash_background</item>
         <item name="android:navigationBarColor">@color/splash_background</item>
     </style>

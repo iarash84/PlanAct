@@ -91,7 +91,7 @@ flutter:
   assets:
     - assets/fonts/vazirmatn/OFL.txt
     - assets/licenses/planact.txt
-    - assets/icons/app_icon.png
+    - assets/icons/
     - assets/banks/
     - assets/backgrounds/
 

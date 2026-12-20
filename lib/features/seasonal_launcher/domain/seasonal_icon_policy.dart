@@ -66,6 +66,17 @@ class SeasonalIconWindow {
 
 /// Civil dates are supplied by the caller; no clock, Flutter or platform state.
 abstract final class SeasonalIconPolicy {
+  static const Map<String, String> flutterAssets = {
+    defaultKey: 'assets/icons/app_icon.png',
+    'nowruz': 'assets/icons/nowruz_icon.png',
+    'yalda': 'assets/icons/Yalda_icon.png',
+    'christmas': 'assets/icons/christmas_icon.png',
+    'valentines': 'assets/icons/valentines_icon.png',
+  };
+
+  static String flutterAsset(String key) =>
+      flutterAssets[key] ?? flutterAssets[defaultKey]!;
+
   static const defaultKey = 'default';
 
   /// First matching window wins. Disabled or expired projections use default.
