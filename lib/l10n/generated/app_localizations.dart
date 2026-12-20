@@ -10172,16 +10172,16 @@ abstract class AppLocalizations {
   /// **'در بخش تحلیل زمانی گزارش‌ها، درآمد و هزینهٔ هر ارز را بر اساس روز هفته، بازهٔ ماه، روز ماه، ماه و فصل بررسی کنید. «بازهٔ ماه» چهار بخش روزهای ۱ تا ۷، ۸ تا ۱۴، ۱۵ تا ۲۱ و ۲۲ تا پایان ماه است، نه هفته‌های تقویمی. روزهای گذشتهٔ داخل بازه تا دیروز، حتی روزهای بدون تراکنش، در میانگین روزانه حساب می‌شوند؛ روز ناموجود نمونه ندارد. دورهٔ ناقص و تعداد روز مشاهده‌شده مشخص‌اند. میانگین روزانه با جمع مبلغ فرق دارد و مقایسه با سایر روزها فقط با مبنای مثبت معنا دارد. نبود رکورد، کامل‌بودن پیامک‌ها یا منابع را ثابت نمی‌کند.'**
   String get helpFaqTemporalAnswer;
 
-  /// Help question separating current manual backups from the unimplemented cloud design.
+  /// Help question separating available backups from unsupported multi-device synchronization.
   ///
   /// In fa, this message translates to:
   /// **'آیا پشتیبان ابری یا همگام‌سازی بین دستگاه‌ها در دسترس است؟'**
   String get helpFaqCloudQuestion;
 
-  /// Help answer explicitly limiting current availability to manual encrypted file backups.
+  /// Help answer describing available manual and Google Drive encrypted backups while excluding OneDrive and multi-device sync.
   ///
   /// In fa, this message translates to:
-  /// **'در نسخهٔ فعلی، پشتیبان‌گیری و بازیابی دستیِ فایل رمزگذاری‌شده در دسترس است؛ پشتیبان‌گیری زمان‌بندی‌شده در Google Drive یا OneDrive هنوز پیاده‌سازی نشده است. طراحی پشتیبان ابری به معنی وجود آن در برنامه نیست و همگام‌سازی چنددستگاهی هم ارائه نمی‌شود. برای حفاظت از داده‌ها اکنون خودتان فایل پشتیبان تهیه کنید و فایل و کلید همان خروجی را در دو جای امن جداگانه نگه دارید.'**
+  /// **'پشتیبان‌گیری و بازیابی دستیِ فایل رمزگذاری‌شده همچنان در دسترس است. در Android می‌توانید با رضایت صریح، حساب شخصی Google را برای پشتیبان رمزگذاری‌شدهٔ فوری یا زمان‌بندی‌شده در Google Drive متصل کنید؛ کلید بازیابی را جداگانه و امن نگه دارید. OneDrive و همگام‌سازی چنددستگاهی ارائه نمی‌شوند.'**
   String get helpFaqCloudAnswer;
 
   /// Help FAQ category for calendar visibility, notes and commitment checklists.

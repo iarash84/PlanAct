@@ -9527,12 +9527,12 @@
   },
   "helpFaqCloudQuestion": "آیا پشتیبان ابری یا همگام‌سازی بین دستگاه‌ها در دسترس است؟",
   "@helpFaqCloudQuestion": {
-    "description": "Help question separating current manual backups from the unimplemented cloud design.",
+    "description": "Help question separating available backups from unsupported multi-device synchronization.",
     "x-planact-introduced": "help-faq-refresh-2026-12-05"
   },
-  "helpFaqCloudAnswer": "در نسخهٔ فعلی، پشتیبان‌گیری و بازیابی دستیِ فایل رمزگذاری‌شده در دسترس است؛ پشتیبان‌گیری زمان‌بندی‌شده در Google Drive یا OneDrive هنوز پیاده‌سازی نشده است. طراحی پشتیبان ابری به معنی وجود آن در برنامه نیست و همگام‌سازی چنددستگاهی هم ارائه نمی‌شود. برای حفاظت از داده‌ها اکنون خودتان فایل پشتیبان تهیه کنید و فایل و کلید همان خروجی را در دو جای امن جداگانه نگه دارید.",
+  "helpFaqCloudAnswer": "پشتیبان‌گیری و بازیابی دستیِ فایل رمزگذاری‌شده همچنان در دسترس است. در Android می‌توانید با رضایت صریح، حساب شخصی Google را برای پشتیبان رمزگذاری‌شدهٔ فوری یا زمان‌بندی‌شده در Google Drive متصل کنید؛ کلید بازیابی را جداگانه و امن نگه دارید. OneDrive و همگام‌سازی چنددستگاهی ارائه نمی‌شوند.",
   "@helpFaqCloudAnswer": {
-    "description": "Help answer explicitly limiting current availability to manual encrypted file backups.",
+    "description": "Help answer describing available manual and Google Drive encrypted backups while excluding OneDrive and multi-device sync.",
     "x-planact-introduced": "help-faq-refresh-2026-12-05"
   },
   "helpFaqCalendarTitle": "تقویم و فهرست کارها",
