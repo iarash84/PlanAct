@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math';
 
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:sqlite3/sqlite3.dart';
@@ -8,18 +9,24 @@ import '../application/cloud_backup_contracts.dart';
 import '../domain/cloud_format.dart';
 import '../application/cloud_operational_state.dart';
 import '../application/cloud_retry_coordinator.dart';
+import '../application/cloud_retention_coordinator.dart';
+
+List<int> _newInstallationId() {
+  final random = Random.secure();
+  return List<int>.generate(16, (_) => random.nextInt(256));
+}
 
 /// Private operational DB only. Callers must supply a path outside the portable
 /// personal DB and Android OS backup. Never silently recreate a rejected file.
 class SqliteCloudOperationalState
-    implements CloudOperationalState, CloudRetryState {
+    implements CloudOperationalState, CloudRetryState, CloudRetentionState {
   SqliteCloudOperationalState._(this._db, this.clock);
   final Database _db;
   final DateTime Function() clock;
 
   static Future<SqliteCloudOperationalState> openAndroidPrivate({
     required File personalDatabase,
-    required String installationId,
+    String? installationId,
     DateTime Function()? clock,
   }) async {
     final admission = DatabaseAdmission.production;
@@ -37,10 +44,10 @@ class SqliteCloudOperationalState
   static SqliteCloudOperationalState open({
     required File file,
     required File personalDatabase,
-    required String installationId,
+    String? installationId,
     DateTime Function()? clock,
   }) {
-    cloudId(installationId);
+    if (installationId != null) cloudId(installationId);
     if (file.absolute.path.toLowerCase() ==
             personalDatabase.absolute.path.toLowerCase() ||
         (file.existsSync() &&
@@ -72,7 +79,7 @@ class SqliteCloudOperationalState
             last_attempt INTEGER, last_success INTEGER)''');
           db.execute(
             'INSERT INTO configuration(id,installation_id,generation,enabled,unmetered) VALUES(1,?,0,0,1)',
-            [installationId],
+            [installationId ?? cloudEncode(_newInstallationId())],
           );
           db.execute(
             'CREATE TABLE collections(collection_id TEXT PRIMARY KEY)',
@@ -118,7 +125,7 @@ class SqliteCloudOperationalState
         db.select('SELECT * FROM collections LIMIT 0');
         store.connectedAccounts();
         final config = store.readConfiguration();
-        if (config.installationId != installationId) {
+        if (installationId != null && config.installationId != installationId) {
           throw const CloudBackupFailure(CloudFailure.corruptState);
         }
       });
@@ -193,6 +200,7 @@ class SqliteCloudOperationalState
   });
 
   void close() => _db.close();
+
   T _transaction<T>(T Function() action) {
     _db.execute('BEGIN IMMEDIATE');
     try {
@@ -456,6 +464,48 @@ class SqliteCloudOperationalState
     }
   });
   @override
+  List<CloudOperation> completedOperations({
+    required int generation,
+    required CloudAccount account,
+    required String collectionId,
+  }) => _transaction(() {
+    final config = readConfiguration();
+    if (!config.enabled ||
+        config.generation != generation ||
+        config.provider != account.provider ||
+        config.accountRef != account.accountRef ||
+        config.collectionId != collectionId) {
+      _stale();
+    }
+    // Collection IDs are never reused; generation binds these operations to
+    // this installation's destination without trusting the remote cache.
+    final rows = _db.select(
+      '''SELECT o.backup_id FROM operations o JOIN parameters p USING(backup_id)
+      WHERE o.stage='completed' AND o.generation=? AND p.collection_id=?''',
+      [generation, collectionId],
+    );
+    return List<CloudOperation>.unmodifiable(
+      rows.map((row) {
+        final op = operation(row['backup_id'] as String)!;
+        final header = CloudHeader.decode(op.header);
+        if (header.backupId != op.backupId ||
+            header.collectionId != collectionId ||
+            header.keyId != config.keyId ||
+            op.remoteObjectId == null ||
+            op.remoteObjectId!.isEmpty ||
+            op.wireBytes == null ||
+            op.wireBytes! <= 0 ||
+            op.wireBytes! > cloudWireLimit ||
+            op.sha256 == null ||
+            !RegExp(r'^[0-9a-f]{64}$').hasMatch(op.sha256!)) {
+          throw const CloudBackupFailure(CloudFailure.corruptState);
+        }
+        return op;
+      }),
+    );
+  });
+
+  @override
   CloudOperation? operation(String backupId) {
     final rows = _db.select(
       '''SELECT o.*, p.header FROM operations o
@@ -483,6 +533,20 @@ class SqliteCloudOperationalState
       stagedFileRef: r['staged_file_ref'] as String?,
       remoteObjectId: r['remote_object_id'] as String?,
     );
+  }
+
+  /// At most one unresolved operation exists at any time. Read-only lookup for
+  /// reconciliation; the operation row itself stays authoritative.
+  @override
+  String? activeBackupId() {
+    final rows = _db.select(
+      "SELECT backup_id FROM operations WHERE stage NOT IN ('completed','invalidated')",
+    );
+    if (rows.isEmpty) return null;
+    if (rows.length > 1) {
+      throw const CloudBackupFailure(CloudFailure.corruptState);
+    }
+    return rows.single['backup_id'] as String;
   }
 
   @override

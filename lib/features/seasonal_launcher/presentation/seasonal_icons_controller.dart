@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:planact/features/scheduling/domain/schedule_definition.dart';
 import 'package:planact/features/seasonal_launcher/data/android_seasonal_icons.dart';
+import 'package:planact/features/seasonal_launcher/domain/seasonal_icon_policy.dart';
 
 enum SeasonalIconsFailure { load, save, apply }
 
@@ -29,6 +30,19 @@ class SeasonalIconsController extends ChangeNotifier
   Timer? _dayTimer;
 
   bool get supported => _adapter.supported;
+
+  String get effectiveKey {
+    final effectiveEnabled = enabled;
+    if (effectiveEnabled == null) return SeasonalIconPolicy.defaultKey;
+    final today = LocalDate.fromDateTime(_now());
+    return SeasonalIconPolicy.select(
+      enabled: effectiveEnabled,
+      today: today,
+      windows: SeasonalIconPolicy.projectWindows(today),
+    );
+  }
+
+  String get effectiveAsset => SeasonalIconPolicy.flutterAsset(effectiveKey);
 
   void start() {
     if (_started || !supported || _disposed) return;

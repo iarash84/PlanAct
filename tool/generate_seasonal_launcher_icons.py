@@ -1,10 +1,10 @@
 """Generate Android seasonal resources only; never rewrite source artwork.
 
 Requires Pillow in the development environment, not the app dependency graph.
-The original misspelled asset names are intentional. Full alpha bounds (including
-edge decorations) are fitted inside a 46dp square on the adaptive 108dp canvas:
-its diagonal fits inside Android's central 66dp safe circle under every mask.
-Legacy artwork fits a centered 88% square; no seasonal artwork is cropped.
+The original misspelled asset names are intentional. Seasonal adaptive artwork is
+fitted to a 72dp optical extent, matching the normal foreground after its 16%
+inset. Launcher masks may intentionally trim edge decorations; the central PlanAct
+mark remains prominent. Legacy artwork fits a centered 88% square.
 """
 from pathlib import Path
 from PIL import Image
@@ -44,7 +44,7 @@ def generate():
             size = round(48 * scale)
             fitted(ASSETS / legacy, size, round(size * .88)).save(
                 legacy_dir / f"ic_launcher_{key}.png")
-            fitted(ASSETS / foreground, round(108 * scale), round(46 * scale)).save(
+            fitted(ASSETS / foreground, round(108 * scale), round(72 * scale)).save(
                 foreground_dir / f"ic_launcher_{key}_foreground.png")
         adaptive = RES / "mipmap-anydpi-v26" / f"ic_launcher_{key}.xml"
         adaptive.write_text(

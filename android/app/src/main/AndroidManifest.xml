@@ -44,35 +44,40 @@
         <!-- MainActivity always remains enabled for explicit widget/SMS/alarm intents.
              Only aliases own launcher filters; default is the sole enabled alias. -->
         <activity-alias android:name=".LauncherDefault" android:targetActivity=".MainActivity"
-            android:enabled="true" android:exported="true" android:icon="@mipmap/ic_launcher">
+            android:enabled="true" android:exported="true" android:icon="@mipmap/ic_launcher"
+            android:theme="@style/LaunchTheme">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
         <activity-alias android:name=".LauncherNowruz" android:targetActivity=".MainActivity"
-            android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher_nowruz">
+            android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher_nowruz"
+            android:theme="@style/LaunchThemeNowruz">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
         <activity-alias android:name=".LauncherYalda" android:targetActivity=".MainActivity"
-            android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher_yalda">
+            android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher_yalda"
+            android:theme="@style/LaunchThemeYalda">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
         <activity-alias android:name=".LauncherChristmas" android:targetActivity=".MainActivity"
-            android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher_christmas">
+            android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher_christmas"
+            android:theme="@style/LaunchThemeChristmas">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
         <activity-alias android:name=".LauncherValentines" android:targetActivity=".MainActivity"
-            android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher_valentines">
+            android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher_valentines"
+            android:theme="@style/LaunchThemeValentines">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

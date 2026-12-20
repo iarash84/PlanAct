@@ -370,12 +370,32 @@ void main() {
     await tester.ensureVisible(find.byType(PersonalOccasionTile));
     await tester.tap(find.byType(PersonalOccasionTile));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('personal-occasion-delete')));
+    final delete = find.byKey(const ValueKey('personal-occasion-delete'));
+    final weekAgenda = find
+        .byKey(const ValueKey('week-agenda-scroll'))
+        .hitTestable();
+    for (
+      var attempt = 0;
+      delete.hitTestable().evaluate().isEmpty && attempt < 10;
+      attempt++
+    ) {
+      await tester.drag(weekAgenda, const Offset(0, -100));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(delete.hitTestable());
     await tester.pumpAndSettle();
     await tester.tap(find.text('انصراف'));
     await tester.pumpAndSettle();
     expect((await repository.list()).single.revision, 2);
-    await tester.tap(find.byKey(const ValueKey('personal-occasion-delete')));
+    for (
+      var attempt = 0;
+      delete.hitTestable().evaluate().isEmpty && attempt < 10;
+      attempt++
+    ) {
+      await tester.drag(weekAgenda, const Offset(0, -100));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(delete.hitTestable());
     await tester.pumpAndSettle();
     await tester.tap(
       find.byKey(const ValueKey('personal-occasion-confirm-delete')),

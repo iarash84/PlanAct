@@ -10,9 +10,14 @@ import 'app_version_info.dart';
 import 'licenses_page.dart';
 
 class AboutPage extends StatefulWidget {
-  const AboutPage({super.key, this.loadPackageInfo = PackageInfo.fromPlatform});
+  const AboutPage({
+    super.key,
+    this.loadPackageInfo = PackageInfo.fromPlatform,
+    this.logoAsset = 'assets/icons/app_icon.png',
+  });
 
   final Future<PackageInfo> Function() loadPackageInfo;
+  final String logoAsset;
 
   @override
   State<AboutPage> createState() => _AboutPageState();
@@ -52,7 +57,8 @@ class _AboutPageState extends State<AboutPage> {
               child: ClipRRect(
                 borderRadius: PlanActRadius.card,
                 child: Image.asset(
-                  'assets/icons/app_icon.png',
+                  widget.logoAsset,
+                  key: const ValueKey('about-logo'),
                   width: 96,
                   height: 96,
                   semanticLabel: planActL10n(context)

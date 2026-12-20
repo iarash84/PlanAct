@@ -181,6 +181,24 @@ void main() {
     expect(() => windows.clear(), throwsUnsupportedError);
   });
 
+  test('Flutter branding maps every supported key and falls back safely', () {
+    expect(SeasonalIconPolicy.flutterAssets.keys, [
+      'default',
+      'nowruz',
+      'yalda',
+      'christmas',
+      'valentines',
+    ]);
+    expect(
+      SeasonalIconPolicy.flutterAsset('yalda'),
+      'assets/icons/Yalda_icon.png',
+    );
+    expect(
+      SeasonalIconPolicy.flutterAsset('unknown'),
+      'assets/icons/app_icon.png',
+    );
+  });
+
   test('reversed synthetic windows are rejected', () {
     expect(
       () => SeasonalIconWindow(

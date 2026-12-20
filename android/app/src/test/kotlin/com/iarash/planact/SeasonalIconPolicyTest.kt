@@ -70,9 +70,36 @@ class SeasonalIconPolicyTest {
         val aliases = Regex("<activity-alias[\\s\\S]*?</activity-alias>").findAll(manifest).toList()
         assertEquals(5, aliases.size)
         assertEquals(1, aliases.count { it.value.contains("android:enabled=\"true\"") })
+        val expectedThemes = mapOf(
+            ".LauncherDefault" to "@style/LaunchTheme",
+            ".LauncherNowruz" to "@style/LaunchThemeNowruz",
+            ".LauncherYalda" to "@style/LaunchThemeYalda",
+            ".LauncherChristmas" to "@style/LaunchThemeChristmas",
+            ".LauncherValentines" to "@style/LaunchThemeValentines"
+        )
         aliases.forEach {
             assertTrue(it.value.contains("android:targetActivity=\".MainActivity\""))
             assertTrue(it.value.contains("android.intent.category.LAUNCHER"))
+            val name = Regex("android:name=\"([^\"]+)\"").find(it.value)!!.groupValues[1]
+            assertTrue(it.value.contains("android:theme=\"${expectedThemes.getValue(name)}\""))
+        }
+        val styleSets = listOf("values", "values-night", "values-v31", "values-night-v31")
+        expectedThemes.values.filterNot { it == "@style/LaunchTheme" }.forEach { theme ->
+            val name = theme.removePrefix("@style/")
+            styleSets.forEach { directory ->
+                assertTrue(File("src/main/res/$directory/styles.xml").readText().contains("name=\"$name\""))
+            }
+        }
+        val seasons = listOf("nowruz", "yalda", "christmas", "valentines")
+        seasons.forEach { season ->
+            listOf("drawable", "drawable-v21").forEach { directory ->
+                val background = File("src/main/res/$directory/launch_background_$season.xml").readText()
+                assertTrue(background.contains("@drawable/ic_launcher_${season}_foreground"))
+            }
+            listOf("values-v31", "values-night-v31").forEach { directory ->
+                val styles = File("src/main/res/$directory/styles.xml").readText()
+                assertTrue(styles.contains("@mipmap/ic_launcher_$season"))
+            }
         }
         val sources = File("src/main/kotlin").walkTopDown().filter { it.extension == "kt" }
         sources.forEach { assertFalse(it.readText().contains("getLaunchIntentForPackage")) }

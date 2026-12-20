@@ -82,11 +82,15 @@ void main() {
       await tester.tap(find.text('تاریک').hitTestable());
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
-        find.text('مه کوهستان'),
+        find.byKey(const ValueKey('background-navigation')),
         150,
         scrollable: settingsList,
       );
       await tester.pumpAndSettle();
+      expect(find.text('موج ایرانی'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('background-navigation')));
+      await tester.pumpAndSettle();
+      expect(find.text('تصویر پس‌زمینه'), findsWidgets);
       await tester.tap(find.text('مه کوهستان').hitTestable());
       await tester.pumpAndSettle();
       expect(
@@ -109,6 +113,9 @@ void main() {
         app.darkTheme!.navigationBarTheme.backgroundColor!.a,
         closeTo(0.72, 0.01),
       );
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('مه کوهستان'), findsOneWidget);
       await tester.scrollUntilVisible(
         find.text('روشن'),
         -150,

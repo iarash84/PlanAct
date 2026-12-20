@@ -130,6 +130,8 @@ class CloudBackupTransfer {
             check();
             return chunk;
           }),
+          owner: owner,
+          configGeneration: generation,
         );
         check();
         if (remote.backupId != backupId ||
@@ -163,7 +165,13 @@ class CloudBackupTransfer {
       }
       check();
       // Provider completion must be idempotent by operation/object identity.
-      await provider.publishCompletion(account, remote);
+      await provider.publishCompletion(
+        account,
+        remote,
+        owner: owner,
+        configGeneration: generation,
+        backupId: backupId,
+      );
       check();
       state.markCompleted(
         backupId: backupId,

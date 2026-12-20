@@ -43,6 +43,7 @@ import 'package:planact/features/calendar/domain/holiday_provider.dart';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:planact/features/cloud_backup/application/foreground_cloud_backup.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:planact/app/quick_add_fab.dart';
 import 'package:planact/features/classification/application/tag_repository.dart';
@@ -133,6 +134,8 @@ class HomeShell extends StatefulWidget {
     this.settings,
     this.holidayPackages,
     this.backupActions,
+    this.cloudBackup,
+    this.cloudBackupUnavailable = false,
     this.backupMessage,
     this.smsSource,
     this.seasonalIcons,
@@ -163,6 +166,8 @@ class HomeShell extends StatefulWidget {
   final SeasonalIconsController? seasonalIcons;
   final HolidayPackageService? holidayPackages;
   final BackupActions? backupActions;
+  final ForegroundCloudBackup? cloudBackup;
+  final bool cloudBackupUnavailable;
   final String? backupMessage;
   final ThemeMode themeMode;
   final bool showTransactionCorrectionHistory;
@@ -201,6 +206,13 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       (_repository is DriftCommitmentRepository
           ? DriftPersonalOccasionRepository(_repository.database)
           : null);
+  void _seasonalIconsChanged() {
+    if (mounted) setState(() {});
+  }
+
+  String get _effectiveLogoAsset =>
+      widget.seasonalIcons?.effectiveAsset ?? 'assets/icons/app_icon.png';
+
   void _occasionChanged() {
     if (!mounted) return;
     setState(() => _occasionsRevision++);
@@ -430,6 +442,10 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   @override
   void didUpdateWidget(covariant HomeShell oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.seasonalIcons != widget.seasonalIcons) {
+      oldWidget.seasonalIcons?.removeListener(_seasonalIconsChanged);
+      widget.seasonalIcons?.addListener(_seasonalIconsChanged);
+    }
     if (oldWidget.themeMode != widget.themeMode) {
       _widgetAppearance = TodayWidgetAppearance.project(
         ThemePresetScope.maybeOf(context)?.preset ?? ThemePreset.original,
@@ -454,6 +470,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    widget.seasonalIcons?.addListener(_seasonalIconsChanged);
     _scheduleReleaseNotesCheck();
     _calendarVisibility;
     TodayWidgetRuntime.publisher.platform.listen(
@@ -1871,6 +1888,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   @override
   void dispose() {
     _widgetDayTimer?.cancel();
+    widget.seasonalIcons?.removeListener(_seasonalIconsChanged);
     TodayWidgetRuntime.publisher.platform.listen(null);
     widget.appLockController?.removeListener(_widgetLockChanged);
     WidgetsBinding.instance.removeObserver(this);
@@ -1895,6 +1913,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         ? _enableReminders
         : null,
     backupActions: widget.backupActions,
+    cloudBackup: widget.cloudBackup,
+    cloudBackupUnavailable: widget.cloudBackupUnavailable,
     backupMessage: widget.backupMessage,
     settings: widget.settings,
     showTransactionCorrectionHistory: widget.showTransactionCorrectionHistory,
@@ -1939,8 +1959,11 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     if (mounted) await _refresh();
   }
 
-  Future<void> _openAbout() => Navigator.of(context)
-      .push<void>(MaterialPageRoute<void>(builder: (_) => const AboutPage()));
+  Future<void> _openAbout() => Navigator.of(context).push<void>(
+    MaterialPageRoute<void>(
+      builder: (_) => AboutPage(logoAsset: _effectiveLogoAsset),
+    ),
+  );
 
   Future<void> _openHelp() => Navigator.of(context)
       .push<void>(MaterialPageRoute<void>(builder: (_) => const HelpFaqPage()));
@@ -1966,18 +1989,22 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       transitionDuration: duration,
       pageBuilder: (dialogContext, animation, secondaryAnimation) => Align(
         alignment: AlignmentDirectional.centerStart,
-        child: _buildNavigationDrawer(
-          dialogContext,
-          onAddCommitment: _showCapture,
-          onTimeline: _showTimeline,
-          onHistory: () => _showTimeline(includeHistory: true),
-          onFinance: _goToFinance,
-          onAccounts: _openAccounts,
-          onReports: _openReports,
-          onInbox: _openInbox,
-          onHelp: _openHelp,
-          onSettings: _openSettings,
-          onAbout: _openAbout,
+        child: ListenableBuilder(
+          listenable: widget.seasonalIcons ?? const _NeverListenable(),
+          builder: (context, child) => _buildNavigationDrawer(
+            dialogContext,
+            logoAsset: _effectiveLogoAsset,
+            onAddCommitment: _showCapture,
+            onTimeline: _showTimeline,
+            onHistory: () => _showTimeline(includeHistory: true),
+            onFinance: _goToFinance,
+            onAccounts: _openAccounts,
+            onReports: _openReports,
+            onInbox: _openInbox,
+            onHelp: _openHelp,
+            onSettings: _openSettings,
+            onAbout: _openAbout,
+          ),
         ),
       ),
       transitionBuilder: (dialogContext, animation, secondaryAnimation, child) {
@@ -2332,6 +2359,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
 
 Widget _buildNavigationDrawer(
   BuildContext context, {
+  required String logoAsset,
   required VoidCallback onAddCommitment,
   required VoidCallback onTimeline,
   required VoidCallback onHistory,
@@ -2371,7 +2399,8 @@ Widget _buildNavigationDrawer(
                   child: ClipRRect(
                     borderRadius: PlanActRadius.chip,
                     child: Image.asset(
-                      'assets/icons/app_icon.png',
+                      logoAsset,
+                      key: const ValueKey('navigation-drawer-logo'),
                       fit: BoxFit.contain,
                     ),
                   ),
@@ -2466,6 +2495,16 @@ Widget _buildNavigationDrawer(
     ),
   ),
 );
+
+class _NeverListenable implements Listenable {
+  const _NeverListenable();
+
+  @override
+  void addListener(VoidCallback listener) {}
+
+  @override
+  void removeListener(VoidCallback listener) {}
+}
 
 class _NavigationDrawerItem extends StatelessWidget {
   const _NavigationDrawerItem({

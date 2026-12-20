@@ -37,6 +37,13 @@ import 'package:planact/features/reminders/application/reminder_service.dart';
 import 'package:planact/features/reminders/domain/reminder.dart';
 import 'package:planact/features/reminders/data/drift_reminder_repository.dart';
 import 'package:sqlite3/sqlite3.dart';
+import 'package:planact/features/cloud_backup/application/foreground_cloud_backup.dart';
+import 'package:planact/features/cloud_backup/data/android_cloud_key_vault.dart';
+import 'package:planact/features/cloud_backup/data/android_cloud_work_scheduler.dart';
+import 'package:planact/features/cloud_backup/data/android_google_drive_provider.dart';
+import 'package:planact/features/cloud_backup/data/cloud_envelope_codec.dart';
+import 'package:planact/features/cloud_backup/data/sqlite_cloud_operational_state.dart';
+import 'package:planact/features/cloud_backup/data/sqlite_cloud_snapshot.dart';
 
 class BackupApplicationScope extends StatefulWidget {
   const BackupApplicationScope({
@@ -58,10 +65,14 @@ class BackupApplicationScope extends StatefulWidget {
 }
 
 class _BackupApplicationScopeState extends State<BackupApplicationScope>
+    with WidgetsBindingObserver
     implements BackupRebuildHook, CloudDatabaseBoundary {
   AppDatabaseLifecycle? _owner;
   late File _live;
   FileBackupActions? _actions;
+  SqliteCloudOperationalState? _cloudState;
+  ForegroundCloudBackup? _cloud;
+  bool _cloudUnavailable = false;
   HolidayPackageService? _holidayPackages;
   String? _message;
   bool _busy = true;
@@ -72,6 +83,7 @@ class _BackupApplicationScopeState extends State<BackupApplicationScope>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _start();
   }
 
@@ -235,6 +247,47 @@ class _BackupApplicationScopeState extends State<BackupApplicationScope>
         exportPayload: () => _snapshot(redact: true),
         exclusive: _exclusive,
       );
+      if (Platform.isAndroid) {
+        try {
+          final cloudState = _cloudState ??=
+              await SqliteCloudOperationalState.openAndroidPrivate(
+                personalDatabase: _live,
+              );
+          final vault = AndroidCloudKeyVault();
+          final snapshot = SqliteCloudSnapshot(
+            boundary: this,
+            validation: storage,
+            service: service,
+            redactedSnapshot: () => _snapshot(redact: true),
+          );
+          _cloud = ForegroundCloudBackup(
+            state: cloudState,
+            provider: (attest) => AndroidGoogleDriveProvider(
+              attestPersonalAccount: attest,
+              existingAccountRef: () => _cloud?.account?.accountRef,
+            ),
+            decryption: CloudEnvelopeCodec(
+              validatorMaxPayloadBytes: snapshot.maxPayloadBytes,
+              registry: cloudState,
+            ),
+            snapshots: snapshot,
+            restore: snapshot,
+            boundary: this,
+            scheduler: AndroidCloudWorkScheduler(),
+            keys: vault,
+            security: vault,
+            random: SecureCloudRandom(),
+          );
+          _cloud!.foreground =
+              WidgetsBinding.instance.lifecycleState ==
+              AppLifecycleState.resumed;
+          _cloudUnavailable = false;
+        } catch (_) {
+          // Cloud unavailability must not block local-first startup/manual backup.
+          _cloud = null;
+          _cloudUnavailable = true;
+        }
+      }
       // The startup wrapper releases native exclusivity before publishing UI.
     } catch (error, stackTrace) {
       if (kDebugMode) {
@@ -440,10 +493,26 @@ class _BackupApplicationScopeState extends State<BackupApplicationScope>
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final cloud = _cloud;
+    if (cloud == null) return;
+    cloud.foreground = state == AppLifecycleState.resumed;
+    if (!cloud.foreground) cloud.foregroundEpoch++;
+  }
+
+  @override
   void dispose() {
     // Retire synchronously; close waits for admitted commands even if the host
     // is removed while a restore/rebuild is awaiting a platform operation.
     _disposed = true;
+    WidgetsBinding.instance.removeObserver(this);
+    final cloud = _cloud;
+    final cloudState = _cloudState;
+    if (cloud != null && cloudState != null) {
+      cloud.dispose(cloudState.close);
+    } else {
+      cloudState?.close();
+    }
     _owner?.commands.retire();
     _close();
     super.dispose();
@@ -457,6 +526,8 @@ class _BackupApplicationScopeState extends State<BackupApplicationScope>
         repository: DriftCommitmentRepository(_owner!.database),
         holidayPackages: _holidayPackages,
         backupActions: _actions,
+        cloudBackup: _cloud,
+        cloudBackupUnavailable: _cloudUnavailable,
         backupMessage: _message,
       );
     }

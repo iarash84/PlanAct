@@ -18,10 +18,8 @@ class ThemePresetSettings extends StatelessWidget {
     final l10n = planActL10n(context);
     final theme = Theme.of(context);
     final labels = {
-      ThemePreset.original: l10n.settingsPaletteOriginal,
-      ThemePreset.blue: l10n.settingsPaletteBlue,
-      ThemePreset.purple: l10n.settingsPalettePurple,
-      ThemePreset.earth: l10n.settingsPaletteEarth,
+      for (final preset in ThemePreset.values)
+        preset: themePresetLabelFromLocalizations(l10n, preset),
     };
     return Padding(
       padding: const EdgeInsets.all(PlanActSpacing.lg),
@@ -277,6 +275,24 @@ class _PalettePreview extends StatelessWidget {
     ),
   );
 }
+
+String themePresetLabel(BuildContext context) {
+  final controller = ThemePresetScope.maybeOf(context);
+  return themePresetLabelFromLocalizations(
+    planActL10n(context),
+    controller?.preset ?? ThemePreset.original,
+  );
+}
+
+String themePresetLabelFromLocalizations(
+  AppLocalizations l10n,
+  ThemePreset preset,
+) => switch (preset) {
+  ThemePreset.original => l10n.settingsPaletteOriginal,
+  ThemePreset.blue => l10n.settingsPaletteBlue,
+  ThemePreset.purple => l10n.settingsPalettePurple,
+  ThemePreset.earth => l10n.settingsPaletteEarth,
+};
 
 class _PreviewBar extends StatelessWidget {
   const _PreviewBar({required this.color, this.height = 4});

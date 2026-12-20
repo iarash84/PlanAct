@@ -53,6 +53,18 @@ The full-suite run exposed missing post-migration metadata on the eight new pale
 
 Verification: all 12 tests across `test/unit/localization_resources_test.dart` and `test/widget/theme_presets_test.dart` passed, including the unchanged frozen digest and reproducible generated resources. `dart format`, `flutter analyze` (no issues) and `git diff --check` passed. The previously recorded Drift multiple-instance debug warning remains in the theme snapshot test. Full-suite rerun and independent review were not performed for this repair; existing device/native release gates remain unchanged.
 
+<div dir="rtl" lang="fa">
+
+### قرارداد صفحهٔ مستقل انتخاب تم — ۲۰۲۶-۱۲-۲۰
+
+مسیر «بیشتر ← تنظیمات» فقط یک ردیف فشردهٔ «تم رنگی» با نام تم مؤثر نشان می‌دهد و لمس آن صفحهٔ فرعی مستقل را با گذار، نوار عنوان، حاشیه، سطح، قلم و فاصله‌های مشترک برنامه باز می‌کند. کنترل سیستم/روشن/تاریک در تنظیمات اصلی و مستقل از پالت می‌ماند. صفحهٔ فرعی همان پیش‌نمایش‌های واقعی و شبکهٔ واکنش‌گرای موجود را بازاستفاده می‌کند؛ بازکردن و بازگشت چیزی نمی‌نویسند.
+
+ردیف ← صفحهٔ فرعی ← انتخاب کاشی ← کنترل‌گر موجود ← ذخیرهٔ فرادادهٔ موجود ← اعمال تم و بازسازی ریشه، مسیر کامل است. ذخیره پیش از اعمال، حفظ تم قبلی در شکست، پیام فارسی، تلاش مجدد و جلوگیری از انتخاب تکراری هنگام انتظار تغییر نمی‌کنند. پس از انتخاب موفق، نام تم مؤثر در ردیف تنظیمات بدون خواندن یا نوشتن تازه به‌روز می‌شود. هیچ رنگ، مدل داده، طرحواره، مهاجرت، وابستگی، پشتیبان یا رفتار بومی تغییر نمی‌کند.
+
+شاهد لازم: خلاصهٔ درست هر چهار تم، ناوبری و بازگشت بدون نوشتن، انتخاب و شکست/تلاش مجدد در صفحهٔ مستقل، تازه‌شدن خلاصه، عرض باریک، متن بزرگ، راست‌به‌چپ و هر دو روشنایی. بررسی بصری دستگاه، صفحه‌خوان و پذیرش مستقل همچنان دروازهٔ انتشار جدا هستند.
+
+</div>
+
 ### Remaining acceptance gates
 
 Independent visual/device acceptance is not established by passing tests. Owner: maintainer; next action: inspect all eight palettes on representative Android devices, including background-image combinations, disabled/selected/focus states, TalkBack and large text; independently accept accessibility and visual quality before release. Full application test suite, Android build and device checks were not run for this scoped change. Capability is implemented with bounded automated verification, not independently release-approved; existing backup/native release blockers remain unchanged.

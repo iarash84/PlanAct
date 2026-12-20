@@ -5,6 +5,7 @@ import 'package:planact/features/calendar/application/holiday_package_service.da
 import 'package:planact/features/calendar/domain/holiday_provider.dart';
 
 import 'package:flutter/material.dart';
+import 'package:planact/features/cloud_backup/application/foreground_cloud_backup.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:planact/core/presentation/holiday_provider_scope.dart';
 import 'package:planact/features/classification/application/tag_repository.dart';
@@ -36,6 +37,8 @@ class PlanActApp extends StatefulWidget {
     this.planRepository,
     this.holidayPackages,
     this.backupActions,
+    this.cloudBackup,
+    this.cloudBackupUnavailable = false,
     this.backupMessage,
     this.smsSource,
     this.seasonalIconsAdapter = const AndroidSeasonalIcons(),
@@ -44,6 +47,8 @@ class PlanActApp extends StatefulWidget {
   final AndroidSmsSource? smsSource;
   final HolidayPackageService? holidayPackages;
   final BackupActions? backupActions;
+  final ForegroundCloudBackup? cloudBackup;
+  final bool cloudBackupUnavailable;
   final String? backupMessage;
 
   final CommitmentRepository? repository;
@@ -368,6 +373,8 @@ class _PlanActAppState extends State<PlanActApp> {
               smsSource: widget.smsSource,
               holidayPackages: widget.holidayPackages,
               backupActions: widget.backupActions,
+              cloudBackup: widget.cloudBackup,
+              cloudBackupUnavailable: widget.cloudBackupUnavailable,
               backupMessage: widget.backupMessage,
               repository: widget.repository,
               tagRepository: widget.tagRepository,

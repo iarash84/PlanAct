@@ -35,8 +35,15 @@ void main() {
         pending.changes.every((change) => change.trim().isNotEmpty),
         isTrue,
       );
-      expect(pending.changes.join(' '), contains('مناسبت'));
-      expect(pending.changes.join(' '), contains('موجودی'));
+      expect(pending.changes.join(' '), contains('Google Drive'));
+      expect(pending.changes.join(' '), contains('کلید بازیابی'));
+      expect(pending.changes.join(' '), contains('مناسبتی اندروید'));
+      final historical = releaseNotesCatalog.singleWhere(
+        (release) => release.build.identity == '0.3.3+23',
+      );
+      expect(historical.changes, hasLength(6));
+      expect(historical.changes.join(' '), contains('مناسبت'));
+      expect(historical.changes.join(' '), contains('موجودی'));
       expect(
         releaseNotesCatalog
             .map((release) => release.build.identity)
@@ -122,7 +129,7 @@ void main() {
     expect(
       await startupFor(
         ReleaseNotesBuild(
-          version: '0.3.4',
+          version: '0.3.6',
           buildNumber: expectedBuild.buildNumber,
         ),
       ).findPending(),

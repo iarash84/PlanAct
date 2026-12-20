@@ -6083,7 +6083,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get helpFaqCloudAnswer =>
-      'در نسخهٔ فعلی، پشتیبان‌گیری و بازیابی دستیِ فایل رمزگذاری‌شده در دسترس است؛ پشتیبان‌گیری زمان‌بندی‌شده در Google Drive یا OneDrive هنوز پیاده‌سازی نشده است. طراحی پشتیبان ابری به معنی وجود آن در برنامه نیست و همگام‌سازی چنددستگاهی هم ارائه نمی‌شود. برای حفاظت از داده‌ها اکنون خودتان فایل پشتیبان تهیه کنید و فایل و کلید همان خروجی را در دو جای امن جداگانه نگه دارید.';
+      'پشتیبان‌گیری و بازیابی دستیِ فایل رمزگذاری‌شده همچنان در دسترس است. در Android می‌توانید با رضایت صریح، حساب شخصی Google را برای پشتیبان رمزگذاری‌شدهٔ فوری یا زمان‌بندی‌شده در Google Drive متصل کنید؛ کلید بازیابی را جداگانه و امن نگه دارید. OneDrive و همگام‌سازی چنددستگاهی ارائه نمی‌شوند.';
 
   @override
   String get helpFaqCalendarTitle => 'تقویم و فهرست کارها';
@@ -6907,4 +6907,176 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get searchOccasions => 'مناسبت‌ها';
+
+  @override
+  String get cloudForegroundTitle => 'Google Drive؛ مرور و بازیابی';
+
+  @override
+  String get cloudForegroundStale =>
+      'این تأیید دیگر معتبر نیست. در همین صفحه دوباره اقدام و تأیید کنید.';
+
+  @override
+  String get cloudForegroundFailed =>
+      'عملیات کامل نشد. اتصال، مجوز حساب و کلید بازیابی را بررسی کنید و دوباره تلاش کنید.';
+
+  @override
+  String get cloudForegroundConnectExplanation =>
+      'فقط حساب شخصی Google پشتیبانی می‌شود. اتصال، اجازهٔ ارسال پشتیبان یا فعال‌سازی زمان‌بندی نیست.';
+
+  @override
+  String get cloudForegroundAttestation => 'این حساب شخصی من است';
+
+  @override
+  String get cloudForegroundConnect => 'اتصال حساب شخصی';
+
+  @override
+  String get cloudForegroundRestore => 'بررسی و بازیابی این نسخه';
+
+  @override
+  String get cloudForegroundReplaceWarning =>
+      'نسخه با کلید شما باز و اعتبارسنجی شد. بازیابی، داده‌های فعلی برنامه را جایگزین می‌کند و پیش از جایگزینی یک نسخهٔ ایمنی محلی نگه می‌دارد. ارسال ابری متوقف می‌ماند. ادامه می‌دهید؟';
+
+  @override
+  String get cloudForegroundReplace => 'تأیید جایگزینی داده‌ها';
+
+  @override
+  String get cloudForegroundRestored => 'بازیابی انجام شد.';
+
+  @override
+  String get cloudForegroundUnavailable =>
+      'در این نسخه فقط اتصال، مرور و بازیابی صریح در دسترس است. ارسال و زمان‌بندی تا تکمیل دسترسی امن به کلید و پذیرش کار بومی در دسترس نیستند.';
+
+  @override
+  String get cloudForegroundScope =>
+      'نسخه‌های رمزگذاری‌شدهٔ اطلاعاتتان را در Google Drive نگه دارید و هر زمان لازم بود آن‌ها را بازیابی کنید.';
+
+  @override
+  String get cloudForegroundRequiresConnection =>
+      'برای استفاده از این امکانات، ابتدا حساب شخصی Google خود را متصل کنید.';
+
+  @override
+  String get cloudForegroundBackupSection => 'پشتیبان‌گیری';
+
+  @override
+  String get cloudForegroundKeySection => 'کلید بازیابی';
+
+  @override
+  String get cloudForegroundVersionsSection => 'نسخه‌های پشتیبان';
+
+  @override
+  String get cloudForegroundConnected =>
+      'حساب شخصی Google متصل است؛ ارسال تا فعال‌سازی صریح غیرفعال است.';
+
+  @override
+  String get cloudForegroundDisconnected => 'حساب Google متصل نیست.';
+
+  @override
+  String get cloudForegroundBrowse => 'دریافت دوبارهٔ فهرست نسخه‌ها';
+
+  @override
+  String get cloudForegroundDisconnect => 'قطع اتصال';
+
+  @override
+  String get cloudForegroundDisconnectExplanation =>
+      'اتصال این حساب قطع می‌شود؛ کلید و نسخه‌های ذخیره‌شده در فضای ابری حذف نمی‌شوند.';
+
+  @override
+  String get cloudForegroundUntrustedList =>
+      'هر نسخه پیش از جایگزینی اطلاعات برنامه، با کلید شما بررسی می‌شود.';
+
+  @override
+  String get cloudForegroundRecoveryKey => 'کلید بازیابی ابری همین نسخه';
+
+  @override
+  String get cloudForegroundEmpty => 'نسخه‌ای برای این حساب پیدا نشد.';
+
+  @override
+  String get cloudForegroundCandidate => 'شناسهٔ نسخهٔ تأییدنشده';
+
+  @override
+  String get cloudForegroundCollection => 'شناسهٔ مجموعه';
+
+  @override
+  String get cloudForegroundOpen => 'مرور و بازیابی از Google Drive';
+
+  @override
+  String get cloudForegroundNotReady =>
+      'مسیر امن ابری آماده نشد. برنامه را دوباره باز کنید؛ پشتیبان دستی همچنان در دسترس است.';
+
+  @override
+  String get cloudForegroundScheduleDisabled =>
+      'زمان‌بندی پشتیبان ابری غیرفعال است.';
+
+  @override
+  String cloudForegroundScheduleEnabled(String schedule) {
+    return 'زمان‌بندی پشتیبان ابری فعال است: $schedule.';
+  }
+
+  @override
+  String cloudForegroundLastSuccess(String time) {
+    return 'آخرین نسخهٔ تأییدشده: $time';
+  }
+
+  @override
+  String cloudForegroundLastAttempt(String time) {
+    return 'آخرین تلاش: $time';
+  }
+
+  @override
+  String get cloudForegroundNeverRun => 'ثبت‌نشده';
+
+  @override
+  String get cloudForegroundActivate => 'فعال‌سازی پشتیبان زمان‌بندی‌شده';
+
+  @override
+  String get cloudForegroundActivateExplanation =>
+      'هر اجرا یک تصویر کامل و پالایش‌شده از داده‌ها می‌سازد و آن را رمزگذاری‌شده در پوشهٔ خصوصی برنامه در Google Drive می‌فرستد. زمان‌بندی تقریبی سیستم‌عامل است و ساعت دقیق تضمین نمی‌شود. اتصال به‌تنهایی اجازهٔ ارسال نمی‌دهد.';
+
+  @override
+  String get cloudForegroundUnmeteredOnly => 'فقط روی شبکهٔ بدون هزینه';
+
+  @override
+  String get cloudForegroundUnmeteredHint =>
+      'ارسال فقط وقتی سیستم‌عامل شبکه را بدون‌هزینه بداند انجام می‌شود؛ شبکه‌های دارای هزینه مانند بعضی نقاط اتصال همراه خارج می‌مانند.';
+
+  @override
+  String get cloudForegroundSeparateStorage =>
+      'کلید بازیابی را جداگانه و امن نگه می‌دارم';
+
+  @override
+  String get cloudForegroundSeparateStorageHint =>
+      'حذف برنامه، پاک‌کردن داده یا از دست رفتن گوشی می‌تواند کلید محلی را از بین ببرد؛ حساب ابری کلید را بازیابی نمی‌کند.';
+
+  @override
+  String get cloudForegroundContinue => 'ادامه';
+
+  @override
+  String get cloudForegroundKeyCreated => 'کلید بازیابی ابری ساخته شد';
+
+  @override
+  String get cloudForegroundKeyExisting => 'کلید بازیابی ابری این نصب';
+
+  @override
+  String get cloudForegroundKeyWarning =>
+      'این کلید را فقط همین‌جا می‌بینید. آن را در جای امن جداگانه نگه دارید؛ بدون آن نسخه‌های رمزگذاری‌شده قابل بازیابی نیستند.';
+
+  @override
+  String get cloudForegroundKeyCopied =>
+      'کلید کپی شد؛ تاریخچهٔ کلیپ‌بورد بیرون از کنترل برنامه است.';
+
+  @override
+  String get cloudForegroundKeyStored => 'ذخیره کردم';
+
+  @override
+  String get cloudForegroundShowKey => 'نمایش کلید';
+
+  @override
+  String get cloudForegroundRunNow => 'همین حالا پشتیبان بگیر';
+
+  @override
+  String get cloudForegroundStop => 'توقف زمان‌بندی';
+
+  @override
+  String get cloudForegroundActivated =>
+      'زمان‌بندی پشتیبان ابری فعال شد؛ نخستین اجرا در اولین فرصت منطبق با شرایط انجام می‌شود.';
 }
