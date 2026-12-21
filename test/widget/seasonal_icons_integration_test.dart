@@ -82,10 +82,10 @@ void main() {
       addTearDown(controller.dispose);
 
       expect(controller.effectiveKey, SeasonalIconPolicy.defaultKey);
-      expect(controller.effectiveAsset, 'assets/icons/app_icon.png');
+      expect(controller.effectiveAsset, 'assets/icons/app_icon.webp');
       await controller.load();
       expect(controller.effectiveKey, 'yalda');
-      expect(controller.effectiveAsset, 'assets/icons/Yalda_icon.png');
+      expect(controller.effectiveAsset, 'assets/icons/Yalda_icon.webp');
 
       failWrite = true;
       await controller.setEnabled(false);

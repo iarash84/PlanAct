@@ -22,13 +22,13 @@ enum AppBackground {
 extension AppBackgroundAsset on AppBackground {
   String? get assetPath => switch (this) {
     AppBackground.none => null,
-    AppBackground.botanicalPaper => 'assets/backgrounds/botanical-paper.png',
-    AppBackground.persianWaves => 'assets/backgrounds/persian-waves.png',
-    AppBackground.nightWaves => 'assets/backgrounds/night-waves.png',
-    AppBackground.mistyMountains => 'assets/backgrounds/misty-mountains.png',
-    AppBackground.silkDunes => 'assets/backgrounds/silk-dunes.png',
-    AppBackground.indigoGarden => 'assets/backgrounds/indigo-garden.png',
-    AppBackground.quietDawn => 'assets/backgrounds/quiet-dawn.png',
+    AppBackground.botanicalPaper => 'assets/backgrounds/botanical-paper.webp',
+    AppBackground.persianWaves => 'assets/backgrounds/persian-waves.webp',
+    AppBackground.nightWaves => 'assets/backgrounds/night-waves.webp',
+    AppBackground.mistyMountains => 'assets/backgrounds/misty-mountains.webp',
+    AppBackground.silkDunes => 'assets/backgrounds/silk-dunes.webp',
+    AppBackground.indigoGarden => 'assets/backgrounds/indigo-garden.webp',
+    AppBackground.quietDawn => 'assets/backgrounds/quiet-dawn.webp',
   };
 
   String get storageValue => switch (this) {

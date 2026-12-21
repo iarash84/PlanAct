@@ -211,7 +211,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   }
 
   String get _effectiveLogoAsset =>
-      widget.seasonalIcons?.effectiveAsset ?? 'assets/icons/app_icon.png';
+      widget.seasonalIcons?.effectiveAsset ?? 'assets/icons/app_icon.webp';
 
   void _occasionChanged() {
     if (!mounted) return;

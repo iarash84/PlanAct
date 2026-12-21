@@ -60,7 +60,7 @@ void main() {
               widget is Image &&
               widget.image is AssetImage &&
               (widget.image as AssetImage).assetName ==
-                  'assets/backgrounds/persian-waves.png',
+                  'assets/backgrounds/persian-waves.webp',
         ),
         findsWidgets,
       );

@@ -91,9 +91,19 @@ flutter:
   assets:
     - assets/fonts/vazirmatn/OFL.txt
     - assets/licenses/planact.txt
-    - assets/icons/
+    - assets/icons/app_icon.webp
+    - assets/icons/nowruz_icon.webp
+    - assets/icons/Yalda_icon.webp
+    - assets/icons/christmas_icon.webp
+    - assets/icons/valentines_icon.webp
     - assets/banks/
-    - assets/backgrounds/
+    - assets/backgrounds/botanical-paper.webp
+    - assets/backgrounds/persian-waves.webp
+    - assets/backgrounds/night-waves.webp
+    - assets/backgrounds/misty-mountains.webp
+    - assets/backgrounds/silk-dunes.webp
+    - assets/backgrounds/indigo-garden.webp
+    - assets/backgrounds/quiet-dawn.webp
 
   # To add assets to your application, add an assets section, like this:
   # assets:
