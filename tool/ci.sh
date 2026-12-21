@@ -9,6 +9,9 @@ repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo_root"
 
 flutter pub get --enforce-lockfile
+# Regenerate and compare the current Drift output while restoring the
+# historical previous-writer fixture even if build_runner cleans it up.
+dart run tool/check_drift_generated.dart
 dart run tool/generate_persian_copy.dart --check
 dart run tool/generate_iranian_holidays.dart --check
 dart format --output=none --set-exit-if-changed lib test

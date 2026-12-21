@@ -822,7 +822,7 @@ erDiagram
 برای تغییر طرحواره:
 
 1. تعریف <span dir="ltr">Drift</span> و مهاجرت به نسخهٔ جدیدتر را تغییر دهید؛ تغییر مخرب نیاز به تصمیم مصوب و پشتیبان امن دارد.
-2. <span dir="ltr">`app_database.g.dart`</span> را با مولد بازتولید کنید؛ این فایل را دستی اصلاح نکنید.
+2. <span dir="ltr">`app_database.g.dart`</span> جاری را با فیلتر محدود مولد بازتولید کنید؛ این فایل را دستی اصلاح نکنید و fixture تاریخی نویسندهٔ قبلی را وارد تولید جاری نکنید.
 3. دادهٔ آزمون قدیمی واقعی، ارتقا، بستن و بازکردن دوبارهٔ پایگاه داده و ساخت تازه را تست کنید.
 4. نسخهٔ لحظه‌ای/بازیابی کامل، امضای ساختار معتبر و رد طرحواره دستکاری‌شده را بررسی کنید.
 5. تاثیر معنایی روی نسخهٔ اجرایی قدیمی را جدا از سازگاری فیزیکی طرحواره بررسی کنید.
@@ -929,7 +929,8 @@ WHERE c.id = :commitment_id;
 <div dir="ltr">
 
 ```powershell
-dart run build_runner build --delete-conflicting-outputs
+dart run tool/check_drift_generated.dart
+dart run build_runner build --build-filter=lib/core/database/app_database.g.dart
 dart format lib test
 flutter analyze
 flutter test test/repository/app_database_test.dart
@@ -938,7 +939,7 @@ flutter test test/repository/sqlite_backup_schema_compatibility_test.dart
 
 </div>
 
-این فرمان‌ها راهنمای اجرای آینده‌اند؛ ثبت آن‌ها ادعای اجرای آن‌ها در تغییر مستندات نیست. روند بررسی کامل [<span dir="ltr">tool/ci.ps1</span>](../tool/ci.ps1) را مطابق [<span dir="ltr">development-workflow</span>](development-workflow.md) دنبال کنید. تست اضافه باید از معیار پذیرش رفتار واقعی بیاید، نه فقط تکرار تعریف جدول.
+فرمان نخست همان کنترل CI است: خروجی جاری را با فیلتر محدود بازتولید و با Git مقایسه می‌کند و [fixture نویسندهٔ قبلی](../test/fixtures/previous_writer/app_database.g.dart) را حتی اگر پاک‌سازی داخلی `build_runner` حذفش کند، در بخش `finally` بایت‌به‌بایت برمی‌گرداند. فرمان دوم فقط برای بازتولید صریح خروجی جاری هنگام تغییر طرحواره است و حفاظت خودکار فرمان نخست را ندارد؛ پاک‌سازی `build_runner` می‌تواند fixture تاریخی را حذف کند، بنابراین پیش از ادامه باید همان fixture از Git بازیابی و دست‌نخورده‌بودنش بازبینی شود. همسان‌سازی آن fixture با طرحوارهٔ جاری مجاز نیست. حالت `build_runner --only-check` در این مخزن استفاده نمی‌شود، زیرا خروجی تاریخیِ عمدی را با وجود فیلتر به‌صورت `Unexpected` گزارش می‌کند. کنترل مشترک پس از دریافت وابستگی‌های قفل‌شده اجرا می‌شود. این فرمان‌ها راهنمای اجرای آینده‌اند؛ ثبت آن‌ها ادعای اجرای همهٔ آزمون‌های این بخش در تغییر مستندات نیست. روند بررسی کامل [<span dir="ltr">tool/ci.ps1</span>](../tool/ci.ps1) را مطابق [<span dir="ltr">development-workflow</span>](development-workflow.md) دنبال کنید. تست اضافه باید از معیار پذیرش رفتار واقعی بیاید، نه فقط تکرار تعریف جدول.
 
 | ریسک / قابلیت | شواهد تست موجود برای مراجعه |
 | ---: | ---: |
