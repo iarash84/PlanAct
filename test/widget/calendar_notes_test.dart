@@ -186,15 +186,11 @@ void main() {
         2,
       );
       final weekDelete = find.byKey(const ValueKey('calendar-note-delete'));
-      await tester.scrollUntilVisible(
-        weekDelete,
-        200,
-        scrollable: find.descendant(
-          of: find.byKey(const ValueKey('week-agenda-scroll')),
-          matching: find.byType(Scrollable),
-        ),
-      );
-      await tester.tap(weekDelete);
+      expect(weekDelete, findsOneWidget);
+      await tester.ensureVisible(weekDelete);
+      await tester.pumpAndSettle();
+      expect(weekDelete.hitTestable(), findsOneWidget);
+      await tester.tap(weekDelete.hitTestable());
       await tester.pumpAndSettle();
       await tester.tap(find.text('انصراف'));
       await tester.pumpAndSettle();

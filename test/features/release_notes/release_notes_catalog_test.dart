@@ -35,15 +35,21 @@ void main() {
         pending.changes.every((change) => change.trim().isNotEmpty),
         isTrue,
       );
-      expect(pending.changes.join(' '), contains('Google Drive'));
-      expect(pending.changes.join(' '), contains('کلید بازیابی'));
-      expect(pending.changes.join(' '), contains('مناسبتی اندروید'));
-      final historical = releaseNotesCatalog.singleWhere(
+      expect(pending.changes.join(' '), contains('هفت تصویر آفلاین'));
+      expect(pending.changes.join(' '), contains('خاموش‌کردن آیکون مناسبتی'));
+      expect(pending.changes.join(' '), contains('صفحهٔ شروع اندروید'));
+      final historical033 = releaseNotesCatalog.singleWhere(
         (release) => release.build.identity == '0.3.3+23',
       );
-      expect(historical.changes, hasLength(6));
-      expect(historical.changes.join(' '), contains('مناسبت'));
-      expect(historical.changes.join(' '), contains('موجودی'));
+      expect(historical033.changes, hasLength(6));
+      expect(historical033.changes.join(' '), contains('مناسبت'));
+      expect(historical033.changes.join(' '), contains('موجودی'));
+      final historical035 = releaseNotesCatalog.singleWhere(
+        (release) => release.build.identity == '0.3.5+24',
+      );
+      expect(historical035.changes, hasLength(6));
+      expect(historical035.changes.join(' '), contains('Google Drive'));
+      expect(historical035.changes.join(' '), contains('کلید بازیابی'));
       expect(
         releaseNotesCatalog
             .map((release) => release.build.identity)
@@ -129,7 +135,7 @@ void main() {
     expect(
       await startupFor(
         ReleaseNotesBuild(
-          version: '0.3.6',
+          version: '0.3.7',
           buildNumber: expectedBuild.buildNumber,
         ),
       ).findPending(),
