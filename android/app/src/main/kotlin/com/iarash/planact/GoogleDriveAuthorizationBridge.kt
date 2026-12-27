@@ -59,7 +59,7 @@ internal class GoogleDriveAuthorizationBridge(private val activity: MainActivity
         try {
             val request = AuthorizationRequest.builder()
                 .setRequestedScopes(listOf(Scope(APP_DATA_SCOPE)))
-                .setOptOutIncludingGrantedScopes(true)
+                .setOptOutIncludingGrantedScopes(false)
                 .build()
             client.authorize(request)
                 .addOnSuccessListener { authorization ->

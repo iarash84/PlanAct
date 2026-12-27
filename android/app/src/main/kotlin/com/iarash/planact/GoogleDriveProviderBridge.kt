@@ -9,11 +9,14 @@ import android.os.CancellationSignal
 import android.os.Handler
 import android.os.Looper
 import android.os.UserManager
+import android.util.Log
 import androidx.credentials.CredentialManager
 import androidx.credentials.CredentialManagerCallback
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.GetCredentialResponse
+import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
+import androidx.credentials.exceptions.GetCredentialInterruptedException
 import androidx.lifecycle.Lifecycle
 import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.AuthorizationResult
@@ -123,7 +126,8 @@ internal class GoogleDriveProviderBridge(private val activity: MainActivity) {
                     }
                     override fun onError(e: GetCredentialException) {
                         externalUi = false
-                        fail(id, if (e is androidx.credentials.exceptions.GetCredentialCancellationException) "cancelled" else "authorization")
+                        Log.w(CREDENTIAL_LOG_TAG, credentialFailureDiagnostic(e))
+                        fail(id, credentialFailureCode(e))
                     }
                 })
         } catch (_: Exception) { externalUi = false; fail(id, "authorization") }
@@ -135,7 +139,7 @@ internal class GoogleDriveProviderBridge(private val activity: MainActivity) {
         val request = AuthorizationRequest.builder()
             .setAccount(Account(email, "com.google"))
             .setRequestedScopes(listOf(Scope(GoogleDriveAuthorizationBridge.APP_DATA_SCOPE)))
-            .setOptOutIncludingGrantedScopes(true).build()
+            .setOptOutIncludingGrantedScopes(false).build()
         client.authorize(request).addOnSuccessListener { authorization ->
             if (!attempts.owns(id)) return@addOnSuccessListener
             if (authorization.hasResolution()) {
@@ -161,7 +165,7 @@ internal class GoogleDriveProviderBridge(private val activity: MainActivity) {
     private fun accept(id: Int, authorization: AuthorizationResult) {
         if (!attempts.owns(id)) return
         if (!unlocked() || authorization.hasResolution() || authorization.accessToken.isNullOrBlank() ||
-            authorization.grantedScopes.toSet() != setOf(GoogleDriveAuthorizationBridge.APP_DATA_SCOPE)) {
+            !grantedScopesMatch(authorization.grantedScopes)) {
             fail(id, "authorization"); return
         }
         execute(id, authorization.accessToken)
@@ -271,6 +275,7 @@ internal class GoogleDriveProviderBridge(private val activity: MainActivity) {
 
     companion object {
         const val CHANNEL = "planact/cloud-google-drive"
+        private const val CREDENTIAL_LOG_TAG = "PlanActGoogleCredential"
         private val OPERATIONS = setOf("connect", "disconnect", "list", "upload", "download", "publish", "delete",
             "stageCreate", "stageAppend", "stageRead", "stageDelete")
         internal fun validate(call: MethodCall) {
@@ -308,6 +313,18 @@ internal class GoogleDriveProviderBridge(private val activity: MainActivity) {
         }
         internal fun sameIdentity(previous: GoogleDriveCredential?, subject: String, email: String): Boolean =
             previous == null || (previous.subject == subject && previous.email == email)
+
+        internal fun grantedScopesMatch(scopes: Collection<String>): Boolean =
+            scopes.toSet() == setOf(GoogleDriveAuthorizationBridge.APP_DATA_SCOPE)
+
+        internal fun credentialFailureCode(error: GetCredentialException): String = when (error) {
+            is GetCredentialCancellationException -> "cancelled"
+            is GetCredentialInterruptedException -> "temporary"
+            else -> "authorization"
+        }
+
+        internal fun credentialFailureDiagnostic(error: GetCredentialException): String =
+            "Credential Manager failure class=${error.javaClass.name} type=${error.type}"
 
         internal fun sendingAdmissionMatches(expectedGeneration: Long, expectedOwner: String, expectedAccount: String,
             generation: Long, enabled: Int, provider: String?, account: String?, operationGeneration: Long,
