@@ -92,13 +92,23 @@ class _InboxPageState extends State<InboxPage> with WidgetsBindingObserver {
   ]) async {
     final repository = widget.inbox.repository;
     if (repository is! SmsTransferRepository) return;
+    final defaultUnit = _manualDefaultUnit;
     final candidates = _allTransferSuggestions
-        .where((s) => SmsTransferPairing.manualCounterparts(item, s))
+        .where(
+          (s) => SmsTransferPairing.manualCounterparts(
+            item,
+            s,
+            defaultUnit: defaultUnit,
+          ),
+        )
         .toList();
     counterpart ??= await showDialog<InboxSuggestion>(
       context: context,
-      builder: (context) =>
-          SmsTransferCounterpartPicker(source: item, candidates: candidates),
+      builder: (context) => SmsTransferCounterpartPicker(
+        source: item,
+        candidates: candidates,
+        defaultUnit: defaultUnit,
+      ),
     );
     if (counterpart == null || !mounted) return;
     final outgoing = item.draft.direction == TransactionDirection.outgoing
@@ -116,6 +126,7 @@ class _InboxPageState extends State<InboxPage> with WidgetsBindingObserver {
         repository: repository as SmsTransferRepository,
         finance: widget.finance,
         inbox: widget.inbox,
+        defaultUnit: defaultUnit,
       ),
     );
     if (!mounted) return;
@@ -148,6 +159,48 @@ class _InboxPageState extends State<InboxPage> with WidgetsBindingObserver {
       .skip(_page * BulkInboxReject.pageSize)
       .take(BulkInboxReject.pageSize)
       .toList(growable: false);
+
+  SmsMoneyUnit get _manualDefaultUnit =>
+      MoneyUnitScope.of(context) == IranianMoneyUnit.toman
+      ? SmsMoneyUnit.toman
+      : SmsMoneyUnit.rial;
+
+  int? get _manualPairPage {
+    if (_allTransferSuggestions.isEmpty || _items.isEmpty) return null;
+    final transferIds = _allTransferSuggestions.map((s) => s.id).toSet();
+    final pages = <int>{};
+    for (var index = 0; index < _items.length; index++) {
+      final item = _items[index];
+      if (!transferIds.contains(item.suggestion.id)) continue;
+      final hasCounterpart = _allTransferSuggestions.any(
+        (candidate) => SmsTransferPairing.manualCounterparts(
+          item.suggestion,
+          candidate,
+          defaultUnit: _manualDefaultUnit,
+        ),
+      );
+      if (hasCounterpart) {
+        pages.add(index ~/ BulkInboxReject.pageSize);
+      }
+    }
+    final otherPages = pages.where((page) => page != _page).toList()..sort();
+    return otherPages.isEmpty ? null : otherPages.first;
+  }
+
+  void _showManualPairPage(int page) {
+    if (page == _page) return;
+    setState(() {
+      _page = page;
+      _selected.clear();
+    });
+    if (_scroll.hasClients) {
+      _scroll.animateTo(
+        0,
+        duration: PlanActMotion.standard,
+        curve: Curves.easeOut,
+      );
+    }
+  }
 
   void _clearSelection() {
     _selected.clear();
@@ -254,10 +307,51 @@ class _InboxPageState extends State<InboxPage> with WidgetsBindingObserver {
       final transferSuggestions = suggestions
           .where((s) => smsIds.contains(s.stagedImportId))
           .toList();
+      final eligibleTransferSuggestions = transferSuggestions
+          .where(SmsTransferPairing.eligible)
+          .toList();
+      final resolvedTransferSuggestions = eligibleTransferSuggestions
+          .where(SmsTransferPairing.resolved)
+          .toList();
+      final sourceTimedTransferSuggestions = eligibleTransferSuggestions
+          .where((item) => item.extractedEvidence?.occurredAt != null)
+          .length;
+      final exactAccountTransferSuggestions = eligibleTransferSuggestions
+          .where(
+            (item) => SmsTransferPairing.exactAccount(item, accounts) != null,
+          )
+          .length;
+      final manualCandidateLinks = eligibleTransferSuggestions.fold<int>(
+        0,
+        (count, item) =>
+            count +
+            eligibleTransferSuggestions
+                .where(
+                  (candidate) => SmsTransferPairing.manualCounterparts(
+                    item,
+                    candidate,
+                    defaultUnit: _manualDefaultUnit,
+                  ),
+                )
+                .length,
+      );
       final pairs = SmsTransferPairing.automatic(
         suggestions: transferSuggestions,
         accounts: accounts,
         dismissed: dismissed,
+      );
+      _logger.debug(
+        'Transfer pairing projection',
+        fields: {
+          'candidateCount': transferSuggestions.length,
+          'eligibleCount': eligibleTransferSuggestions.length,
+          'resolvedUnitCount': resolvedTransferSuggestions.length,
+          'sourceTimeCount': sourceTimedTransferSuggestions,
+          'exactIdentityCount': exactAccountTransferSuggestions,
+          'manualLinkCount': manualCandidateLinks ~/ 2,
+          'automaticPairCount': pairs.length,
+          'dismissedPairCount': dismissed.length,
+        },
       );
       final visibleIds = items.map((i) => i.suggestion.id).toSet();
       final paired = <StableId, InboxSuggestion>{};
@@ -879,6 +973,16 @@ class _InboxPageState extends State<InboxPage> with WidgetsBindingObserver {
                       }),
                 child: const Text(PersianCopy.commonNextPage),
               ),
+              if (_manualPairPage case final int targetPage)
+                TextButton(
+                  key: const ValueKey('inbox-manual-pair-page'),
+                  onPressed: () => _showManualPairPage(targetPage),
+                  child: Text(
+                    planActL10n(context).inboxManualPairPage(
+                      (PersianNumbers.format(targetPage + 1)).toString(),
+                    ),
+                  ),
+                ),
             ],
           ),
         if (progress != null) ...[
@@ -1198,11 +1302,11 @@ class _InboxPageState extends State<InboxPage> with WidgetsBindingObserver {
               busy: _pending.contains(item.suggestion.id),
               onTransfer:
                   widget.inbox.repository is SmsTransferRepository &&
+                      SmsTransferPairing.eligible(item.suggestion) &&
+                      item.suggestion.draft.direction !=
+                          TransactionDirection.unknown &&
                       _allTransferSuggestions.any(
-                        (candidate) => SmsTransferPairing.manualCounterparts(
-                          item.suggestion,
-                          candidate,
-                        ),
+                        (candidate) => candidate.id == item.suggestion.id,
                       )
                   ? () => _openTransfer(item.suggestion)
                   : null,

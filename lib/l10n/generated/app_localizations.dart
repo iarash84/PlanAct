@@ -4754,6 +4754,12 @@ abstract class AppLocalizations {
   /// **'صفحهٔ بعد'**
   String get commonNextPage;
 
+  /// Inbox action that navigates to a loaded page containing a valid manual own-account SMS transfer counterpart; browsing only.
+  ///
+  /// In fa, this message translates to:
+  /// **'رفتن به صفحهٔ پیامک‌های قابل جفت‌کردن ({value1})'**
+  String inboxManualPairPage(String value1);
+
   /// Application copy. Original usage: lib/features/inbox/presentation/inbox_page.dart:635.
   ///
   /// In fa, this message translates to:
@@ -10862,10 +10868,16 @@ abstract class AppLocalizations {
   /// **'پیامک مقابل'**
   String get smsTransferCounterpart;
 
+  /// Known extracted or previously reviewed unit, distinct from a transient settings proposal.
+  ///
+  /// In fa, this message translates to:
+  /// **'واحد مشخص در اطلاعات پیامک یا بازبینی قبلی: {unit}'**
+  String smsTransferKnownUnit(String unit);
+
   /// Own-account SMS transfer pairing review and validation copy.
   ///
   /// In fa, this message translates to:
-  /// **'پیامک مقابلِ تأییدنشده‌ای با جهت مخالف وجود ندارد.'**
+  /// **'پیامک تأییدنشده‌ای با جهت مخالف و مبلغ مثبت و برابر پیدا نشد. به صندوق برگردید و مبلغ و واحد پیامک‌ها را بررسی یا ویرایش کنید، یا پس از دریافت پیامک مقابل دوباره تلاش کنید.'**
   String get smsTransferNoCounterpart;
 
   /// Own-account SMS transfer pairing review and validation copy.

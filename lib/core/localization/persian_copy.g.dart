@@ -460,6 +460,7 @@ abstract final class PersianCopy {
   static String inboxPageBulkControlsChildren6(String value1) => "صفحهٔ ${value1}";
   static const commonPreviousPage = "صفحهٔ قبل";
   static const commonNextPage = "صفحهٔ بعد";
+  static String inboxManualPairPage(String value1) => "رفتن به صفحهٔ پیامک‌های قابل جفت‌کردن (${value1})";
   static String inboxPageBulkControlsChildren9(String value1, String value2, String value3, String value4) => "بررسی‌شده: ${value1} از ${value2} · ردشده: ${value3} · ناموفق: ${value4}";
   static const inboxPageBulkControlsChildren10 = "در انتظار پایان مورد جاری";
   static const inboxPageBulkControlsChildren11 = "توقف پس از مورد جاری";
@@ -832,7 +833,7 @@ abstract final class PersianCopy {
   static const smsTransferSaved = "انتقال ثبت شد.";
   static const smsTransferRetry = "ثبت انجام نشد؛ پیش‌نویس حفظ شد. اطلاعات را تازه‌سازی و دوباره بررسی کنید.";
   static const smsTransferCounterpart = "پیامک مقابل";
-  static const smsTransferNoCounterpart = "پیامک مقابلِ تأییدنشده‌ای با جهت مخالف وجود ندارد.";
+  static const smsTransferNoCounterpart = "پیامک تأییدنشده‌ای با جهت مخالف و مبلغ مثبت و برابر پیدا نشد. به صندوق برگردید و مبلغ و واحد پیامک‌ها را بررسی یا ویرایش کنید، یا پس از دریافت پیامک مقابل دوباره تلاش کنید.";
   static const smsTransferResolvedRequired = "ابتدا واحد و زمان واقعی هر دو پیامک را در ویرایش بررسی و ذخیره کنید. زمان دریافت جای زمان منبع نیست.";
   static const smsTransferRefresh = "تازه‌سازی اطلاعات برای بررسی دوباره";
   static const personalOccasionBirthday = "تولد";

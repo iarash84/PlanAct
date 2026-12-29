@@ -53,12 +53,32 @@ abstract final class SmsTransferPairing {
       a.draft.direction != b.draft.direction;
 
   /// Manual browsing shares amount admission, but not automatic time/account rules.
-  static bool manualCounterparts(InboxSuggestion a, InboxSuggestion b) =>
-      counterparts(a, b) &&
-      resolved(a) &&
-      resolved(b) &&
-      a.draft.amount == b.draft.amount &&
-      a.draft.amount.minorUnits > 0;
+  static bool manualCounterparts(
+    InboxSuggestion a,
+    InboxSuggestion b, {
+    SmsMoneyUnit? defaultUnit,
+  }) {
+    if (!counterparts(a, b)) return false;
+    final left = manualProposal(a, defaultUnit);
+    final right = manualProposal(b, defaultUnit);
+    return resolved(left) &&
+        resolved(right) &&
+        left.draft.amount == right.draft.amount &&
+        left.draft.amount.minorUnits > 0;
+  }
+
+  /// Currency-only browsing projection; original expected snapshots stay intact.
+  static InboxSuggestion manualProposal(
+    InboxSuggestion item,
+    SmsMoneyUnit? defaultUnit,
+  ) =>
+      defaultUnit != null &&
+          item.draft.currencyEvidence?.requiresSelection == true
+      ? SmsTransferReviewDraft.withDraft(
+          item,
+          item.draft.selectUnresolvedCurrency(defaultUnit),
+        )
+      : item;
 
   static FinancialAccount? exactAccount(
     InboxSuggestion item,

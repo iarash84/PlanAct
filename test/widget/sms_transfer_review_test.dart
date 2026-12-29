@@ -146,43 +146,120 @@ void main() {
     'different-amount',
     'unresolved-unit',
   ]) {
-    testWidgets('manual transfer action is absent with $scenario counterpart', (
-      tester,
-    ) async {
+    testWidgets(
+      'manual transfer action remains available with $scenario counterpart',
+      (tester) async {
+        final database = AppDatabase.forTesting(NativeDatabase.memory());
+        addTearDown(database.close);
+        final repository = DriftInboxRepository(database);
+        final commands = InboxUseCases(repository);
+        await commands.stageSms(
+          rawText: 'برداشت مبلغ ۲۵۰۰ rial',
+          sourceKey: 'visibility:source',
+          currency: 'IRR',
+          importedAt: DateTime(2026, 9, 20, 12),
+        );
+        if (scenario != 'alone') {
+          final other = await commands.stageSms(
+            rawText:
+                '${scenario == 'same-direction' ? 'برداشت' : 'واریز'} مبلغ ${scenario == 'different-amount' ? '۳۰۰۰' : '۲۵۰۰'}${scenario == 'unresolved-unit' ? '' : ' rial'}',
+            sourceKey: 'visibility:other',
+            currency: 'IRR',
+            importedAt: DateTime(2026, 9, 21, 12),
+          );
+          if (scenario == 'rejected') await commands.reject(other);
+          if (scenario == 'unknown') {
+            await commands.edit(
+              other,
+              TransactionDraft.fromReviewJson({
+                ...other.draft.toReviewJson(),
+                'direction': 'unknown',
+              }),
+            );
+          }
+        }
+        await _route(tester, database);
+        expect(find.text(_manual), findsWidgets);
+        await _tap(tester, find.text(_manual).last);
+        if (scenario != 'unresolved-unit') {
+          expect(
+            find.textContaining('مبلغ مثبت و برابر پیدا نشد'),
+            findsOneWidget,
+          );
+        }
+        await _tap(tester, find.text('انصراف'));
+        expect(await DriftFinanceRepository(database).listEntries(), isEmpty);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
+  testWidgets(
+    'manual transfer pair on a later page is discoverable without a write',
+    (tester) async {
       final database = AppDatabase.forTesting(NativeDatabase.memory());
       addTearDown(database.close);
       final repository = DriftInboxRepository(database);
       final commands = InboxUseCases(repository);
-      await commands.stageSms(
+      final source = await commands.stageSms(
         rawText: 'برداشت مبلغ ۲۵۰۰ rial',
-        sourceKey: 'visibility:source',
+        sourceKey: 'paged:outgoing',
         currency: 'IRR',
-        importedAt: DateTime(2026, 9, 20, 12),
+        importedAt: DateTime(2026, 9, 1, 12),
       );
-      if (scenario != 'alone') {
-        final other = await commands.stageSms(
-          rawText:
-              '${scenario == 'same-direction' ? 'برداشت' : 'واریز'} مبلغ ${scenario == 'different-amount' ? '۳۰۰۰' : '۲۵۰۰'}${scenario == 'unresolved-unit' ? '' : ' rial'}',
-          sourceKey: 'visibility:other',
+      final counterpart = await commands.stageSms(
+        rawText: 'واریز مبلغ ۲۵۰۰ rial',
+        sourceKey: 'paged:incoming',
+        currency: 'IRR',
+        importedAt: DateTime(2026, 9, 1, 12, 1),
+      );
+      for (var index = 0; index < 50; index++) {
+        await commands.stageSms(
+          rawText: 'برداشت مبلغ ۱۰۰۰ rial',
+          sourceKey: 'paged:noise:$index',
           currency: 'IRR',
-          importedAt: DateTime(2026, 9, 21, 12),
+          importedAt: DateTime(2026, 9, 2, 12).add(Duration(minutes: index)),
         );
-        if (scenario == 'rejected') await commands.reject(other);
-        if (scenario == 'unknown') {
-          await commands.edit(
-            other,
-            TransactionDraft.fromReviewJson({
-              ...other.draft.toReviewJson(),
-              'direction': 'unknown',
-            }),
-          );
-        }
       }
+      final before = (await repository.listSuggestions())
+          .map(SmsTransferPairing.snapshot)
+          .toList();
       await _route(tester, database);
-      expect(find.text(_manual), findsNothing);
-      expect(tester.takeException(), isNull);
-    });
-  }
+
+      expect(
+        find.byKey(ValueKey('transfer-counterpart:${source.id}')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(ValueKey('transfer-counterpart:${counterpart.id}')),
+        findsNothing,
+      );
+      final discover = find.byKey(const ValueKey('inbox-manual-pair-page'));
+      expect(discover, findsOneWidget);
+
+      await _tap(tester, discover);
+      expect(
+        find.byKey(ValueKey('transfer-counterpart:${source.id}')),
+        findsOneWidget,
+      );
+      expect(
+        (await repository.listSuggestions()).map(SmsTransferPairing.snapshot),
+        before,
+      );
+      expect(await DriftFinanceRepository(database).listEntries(), isEmpty);
+
+      await _tap(
+        tester,
+        find.byKey(ValueKey('transfer-counterpart:${source.id}')),
+      );
+      await _tap(tester, find.text('انصراف'));
+      expect(
+        (await repository.listSuggestions()).map(SmsTransferPairing.snapshot),
+        before,
+      );
+      expect(await DriftFinanceRepository(database).listEntries(), isEmpty);
+    },
+  );
 
   for (final dark in [false, true]) {
     testWidgets(
@@ -192,19 +269,35 @@ void main() {
         addTearDown(database.close);
         final repository = DriftInboxRepository(database);
         final commands = InboxUseCases(repository);
-        final source = await commands.stageSms(
+        var source = await commands.stageSms(
           rawText: 'برداشت مبلغ ۲۵۰۰ rial',
           sourceKey: 'visibility:source',
           currency: 'IRR',
           importedAt: DateTime(2026, 9, 20, 12),
         );
-        final other = await commands.stageSms(
+        var other = await commands.stageSms(
           rawText: 'واریز مبلغ ۲۵۰۰ rial',
           sourceKey: 'visibility:delayed',
           currency: 'IRR',
           importedAt: DateTime(2026, 9, 23, 12),
         );
+        source = await commands.edit(
+          source,
+          TransactionDraft.fromReviewJson({
+            ...source.draft.toReviewJson(),
+            'accountHint': '****7890',
+          }),
+        );
+        other = await commands.edit(
+          other,
+          TransactionDraft.fromReviewJson({
+            ...other.draft.toReviewJson(),
+            'accountHint': '••••3210',
+          }),
+        );
         expect(other.draft.currencyEvidence!.requiresSelection, isFalse);
+        expect(SmsTransferPairing.sourceTime(source), isNull);
+        expect(SmsTransferPairing.sourceTime(other), isNull);
         final before = (await repository.listSuggestions())
             .map(SmsTransferPairing.snapshot)
             .toList();
@@ -237,7 +330,7 @@ void main() {
         );
         await refresh.onRefresh();
         await tester.pumpAndSettle();
-        expect(find.text(_manual), findsNothing);
+        expect(find.text(_manual), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );
@@ -277,7 +370,7 @@ void main() {
         isTrue,
       );
       await _route(tester, database);
-      expect(find.text(_manual), findsNothing);
+      expect(find.text(_manual), findsNWidgets(2));
       for (final original in originals) {
         // The existing editor is reached from the item's own card, not invoked directly.
         final card = find.byKey(ValueKey(original.id));

@@ -27,12 +27,14 @@ class SmsTransferReview extends StatefulWidget {
     required this.repository,
     required this.finance,
     required this.inbox,
+    this.defaultUnit,
   });
   final InboxSuggestion outgoing;
   final InboxSuggestion incoming;
   final SmsTransferRepository repository;
   final FinanceRepository finance;
   final InboxUseCases inbox;
+  final SmsMoneyUnit? defaultUnit;
   @override
   State<SmsTransferReview> createState() => _SmsTransferReviewState();
 }
@@ -94,9 +96,11 @@ class _SmsTransferReviewState extends State<SmsTransferReview> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_defaultUnit != null) return;
-    _defaultUnit = MoneyUnitScope.of(context) == IranianMoneyUnit.toman
-        ? SmsMoneyUnit.toman
-        : SmsMoneyUnit.rial;
+    _defaultUnit =
+        widget.defaultUnit ??
+        (MoneyUnitScope.of(context) == IranianMoneyUnit.toman
+            ? SmsMoneyUnit.toman
+            : SmsMoneyUnit.rial);
     _outgoing = SmsTransferReviewDraft.propose(_outgoing, _defaultUnit!);
     _incoming = SmsTransferReviewDraft.propose(_incoming, _defaultUnit!);
     _outgoingBalance = SmsBalanceAcceptance.propose(_outgoing, _defaultUnit!);

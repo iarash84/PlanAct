@@ -417,6 +417,7 @@ void main() {
                     'bank-history-2026-11-29',
                     'calendar-progress-2026-11-29',
                     'sms-transfer-2026-11-29',
+                    'sms-transfer-manual-2026-12-29',
                   }.contains(
                     (catalog['@${entry.key}']
                         as Map<String, dynamic>)['x-planact-introduced'],
@@ -534,6 +535,10 @@ void main() {
         'smsTransferDefaultUnitProposal',
         'smsTransferSourceMessage',
         'smsTransferApplyLocal',
+      },
+      'sms-transfer-manual-2026-12-29': {
+        'inboxManualPairPage',
+        'smsTransferKnownUnit',
       },
       'today-widget-2026-12-06': {
         'todayWidgetName',
