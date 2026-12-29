@@ -1,0 +1,4 @@
+# Keep the current Drift output byte-stable for the cross-platform freshness
+# check. Historical generated fixtures are intentionally excluded from this
+# rule and from current code generation.
+/lib/core/database/app_database.g.dart text eol=lf

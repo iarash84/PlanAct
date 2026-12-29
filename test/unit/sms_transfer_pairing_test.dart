@@ -8,6 +8,7 @@ import 'package:planact/features/inbox/application/inbox_use_cases.dart';
 import 'package:planact/features/inbox/data/drift_inbox_repository.dart';
 import 'package:planact/features/inbox/domain/inbox.dart';
 import 'package:planact/features/inbox/domain/sms_transfer_pair.dart';
+import 'package:planact/features/inbox/domain/sms_currency_evidence.dart';
 
 import '../repository/sms_transfer_pair_test.dart' show stagePair;
 
@@ -61,6 +62,63 @@ void main() {
       isFalse,
     );
     expect(SmsTransferPairing.manualCounterparts(source, source), isFalse);
+    final before = SmsTransferPairing.snapshot(unresolved);
+    for (final pair in [(source, unresolved), (unresolved, source)]) {
+      expect(
+        SmsTransferPairing.manualCounterparts(
+          pair.$1,
+          pair.$2,
+          defaultUnit: SmsMoneyUnit.rial,
+        ),
+        isTrue,
+      );
+      expect(
+        SmsTransferPairing.manualCounterparts(
+          pair.$1,
+          pair.$2,
+          defaultUnit: SmsMoneyUnit.toman,
+        ),
+        isFalse,
+      );
+    }
+    final unresolvedOut = await stage('برداشت مبلغ ۲۵۰۰');
+    for (final unit in SmsMoneyUnit.values) {
+      expect(
+        SmsTransferPairing.manualCounterparts(
+          unresolvedOut,
+          unresolved,
+          defaultUnit: unit,
+        ),
+        isTrue,
+      );
+      expect(
+        SmsTransferPairing.manualCounterparts(source, equal, defaultUnit: unit),
+        isTrue,
+      );
+    }
+    final legacy = unresolved.withDraft(
+      TransactionDraft.fromReviewJson({
+        ...unresolved.draft.toReviewJson(),
+        'currencyEvidence': null,
+      }),
+    );
+    expect(
+      SmsTransferPairing.manualCounterparts(
+        source,
+        legacy,
+        defaultUnit: SmsMoneyUnit.rial,
+      ),
+      isFalse,
+    );
+    expect(SmsTransferPairing.snapshot(unresolved), before);
+    expect(
+      SmsTransferPairing.automatic(
+        suggestions: [unresolvedOut, unresolved],
+        accounts: [],
+        dismissed: {},
+      ),
+      isEmpty,
+    );
     InboxSuggestion zero(InboxSuggestion item) => item.withDraft(
       TransactionDraft.fromReviewJson({
         ...item.draft.toReviewJson(),
@@ -105,7 +163,28 @@ void main() {
     );
     expect(project([a, b]), hasLength(1));
     expect(project([a, b], dismissed: {SmsTransferPairing.key(a, b)}), isEmpty);
-    expect(project([withHint(a, '7890'), b]), isEmpty);
+    final maskedUnknownTimeOutgoing = withHint(
+      a,
+      '****7890',
+      missingTime: true,
+    );
+    final maskedUnknownTimeIncoming = withHint(
+      b,
+      '••••3210',
+      missingTime: true,
+    );
+    expect(project([maskedUnknownTimeOutgoing, b]), isEmpty);
+    expect(
+      project([maskedUnknownTimeOutgoing, maskedUnknownTimeIncoming]),
+      isEmpty,
+    );
+    expect(
+      SmsTransferPairing.manualCounterparts(
+        maskedUnknownTimeOutgoing,
+        maskedUnknownTimeIncoming,
+      ),
+      isTrue,
+    );
     expect(project([a, withHint(b, '9876543210', missingTime: true)]), isEmpty);
     final delayed = withHint(
       b,

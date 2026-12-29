@@ -119,9 +119,9 @@ void main() {
             .candidates
             .map((s) => s.id)
             .toSet(),
-        candidates.take(3).map((s) => s.id).toSet(),
+        [...candidates.take(3), candidates[4]].map((s) => s.id).toSet(),
       );
-      for (final excluded in candidates.skip(3)) {
+      for (final excluded in [candidates[3]]) {
         expect(
           find.byKey(ValueKey('transfer-candidate:${excluded.id}')),
           findsNothing,

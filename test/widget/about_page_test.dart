@@ -50,11 +50,14 @@ void main() {
   testWidgets('uses the injected effective brand asset', (tester) async {
     metadata();
     await tester.pumpWidget(
-      app(home: const AboutPage(logoAsset: 'assets/icons/Yalda_icon.png')),
+      app(home: const AboutPage(logoAsset: 'assets/icons/Yalda_icon.webp')),
     );
     await tester.pumpAndSettle();
     final logo = tester.widget<Image>(find.byKey(const ValueKey('about-logo')));
-    expect((logo.image as AssetImage).assetName, 'assets/icons/Yalda_icon.png');
+    expect(
+      (logo.image as AssetImage).assetName,
+      'assets/icons/Yalda_icon.webp',
+    );
   });
 
   testWidgets('metadata loading, failure and retry do not hide content', (

@@ -4256,6 +4256,18 @@
     "description": "Shared action opening the next page of a paginated list in Inbox, Finance, or Reports; not chronological date navigation.",
     "x-planact-default": true
   },
+  "inboxManualPairPage": "رفتن به صفحهٔ پیامک‌های قابل جفت‌کردن ({value1})",
+  "@inboxManualPairPage": {
+    "description": "Inbox action that navigates to a loaded page containing a valid manual own-account SMS transfer counterpart; browsing only.",
+    "placeholders": {
+      "value1": {
+        "type": "String",
+        "description": "PersianNumbers.format(targetPage + 1)"
+      }
+    },
+    "x-planact-introduced": "sms-transfer-manual-2026-12-29",
+    "x-planact-default": true
+  },
   "inboxPageBulkControlsChildren9": "بررسی‌شده: {value1} از {value2} · ردشده: {value3} · ناموفق: {value4}",
   "@inboxPageBulkControlsChildren9": {
     "description": "Application copy. Original usage: lib/features/inbox/presentation/inbox_page.dart:635.",
@@ -10182,7 +10194,13 @@
     "x-planact-default": true,
     "x-planact-introduced": "sms-transfer-2026-11-29"
   },
-  "smsTransferNoCounterpart": "پیامک مقابلِ تأییدنشده‌ای با جهت مخالف وجود ندارد.",
+  "smsTransferKnownUnit": "واحد مشخص در اطلاعات پیامک یا بازبینی قبلی: {unit}",
+  "@smsTransferKnownUnit": {
+    "description": "Known extracted or previously reviewed unit, distinct from a transient settings proposal.",
+    "placeholders": {"unit": {"type": "String", "description": "Known money unit label."}},
+    "x-planact-introduced": "sms-transfer-manual-2026-12-29"
+  },
+  "smsTransferNoCounterpart": "پیامک تأییدنشده‌ای با جهت مخالف و مبلغ مثبت و برابر پیدا نشد. به صندوق برگردید و مبلغ و واحد پیامک‌ها را بررسی یا ویرایش کنید، یا پس از دریافت پیامک مقابل دوباره تلاش کنید.",
   "@smsTransferNoCounterpart": {
     "description": "Own-account SMS transfer pairing review and validation copy.",
     "x-planact-default": true,

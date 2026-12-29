@@ -6,6 +6,7 @@ import 'package:planact/core/localization/planact_localizations.dart';
 import 'package:planact/core/money/money_input_formatter.dart';
 import 'package:planact/core/presentation/persian_money_text.dart';
 import 'package:planact/features/inbox/domain/inbox.dart';
+import 'package:planact/features/inbox/domain/sms_currency_evidence.dart';
 import 'package:planact/features/inbox/domain/sms_transfer_pair.dart';
 import 'package:planact/features/inbox/presentation/sms_review_editor.dart';
 
@@ -15,8 +16,10 @@ class SmsTransferCounterpartPicker extends StatelessWidget {
     super.key,
     required this.source,
     required this.candidates,
+    this.defaultUnit,
   });
 
+  final SmsMoneyUnit? defaultUnit;
   final InboxSuggestion source;
   final List<InboxSuggestion> candidates;
 
@@ -31,7 +34,7 @@ class SmsTransferCounterpartPicker extends StatelessWidget {
           style: Theme.of(context).textTheme.titleMedium,
         ),
       ),
-      _MessageCard(suggestion: source),
+      _MessageCard(suggestion: source, defaultUnit: defaultUnit),
       Padding(
         padding: const EdgeInsets.all(PlanActSpacing.md),
         child: Text(
@@ -48,6 +51,7 @@ class SmsTransferCounterpartPicker extends StatelessWidget {
         _MessageCard(
           key: ValueKey('transfer-candidate:${candidate.id}'),
           suggestion: candidate,
+          defaultUnit: defaultUnit,
           onSelect: () => Navigator.of(context).pop(candidate),
         ),
       TextButton(
@@ -59,7 +63,14 @@ class SmsTransferCounterpartPicker extends StatelessWidget {
 }
 
 class _MessageCard extends StatefulWidget {
-  const _MessageCard({super.key, required this.suggestion, this.onSelect});
+  const _MessageCard({
+    super.key,
+    required this.suggestion,
+    this.onSelect,
+    this.defaultUnit,
+  });
+
+  final SmsMoneyUnit? defaultUnit;
 
   final InboxSuggestion suggestion;
   final VoidCallback? onSelect;
@@ -74,7 +85,11 @@ class _MessageCardState extends State<_MessageCard> {
   @override
   Widget build(BuildContext context) {
     final l10n = planActL10n(context);
-    final draft = widget.suggestion.draft;
+    final proposal = SmsTransferPairing.manualProposal(
+      widget.suggestion,
+      widget.defaultUnit,
+    );
+    final draft = proposal.draft;
     final time = SmsTransferPairing.sourceTime(widget.suggestion);
     final currency = draft.currencyEvidence;
     return Card(
@@ -99,10 +114,21 @@ class _MessageCardState extends State<_MessageCard> {
                     )
                   : PersianMoneyText.money(
                       draft.amount,
-                      unit: MoneyUnitScope.of(context),
+                      unit: currency?.effectiveUnit == SmsMoneyUnit.toman
+                          ? IranianMoneyUnit.toman
+                          : IranianMoneyUnit.rial,
                     ),
               style: Theme.of(context).textTheme.titleLarge,
             ),
+            if (widget.suggestion.draft.currencyEvidence?.requiresSelection ==
+                    true &&
+                widget.defaultUnit != null)
+              Text(
+                l10n.smsTransferDefaultUnitProposal(widget.defaultUnit!.label),
+              ),
+            if (widget.suggestion.draft.currencyEvidence?.effectiveUnit
+                case final unit?)
+              Text(l10n.smsTransferKnownUnit(unit.label)),
             const SizedBox(height: PlanActSpacing.sm),
             if (draft.bank case final bank? when bank.trim().isNotEmpty)
               Text(l10n.inboxPageBuildChildren12(bank)),

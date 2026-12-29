@@ -65,7 +65,7 @@ internal class GoogleDriveWorkerBridge(private val app: Context) {
         val request = AuthorizationRequest.builder()
             .setAccount(Account(email, "com.google"))
             .setRequestedScopes(listOf(Scope(GoogleDriveAuthorizationBridge.APP_DATA_SCOPE)))
-            .setOptOutIncludingGrantedScopes(true).build()
+            .setOptOutIncludingGrantedScopes(false).build()
         val authorization = try {
             Tasks.await(client.authorize(request), 60, TimeUnit.SECONDS)
         } catch (_: Exception) { throw GoogleDriveFailure("temporary") }

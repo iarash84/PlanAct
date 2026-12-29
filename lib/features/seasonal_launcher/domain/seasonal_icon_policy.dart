@@ -67,11 +67,11 @@ class SeasonalIconWindow {
 /// Civil dates are supplied by the caller; no clock, Flutter or platform state.
 abstract final class SeasonalIconPolicy {
   static const Map<String, String> flutterAssets = {
-    defaultKey: 'assets/icons/app_icon.png',
-    'nowruz': 'assets/icons/nowruz_icon.png',
-    'yalda': 'assets/icons/Yalda_icon.png',
-    'christmas': 'assets/icons/christmas_icon.png',
-    'valentines': 'assets/icons/valentines_icon.png',
+    defaultKey: 'assets/icons/app_icon.webp',
+    'nowruz': 'assets/icons/nowruz_icon.webp',
+    'yalda': 'assets/icons/Yalda_icon.webp',
+    'christmas': 'assets/icons/christmas_icon.webp',
+    'valentines': 'assets/icons/valentines_icon.webp',
   };
 
   static String flutterAsset(String key) =>

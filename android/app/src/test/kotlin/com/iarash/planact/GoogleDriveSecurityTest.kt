@@ -1,5 +1,9 @@
 package com.iarash.planact
 
+import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.GetCredentialInterruptedException
+import androidx.credentials.exceptions.GetCredentialProviderConfigurationException
+import androidx.credentials.exceptions.GetCredentialUnknownException
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import org.junit.Assert.*
@@ -114,6 +118,35 @@ class GoogleDriveSecurityTest {
             GoogleDriveHttps.clearInvalidToken(401, "synthetic") { throw IllegalStateException("private") }
             fail("Clear failure ignored")
         } catch (error: GoogleDriveFailure) { assertEquals("authorization", error.code) }
+    }
+
+    @Test fun credentialFailuresOnlyTreatCancellationAndOfficialInterruptionAsRetryable() {
+        assertEquals("cancelled", GoogleDriveProviderBridge.credentialFailureCode(
+            GetCredentialCancellationException()))
+        assertEquals("temporary", GoogleDriveProviderBridge.credentialFailureCode(
+            GetCredentialInterruptedException()))
+        assertEquals("authorization", GoogleDriveProviderBridge.credentialFailureCode(
+            GetCredentialProviderConfigurationException()))
+        assertEquals("authorization", GoogleDriveProviderBridge.credentialFailureCode(
+            GetCredentialUnknownException()))
+    }
+
+    @Test fun credentialFailureDiagnosticContainsOnlySdkClassAndType() {
+        val error = GetCredentialUnknownException("private-message-must-not-be-logged")
+        val diagnostic = GoogleDriveProviderBridge.credentialFailureDiagnostic(error)
+        assertEquals(
+            "Credential Manager failure class=${error.javaClass.name} type=${error.type}",
+            diagnostic)
+        assertFalse(diagnostic.contains("private-message-must-not-be-logged"))
+    }
+
+    @Test fun authorizationRequiresExactlyTheApprovedAppDataScope() {
+        assertTrue(GoogleDriveProviderBridge.grantedScopesMatch(
+            listOf(GoogleDriveAuthorizationBridge.APP_DATA_SCOPE)))
+        assertFalse(GoogleDriveProviderBridge.grantedScopesMatch(emptyList()))
+        assertFalse(GoogleDriveProviderBridge.grantedScopesMatch(listOf(
+            GoogleDriveAuthorizationBridge.APP_DATA_SCOPE,
+            "https://www.googleapis.com/auth/drive.file")))
     }
 
     @Test fun credentialRecordRejectsInvalidAccountAndHeaderInjection() {

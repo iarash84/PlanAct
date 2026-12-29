@@ -2779,6 +2779,11 @@ class AppLocalizationsFa extends AppLocalizations {
   String get commonNextPage => 'صفحهٔ بعد';
 
   @override
+  String inboxManualPairPage(String value1) {
+    return 'رفتن به صفحهٔ پیامک‌های قابل جفت‌کردن ($value1)';
+  }
+
+  @override
   String inboxPageBulkControlsChildren9(
     String value1,
     String value2,
@@ -6476,8 +6481,13 @@ class AppLocalizationsFa extends AppLocalizations {
   String get smsTransferCounterpart => 'پیامک مقابل';
 
   @override
+  String smsTransferKnownUnit(String unit) {
+    return 'واحد مشخص در اطلاعات پیامک یا بازبینی قبلی: $unit';
+  }
+
+  @override
   String get smsTransferNoCounterpart =>
-      'پیامک مقابلِ تأییدنشده‌ای با جهت مخالف وجود ندارد.';
+      'پیامک تأییدنشده‌ای با جهت مخالف و مبلغ مثبت و برابر پیدا نشد. به صندوق برگردید و مبلغ و واحد پیامک‌ها را بررسی یا ویرایش کنید، یا پس از دریافت پیامک مقابل دوباره تلاش کنید.';
 
   @override
   String get smsTransferResolvedRequired =>

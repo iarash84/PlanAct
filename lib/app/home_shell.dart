@@ -42,6 +42,7 @@ import 'package:planact/features/calendar/domain/holiday_provider.dart';
 
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:planact/features/cloud_backup/application/foreground_cloud_backup.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -211,7 +212,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   }
 
   String get _effectiveLogoAsset =>
-      widget.seasonalIcons?.effectiveAsset ?? 'assets/icons/app_icon.png';
+      widget.seasonalIcons?.effectiveAsset ?? 'assets/icons/app_icon.webp';
 
   void _occasionChanged() {
     if (!mounted) return;
@@ -461,6 +462,32 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     }
   }
 
+  Future<void> _seedDebugInboxTransfer() async {
+    if (!kDebugMode ||
+        !const bool.fromEnvironment('PLANACT_SEED_DEBUG_INBOX') ||
+        _repository is! DriftCommitmentRepository) {
+      return;
+    }
+    final now = DateTime.now().toUtc();
+    for (var index = 0; index < 26; index++) {
+      final amount = 250000 + index * 10000;
+      final base = now.subtract(Duration(days: 2 + index));
+      await _inboxUseCases.stageSms(
+        rawText: 'برداشت مبلغ: $amount ریال؛ حساب: ****${1234 + index}',
+        sourceKey: 'planact-debug-transfer-pair-$index-outgoing',
+        currency: 'IRR',
+        importedAt: base.subtract(const Duration(minutes: 1)),
+      );
+      await _inboxUseCases.stageSms(
+        rawText: 'واریز مبلغ: $amount ریال؛ حساب: ****${5678 + index}',
+        sourceKey: 'planact-debug-transfer-pair-$index-incoming',
+        currency: 'IRR',
+        importedAt: base,
+      );
+    }
+    if (mounted) await _refresh();
+  }
+
   Future<void> _refreshWithSms() async {
     await _smsSync?.refresh();
     await _refresh();
@@ -502,6 +529,16 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         onChanged: _refresh,
       )..addListener(_smsSyncChanged);
       _smsSync!.start();
+    }
+    if (kDebugMode && const bool.fromEnvironment('PLANACT_SEED_DEBUG_INBOX')) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!mounted) return;
+        try {
+          await _seedDebugInboxTransfer();
+        } catch (_) {
+          debugPrint('PlanAct optional debug Inbox seed failed.');
+        }
+      });
     }
     _smsNotificationPlatform.listenForTaps(_checkNotificationTap);
     widget.appLockController?.addListener(_notificationLockChanged);

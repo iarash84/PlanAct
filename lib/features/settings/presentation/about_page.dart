@@ -13,7 +13,7 @@ class AboutPage extends StatefulWidget {
   const AboutPage({
     super.key,
     this.loadPackageInfo = PackageInfo.fromPlatform,
-    this.logoAsset = 'assets/icons/app_icon.png',
+    this.logoAsset = 'assets/icons/app_icon.webp',
   });
 
   final Future<PackageInfo> Function() loadPackageInfo;

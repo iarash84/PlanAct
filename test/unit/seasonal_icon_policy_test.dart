@@ -191,11 +191,11 @@ void main() {
     ]);
     expect(
       SeasonalIconPolicy.flutterAsset('yalda'),
-      'assets/icons/Yalda_icon.png',
+      'assets/icons/Yalda_icon.webp',
     );
     expect(
       SeasonalIconPolicy.flutterAsset('unknown'),
-      'assets/icons/app_icon.png',
+      'assets/icons/app_icon.webp',
     );
   });
 
